@@ -176,6 +176,10 @@ export async function onRequestGet(context) {
   } catch (e) {
     product = null;
   }
+  // A brand name on its own is not a product title: send it to the deals page like a missing page.
+  if (product && product.title && String(product.title).trim().split(/\s+/).length < 3) {
+    return Response.redirect(SITE + "/deals", 302);
+  }
   if (!product || !product.title) {
     // Valid ASIN but no data any more (the deal ended and the static page was pruned):
     // send the visitor to the live deals page instead of a dead 404. Channel posts keep working.
