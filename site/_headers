@@ -18,3 +18,11 @@
 /manifest.webmanifest
   Content-Type: application/manifest+json; charset=utf-8
   Cache-Control: public, max-age=3600
+
+/feed.xml
+  Content-Type: application/rss+xml; charset=utf-8
+  Cache-Control: public, max-age=1800
+
+/d310665773873b6b3f33e5edeb4c53c0.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
