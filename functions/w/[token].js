@@ -11,7 +11,6 @@
 // من مشروع الموقع. على دومين المعاينة بس (watch-preview.*) وفي غياب الـbinding،
 // البيانات بتيجي من خدمة تجريبية ببيانات وهمية: /w/demo.json.
 
-const WATCH_API = "https://amazon-eg-price-tracker.mosaa31.workers.dev/api/watch-page";
 const SITE = "https://takhfidaty.pages.dev";
 const TOKEN_RE = /^[0-9a-f]{32}$/i;  // ٣٢ خانة سداسية بالظبط، زي ما العقد بيقول
 
@@ -62,36 +61,17 @@ function page(title, canonicalPath) {
 }
 
 async function productTitle(token, env, url) {
-  const host = url.hostname;
-  if (env && env.WATCH_PREVIEW) {
-    // الربط الداخلي: خدمة takhfidaty-watch-preview على بيئة المعاينة بس.
-    try {
-      const r = await env.WATCH_PREVIEW.fetch("https://watch-preview.internal/t/" + encodeURIComponent(token), {
-        headers: { accept: "application/json" },
-      });
-      if (!r.ok) return null;
-      const data = await r.json();
-      if (!data || data.ok !== true) return null;
-      return data.title ? String(data.title) : null;
-    } catch (e) { return null; }
-  }
-  if (/^watch-preview\./.test(host)) {
-    // معاينة فقط: بيانات تجريبية معزولة، مفيش أي اتصال ببيانات الإنتاج
-    try {
-      const r = await env.ASSETS.fetch(new URL("/w/demo.json", url));
-      if (!r.ok) return null;
-      const data = await r.json();
-      return data[token] || null;
-    } catch (e) { return null; }
-  }
+  // مسار واحد بس: الربط الداخلي على بيئة المعاينة. مفيش أي بديل، ومفيش أي دومين خارجي،
+  // ومفيش كاش لنتيجة البحث. لو الربط غايب أو الخدمة مش متاحة → فشل بأمان.
+  if (!env || !env.WATCH_PREVIEW) return null;
   try {
-    const r = await fetch(WATCH_API + "?token=" + encodeURIComponent(token), {
-      cf: { cacheTtl: 60, cacheEverything: true },
+    const r = await env.WATCH_PREVIEW.fetch("https://watch-preview.internal/t/" + encodeURIComponent(token), {
       headers: { accept: "application/json" },
     });
     if (!r.ok) return null;
     const data = await r.json();
-    return data && data.title ? String(data.title) : null;
+    if (!data || data.ok !== true) return null;
+    return data.title ? String(data.title) : null;
   } catch (e) {
     return null;
   }
