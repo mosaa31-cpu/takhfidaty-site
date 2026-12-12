@@ -333,7 +333,7 @@ html.tk-modal-open { overflow: hidden; }
   }
   .tk-banner-icon { width: 26px; height: 26px; border-radius: 9px; font-size: 13px; }
   .tk-banner-icon .tk-ico { width: 13px; height: 13px; }
-  .tk-banner-copy { gap: 0; min-width: 0; }
+  .tk-banner-copy { gap: 0; flex: 1 1 auto; min-width: 0; }
   .tk-banner-copy b {
     display: block;
     font-size: 12.5px;
@@ -343,7 +343,7 @@ html.tk-modal-open { overflow: hidden; }
     text-overflow: ellipsis;
   }
   .tk-banner-copy span { display: none; }
-  .tk-banner-actions { gap: 4px; margin-inline-start: auto; flex: none; }
+  .tk-banner-actions { gap: 4px; margin-inline-start: 4px; flex: none; }
   .tk-banner-actions .btn { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
   .tk-banner-actions .tk-x { width: 26px; height: 26px; font-size: 16px; line-height: 1; }
   #tk-notify-slot.is-reserved { min-height: 76px; }
