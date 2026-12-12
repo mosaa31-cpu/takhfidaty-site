@@ -214,6 +214,68 @@
     }
   }
 
+
+  // ---------- أول زيارة: مودال التفعيل ----------
+  var MODAL_KEY = 'tk_push_modal_v1';
+  var MODAL_DAYS = 7;
+
+  function modalSeen() {
+    try { return +(localStorage.getItem(MODAL_KEY) || 0); } catch (e) { return 0; }
+  }
+  function markModal() {
+    try { localStorage.setItem(MODAL_KEY, String(Date.now())); } catch (e) {}
+  }
+
+  function hideModal() {
+    var m = document.getElementById('tk-modal');
+    if (m && m.parentNode) m.parentNode.removeChild(m);
+    document.documentElement.classList.remove('tk-modal-open');
+  }
+
+  function maybeModal() {
+    if (!state.supported) return;
+    if (state.sub || state.all) return;
+    if (state.permission !== 'default') return;
+    if (document.getElementById('tk-modal')) return;
+    if (Date.now() - modalSeen() < MODAL_DAYS * 86400000) return;
+
+    var wrap = el('div', 'tk-modal');
+    wrap.id = 'tk-modal';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.setAttribute('aria-labelledby', 'tk-modal-title');
+    wrap.innerHTML =
+      '<div class="tk-modal-backdrop" data-tk-close></div>' +
+      '<div class="tk-modal-card">' +
+        '<button type="button" class="tk-modal-x" aria-label="إغلاق">×</button>' +
+        '<div class="tk-modal-icon">' + ICO_BELL + '</div>' +
+        '<h2 id="tk-modal-title">عايز تعرف أول ما ينزل عرض؟</h2>' +
+        '<p>فعّل الإشعارات وهنبعتلك أول ما نرصد عرض جديد على أمازون مصر. من غير تسجيل ومن غير إيميل، وتقدر تقفلها في أي وقت.</p>' +
+        (isIOS() && !isStandalone()
+          ? '<p class="tk-modal-ios">على الآيفون: لازم تضيف الموقع للشاشة الرئيسية الأول (زر المشاركة ← إضافة إلى الشاشة الرئيسية) عشان الإشعارات تشتغل.</p>'
+          : '') +
+        '<button type="button" class="tk-modal-on">فعّل الإشعارات</button>' +
+      '</div>';
+
+    document.body.appendChild(wrap);
+    document.documentElement.classList.add('tk-modal-open');
+
+    function close() { markModal(); hideModal(); }
+
+    wrap.querySelector('.tk-modal-on').addEventListener('click', function () {
+      markModal();
+      hideModal();
+      enable().catch(function () {});
+    });
+    wrap.querySelector('.tk-modal-x').addEventListener('click', close);
+    wrap.querySelector('[data-tk-close]').addEventListener('click', close);
+    document.addEventListener('keydown', function onEsc(e) {
+      if (e.key === 'Escape') { document.removeEventListener('keydown', onEsc); close(); }
+    });
+    var on = wrap.querySelector('.tk-modal-on');
+    if (on && on.focus) on.focus();
+  }
+
   function iosSheet() {
     var s = document.getElementById('tk-ios-sheet');
     if (s) return s;
@@ -274,7 +336,8 @@
       state.sub = sub || null;
       render();
       highlight();
-    }).catch(function () { render(); });
+      setTimeout(maybeModal, 1200);
+    }).catch(function () { render(); setTimeout(maybeModal, 1200); });
   }
 
   if (document.readyState === 'loading') {

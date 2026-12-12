@@ -191,3 +191,111 @@
   .tk-banner-actions { width: 100%; justify-content: space-between; }
   .tk-watch { font-size: 11.5px; padding: 5px 9px; }
 }
+
+/* ---------- first-visit modal ---------- */
+html.tk-modal-open { overflow: hidden; }
+
+.tk-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+
+.tk-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 22, 28, .55);
+  backdrop-filter: blur(2px);
+}
+
+.tk-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  background: var(--card, #fff);
+  border: 1px solid var(--line, #e5e2d9);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(18, 22, 28, .28);
+  padding: 26px 22px 20px;
+  text-align: center;
+}
+
+.tk-modal-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 14px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--deal-soft, #fdeeeb);
+  color: var(--deal, #cf2a1c);
+}
+
+.tk-modal-icon .tk-ico { width: 26px; height: 26px; }
+
+.tk-modal-card h2 {
+  font-size: 20px;
+  font-weight: 800;
+  margin: 0 0 8px;
+  color: var(--ink, #12161c);
+}
+
+.tk-modal-card p {
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--ink-2, #414b57);
+  margin: 0 0 16px;
+}
+
+.tk-modal-card .tk-modal-ios {
+  font-size: 12.5px;
+  color: var(--ink-3, #6b7684);
+  background: #f6f4ee;
+  border-radius: 10px;
+  padding: 9px 11px;
+  margin: 0 0 16px;
+}
+
+.tk-modal-on {
+  width: 100%;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--ink, #12161c);
+  border: 0;
+  border-radius: 13px;
+  padding: 14px 18px;
+  cursor: pointer;
+}
+
+.tk-modal-on:hover { background: #000; }
+
+.tk-modal-x {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 12px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  font-family: inherit;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ink-3, #6b7684);
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.tk-modal-x:hover { background: rgba(18, 22, 28, .07); color: var(--ink, #12161c); }
+
+@media (max-width: 480px) {
+  .tk-modal-card { padding: 22px 18px 16px; border-radius: 18px; }
+  .tk-modal-card h2 { font-size: 18px; }
+  .tk-modal-on { font-size: 15px; padding: 13px 16px; }
+}
