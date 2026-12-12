@@ -173,6 +173,15 @@ def card(d):
 </article>'''
 
 
+def available(deals):
+    """Category slugs that actually have at least one valid product."""
+    seen = set()
+    for d in deals:
+        if re.fullmatch(r'[A-Z0-9]{10}', (d.get('asin') or '').strip().upper()):
+            seen.add(d.get('cat') or 'other')
+    return [s for s in CAT_ORDER if s in seen]
+
+
 def build(site, deals, header, footer):
     """Write /c/<slug> pages for every category that has products. Returns slugs written."""
     by = {}
@@ -184,13 +193,17 @@ def build(site, deals, header, footer):
 
     os.makedirs(os.path.join(site, 'c'), exist_ok=True)
     written = []
+    avail = set(available(deals))
     for slug in CAT_ORDER:
         label, h1, paras, arts = CATS[slug]
         items = by.get(slug) or []
+        if slug not in avail:
+            # empty category: no page at all (no thin pages in the sitemap), drop any stale copy
+            stale = os.path.join(site, 'c', slug + '.html')
+            if os.path.exists(stale):
+                os.remove(stale)
+            continue
         cards = '\n'.join(card(d) for d in items[:60])
-        if not items:
-            cards = ('<p style="color:#5c6572">مفيش عروض في القسم ده دلوقتي. '
-                     'شوف <a href="/deals.html">كل العروض الحية</a>.</p>')
         more = ''
         if len(items) > 60:
             more = '<p style="margin-top:16px"><a href="/deals.html">شوف باقي عروض القسم على صفحة العروض الحية</a></p>'
@@ -201,7 +214,7 @@ def build(site, deals, header, footer):
         )
         others = ''.join(
             '<a class="chip" style="text-decoration:none" href="/c/%s">%s</a>' % (s, CATS[s][0])
-            for s in CAT_ORDER if s != slug
+            for s in CAT_ORDER if s != slug and s in avail
         )
         url = cat_url(slug)
         ld = ('{"@context":"https://schema.org","@type":"CollectionPage","name":"%s","url":"%s",'
@@ -293,8 +306,8 @@ def article_title(site, slug):
     return (m.group(1).split(' — ')[0] if m else slug).strip()
 
 
-def footer_strip():
-    links = ''.join('<a href="/c/%s">%s</a>' % (s, CATS[s][0]) for s in CAT_ORDER)
+def footer_strip(slugs):
+    links = ''.join('<a href="/c/%s">%s</a>' % (s, CATS[s][0]) for s in slugs)
     return (STRIP_START +
             '\n    <div class="wrap" style="padding-top:16px">'
             '<div style="display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;line-height:1.9">'
@@ -302,9 +315,9 @@ def footer_strip():
             '</div></div>\n    ' + STRIP_END)
 
 
-def inject_footer_strip(site):
+def inject_footer_strip(site, slugs):
     """Put the category strip in every page's footer (idempotent)."""
-    strip = footer_strip()
+    strip = footer_strip(slugs)
     changed = 0
     for root, _dirs, files in os.walk(site):
         for f in files:

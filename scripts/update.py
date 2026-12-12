@@ -162,7 +162,8 @@ def main():
     before = page_files()
     log('feed: %d deals, %d unique ASINs; pages before: %d' % (len(deals), len(live), len(before)))
 
-    strip_changed = categories.inject_footer_strip(SITE)
+    cats_avail = categories.available(deals)
+    strip_changed = categories.inject_footer_strip(SITE, cats_avail)
     gen_pages.init(os.path.join(SITE, 'deals.html'))
     written = set(gen_pages.render_all(deals, SITE))
 
@@ -172,7 +173,7 @@ def main():
     pages = page_files()
 
     cat_pages = categories.build(SITE, deals, gen_pages.HEADER, gen_pages.FOOTER)
-    art_changed = articles.apply(SITE, deals, categories)
+    art_changed = articles.apply(SITE, deals, categories, cats_avail)
     added = len(written - before)
     removed = len(stale)
     total_urls = rebuild_sitemap(pages)

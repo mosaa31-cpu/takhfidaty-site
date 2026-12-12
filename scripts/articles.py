@@ -119,7 +119,7 @@ def _itemlist(items):
     return LIST_START + '<script type="application/ld+json">' + ld + '</script>' + LIST_END
 
 
-def apply(site, deals, cats):
+def apply(site, deals, cats, avail=None):
     """Update every article: SEO title/description, product block, ItemList schema."""
     by = {}
     for d in deals:
@@ -135,6 +135,8 @@ def apply(site, deals, cats):
         h = open(p, encoding='utf-8').read()
         orig = h
         items = by.get(cat) or []
+        if avail is not None and cat not in avail:
+            continue
         label = cats.CATS[cat][0]
         block = _block(label, cat, items[:N_PRODUCTS])
         listing = _itemlist(items[:N_PRODUCTS])
