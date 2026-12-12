@@ -24,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import archive  # noqa: E402
+import picks  # noqa: E402
 import articles  # noqa: E402
 import categories  # noqa: E402
 import gen_pages  # noqa: E402
@@ -182,6 +183,7 @@ def main():
     archive.merge(history, deals)
     archive.save(hist_path, history)
     arch_weeks, arch_total = archive.build(SITE, history, gen_pages.HEADER, gen_pages.FOOTER)
+    picks_kept, picks_added = picks.build(SITE, deals)
     art_changed = articles.apply(SITE, deals, categories, cats_avail)
     added = len(written - before)
     removed = len(stale)
@@ -192,6 +194,7 @@ def main():
     log('pages: %d (added %d, removed %d)' % (len(pages), added, removed))
     log('category pages: %d; footer strip updated on %d files' % (len(cat_pages), strip_changed))
     log('articles updated: %d' % art_changed)
+    log('picks: kept %d, added %d' % (picks_kept, picks_added))
     log('archive: %d weeks, %d deals%s' % (arch_weeks, arch_total,
         '' if arch_weeks >= 2 else ' (not in sitemap yet)'))
     log('sitemap: %d urls (%d static + %d /c/ + %d /p/)'
