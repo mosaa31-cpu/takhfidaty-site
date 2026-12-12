@@ -165,6 +165,10 @@ def main():
         raise SystemExit('ABORT: feed returned only %d deals, refusing to touch the site' % len(deals))
 
     deals, dropped = quality.split(deals)
+    broken_img = quality.check_images(deals, os.path.join(os.path.dirname(HERE), 'data', 'images.json'))
+    if broken_img:
+        deals = [d for d in deals if (d.get('asin') or '').strip().upper() not in broken_img]
+        log('dropped %d products with a dead image' % len(broken_img))
     if dropped:
         log('skipped %d products with no real title / no category / no image' % len(dropped))
 
