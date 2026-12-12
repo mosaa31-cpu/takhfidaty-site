@@ -151,7 +151,8 @@ def rebuild_link_block(rows):
 
 CLEAN_LINKS = {
     '/index.html': '/',
-    '/deals.html': '/deals',
+    '/deals.html': '/',
+    '/deals': '/',
     '/articles.html': '/articles',
     '/about.html': '/about',
     '/contact.html': '/contact',

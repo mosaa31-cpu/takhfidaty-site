@@ -125,7 +125,7 @@ def build(site, history, header, footer, pages=None):
                         ''.join(_row(e, True, pages) for e in live_rows)))
     else:
         parts.append('<h2>الأسبوع الحالي — %s</h2>\n  <p class="arch-empty">مفيش عروض جديدة الأسبوع ده لحد دلوقتي. '
-                     'شوف <a href="/deals">العروض الحية</a>.</p>' % week_label(cur_key))
+                     'شوف <a href="/">العروض الحية</a>.</p>' % week_label(cur_key))
 
     if old_rows:
         parts.append('<h2>أسابيع سابقة</h2>')
