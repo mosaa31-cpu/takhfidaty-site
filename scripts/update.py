@@ -23,6 +23,8 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import articles  # noqa: E402
+import categories  # noqa: E402
 import gen_pages  # noqa: E402
 
 FEED = 'https://takhfidaty-deals-api.mosaa31.workers.dev/deals.json'
@@ -71,8 +73,16 @@ def page_files():
 def rebuild_sitemap(pages):
     path = os.path.join(SITE, 'sitemap.xml')
     old = open(path, encoding='utf-8').read()
-    keep = [u for u in re.findall(r'<url>(.*?)</url>', old, re.S) if '/p/' not in u]
+    keep = [u for u in re.findall(r'<url>(.*?)</url>', old, re.S)
+            if '/p/' not in u and '/c/' not in u]
     body = ''.join('<url>%s</url>\n' % u for u in keep)
+    catdir = os.path.join(SITE, 'c')
+    cats = sorted(f[:-5] for f in os.listdir(catdir) if f.endswith('.html')) if os.path.isdir(catdir) else []
+    body += ''.join(
+        '<url><loc>https://takhfidaty.pages.dev/c/%s</loc><lastmod>%s</lastmod>'
+        '<changefreq>daily</changefreq><priority>0.8</priority></url>\n' % (c, TODAY)
+        for c in cats
+    )
     body += ''.join(
         '<url><loc>https://takhfidaty.pages.dev/p/%s</loc><lastmod>%s</lastmod>'
         '<changefreq>daily</changefreq><priority>0.6</priority></url>\n' % (a, TODAY)
@@ -82,7 +92,7 @@ def rebuild_sitemap(pages):
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
            + body + '</urlset>\n')
     open(path, 'w', encoding='utf-8').write(xml)
-    return len(keep) + len(pages)
+    return len(keep) + len(cats) + len(pages)
 
 
 def titles_for(pages):
@@ -152,6 +162,7 @@ def main():
     before = page_files()
     log('feed: %d deals, %d unique ASINs; pages before: %d' % (len(deals), len(live), len(before)))
 
+    strip_changed = categories.inject_footer_strip(SITE)
     gen_pages.init(os.path.join(SITE, 'deals.html'))
     written = set(gen_pages.render_all(deals, SITE))
 
@@ -160,6 +171,8 @@ def main():
         os.remove(os.path.join(SITE, 'p', a + '.html'))
     pages = page_files()
 
+    cat_pages = categories.build(SITE, deals, gen_pages.HEADER, gen_pages.FOOTER)
+    art_changed = articles.apply(SITE, deals, categories)
     added = len(written - before)
     removed = len(stale)
     total_urls = rebuild_sitemap(pages)
@@ -167,7 +180,10 @@ def main():
     known_changed = rebuild_known(pages)
 
     log('pages: %d (added %d, removed %d)' % (len(pages), added, removed))
-    log('sitemap: %d urls (%d static + %d /p/)' % (total_urls, total_urls - len(pages), len(pages)))
+    log('category pages: %d; footer strip updated on %d files' % (len(cat_pages), strip_changed))
+    log('articles updated: %d' % art_changed)
+    log('sitemap: %d urls (%d static + %d /c/ + %d /p/)'
+        % (total_urls, total_urls - len(pages) - len(cat_pages), len(cat_pages), len(pages)))
     log('deals.html link block changed: %s' % block_changed)
     log('deals.js KNOWN changed: %s' % known_changed)
     if added == 0 and removed == 0 and not block_changed and not known_changed:
