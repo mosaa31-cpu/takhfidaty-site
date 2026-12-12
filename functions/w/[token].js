@@ -34,6 +34,35 @@ function page(title, canonicalPath) {
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#12161c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2312161c'/%3E%3Ctext x='32' y='45' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3E%D9%AA%3C/text%3E%3C/svg%3E">
+<style>
+/* نسخة مصغّرة مضمّنة: الصفحة تفضل مقروءة ومتنسّقة حتى لو ملف الستايل الخارجي ما وصلش */
+:root{--ink:#12161c;--ink2:#414b57;--ink3:#5a6472;--paper:#f7f6f2;--line:#e5e2d9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Cairo','Segoe UI',Tahoma,'Noto Naskh Arabic',Arial,sans-serif;font-size:17px;line-height:1.8}
+a{color:inherit;text-decoration:none}
+h1{line-height:1.35;font-weight:900;letter-spacing:-.3px}
+p{margin:0}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+.site-header{background:#fff;border-bottom:1px solid var(--line)}
+.header-inner{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:34px;height:34px;border-radius:11px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:900}
+.brand-name{font-weight:900;font-size:20px}
+.brand-tag{font-size:12px;color:var(--ink3)}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav a{padding:8px 13px;border-radius:999px;font-size:14px;font-weight:700;color:var(--ink2);background:var(--paper);border:1px solid var(--line)}
+.aff-disclosure{background:#faf7ee;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink2)}
+.aff-disclosure-inner{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:9px 20px;max-width:1160px;margin:0 auto}
+.aff-en{direction:ltr;unicode-bidi:isolate;font-weight:700;color:var(--ink)}
+.aff-link{text-decoration:underline;font-weight:700}
+.page{max-width:720px;margin:0 auto;padding:36px 20px 10px}
+.page h1{font-size:clamp(24px,5vw,34px);margin:0 0 12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:12px;padding:12px 20px;font-weight:800;font-size:15px;border:1px solid transparent}
+.btn-primary{background:var(--ink);color:#fff}
+.site-footer{background:var(--ink);color:#cfd4db;margin-top:60px;padding:26px 0}
+.footer-bottom{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#9aa3ad}
+@media(max-width:720px){.page{padding:24px 16px 10px}.brand-tag{display:none}}
+</style>
 <link rel="stylesheet" href="/assets/site.css">
 </head><body>
 <header class="site-header"><div class="wrap header-inner">
