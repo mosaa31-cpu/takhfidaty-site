@@ -339,8 +339,6 @@ html.tk-modal-open { overflow: hidden; }
     font-size: 12.5px;
     line-height: 1.4;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   .tk-banner-copy span { display: none; }
   .tk-banner-actions { gap: 4px; margin-inline-start: 4px; flex: none; width: auto; justify-content: flex-start; }

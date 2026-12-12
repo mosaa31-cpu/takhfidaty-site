@@ -20,6 +20,9 @@
   var ICO_BELL = '<svg class="tk-ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.2a6.2 6.2 0 0 0-6.2 6.2v3.4L4.2 14.9c-.6 1 .1 2.2 1.2 2.2h13.2c1.1 0 1.8-1.2 1.2-2.2l-1.6-3.1V8.4A6.2 6.2 0 0 0 12 2.2Zm0 19.6a3.1 3.1 0 0 0 2.9-2.1H9.1A3.1 3.1 0 0 0 12 21.8Z"/></svg>';
   var ICO_CHECK = '<svg class="tk-ico" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.6l5 5 10-11"/></svg>';
 
+  function isPhone() {
+    try { return window.matchMedia('(max-width: 720px)').matches; } catch (e) { return false; }
+  }
   function isIOS() {
     return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -154,7 +157,7 @@
       copy.appendChild(el('b', null, 'الإشعارات مقفولة من المتصفح'));
       copy.appendChild(el('span', null, 'افتح إعدادات الموقع في المتصفح واسمح بالإشعارات، وبعدها ارجع هنا.'));
     } else {
-      copy.appendChild(el('b', null, 'عايز تعرف أول ما ينزل عرض؟'));
+      copy.appendChild(el('b', null, isPhone() ? 'عايز تعرف أول ما ينزل عرض؟' : 'عايز تعرف أول ما ينزل عرض؟'));
       copy.appendChild(el('span', null, 'فعّل الإشعارات — من غير تسجيل ومن غير إيميل. تقدر تقفلها في أي وقت.'));
     }
 
@@ -165,11 +168,12 @@
       how.addEventListener('click', function () { showIOSSheet(); });
       actions.appendChild(how);
     } else if (!state.sub && state.permission !== 'denied') {
-      var on = el('button', 'btn btn-primary btn-sm', 'فعّل الإشعارات');
+      var onLabel = isPhone() ? 'فعّل' : 'فعّل الإشعارات';
+      var on = el('button', 'btn btn-primary btn-sm', onLabel);
       on.type = 'button';
       on.addEventListener('click', function () {
         on.disabled = true; on.textContent = '...';
-        enable().catch(function () { on.disabled = false; on.textContent = 'فعّل الإشعارات'; });
+        enable().catch(function () { on.disabled = false; on.textContent = onLabel; });
       });
       actions.appendChild(on);
     }
