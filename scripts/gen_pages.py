@@ -6,6 +6,14 @@ HEADER = ''
 FOOTER = ''
 
 
+def clip(text, n):
+    """Shorten to n chars without cutting a word in half."""
+    text = (text or '').strip()
+    if len(text) <= n:
+        return text
+    cut = text[:n].rsplit(' ', 1)[0].rstrip(' ،,.')
+    return (cut or text[:n].rstrip()) + '…'
+
 def init(site_html_path):
     """Load the shared header/footer from a rendered site page (deals.html)."""
     global HEADER, FOOTER
@@ -220,14 +228,14 @@ def page(d, rel=None):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)} — عرض على أمازون مصر | تخفيضاتي</title>
-<meta name="description" content="{esc(desc)[:300]}">
+<meta name="description" content="{esc(clip(desc,300))}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#12161c">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="product">
 <meta property="og:site_name" content="تخفيضاتي">
 <meta property="og:title" content="{esc(title)} — تخفيضاتي">
-<meta property="og:description" content="{esc(desc)[:250]}">
+<meta property="og:description" content="{esc(clip(desc,250))}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{esc(og_card)}">
 <meta property="og:image:width" content="1200">
@@ -236,7 +244,7 @@ def page(d, rel=None):
 <meta property="og:locale" content="ar_EG">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(title)} — تخفيضاتي">
-<meta name="twitter:description" content="{esc(desc)[:200]}">
+<meta name="twitter:description" content="{esc(clip(desc,200))}">
 <meta name="twitter:image" content="{esc(og_card)}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2312161c'/%3E%3Ctext x='32' y='45' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3E%D9%AA%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
@@ -251,7 +259,7 @@ def page(d, rel=None):
 <section class="section" style="padding-top:26px">
   <div class="wrap">
     <nav class="crumbs" aria-label="مسار التنقل">
-      <a href="/">الرئيسية</a><span>›</span><a href="/deals.html">عروض الأسبوع</a><span>›</span><span aria-current="page">{esc(title[:60])}</span>
+      <a href="/">الرئيسية</a><span>›</span><a href="/deals.html">عروض الأسبوع</a><span>›</span><span aria-current="page">{esc(clip(title,60))}</span>
     </nav>
     <div class="pdp">
       <div class="pdp-media">
@@ -304,7 +312,7 @@ def render_all(deals, outdir):
         for a, t in pool:
             if a == asin:
                 continue
-            out.append((a, (t[:44] + '…') if len(t) > 45 else t))
+            out.append((a, clip(t, 60)))
             if len(out) >= n:
                 break
         return out

@@ -6,3 +6,4 @@
 .aff-ar{color:var(--ink-2)}
 .aff-link{color:var(--ink);text-decoration:underline;font-weight:700;white-space:nowrap}
 @media (max-width:720px){.aff-disclosure{font-size:11px}.aff-disclosure-inner{padding-block:6px;gap:0 6px}.aff-en{font-size:11px}}
+[hidden]{display:none!important}

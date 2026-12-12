@@ -206,7 +206,9 @@ def build(site, deals, header, footer):
         cards = '\n'.join(card(d) for d in items[:60])
         more = ''
         if len(items) > 60:
-            more = '<p style="margin-top:16px"><a href="/deals.html">شوف باقي عروض القسم على صفحة العروض الحية</a></p>'
+            more = ('<p style="margin-top:20px"><a class="btn btn-primary" '
+                    'href="/deals?cat=%s">شوف كل عروض %s (%d)</a></p>'
+                    % (slug, html.escape(label), len(items)))
         intro = ''.join('<p>%s</p>' % p for p in paras)
         art_links = ''.join(
             '<li><a href="/articles/%s">%s</a></li>' % (a, html.escape(article_title(site, a)))

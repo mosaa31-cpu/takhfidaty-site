@@ -23,6 +23,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import archive  # noqa: E402
 import articles  # noqa: E402
 import categories  # noqa: E402
 import gen_pages  # noqa: E402
@@ -70,11 +71,14 @@ def page_files():
     return {f[:-5] for f in os.listdir(d) if f.endswith('.html')}
 
 
-def rebuild_sitemap(pages):
+def rebuild_sitemap(pages, archive_ok=True):
     path = os.path.join(SITE, 'sitemap.xml')
     old = open(path, encoding='utf-8').read()
     keep = [u for u in re.findall(r'<url>(.*?)</url>', old, re.S)
-            if '/p/' not in u and '/c/' not in u]
+            if '/p/' not in u and '/c/' not in u and '/archive' not in u]
+    if archive_ok:
+        keep.append('<loc>https://takhfidaty.pages.dev/archive</loc><lastmod>%s</lastmod>'
+                    '<changefreq>daily</changefreq><priority>0.5</priority>' % TODAY)
     body = ''.join('<url>%s</url>\n' % u for u in keep)
     catdir = os.path.join(SITE, 'c')
     cats = sorted(f[:-5] for f in os.listdir(catdir) if f.endswith('.html')) if os.path.isdir(catdir) else []
@@ -173,16 +177,23 @@ def main():
     pages = page_files()
 
     cat_pages = categories.build(SITE, deals, gen_pages.HEADER, gen_pages.FOOTER)
+    hist_path = os.path.join(os.path.dirname(HERE), 'data', 'archive.json')
+    history = archive.load(hist_path)
+    archive.merge(history, deals)
+    archive.save(hist_path, history)
+    arch_weeks, arch_total = archive.build(SITE, history, gen_pages.HEADER, gen_pages.FOOTER)
     art_changed = articles.apply(SITE, deals, categories, cats_avail)
     added = len(written - before)
     removed = len(stale)
-    total_urls = rebuild_sitemap(pages)
+    total_urls = rebuild_sitemap(pages, archive_ok=(arch_weeks >= 2))
     block_changed = rebuild_link_block(titles_for(pages))
     known_changed = rebuild_known(pages)
 
     log('pages: %d (added %d, removed %d)' % (len(pages), added, removed))
     log('category pages: %d; footer strip updated on %d files' % (len(cat_pages), strip_changed))
     log('articles updated: %d' % art_changed)
+    log('archive: %d weeks, %d deals%s' % (arch_weeks, arch_total,
+        '' if arch_weeks >= 2 else ' (not in sitemap yet)'))
     log('sitemap: %d urls (%d static + %d /c/ + %d /p/)'
         % (total_urls, total_urls - len(pages) - len(cat_pages), len(cat_pages), len(pages)))
     log('deals.html link block changed: %s' % block_changed)
