@@ -14,7 +14,6 @@
   var PAGE = 48;
   var REFRESH_MS = 60000;
 
-  var CURATED = ['B08N5WP9NP', 'B09DL769W9', 'B0F98H2B53', 'B08V11HCW8', 'B0C8NV1365', 'B0DSZKKJTK', 'B0BBD5F8QX', 'B0DWT49H2Z'];
 
   var CAT_LABEL = {
     fashion: 'أزياء',
@@ -331,7 +330,6 @@
       .then(function (data) {
         var deals = (data && data.deals) || [];
         var seen = {};
-        CURATED.forEach(function (a) { seen[a] = 1; });
         deals = deals.filter(function (d) {
           if (!d || !d.asin || seen[d.asin]) return false;
           seen[d.asin] = 1;
