@@ -301,8 +301,8 @@ html.tk-modal-open { overflow: hidden; }
 }
 
 /* CLS: the banner is injected after paint, so hold its space from the first frame */
-#tk-notify-slot.is-reserved { min-height: 100px; }
+#tk-notify-slot.is-reserved { min-height: 120px; }
 #tk-notify-slot.tk-slot-hidden { visibility: hidden; }
 @media (max-width: 720px) {
-  #tk-notify-slot.is-reserved { min-height: 156px; }
+  #tk-notify-slot.is-reserved { min-height: 172px; }
 }
