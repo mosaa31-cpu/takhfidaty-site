@@ -143,19 +143,120 @@
     return art;
   }
 
-  function apply() {
+  var page = 1;
+  var pagerEl = document.getElementById('live-pager');
+  var clearBtn = document.getElementById('live-q-clear');
+
+  function haystack(d) {
+    return ((d.title || '') + ' ' + (CAT_LABEL[d.cat] || '') + ' ' + (d.asin || '')).toLowerCase();
+  }
+
+  function totalPages() {
+    return Math.max(1, Math.ceil(view.length / PAGE));
+  }
+
+  function readUrl() {
+    try {
+      var p = new URLSearchParams(location.search);
+      var c = p.get('cat');
+      if (c && CAT_LABEL[c]) cat = c;
+      var qq = p.get('q');
+      if (qq) { q = qq; if (searchEl) searchEl.value = qq; }
+      var pg = parseInt(p.get('page'), 10);
+      page = (pg > 0) ? pg : 1;
+    } catch (e) { page = 1; }
+    syncClear();
+  }
+
+  function writeUrl(push) {
+    try {
+      var qs = [];
+      if (cat && cat !== 'all') qs.push('cat=' + encodeURIComponent(cat));
+      if (q.trim()) qs.push('q=' + encodeURIComponent(q.trim()));
+      if (page > 1) qs.push('page=' + page);
+      var url = location.pathname + (qs.length ? '?' + qs.join('&') : '');
+      if (push) history.pushState({ page: page, cat: cat, q: q }, '', url);
+      else history.replaceState({ page: page, cat: cat, q: q }, '', url);
+    } catch (e) {}
+  }
+
+  function syncClear() {
+    if (clearBtn) clearBtn.hidden = !q.trim();
+  }
+
+  function apply(resetPage) {
+    if (resetPage) page = 1;
     var needle = q.trim().toLowerCase();
     view = all.filter(function (d) {
       if (cat !== 'all' && d.cat !== cat) return false;
-      if (needle && d.title.toLowerCase().indexOf(needle) === -1) return false;
+      if (needle && haystack(d).indexOf(needle) === -1) return false;
       return true;
     });
-    shown = Math.min(PAGE, view.length);
+    renderPage();
+    writeUrl(false);
+    syncClear();
+  }
+
+  function renderPage() {
+    var tp = totalPages();
+    if (page > tp) page = tp;
+    if (page < 1) page = 1;
+    var start = (page - 1) * PAGE;
+    var end = Math.min(start + PAGE, view.length);
     grid.textContent = '';
-    for (var i = 0; i < shown; i++) grid.appendChild(card(view[i]));
-    moreBtn.hidden = view.length <= shown;
-    updateStatus();
+    for (var i = start; i < end; i++) grid.appendChild(card(view[i]));
+    moreBtn.hidden = true;
+    updateStatus(start, end);
+    buildPager(tp);
     try { document.dispatchEvent(new Event('tk:refresh')); } catch (e) {}
+  }
+
+  function pageBtn(label, target, cls) {
+    var b = el('button', cls, label);
+    b.type = 'button';
+    b.addEventListener('click', function () { goPage(target); });
+    return b;
+  }
+
+  function goPage(n) {
+    page = n;
+    renderPage();
+    writeUrl(true);
+    var top = grid.getBoundingClientRect().top + window.scrollY - 90;
+    try { window.scrollTo({ top: top, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, top); }
+  }
+
+  function buildPager(tp) {
+    if (!pagerEl) return;
+    pagerEl.textContent = '';
+    if (tp <= 1) { pagerEl.hidden = true; return; }
+    pagerEl.hidden = false;
+
+    var prev = pageBtn('السابق', page - 1, 'pager-btn pager-prev');
+    prev.disabled = page <= 1;
+    pagerEl.appendChild(prev);
+
+    var nums = [];
+    if (tp <= 7) {
+      for (var i = 1; i <= tp; i++) nums.push(i);
+    } else {
+      nums.push(1);
+      var from = Math.max(2, page - 1), to = Math.min(tp - 1, page + 1);
+      if (from > 2) nums.push('…');
+      for (var j = from; j <= to; j++) nums.push(j);
+      if (to < tp - 1) nums.push('…');
+      nums.push(tp);
+    }
+    nums.forEach(function (n) {
+      if (n === '…') { pagerEl.appendChild(el('span', 'pager-gap', '…')); return; }
+      var b = pageBtn(ar(n), n, 'pager-btn pager-num' + (n === page ? ' is-active' : ''));
+      if (n === page) b.setAttribute('aria-current', 'page');
+      pagerEl.appendChild(b);
+    });
+
+    var next = pageBtn('التالي', page + 1, 'pager-btn pager-next');
+    next.disabled = page >= tp;
+    pagerEl.appendChild(next);
   }
 
   function actBtn(label, cls, onClick) {
@@ -176,27 +277,30 @@
     cat = 'all';
     q = '';
     if (searchEl) searchEl.value = '';
-    try { history.replaceState(null, '', location.pathname); } catch (e) {}
     syncFilters();
-    apply();
+    apply(true);
   }
 
-  function updateStatus() {
-    var base = 'بيتم عرض ' + ar(shown) + ' من ' + ar(view.length) + ' عرض';
+  function updateStatus(start, end) {
     statusEl.textContent = '';
+    statusEl.hidden = false;
     if (view.length === 0) {
-      statusEl.textContent = all.length
-        ? 'مفيش عروض مطابقة للفلتر ده دلوقتي.'
-        : 'مفيش عروض شغالة دلوقتي — الصفحة بتتحدّث لوحدها أول ما يرصد البوت عروض جديدة.';
+      if (q.trim()) {
+        statusEl.textContent = 'مفيش نتائج لـ«' + q.trim() + '».';
+      } else if (all.length) {
+        statusEl.textContent = 'مفيش عروض في القسم ده دلوقتي.';
+      } else {
+        statusEl.textContent = 'مفيش عروض شغالة دلوقتي — الصفحة بتتحدّث لوحدها أول ما يرصد البوت عروض جديدة.';
+      }
       if (all.length) {
         if (q.trim()) statusEl.appendChild(actBtn('امسح البحث', 'btn btn-ghost btn-sm', function () {
-          q = ''; if (searchEl) searchEl.value = ''; apply();
+          q = ''; if (searchEl) searchEl.value = ''; apply(true);
         }));
         statusEl.appendChild(actBtn('شوف كل العروض', 'btn btn-primary btn-sm', resetAll));
       }
       return;
     }
-    statusEl.textContent = base + ' · بيتحدّث تلقائيًا كل دقيقة';
+    statusEl.textContent = 'بيتم عرض ' + ar(start + 1) + '–' + ar(end) + ' من ' + ar(view.length) + ' عرض';
   }
 
   function buildFilters() {
@@ -244,7 +348,7 @@
         if (sig !== signature || first) {
           signature = sig;
           buildFilters();
-          apply();
+          apply(false);
         } else {
           updateStatus();
         }
@@ -271,31 +375,39 @@
     if (!t) return;
     cat = t.getAttribute('data-filter') || 'all';
     syncFilters();
-    try {
-      history.replaceState(null, '', cat === 'all' ? location.pathname : '?cat=' + encodeURIComponent(cat));
-    } catch (e) {}
-    apply();
+    apply(true);
   });
 
   var timer = null;
   searchEl.addEventListener('input', function () {
     q = searchEl.value;
+    syncClear();
     clearTimeout(timer);
-    timer = setTimeout(apply, 160);
+    timer = setTimeout(function () { apply(true); }, 180);
   });
 
-  moreBtn.addEventListener('click', function () {
-    var next = Math.min(shown + PAGE, view.length);
-    for (var i = shown; i < next; i++) grid.appendChild(card(view[i]));
-    shown = next;
-    moreBtn.hidden = view.length <= shown;
-    updateStatus();
+  searchEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { q = ''; searchEl.value = ''; apply(true); }
+  });
+
+  if (clearBtn) clearBtn.addEventListener('click', function () {
+    q = '';
+    searchEl.value = '';
+    searchEl.focus();
+    apply(true);
+  });
+
+  window.addEventListener('popstate', function () {
+    readUrl();
+    syncFilters();
+    apply(false);
   });
 
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) load(false);
   });
 
+  readUrl();
   load(true);
   setInterval(function () { if (!document.hidden) load(false); }, REFRESH_MS);
 })();

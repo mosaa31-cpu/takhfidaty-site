@@ -62,13 +62,19 @@
     <div>
       <span class="eyebrow"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg> آخر تحديث: 9 ديسمبر 2026</span>
       <h1>عروض مختارة بإيد، <em>مش زحمة لينكات</em></h1>
+      <form class="home-search" action="/deals" method="get" role="search">
+        <svg class="home-search-ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10.5 3.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5.2 12.2 5 5"/></svg>
+        <label class="sr-only" for="home-q">دوّر على منتج أو براند</label>
+        <input id="home-q" name="q" type="search" placeholder="دوّر على منتج أو براند…" autocomplete="off" enterkeyhint="search" style="text-overflow:ellipsis">
+        <button type="submit" class="btn btn-deal home-search-btn">ابحث</button>
+      </form>
       <p class="lead">تخفيضاتي بيختار عدد صغير من العروض كل أسبوع، بيفتح كل منتج ويقرا مواصفاته من صفحة أمازون نفسها. وجنب كل عرض، مقالات بتوريك إزاي تختار الحاجة الصح قبل ما تدفع.</p>
       <div class="hero-actions">
-        <a class="btn btn-deal" href="/deals.html">شوف عروض الأسبوع</a>
+        <a class="btn btn-deal" href="/deals.html">شوف كل العروض</a>
         <a class="btn btn-ghost" href="/articles.html">اقرأ المقالات</a>
       </div>
       <div class="hero-facts">
-        <div class="fact"><b>8</b><span>عرض متحقق</span></div>
+        <div class="fact"><b>كل يوم</b><span>تحديث العروض</span></div>
         <div class="fact"><b>19</b><span>مقال عملي</span></div>
         <div class="fact"><b>صفر</b><span>أكواد وتنبيهات</span></div>
       </div>

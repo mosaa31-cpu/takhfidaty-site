@@ -76,19 +76,24 @@
       <div class="fact"><b id="stat-updated">—</b><span>آخر تحديث</span></div>
     </div>
 
+    <div class="live-searchbar">
+      <svg class="live-searchbar-ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10.5 3.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5.2 12.2 5 5"/></svg>
+      <label class="sr-only" for="live-q">دوّر في كل العروض بالاسم أو البراند</label>
+      <input type="search" id="live-q" placeholder="دوّر على منتج أو براند في كل العروض…" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="live-searchbar-clear" id="live-q-clear" aria-label="امسح البحث" hidden>×</button>
+    </div>
+
     <div class="live-toolbar">
       <div class="filters" role="group" aria-label="فلترة بالأقسام" id="live-filters">
         <button class="filter" type="button" data-filter="all" aria-pressed="true">كل الأقسام</button>
-      </div>
-      <div class="live-search">
-        <label class="sr-only" for="live-q">دوّر في العروض بالاسم</label>
-        <input type="search" id="live-q" placeholder="دوّر بالاسم…" autocomplete="off" enterkeyhint="search">
       </div>
     </div>
 
     <p class="live-status" id="live-status" role="status" aria-live="polite">بنحمّل العروض…</p>
 
     <div class="deals-grid" id="live-grid"></div>
+
+    <nav class="live-pager" id="live-pager" aria-label="ترقيم صفحات العروض" hidden></nav>
 
     <noscript>
       <p class="arch-empty">عشان تشوف العروض الحية، لازم تفتح JavaScript في المتصفح. تقدر كمان تتابع العروض على <a href="https://t.me/takhfidaty_eg">قناة تليجرام</a>، وتقرا <a href="/articles">المقالات</a> اللي بتساعدك تختار.</p>
@@ -100,121 +105,6 @@
   </div>
 </section>
 
-<!--PICKS:START-->
-<section class="section" id="picks" style="padding-top:10px">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <div class="kicker">عروض مختارة</div>
-        <h2>عروض اخترناها من اللي رصدناه</h2>
-        <p>8 عروض من اللي رصدناه على أمازون مصر، وكل واحد جنبه اللي تراجعه قبل ما تدفع.</p>
-      </div>
-    </div>
-    <div class="deals-grid" id="picks-grid">
-<article class="deal" data-cat="سماعات" id="deal-earbuds">
-  <div class="deal-media">
-    <img fetchpriority="high" src="/assets/img/earbuds.jpg" alt="سماعات Xiaomi Redmi Buds 8 Active" width="600" height="600">
-    
-  </div>
-  <div class="deal-body">
-    <span class="chip">سماعات</span>
-    <h3 class="deal-title">سماعات Xiaomi Redmi Buds 8 Active</h3>
-    <p class="deal-note">بلوتوث 5.4، بطارية لحد 37 ساعة، ومقاومة عرق وغبار IP54، وتوصيل بجهازين في نفس الوقت.</p>
-    <ul class="deal-points">
-      <li><b>لمين:</b> مكالمات وشغل وجيم يومي، ومحتاج بطارية تعيش الأسبوع.</li>
-      <li><b>راجعه قبل ما تشتري:</b> هل التوصيل بجهازين شغال مع موبايلك، والضمان محلي ولا دولي.</li>
-      <li><b>عيب محتمل:</b> مفيش عزل ضوضاء قوي، فمش الأفضل في مترو زحمة.</li>
-    </ul>
-    <div class="price-block">
-      <div class="price-on-amazon"><b>السعر على أمازون</b><span>السعر والحالة بيتغيروا على أمازون، فالسعر المعتمد هو اللي بتشوفه في صفحة المنتج.</span></div>
-    </div>
-    <div class="deal-meta"><span class="rating-group"><span class="star">★ 4.2</span><span class="rev-count">3,719 تقييم</span></span></div>
-    <div class="seller-line">بيتباع عن طريق <bdi>Plugs and GO والشحن من أمازون</bdi></div>
-    <a class="btn btn-deal" href="/go/earbuds" target="_blank" rel="nofollow sponsored noopener">شوف السعر على أمازون</a>
-    <a class="deal-guide" href="/articles/earbuds-guide">اقرأ قبل ما تشتري</a>
-  </div>
-</article>
-<article class="deal">
-  <div class="deal-media"><img src="https://m.media-amazon.com/images/I/61XLh4QM+AL._AC_UL320_.jpg" alt="طقم حلل اكسبريس من 6 قطع من زينوكس" loading="lazy" width="600" height="600"></div>
-  <div class="deal-body">
-    <span class="chip">المنزل</span>
-    <h3 class="deal-title">طقم حلل اكسبريس من 6 قطع من زينوكس</h3>
-    <p class="deal-note">من العروض اللي رصدناها في قسم المنزل على أمازون مصر.</p>
-    <div class="price-block"><div class="price-on-amazon"><b>السعر على أمازون</b><span>السعر والحالة بيتغيروا على أمازون، فالسعر المعتمد هو اللي بتشوفه هناك.</span></div></div>
-    <a class="btn btn-deal" href="/p/B09JZHKLW9">شوف التفاصيل</a>
-    <a class="deal-guide" href="/articles/cookware-granite">اقرأ قبل ما تشتري</a>
-  </div>
-</article>
-<article class="deal">
-  <div class="deal-media"><img src="https://m.media-amazon.com/images/I/41LH0XItWaL._AC_UL320_.jpg" alt="شاشة ألعاب BenQ GW2491 مقاس 23.8 بوصة FHD IPS ومعدل 100Hz، حماية العين Eye-CareU معتمدة من TUV وخالية من الوميض وضياء أز" loading="lazy" width="600" height="600"></div>
-  <div class="deal-body">
-    <span class="chip">إلكترونيات</span>
-    <h3 class="deal-title">شاشة ألعاب BenQ GW2491 مقاس 23.8 بوصة FHD IPS ومعدل 100Hz، حماية العين Eye-CareU معتمدة من TUV وخالية من…</h3>
-    <p class="deal-note">من العروض اللي رصدناها في قسم إلكترونيات على أمازون مصر.</p>
-    <div class="price-block"><div class="price-on-amazon"><b>السعر على أمازون</b><span>السعر والحالة بيتغيروا على أمازون، فالسعر المعتمد هو اللي بتشوفه هناك.</span></div></div>
-    <a class="btn btn-deal" href="/p/B0DJHHTQ25">شوف التفاصيل</a>
-    <a class="deal-guide" href="/articles/earbuds-guide">اقرأ قبل ما تشتري</a>
-  </div>
-</article>
-<article class="deal">
-  <div class="deal-media"><img src="https://m.media-amazon.com/images/I/21+3IDqBVvL._AC_UL320_.jpg" alt="أحذية تنس بريك نت 2.0 للنساء من اديداس" loading="lazy" width="600" height="600"></div>
-  <div class="deal-body">
-    <span class="chip">رياضة</span>
-    <h3 class="deal-title">أحذية تنس بريك نت 2.0 للنساء من اديداس</h3>
-    <p class="deal-note">من العروض اللي رصدناها في قسم رياضة على أمازون مصر.</p>
-    <div class="price-block"><div class="price-on-amazon"><b>السعر على أمازون</b><span>السعر والحالة بيتغيروا على أمازون، فالسعر المعتمد هو اللي بتشوفه هناك.</span></div></div>
-    <a class="btn btn-deal" href="/p/B0FT41RGGN">شوف التفاصيل</a>
-    <a class="deal-guide" href="/articles/online-returns">اقرأ قبل ما تشتري</a>
-  </div>
-</article>
-<article class="deal">
-  <div class="deal-media"><img src="https://m.media-amazon.com/images/I/71y7HFE75sL._AC_UL320_.jpg" alt="Al Doha Mushroom Sauce Pasta - 158 gm" loading="lazy" width="600" height="600"></div>
-  <div class="deal-body">
-    <span class="chip">بقالة</span>
-    <h3 class="deal-title">Al Doha Mushroom Sauce Pasta - 158 gm</h3>
-    <p class="deal-note">من العروض اللي رصدناها في قسم بقالة على أمازون مصر.</p>
-    <div class="price-block"><div class="price-on-amazon"><b>السعر على أمازون</b><span>السعر والحالة بيتغيروا على أمازون، فالسعر المعتمد هو اللي بتشوفه هناك.</span></div></div>
-    <a class="btn btn-deal" href="/p/B0DBM18K6D">شوف التفاصيل</a>
-    <a class="deal-guide" href="/articles/grocery-online">اقرأ قبل ما تشتري</a>
-  </div>
-</article>
-<article class="deal">
-  <div class="deal-media"><img src="https://m.media-amazon.com/images/I/31hX7rLxYyL._AC_UL320_.jpg" alt="سيروم معالجة الرموش من كابيكسي بألوان متعددة للجنسين بحجم 10 مل" loading="lazy" width="600" height="600"></div>
-  <div class="deal-body">
-    <span class="chip">جمال</span>
-    <h3 class="deal-title">سيروم معالجة الرموش من كابيكسي بألوان متعددة للجنسين بحجم 10 مل</h3>
-    <p class="deal-note">من العروض اللي رصدناها في قسم جمال على أمازون مصر.</p>
-    <div class="price-block"><div class="price-on-amazon"><b>السعر على أمازون</b><span>السعر والحالة بيتغيروا على أمازون، فالسعر المعتمد هو اللي بتشوفه هناك.</span></div></div>
-    <a class="btn btn-deal" href="/p/B0DC5F7P3N">شوف التفاصيل</a>
-    <a class="deal-guide" href="/articles/online-returns">اقرأ قبل ما تشتري</a>
-  </div>
-</article>
-<article class="deal">
-  <div class="deal-media"><img src="https://m.media-amazon.com/images/I/6183pnf4cbL._AC_UL320_.jpg" alt="100 قطعة من حافظات المافن الورقية واكواب الكيك وادوات الخبز بلون ازرق" loading="lazy" width="600" height="600"></div>
-  <div class="deal-body">
-    <span class="chip">المنزل</span>
-    <h3 class="deal-title">100 قطعة من حافظات المافن الورقية واكواب الكيك وادوات الخبز بلون ازرق</h3>
-    <p class="deal-note">من العروض اللي رصدناها في قسم المنزل على أمازون مصر.</p>
-    <div class="price-block"><div class="price-on-amazon"><b>السعر على أمازون</b><span>السعر والحالة بيتغيروا على أمازون، فالسعر المعتمد هو اللي بتشوفه هناك.</span></div></div>
-    <a class="btn btn-deal" href="/p/B091CNY5QW">شوف التفاصيل</a>
-    <a class="deal-guide" href="/articles/cookware-granite">اقرأ قبل ما تشتري</a>
-  </div>
-</article>
-<article class="deal">
-  <div class="deal-media"><img src="https://m.media-amazon.com/images/I/31xxntQg+rL._AC_UL320_.jpg" alt="حذاء اكليبتيكس 2000 للكبار من الجنسين من اديداس" loading="lazy" width="600" height="600"></div>
-  <div class="deal-body">
-    <span class="chip">أزياء</span>
-    <h3 class="deal-title">حذاء اكليبتيكس 2000 للكبار من الجنسين من اديداس</h3>
-    <p class="deal-note">من العروض اللي رصدناها في قسم أزياء على أمازون مصر.</p>
-    <div class="price-block"><div class="price-on-amazon"><b>السعر على أمازون</b><span>السعر والحالة بيتغيروا على أمازون، فالسعر المعتمد هو اللي بتشوفه هناك.</span></div></div>
-    <a class="btn btn-deal" href="/p/B0DHGHCG86">شوف التفاصيل</a>
-    <a class="deal-guide" href="/articles/online-returns">اقرأ قبل ما تشتري</a>
-  </div>
-</article>
-    </div>
-  </div>
-</section>
-<!--PICKS:END-->
 <!--ALLPRODUCTS:START-->
 <section class="section" id="all-products" style="padding-top:10px">
   <div class="wrap">
