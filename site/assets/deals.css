@@ -174,3 +174,11 @@
   #live-grid .deal-media img { opacity: 1; transition: none; }
   .live-lucky { transition: none; }
 }
+
+/* mobile: keep the first cards near the fold (the status line already carries the count) */
+@media (max-width: 720px) {
+  .live-facts { display: none; }
+  .live-toolbar { margin-bottom: 8px; }
+  .live-status { margin-bottom: 8px; }
+  .live-pager-top { margin: 2px 0 12px; }
+}
