@@ -238,12 +238,11 @@
   }
 
   function lucky() {
-    var pool = (view && view.length) ? view : all;
+    // «فاجئني» بيفتح صفحة المنتج على موقعنا بس: الكارت اللي مالهوش صفحة بيتستبعد
+    var pool = ((view && view.length) ? view : all).filter(function (d) { return KNOWN[d.asin]; });
     if (!pool.length) return;
     var d = pool[Math.floor(Math.random() * pool.length)];
-    if (KNOWN[d.asin]) { location.href = '/p/' + d.asin; return; }
-    var w = window.open(AMZ + d.asin + '?tag=' + TAG, '_blank', 'noopener');
-    if (!w) location.href = AMZ + d.asin + '?tag=' + TAG;
+    location.href = '/p/' + d.asin;
   }
 
   function buildPager(tp) {

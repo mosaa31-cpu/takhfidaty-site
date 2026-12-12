@@ -369,21 +369,8 @@
     watchButtons();
   }
 
-  // نسأل الووركر يفحص الفيد: مرة كل 10 دقايق لكل متصفح، عشان العروض الجديدة توصل
-  // من زيارات عادية حتى لو الكرون مش شغال.
-  function nudgePoll() {
-    try {
-      var k = 'tk_poll_ts';
-      var last = parseInt(localStorage.getItem(k) || '0', 10);
-      if (Date.now() - last < 600000) return;
-      localStorage.setItem(k, String(Date.now()));
-      fetch(API + '/run', { method: 'POST' }).catch(function () {});
-    } catch (e) {}
-  }
-
   function init() {
     load();
-    nudgePoll();
     state.supported = supported();
     state.iosGuide = isIOS() && !isStandalone();
     state.iosOld = isIOS() && isStandalone() && !state.supported;
