@@ -18,15 +18,7 @@ TAGS = (START + '\n'
 
 THEME = '<meta name="theme-color" content="#12161c">'
 SLOT = ('<div class="wrap"><div id="tk-notify-slot"></div></div>\n'
-        '<script>/* reserve the banner height before first paint so nothing jumps when it renders */\n'
-        '(function(){try{\n'
-        ' if(!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window))return;\n'
-        ' var s={};try{s=JSON.parse(localStorage.getItem("tk_push_v1")||"{}")}catch(e){}\n'
-        ' var hasList=(s.watches&&s.watches.length)||s.all;\n'
-        ' if(s.dismissed&&!hasList&&Notification.permission!=="granted")return;\n'
-        ' var el=document.getElementById("tk-notify-slot");\n'
-        ' if(el)el.className="is-reserved";\n'
-        '}catch(e){}})();</script>')
+        '<script src="/assets/reserve.js"></script>')
 SLOT_MARK = '<!--TKNOTIFY-SLOT-->'
 
 
