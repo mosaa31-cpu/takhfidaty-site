@@ -143,7 +143,7 @@
   }
 
   var page = 1;
-  var pagerEl = document.getElementById('live-pager');
+  var pagerEls = ['live-pager-top', 'live-pager'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
   var clearBtn = document.getElementById('live-q-clear');
 
   function haystack(d) {
@@ -226,14 +226,8 @@
   }
 
   function buildPager(tp) {
-    if (!pagerEl) return;
-    pagerEl.textContent = '';
-    if (tp <= 1) { pagerEl.hidden = true; return; }
-    pagerEl.hidden = false;
-
-    var prev = pageBtn('السابق', page - 1, 'pager-btn pager-prev');
-    prev.disabled = page <= 1;
-    pagerEl.appendChild(prev);
+    pagerEls.forEach(function (p) { p.textContent = ''; p.hidden = tp <= 1; });
+    if (tp <= 1) return;
 
     var nums = [];
     if (tp <= 7) {
@@ -241,21 +235,34 @@
     } else {
       nums.push(1);
       var from = Math.max(2, page - 1), to = Math.min(tp - 1, page + 1);
-      if (from > 2) nums.push('…');
+      if (from > 2) nums.push('\u2026');
       for (var j = from; j <= to; j++) nums.push(j);
-      if (to < tp - 1) nums.push('…');
+      if (to < tp - 1) nums.push('\u2026');
       nums.push(tp);
     }
-    nums.forEach(function (n) {
-      if (n === '…') { pagerEl.appendChild(el('span', 'pager-gap', '…')); return; }
-      var b = pageBtn(ar(n), n, 'pager-btn pager-num' + (n === page ? ' is-active' : ''));
-      if (n === page) b.setAttribute('aria-current', 'page');
-      pagerEl.appendChild(b);
-    });
 
-    var next = pageBtn('التالي', page + 1, 'pager-btn pager-next');
-    next.disabled = page >= tp;
-    pagerEl.appendChild(next);
+    pagerEls.forEach(function (p) {
+      var prev = pageBtn('السابق', page - 1, 'pager-btn pager-prev');
+      prev.disabled = page <= 1;
+      prev.setAttribute('aria-label', 'الصفحة السابقة');
+      p.appendChild(prev);
+
+      nums.forEach(function (n) {
+        if (n === '\u2026') { p.appendChild(el('span', 'pager-gap', '\u2026')); return; }
+        var b = pageBtn(ar(n), n, 'pager-btn pager-num' + (n === page ? ' is-active' : ''));
+        b.setAttribute('aria-label', 'صفحة ' + ar(n) + ' من ' + ar(tp));
+        if (n === page) b.setAttribute('aria-current', 'page');
+        p.appendChild(b);
+      });
+
+      var next = pageBtn('التالي', page + 1, 'pager-btn pager-next');
+      next.disabled = page >= tp;
+      next.setAttribute('aria-label', 'الصفحة التالية');
+      p.appendChild(next);
+
+      var info = el('span', 'pager-info', 'صفحة ' + ar(page) + ' من ' + ar(tp));
+      p.appendChild(info);
+    });
   }
 
   function actBtn(label, cls, onClick) {
@@ -338,6 +345,14 @@
           if (!d.cat || d.cat === 'other') return false;
           if (!d.img) return false;
           return true;
+        });
+        // newest detected first, then most recently seen, then a stable tiebreak
+        deals.sort(function (a, b) {
+          var f = (b.first || 0) - (a.first || 0);
+          if (f) return f;
+          var sn = (b.seen || 0) - (a.seen || 0);
+          if (sn) return sn;
+          return String(a.asin) < String(b.asin) ? -1 : 1;
         });
         var sig = data.generated_at + ':' + deals.length + ':' + (deals[0] ? deals[0].asin : '');
         all = deals;
