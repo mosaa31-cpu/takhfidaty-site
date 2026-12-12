@@ -14,11 +14,27 @@
     try { return new URLSearchParams(location.search).get(name) || ''; } catch (e) { return ''; }
   }
 
+  function fromReferrer() {
+    var r = '';
+    try { r = document.referrer || ''; } catch (e) {}
+    if (!r) return '';
+    try {
+      var h = new URL(r).hostname.replace(/^www\./, '');
+      if (/(^|\.)facebook\.com$/.test(h) || /(^|\.)fb\.me$/.test(h) || /(^|\.)m\.facebook\.com$/.test(h)) return 'fb';
+      if (/(^|\.)t\.me$/.test(h) || /telegram/.test(h)) return 'tg';
+      if (/(^|\.)google\./.test(h) || h === 'google.com') return 'google';
+      if (/(^|\.)bing\.com$/.test(h)) return 'bing';
+      if (/(^|\.)instagram\.com$/.test(h)) return 'ig';
+      return 'ref-' + h.replace(/[^a-z0-9]/g, '').slice(0, 12);
+    } catch (e) { return ''; }
+  }
+
   var src = clean(q('src') || q('utm_source'));
   if (src) {
     try { sessionStorage.setItem(KEY, src); } catch (e) {}
   } else {
     try { src = clean(sessionStorage.getItem(KEY)); } catch (e) { src = ''; }
+    if (!src) src = clean(fromReferrer());
     if (!src) src = 'direct';
   }
 
