@@ -5,7 +5,6 @@
 (function () {
   'use strict';
   var TAG = 'takhfidaty-21';
-  var FEED = 'https://takhfidaty-deals-api.mosaa31.workers.dev/deals.json';
 
   var titleEl = document.getElementById('w-title');
   var amzEl = document.getElementById('w-amz');
@@ -33,27 +32,24 @@
     amzEl.hidden = false;
   }
 
-  // لو المنتج موجود في العروض المرصودة (فيد عام لكل الزوار)، نوديه لصفحته عندنا.
-  fetch(FEED, { cache: 'no-store' })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (data) {
-      var deals = (data && data.deals) || [];
-      for (var i = 0; i < deals.length; i++) {
-        if (String(deals[i].asin || '').toUpperCase() === asin) {
-          if (detailEl) {
-            detailEl.hidden = false;
-            var a = document.createElement('a');
-            a.href = '/p/' + asin;
-            a.textContent = 'المنتج ده موجود في العروض اللي رصدناها — شوف صفحته على تخفيضاتي';
-            detailEl.appendChild(a);
-          }
-          return;
-        }
-      }
-      if (detailEl) {
-        detailEl.hidden = false;
+  // مفيش أي طلب لأي دومين تاني: بنسأل موقعنا نفسه إذا كانت صفحة المنتج موجودة.
+  fetch('/p/' + asin, { method: 'HEAD' })
+    .then(function (r) {
+      if (!detailEl) return;
+      detailEl.hidden = false;
+      if (r.ok) {
+        var a = document.createElement('a');
+        a.href = '/p/' + asin;
+        a.textContent = 'المنتج ده موجود في العروض اللي رصدناها — شوف صفحته على تخفيضاتي';
+        detailEl.appendChild(a);
+      } else {
         detailEl.textContent = 'المنتج ده مش من العروض اللي رصدناها، عشان كده مالوش صفحة تفاصيل عندنا. البوت بيتابع سعره وبيقوله لك أول ما يتغير.';
       }
     })
-    .catch(function () {});
+    .catch(function () {
+      if (detailEl) {
+        detailEl.hidden = false;
+        detailEl.textContent = 'المنتج ده مش من العروض اللي رصدناها، عشان كده مالوش صفحة تفاصيل عندنا.';
+      }
+    });
 })();
