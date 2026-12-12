@@ -167,32 +167,48 @@ def prune_dead_cards(site, pages):
 
     The article blocks and their schema are generated from an older feed, so a deal
     that ended leaves a link to a deleted page. Internal links must never 404.
+    The ItemList is parsed and re-serialised, never string-sliced, so the JSON stays valid.
     """
+    import json as _json
     changed = 0
     art = os.path.join(site, 'articles')
     if not os.path.isdir(art):
         return 0
+
+    def keep_block(m):
+        blk = m.group(0)
+        hit = re.search(r'href="/p/([A-Z0-9]{10})"', blk)
+        if hit and hit.group(1) not in pages:
+            return ''
+        return blk
+
+    def rebuild_list(new):
+        """Rebuild the ItemList from the cards that survived, so the schema always matches the page."""
+        pairs = []
+        for m in re.finditer(r'<article class="deal"[^>]*>.*?</article>', new, flags=re.S):
+            blk = m.group(0)
+            h3 = re.search(r'<h3 class="deal-title[^"]*">(.*?)</h3>', blk, flags=re.S)
+            ln = re.search(r'href="/p/([A-Z0-9]{10})"', blk)
+            if h3 and ln:
+                pairs.append((ln.group(1), h3.group(1).strip()))
+        if not pairs:
+            return new
+        ld = {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': i + 1,
+             'url': 'https://takhfidaty.pages.dev/p/%s' % a, 'name': t}
+            for i, (a, t) in enumerate(pairs)]}
+        script = ('<script type="application/ld+json">%s</script>'
+                  % _json.dumps(ld, ensure_ascii=False, separators=(',', ':')))
+        return re.sub(r'(<!--ARTLIST:START-->)<script type="application/ld\+json">.*?</script>(<!--ARTLIST:END-->)',
+                      lambda m: m.group(1) + script + m.group(2), new, flags=re.S)
+
     for f in sorted(os.listdir(art)):
         if not f.endswith('.html'):
             continue
         path = os.path.join(art, f)
         h = open(path, encoding='utf-8').read()
-        new = h
-
-        def keep_block(m):
-            blk = m.group(0)
-            hit = re.search(r'href="/p/([A-Z0-9]{10})"', blk)
-            if hit and hit.group(1) not in pages:
-                return ''
-            return blk
-
-        def keep_item(m):
-            return m.group(0) if m.group(1) in pages else ''
-
-        new = re.sub(r'<article class="deal"[^>]*>.*?</article>\s*', keep_block, new, flags=re.S)
-        new = re.sub(r'\{"@type":"ListItem","position":\d+,"url":"[^"]*/p/([A-Z0-9]{10})"[^}]*\},?',
-                     keep_item, new, flags=re.S)
-        new = new.replace('"itemListElement":[,', '"itemListElement":[')
+        new = re.sub(r'<article class="deal"[^>]*>.*?</article>\s*', keep_block, h, flags=re.S)
+        new = rebuild_list(new)
         if new != h:
             open(path, 'w', encoding='utf-8').write(new)
             changed += 1
