@@ -13,7 +13,7 @@
 
 const WATCH_API = "https://amazon-eg-price-tracker.mosaa31.workers.dev/api/watch-page";
 const SITE = "https://takhfidaty.pages.dev";
-const TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;
+const TOKEN_RE = /^[0-9a-f]{32}$/i;  // ٣٢ خانة سداسية بالظبط، زي ما العقد بيقول
 
 // الصفحة شخصية لصاحبها: مفيش كاش مشترك، ومفيش إرسال لعنوان الصفحة كـreferrer.
 const HEADERS = {
