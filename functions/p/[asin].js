@@ -154,6 +154,7 @@ ${img ? `<meta property="og:image" content="${img}">` : ""}
   <a href="/">الرئيسية</a><a href="/deals">عروض الأسبوع</a><a href="/articles">المقالات</a><a href="/about">إزاي بنختار</a><a href="/contact">تواصل</a>
   <span>· ASIN ${esc(p.asin)}</span>
 </div></footer>
+<script src="/assets/site.js" defer></script>
 </body>
 </html>`;
 }
