@@ -1,0 +1,193 @@
+/* takhfidaty — web push UI. Uses the site's own design tokens. */
+
+.tk-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--card, #fff);
+  border: 1px solid var(--line, #e5e2d9);
+  border-radius: var(--radius, 18px);
+  box-shadow: var(--shadow, 0 1px 2px rgba(18, 22, 28, .05));
+  padding: 14px 16px;
+  margin: 18px 0 22px;
+}
+
+.tk-banner.is-on {
+  border-color: #cfe6da;
+  background: var(--save-soft, #e8f4ee);
+}
+
+.tk-banner-icon {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  background: var(--deal-soft, #fdeeeb);
+  color: var(--deal, #cf2a1c);
+}
+
+.tk-banner.is-on .tk-banner-icon {
+  background: var(--save, #0d6b4c);
+  color: #fff;
+  font-weight: 900;
+}
+
+.tk-banner-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.tk-banner-copy b {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--ink, #12161c);
+}
+
+.tk-banner-copy span {
+  font-size: 13.5px;
+  color: var(--ink-2, #414b57);
+  line-height: 1.65;
+}
+
+.tk-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.tk-link {
+  background: none;
+  border: 0;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-3, #5a6472);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.tk-x {
+  background: none;
+  border: 0;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--ink-3, #5a6472);
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 8px;
+}
+
+.tk-x:hover { background: rgba(18, 22, 28, .06); }
+
+/* inline icons */
+.tk-ico { flex: none; display: block; }
+.tk-banner-icon .tk-ico { width: 20px; height: 20px; }
+
+/* per-deal watch button */
+.tk-watch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  margin-top: 8px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-2, #414b57);
+  background: #fff;
+  border: 1px solid var(--line, #e5e2d9);
+  border-radius: 999px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: border-color .14s ease, color .14s ease, background .14s ease;
+}
+
+.tk-watch:hover { border-color: #cfcabc; }
+
+.tk-watch.is-on {
+  background: var(--save-soft, #e8f4ee);
+  border-color: #cfe6da;
+  color: var(--save, #0d6b4c);
+}
+
+.tk-watch[disabled] { opacity: .6; }
+
+.tk-hit {
+  outline: 3px solid var(--deal, #cf2a1c);
+  outline-offset: 2px;
+}
+
+/* iOS install sheet */
+.tk-sheet {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 22, 28, .5);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 999;
+  padding: 16px;
+}
+
+.tk-sheet.is-open { display: flex; }
+
+.tk-sheet-card {
+  position: relative;
+  background: #fff;
+  border-radius: 22px;
+  padding: 22px 20px 20px;
+  max-width: 460px;
+  width: 100%;
+  box-shadow: 0 20px 50px rgba(18, 22, 28, .25);
+}
+
+.tk-sheet-card h2 {
+  font-size: 19px;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+
+.tk-sheet-card p {
+  font-size: 14.5px;
+  color: var(--ink-2, #414b57);
+  line-height: 1.7;
+}
+
+.tk-sheet-card ol {
+  margin: 12px 0 18px;
+  padding-inline-start: 20px;
+  display: grid;
+  gap: 9px;
+  font-size: 14.5px;
+  color: var(--ink, #12161c);
+  line-height: 1.7;
+}
+
+.tk-sheet-card li::marker { color: var(--deal, #cf2a1c); font-weight: 800; }
+
+.tk-sheet-x { position: absolute; inset-inline-end: 10px; top: 8px; }
+
+.tk-sheet-ok { width: 100%; }
+
+@media (max-width: 720px) {
+  .tk-banner {
+    gap: 11px;
+    padding: 12px 13px;
+    margin: 14px 0 16px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .tk-banner-icon { width: 34px; height: 34px; border-radius: 11px; font-size: 16px; }
+  .tk-banner-copy b { font-size: 14.5px; }
+  .tk-banner-copy span { font-size: 12.5px; }
+  .tk-banner-actions { width: 100%; justify-content: space-between; }
+  .tk-watch { font-size: 11.5px; padding: 5px 9px; }
+}
