@@ -117,6 +117,15 @@ CAT = {
    '/articles/real-discount'),
 }
 
+# الأقسام هنا تجميع واسع: قسم «تجميل وعناية» فيه ماكينات حلاقة وسيرومات مع بعض،
+# وقسم «بقالة» فيه أكل ومنظفات. فأي كلام عن مكونات أو صلاحية أو نوع بشرة يبقى
+# غلط على نص المنتجات. النصوص اللي تحت عامة وصح على أي منتج: الموديل والمقاس
+# والتوافق والضمان وقراءة التقييمات. «لمين» بتفضل خاصة بكل قسم لأنها بتتكلم عن
+# نوع الاستخدام مش عن طبيعة المنتج.
+GENERIC_CHECK = 'الموديل والرقم المكتوب في اسم المنتج، والمقاس، والتوافق مع اللي عندك، والضمان محلي ولا دولي.'
+GENERIC_FLAW = 'التقييمات السلبية بتوضح العيوب المتكررة في نفس الموديل، وقراءتها قبل الشراء بتوفر عليك إرجاع.'
+CAT = {k: (v[0], v[1], v[2], GENERIC_CHECK, GENERIC_FLAW, v[5]) for k, v in CAT.items()}
+
 BRAND_STOP = set('the and for with set pack pcs piece new original premium plus pro max mini of'.split())
 
 def brand_of(title):
@@ -194,6 +203,13 @@ def page(d, rel=None):
         {"@type":"ListItem","position":2,"name":"عروض الأسبوع","item":"https://takhfidaty.pages.dev/deals.html"},
         {"@type":"ListItem","position":3,"name":title,"item":url}]}
     rel = rel or []
+    lis = ['<li><b>لمين:</b> %s</li>' % s1,
+           '<li><b>لمين كمان:</b> %s</li>' % esc(s2)]
+    if check:
+        lis.append('<li><b>راجعه قبل ما تشتري:</b> %s</li>' % check)
+    if flaw:
+        lis.append('<li><b>عيب محتمل:</b> %s</li>' % flaw)
+    LIS = '\n          '.join(lis)
     RELBLOCK = ''
     if rel:
         items = ''.join(f'<li><a href="/p/{a}">{esc(t)}</a></li>' for a,t in rel)
@@ -245,10 +261,7 @@ def page(d, rel=None):
         <span class="chip">{label}</span>
         <h1>{esc(title)}</h1>
         <ul class="deal-points">
-          <li><b>لمين:</b> {s1}</li>
-          <li><b>لمين كمان:</b> {esc(s2)}</li>
-          <li><b>راجعه قبل ما تشتري:</b> {check}</li>
-          <li><b>عيب محتمل:</b> {flaw}</li>
+          {LIS}
         </ul>
         <div class="price-block">
           <div class="price-on-amazon"><b>السعر على أمازون</b><span>السعر والحالة بيتغيروا على أمازون، فالسعر المعتمد هو اللي بتشوفه في صفحة المنتج. الموقع مش بيحفظ أسعار.</span></div>
