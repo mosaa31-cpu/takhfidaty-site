@@ -26,7 +26,7 @@ sys.path.insert(0, HERE)
 import archive  # noqa: E402
 import notify  # noqa: E402
 import quality  # noqa: E402
-import feed  # noqa: E402
+import feed as rss  # noqa: E402
 import articles  # noqa: E402
 import categories  # noqa: E402
 import gen_pages  # noqa: E402
@@ -237,7 +237,7 @@ def main():
     added = len(written - before)
     removed = len(stale)
     total_urls = rebuild_sitemap(pages, archive_ok=(arch_weeks >= 2))
-    feed_changed = feed.build(SITE, deals, pages)
+    feed_changed = rss.build(SITE, deals, pages)
     notify_changed = notify.inject(SITE)
     block_changed = rebuild_link_block(titles_for(pages))
     known_changed = rebuild_known(pages)
