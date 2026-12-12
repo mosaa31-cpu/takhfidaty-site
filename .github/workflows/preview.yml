@@ -1,0 +1,23 @@
+name: Preview deploy
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Git branch to deploy as a preview
+        required: true
+        default: notify-preview
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+      - name: Deploy preview
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=takhfidaty --branch=${{ inputs.branch }} --commit-dirty=true
