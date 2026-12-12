@@ -29,6 +29,7 @@ import quality  # noqa: E402
 import articles  # noqa: E402
 import categories  # noqa: E402
 import gen_pages  # noqa: E402
+import prerender  # noqa: E402
 
 FEED = 'https://takhfidaty-deals-api.mosaa31.workers.dev/deals.json'
 SITE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'site'))
@@ -116,26 +117,65 @@ def titles_for(pages):
 
 def rebuild_link_block(rows):
     import html as _html
-    path = os.path.join(SITE, 'deals.html')
-    h = open(path, encoding='utf-8').read()
     links = '\n'.join('        <a href="/p/%s">%s</a>' % (a, _html.escape(t)) for a, t in rows)
-    block = ('<!--ALLPRODUCTS:START-->\n'
-             '<section class="section" id="all-products" style="padding-top:10px">\n'
-             '  <div class="wrap">\n'
-             '    <details>\n'
-             '      <summary style="cursor:pointer;font-weight:800;font-size:15px">كل المنتجات (%d)</summary>\n'
-             '      <div style="display:flex;flex-wrap:wrap;gap:9px 16px;margin-top:16px;font-size:13.5px;line-height:1.6">\n'
-             '%s\n'
-             '      </div>\n'
-             '    </details>\n'
-             '  </div>\n'
-             '</section>\n'
-             '<!--ALLPRODUCTS:END-->') % (len(rows), links)
-    new = re.sub(r'<!--ALLPRODUCTS:START-->.*?<!--ALLPRODUCTS:END-->', lambda m: block, h, flags=re.S)
-    if new == h:
-        return False
-    open(path, 'w', encoding='utf-8').write(new)
-    return True
+    section = ('<section class="section" id="all-products" style="padding-top:10px">\n'
+               '  <div class="wrap">\n'
+               '    <details>\n'
+               '      <summary style="cursor:pointer;font-weight:800;font-size:15px">كل المنتجات (%d)</summary>\n'
+               '      <p style="margin:10px 0 0;font-size:13px;line-height:1.7">مرتّبين بالاسم، وكل واحد ليه صفحة على الموقع. '
+               'الأحدث أول بأول في <a href="/">الصفحة الرئيسية</a>، وكل اللي رصدناه مقسّم بالأسابيع في '
+               '<a href="/archive">أرشيف العروض</a>.</p>\n'
+               '      <div style="display:flex;flex-wrap:wrap;gap:9px 16px;margin-top:16px;font-size:13.5px;line-height:1.6">\n'
+               '%s\n'
+               '      </div>\n'
+               '    </details>\n'
+               '  </div>\n'
+               '</section>') % (len(rows), links)
+    changed = 0
+    for name in ('index.html', 'deals.html'):
+        path = os.path.join(SITE, name)
+        if not os.path.isfile(path):
+            continue
+        h = open(path, encoding='utf-8').read()
+        if '<!--ALLPRODUCTS:START-->' not in h:
+            continue
+        new_h = re.sub(r'<!--ALLPRODUCTS:START-->.*?<!--ALLPRODUCTS:END-->',
+                       lambda m: '<!--ALLPRODUCTS:START-->\n' + section + '\n<!--ALLPRODUCTS:END-->',
+                       h, flags=re.S)
+        if new_h != h:
+            open(path, 'w', encoding='utf-8').write(new_h)
+            changed += 1
+    return changed
+
+
+CLEAN_LINKS = {
+    '/index.html': '/',
+    '/deals.html': '/deals',
+    '/articles.html': '/articles',
+    '/about.html': '/about',
+    '/contact.html': '/contact',
+    '/disclosure.html': '/disclosure',
+    '/privacy.html': '/privacy',
+    '/archive.html': '/archive',
+}
+
+
+def clean_links(site):
+    """Internal links straight to the clean URL: every .html link costs a 308 hop."""
+    changed = 0
+    for root, _dirs, files in os.walk(site):
+        for f in files:
+            if not f.endswith('.html'):
+                continue
+            path = os.path.join(root, f)
+            h = open(path, encoding='utf-8').read()
+            new = h
+            for a, b in CLEAN_LINKS.items():
+                new = new.replace('href="%s"' % a, 'href="%s"' % b)
+            if new != h:
+                open(path, 'w', encoding='utf-8').write(new)
+                changed += 1
+    return changed
 
 
 def rebuild_known(pages):
@@ -199,6 +239,8 @@ def main():
     notify_changed = notify.inject(SITE)
     block_changed = rebuild_link_block(titles_for(pages))
     known_changed = rebuild_known(pages)
+    clean_changed = clean_links(SITE)
+    prerendered = prerender.inject(SITE, deals, pages, feed.get('generated_at'))
 
     log('pages: %d (added %d, removed %d)' % (len(pages), added, removed))
     log('category pages: %d; footer strip updated on %d files' % (len(cat_pages), strip_changed))
@@ -210,7 +252,10 @@ def main():
         % (total_urls, total_urls - len(pages) - len(cat_pages), len(cat_pages), len(pages)))
     log('deals.html link block changed: %s' % block_changed)
     log('deals.js KNOWN changed: %s' % known_changed)
-    if added == 0 and removed == 0 and not block_changed and not known_changed:
+    log('clean-URL links fixed on %d files' % clean_changed)
+    log('homepage prerender changed: %s' % prerendered)
+    if (added == 0 and removed == 0 and not block_changed and not known_changed
+            and not clean_changed and not prerendered):
         log('nothing changed today')
 
 
