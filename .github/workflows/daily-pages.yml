@@ -1,0 +1,46 @@
+name: Daily product pages
+
+on:
+  schedule:
+    # 02:17 UTC = 04:17 Cairo. Off the hour so we don't queue behind everyone else.
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-product-pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Regenerate /p/ pages, sitemap and internal links
+        run: python scripts/update.py site
+
+      - name: Commit the regenerated files
+        run: |
+          git config user.name "takhfidaty-bot"
+          git config user.email "takhfidaty-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "no changes today"
+          else
+            git commit -m "daily: product pages + sitemap"
+            git push
+          fi
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=takhfidaty --branch=main --commit-dirty=true

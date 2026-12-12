@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""تخفيضاتي — daily refresh of /p/<ASIN> pages, sitemap and internal links.
+
+What it does, in order:
+  1. Fetch the live deals feed (same JSON that powers /deals).
+  2. Abort without touching anything if the feed looks broken.
+  3. Regenerate one page per live deal in site/p/ (deterministic).
+  4. Delete pages for deals that are no longer live.
+  5. Rebuild the sitemap: the static pages + one URL per existing /p/ page.
+  6. Rewrite the "كل المنتجات" link block in deals.html.
+  7. Rewrite the KNOWN map in assets/deals.js (so cards only link to pages that exist).
+
+Usage: python3 scripts/update.py [site_dir]
+"""
+
+import json
+import os
+import re
+import sys
+import time
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import gen_pages  # noqa: E402
+
+FEED = 'https://takhfidaty-deals-api.mosaa31.workers.dev/deals.json'
+SITE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'site'))
+MIN_DEALS = 50  # a real feed is hundreds; anything less means something is wrong
+
+ASIN_RE = re.compile(r'^[A-Z0-9]{10}$')
+
+
+def log(msg):
+    print(msg, flush=True)
+
+
+def fetch_feed():
+    last = None
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(FEED, headers={'User-Agent': 'takhfidaty-daily/1.0'})
+            with urllib.request.urlopen(req, timeout=45) as r:
+                return json.loads(r.read().decode('utf-8'))
+        except Exception as e:  # noqa: BLE001 - report and retry
+            last = e
+            log('feed attempt %d failed: %s' % (attempt + 1, e))
+            time.sleep(10)
+    raise SystemExit('ABORT: could not read the deals feed (%s)' % last)
+
+
+def live_asins(deals):
+    out = []
+    seen = set()
+    for d in deals:
+        a = (d.get('asin') or '').strip().upper()
+        if ASIN_RE.match(a) and a not in seen:
+            seen.add(a)
+            out.append(a)
+    return out
+
+
+def page_files():
+    d = os.path.join(SITE, 'p')
+    if not os.path.isdir(d):
+        return set()
+    return {f[:-5] for f in os.listdir(d) if f.endswith('.html')}
+
+
+def rebuild_sitemap(pages):
+    path = os.path.join(SITE, 'sitemap.xml')
+    old = open(path, encoding='utf-8').read()
+    keep = [u for u in re.findall(r'<url>(.*?)</url>', old, re.S) if '/p/' not in u]
+    body = ''.join('<url>%s</url>\n' % u for u in keep)
+    body += ''.join(
+        '<url><loc>https://takhfidaty.pages.dev/p/%s</loc><lastmod>%s</lastmod>'
+        '<changefreq>daily</changefreq><priority>0.6</priority></url>\n' % (a, TODAY)
+        for a in sorted(pages)
+    )
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+           + body + '</urlset>\n')
+    open(path, 'w', encoding='utf-8').write(xml)
+    return len(keep) + len(pages)
+
+
+def titles_for(pages):
+    """Read each page's <title> for the anchor text of the link block."""
+    out = []
+    for a in sorted(pages):
+        h = open(os.path.join(SITE, 'p', a + '.html'), encoding='utf-8').read()
+        m = re.search(r'<title>([^<]*)</title>', h)
+        t = (m.group(1).split(' — ')[0] if m else a).strip()
+        if len(t) > 62:
+            t = t[:59].rstrip() + '…'
+        out.append((a, t))
+    return out
+
+
+def rebuild_link_block(rows):
+    import html as _html
+    path = os.path.join(SITE, 'deals.html')
+    h = open(path, encoding='utf-8').read()
+    links = '\n'.join('        <a href="/p/%s">%s</a>' % (a, _html.escape(t)) for a, t in rows)
+    block = ('<!--ALLPRODUCTS:START-->\n'
+             '<section class="section" id="all-products" style="padding-top:10px">\n'
+             '  <div class="wrap">\n'
+             '    <details>\n'
+             '      <summary style="cursor:pointer;font-weight:800;font-size:15px">كل المنتجات (%d)</summary>\n'
+             '      <div style="display:flex;flex-wrap:wrap;gap:9px 16px;margin-top:16px;font-size:13.5px;line-height:1.6">\n'
+             '%s\n'
+             '      </div>\n'
+             '    </details>\n'
+             '  </div>\n'
+             '</section>\n'
+             '<!--ALLPRODUCTS:END-->') % (len(rows), links)
+    new = re.sub(r'<!--ALLPRODUCTS:START-->.*?<!--ALLPRODUCTS:END-->', lambda m: block, h, flags=re.S)
+    if new == h:
+        return False
+    open(path, 'w', encoding='utf-8').write(new)
+    return True
+
+
+def rebuild_known(pages):
+    path = os.path.join(SITE, 'assets', 'deals.js')
+    s = open(path, encoding='utf-8').read()
+    block = ('  /*KNOWN:START*/\n'
+             '  var KNOWN = {};\n'
+             "  ('" + ','.join(sorted(pages)) + "').split(',').forEach(function (a) { KNOWN[a] = 1; });\n"
+             '  /*KNOWN:END*/')
+    new = re.sub(r'  /\*KNOWN:START\*/.*?/\*KNOWN:END\*/', lambda m: block, s, flags=re.S)
+    if new == s:
+        return False
+    open(path, 'w', encoding='utf-8').write(new)
+    return True
+
+
+def main():
+    global TODAY
+    TODAY = time.strftime('%Y-%m-%d', time.gmtime())
+
+    if not os.path.isfile(os.path.join(SITE, 'deals.html')):
+        raise SystemExit('ABORT: %s does not look like the site root' % SITE)
+
+    feed = fetch_feed()
+    deals = [d for d in (feed.get('deals') or []) if isinstance(d, dict)]
+    if len(deals) < MIN_DEALS:
+        raise SystemExit('ABORT: feed returned only %d deals, refusing to touch the site' % len(deals))
+
+    live = live_asins(deals)
+    before = page_files()
+    log('feed: %d deals, %d unique ASINs; pages before: %d' % (len(deals), len(live), len(before)))
+
+    gen_pages.init(os.path.join(SITE, 'deals.html'))
+    written = set(gen_pages.render_all(deals, SITE))
+
+    stale = before - written
+    for a in stale:
+        os.remove(os.path.join(SITE, 'p', a + '.html'))
+    pages = page_files()
+
+    added = len(written - before)
+    removed = len(stale)
+    total_urls = rebuild_sitemap(pages)
+    block_changed = rebuild_link_block(titles_for(pages))
+    known_changed = rebuild_known(pages)
+
+    log('pages: %d (added %d, removed %d)' % (len(pages), added, removed))
+    log('sitemap: %d urls (%d static + %d /p/)' % (total_urls, total_urls - len(pages), len(pages)))
+    log('deals.html link block changed: %s' % block_changed)
+    log('deals.js KNOWN changed: %s' % known_changed)
+    if added == 0 and removed == 0 and not block_changed and not known_changed:
+        log('nothing changed today')
+
+
+if __name__ == '__main__':
+    main()

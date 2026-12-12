@@ -1,0 +1,311 @@
+import json, re, html, os, hashlib, datetime
+
+import sys
+# usage: python3 gen-pages.py <site-deals.html> <deals.json> <out-dir>
+HEADER = ''
+FOOTER = ''
+
+
+def init(site_html_path):
+    """Load the shared header/footer from a rendered site page (deals.html)."""
+    global HEADER, FOOTER
+    site = open(site_html_path, encoding='utf-8').read()
+    HEADER = site[site.index('<body>'):site.index('<main id="main">')]
+    FOOTER = site[site.index('<footer class="site-footer">'):]
+    return HEADER, FOOTER
+
+
+TAG = 'takhfidaty-21'
+CAT_SLUGS = {'fashion','electronics','home','grocery','beauty','kids','sports','pets','arts','health','tools','office','care','other'}
+
+CAT = {
+ 'fashion': ('أزياء', 'قطعة لبس',
+   ['لبس يومي ومحتاج حاجة عملية من غير ما يدفع كتير في حاجة هتتلبس كل أسبوع.',
+    'حد بيكمّل دولاب بسيط وقطعة واحدة تكفي بدل ما يشتري تلاتة.'],
+   'المقاسات وجدول المقاسات بتاع البائع، وسياسة الاستبدال لو المقاس مش مظبوط.',
+   'الصور أحيانًا بتبان أحسن من الواقع، فاقرا تقييمات المشترين عن المقاس والخامة.',
+   '/articles/fake-reviews'),
+ 'electronics': ('إلكترونيات', 'قطعة إلكترونية',
+   ['حد بيجهّز مكتب أو بيت ومحتاج جهاز يشتغل معاه يوميًا مش مرة في الشهر.',
+    'اللي بيدور على مواصفات واضحة يقدر يقارنها بدل ما يشتري بالشكل.'],
+   'التوافق مع الأجهزة اللي عندك، والضمان محلي ولا دولي.',
+   'المواصفات على الورق مش دايمًا زي الأداء، فاقرا تجارب المشترين على نفس الموديل.',
+   '/articles/charger-guide'),
+ 'home': ('المنزل', 'حاجة للبيت',
+   ['بيت بيطبخ ويستخدم يوميًا وعايز حاجة تعيش مش تتغير كل سنة.',
+    'اللي بيجهّز مطبخ أو شقة جديدة ومحتاج قطعة تشيل شغل حقيقي.'],
+   'المقاسات على المكان اللي هتحطها فيه، وقطع الغيار متوفرة ولا لأ.',
+   'القطع الكبيرة بتاخد مساحة، وتنضيفها ممكن يكون أصعب من المتوقع.',
+   '/articles/warranty-guide'),
+ 'grocery': ('بقالة', 'مستلزم',
+   ['بيت بيشتري المستلزمات بالكمية وبيحتاج حاجة تخلص بسرعة.',
+    'اللي بيدور على عبوة كبيرة توفر عليه مشاوير السوق.'],
+   'تاريخ الصلاحية وحجم العبوة الفعلي، وتكلفة الشحن لو الوزن تقيل.',
+   'العبوة الكبيرة أرخص في الكيلو بس ممكن تبوظ لو الاستهلاك قليل.',
+   '/articles/grocery-online'),
+ 'beauty': ('تجميل وعناية', 'منتج عناية',
+   ['حد بيدور على روتين عناية بسيط ومحتاج منتج واحد يبدأ بيه.',
+    'اللي عايز يعوض منتج خلص عنده بدل ما يجرب حاجة جديدة.'],
+   'المكونات وحساسية الجلد، وتاريخ الصلاحية بعد الفتح.',
+   'النتايج بتختلف من شخص للتاني، واقرا تقييمات اللي عندهم نفس نوع البشرة.',
+   '/articles/online-returns'),
+ 'office': ('مكتبية', 'حاجة للمكتب',
+   ['شغل مكتبي أو دراسة ومحتاج أداة تسهّل الشغل اليومي.',
+    'اللي بيشتغل من البيت وبيجهّز مكان مريح.'],
+   'المقاس على مكتبك، وجودة الخامة في الاستخدام اليومي.',
+   'الحاجات الصغيرة بتتكسر بسرعة لو الخامة رخيصة، فشوف التقييمات.',
+   '/articles/warranty-guide'),
+ 'arts': ('فنون وحرف', 'أداة شغل يدوي',
+   ['حد بيشتغل شغل يدوي أو مشروع صغير ومحتاج أداة تعيش مع الاستخدام.',
+    'اللي بيتعلم حرفة جديدة ومحتاج يبدأ بأداة معقولة.'],
+   'المقاسات والملحقات اللي بتيجي في العلبة.',
+   'الأدوات الرخيصة بتستهلك أسرع، فاحسب تكلفة الاستبدال.',
+   '/articles/warranty-guide'),
+ 'tools': ('أدوات', 'أداة',
+   ['حد بيصلّح بنفسه في البيت ومحتاج أداة تشتغل معاه أكتر من مرة.',
+    'اللي عايز يبدأ يشتري عدة أساسية بدل ما يستلف.'],
+   'الملحقات اللي في العلبة، والضمان، وإن كانت للمنزل ولا للاستخدام الاحترافي.',
+   'الأداة الرخيصة ممكن تبوظ في أول شغل تقيل، فشوف تقييمات الاستخدام.',
+   '/articles/warranty-guide'),
+ 'garden': ('حديقة', 'حاجة للحديقة',
+   ['حد عنده بلكونة أو حديقة صغيرة وبيحب يزرع بنفسه.',
+    'اللي عايز يظبط ري أو ترتيب المساحة من غير تكلفة كبيرة.'],
+   'المقاس والمساحة اللي محتاجها، والاستخدام في الشمس المباشرة.',
+   'الحاجات اللي بتتقفل عليها الشمس بتستهلك أسرع، فشوف تعليقات المشترين.',
+   '/articles/warranty-guide'),
+ 'toys': ('ألعاب', 'لعبة',
+   ['أب أو أم بيدور على لعبة مناسبة لسن معين ومحتاجة تكون آمنة.',
+    'اللي عايز هدية عملية مش هتترمي بعد يومين.'],
+   'السن المكتوب على العلبة، وحجم القطع الصغيرة، وجودة الخامة.',
+   'اللعبة اللي بتحتاج بطاريات أو ملحقات بتكلف أكتر على المدى الطويل.',
+   '/articles/fake-reviews'),
+ 'sports': ('رياضة', 'حاجة رياضية',
+   ['حد بيروح جيم أو بيمشي يوميًا ومحتاج حاجة تتحمل الاستخدام المتكرر.',
+    'اللي بيبدأ رياضة جديدة ومحتاج يجهّز نفسه بأقل تكلفة.'],
+   'المقاس والوزن اللي تتحمله، والاستخدام جوه البيت ولا بره.',
+   'الحاجات الرياضية الرخيصة بتفقد شكلها بسرعة مع العرق والغسيل.',
+   '/articles/warranty-guide'),
+ 'kids': ('أطفال', 'حاجة للأطفال',
+   ['أم أو أب بيجهّز احتياجات الطفل اليومية.',
+    'اللي بيدور على هدية للطفل وتكون مفيدة مش ديكور.'],
+   'السن المناسب، وجودة الخامة، وطريقة التنضيف.',
+   'المنتج ممكن يبان أكبر أو أصغر من الصور، فاقرا المقاسات.',
+   '/articles/fake-reviews'),
+ 'pets': ('حيوانات أليفة', 'حاجة للحيوان',
+   ['حد عنده كلب أو قط وبيجهّز احتياجاته اليومية.',
+    'اللي بيدور على حاجة تعيش مع الاستخدام اليومي للحيوان.'],
+   'المقاس المناسب لوزن الحيوان، وسهولة التنضيف.',
+   'الحيوان ممكن يرفضها في الأول، فشوف تجارب المشترين.',
+   '/articles/online-returns'),
+ 'health': ('صحة', 'منتج صحي',
+   ['حد بيجهّز حاجة للعناية اليومية أو القياس المنزلي.',
+    'اللي عايز يتابع حاجة بسيطة في البيت بدل ما يروح كل مرة.'],
+   'المواصفات الدقيقة، ودقة القياس، وإن كان في ضمان.',
+   'الأجهزة دي محتاجة معايرة، والنتايج مش بديل عن رأي دكتور.',
+   '/articles/warranty-guide'),
+ 'care': ('عناية', 'منتج عناية',
+   ['حد بيدور على حاجة بسيطة للعناية اليومية.',
+    'اللي عايز يعوض حاجة خلصت من غير ما يجرب جديد.'],
+   'المكونات وحساسية الجلد، وحجم العبوة.',
+   'النتايج بتختلف من شخص للتاني، فاقرا تقييمات نفس نوع البشرة.',
+   '/articles/online-returns'),
+ 'other': ('أقسام تانية', 'منتج',
+   ['حد بيدور على حاجة عملية في قسم مش من الأقسام الرئيسية.',
+    'اللي بيدور على بديل أرخص لحاجة بيستخدمها كل يوم.'],
+   'المواصفات المكتوبة، وتقييمات المشترين، وسياسة الاستبدال.',
+   'الأقسام الصغيرة فيها منتجات أقل، فالتقييمات أقل وبتفرق أكتر.',
+   '/articles/real-discount'),
+}
+
+BRAND_STOP = set('the and for with set pack pcs piece new original premium plus pro max mini of'.split())
+
+def brand_of(title):
+    m = re.findall(r'[A-Za-z][A-Za-z0-9\-\+\.]{2,}', title)
+    for w in m:
+        if w.lower() in BRAND_STOP: continue
+        if re.fullmatch(r'[A-Z0-9]{8,}', w): continue
+        return w
+    return None
+
+SPEC_RE = re.compile(r'(\d[\d,\.]*)\s*(واط|وات|لتر|مل|مللي|ساعة|ساعات|بوصة|إنش|كجم|كيلو|قطعة|قطع|W\b|L\b|ml\b|mAh)', re.I)
+
+def specs_of(title):
+    out = []
+    for num, unit in SPEC_RE.findall(title):
+        out.append((num.strip(' ,.'), unit))
+        if len(out) >= 2: break
+    return out
+
+def esc(s): return html.escape(s, quote=True)
+
+AR = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
+def arn(n): return str(n).translate(AR)
+
+STYLE = """<style>
+.crumbs{font-size:13px;color:#6b7280;margin:0 0 14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.crumbs a{color:#6b7280;text-decoration:none}
+.crumbs a:hover{text-decoration:underline}
+.pdp{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;align-items:start}
+.pdp-media{background:#fff;border:1px solid #e2dfd6;border-radius:16px;padding:14px;display:flex;align-items:center;justify-content:center;min-height:220px}
+.pdp-media img{width:100%;height:auto;max-height:340px;object-fit:contain;display:block;border-radius:10px}
+.pdp h1{font-size:clamp(20px,2.6vw,28px);font-weight:900;line-height:1.45;margin:8px 0 12px}
+.pdp .deal-points{margin:0 0 14px}
+.pdp .btn-deal{display:block;text-align:center;margin-top:12px}
+.pdp-links{margin-top:12px;font-size:14px;color:#6b7280;display:flex;gap:10px;flex-wrap:wrap}
+.pdp-links a{color:#12161c;text-decoration:underline}
+.pdp-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pdp-meta span{font-size:12px;background:#f4f2ec;border:1px solid #e2dfd6;border-radius:999px;padding:4px 10px;color:#414b57}
+.pdp-related{margin-top:22px;border-top:1px solid #e2dfd6;padding-top:14px}
+.pdp-related h2{font-size:16px;font-weight:800;margin:0 0 8px}
+.pdp-related ul{margin:0;padding:0;list-style:none;display:flex;gap:10px;flex-wrap:wrap}
+.pdp-related a{font-size:13px;color:#12161c;background:#f4f2ec;border:1px solid #e2dfd6;border-radius:999px;padding:6px 12px;text-decoration:none}
+@media(max-width:720px){.pdp{grid-template-columns:1fr;gap:18px}.pdp-media{min-height:0}.pdp-media img{max-height:300px}}
+</style>"""
+
+def page(d, rel=None):
+    cat = d.get('cat') or 'other'
+    label, noun, suits, check, flaw, guide = CAT.get(cat, CAT['other'])
+    title = d['title'].strip()
+    asin = d['asin']
+    brand = brand_of(title)
+    sp = specs_of(title)
+    h = int(hashlib.sha256(asin.encode()).hexdigest(), 16)
+    s1 = suits[h % len(suits)]
+    if brand and sp:
+        s2 = f"المواصفات اللي في اسم المنتج ({brand} · {sp[0][0]} {sp[0][1]}) بتقول إنه مناسب للاستخدام اليومي، والباقي بيتأكد من تقييمات المشترين."
+    elif brand:
+        s2 = f"الاسم واضح ({brand})، والمهم تتأكد إن الموديل ده هو اللي محتاجه مش موديل قريب منه."
+    elif sp:
+        s2 = f"المقاسات المكتوبة ({sp[0][0]} {sp[0][1]}) هي أول حاجة تراجعها قبل ما تطلب."
+    else:
+        s2 = "الوصف على صفحة أمازون هو اللي بيحدد التفاصيل، فاقراه كامل قبل ما تطلب."
+    used = d.get('src') == 'resale'
+    kind = 'مستعمل · أمازون ريسيل' if used else 'جديد'
+    if used:
+        s2 = "ده عرض من أمازون ريسيل (مستعمل)، فالحالة بتبقى مكتوبة على صفحة المنتج. " + s2
+    desc = f"{title} — عرض من قسم {label} رصدناه على أمازون مصر. الصفحة بتوريك مين يناسبه وإيه اللي تراجعه قبل ما تشتري، والسعر بيتشوف على أمازون."
+    img_src = d.get('img') or 'https://takhfidaty.pages.dev/assets/img/earbuds.jpg'
+    og_card = 'https://takhfidaty.pages.dev/assets/img/og/cat-%s.png' % (cat if cat in CAT_SLUGS else 'other')
+    url = f"https://takhfidaty.pages.dev/p/{asin}"
+    ld1 = {"@context":"https://schema.org","@type":"Product","name":title,"image":[img_src],"sku":asin,"url":url}
+    if brand: ld1["brand"] = {"@type":"Brand","name":brand}
+    ld2 = {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+        {"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://takhfidaty.pages.dev/"},
+        {"@type":"ListItem","position":2,"name":"عروض الأسبوع","item":"https://takhfidaty.pages.dev/deals.html"},
+        {"@type":"ListItem","position":3,"name":title,"item":url}]}
+    rel = rel or []
+    RELBLOCK = ''
+    if rel:
+        items = ''.join(f'<li><a href="/p/{a}">{esc(t)}</a></li>' for a,t in rel)
+        RELBLOCK = f'<div class="pdp-related"><h2>عروض تانية في نفس القسم</h2><ul>{items}</ul></div>'
+    return f"""<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)} — عرض على أمازون مصر | تخفيضاتي</title>
+<meta name="description" content="{esc(desc)[:300]}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#12161c">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="product">
+<meta property="og:site_name" content="تخفيضاتي">
+<meta property="og:title" content="{esc(title)} — تخفيضاتي">
+<meta property="og:description" content="{esc(desc)[:250]}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{esc(og_card)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{esc(title)}">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(title)} — تخفيضاتي">
+<meta name="twitter:description" content="{esc(desc)[:200]}">
+<meta name="twitter:image" content="{esc(og_card)}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2312161c'/%3E%3Ctext x='32' y='45' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3E%D9%AA%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/deals.css">
+{STYLE}
+<script type="application/ld+json">{json.dumps(ld1, ensure_ascii=False)}</script>
+<script type="application/ld+json">{json.dumps(ld2, ensure_ascii=False)}</script>
+</head>
+<body>
+{HEADER}<main id="main">
+<section class="section" style="padding-top:26px">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="مسار التنقل">
+      <a href="/">الرئيسية</a><span>›</span><a href="/deals.html">عروض الأسبوع</a><span>›</span><span aria-current="page">{esc(title[:60])}</span>
+    </nav>
+    <div class="pdp">
+      <div class="pdp-media">
+        <img src="{esc(img_src)}" alt="{esc(title)}" width="600" height="600" loading="eager" decoding="async">
+      </div>
+      <div class="pdp-body">
+        <span class="chip">{label}</span>
+        <h1>{esc(title)}</h1>
+        <ul class="deal-points">
+          <li><b>لمين:</b> {s1}</li>
+          <li><b>لمين كمان:</b> {esc(s2)}</li>
+          <li><b>راجعه قبل ما تشتري:</b> {check}</li>
+          <li><b>عيب محتمل:</b> {flaw}</li>
+        </ul>
+        <div class="price-block">
+          <div class="price-on-amazon"><b>السعر على أمازون</b><span>السعر والحالة بيتغيروا على أمازون، فالسعر المعتمد هو اللي بتشوفه في صفحة المنتج. الموقع مش بيحفظ أسعار.</span></div>
+        </div>
+        <a class="btn btn-deal" href="https://www.amazon.eg/dp/{asin}?tag={TAG}" target="_blank" rel="nofollow sponsored noopener">شوف السعر على أمازون</a>
+        <div class="pdp-links">
+          <a href="{guide}">اقرا الدليل اللي يساعدك تقرر</a>
+          <a href="/deals.html">كل العروض الحية</a>
+        </div>
+        {RELBLOCK}
+        <div class="pdp-meta">
+          <span>القسم: {label}</span>
+          <span>النوع: {kind}</span>
+          <span>آخر رصد: {arn('12')} ديسمبر {arn('2026')}</span>
+          <span>ASIN: {asin}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+{FOOTER}"""
+
+
+
+def render_all(deals, outdir):
+    """Write one page per live deal. Returns the list of ASINs written."""
+    from collections import defaultdict
+    bycat = defaultdict(list)
+    for d in deals:
+        a = (d.get('asin') or '').strip().upper()
+        if re.fullmatch(r'[A-Z0-9]{10}', a):
+            bycat[d.get('cat') or 'other'].append((a, (d.get('title') or '').strip()))
+
+    def related(asin, cat, n=3):
+        pool = bycat.get(cat) or []
+        if len(pool) < 2:
+            pool = bycat.get('fashion') or []
+        out = []
+        for a, t in pool:
+            if a == asin:
+                continue
+            out.append((a, (t[:44] + '…') if len(t) > 45 else t))
+            if len(out) >= n:
+                break
+        return out
+
+    os.makedirs(outdir + '/p', exist_ok=True)
+    urls, seen = [], set()
+    for d in deals:
+        asin = (d.get('asin') or '').strip().upper()
+        if not re.fullmatch(r'[A-Z0-9]{10}', asin) or asin in seen:
+            continue
+        seen.add(asin)
+        d = dict(d)
+        d['asin'] = asin
+        open('%s/p/%s.html' % (outdir, asin), 'w', encoding='utf-8').write(
+            page(d, related(asin, d.get('cat') or 'other')))
+        urls.append(asin)
+    return urls
