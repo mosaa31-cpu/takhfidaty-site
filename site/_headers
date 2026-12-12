@@ -3,6 +3,7 @@
   X-Frame-Options: SAMEORIGIN
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://m.media-amazon.com data:; connect-src 'self' https://takhfidaty-go.mosaa31.workers.dev https://takhfidaty-notify.mosaa31.workers.dev; frame-ancestors 'self'; base-uri 'self'; form-action 'self'
 
 /p/*
   Cache-Control: public, max-age=0, must-revalidate

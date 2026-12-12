@@ -177,6 +177,7 @@
     box.appendChild(icon);
     box.appendChild(copy);
     box.appendChild(actions);
+    slot.classList.remove('tk-slot-hidden');
     slot.appendChild(box);
   }
 
@@ -259,7 +260,7 @@
       '</div>';
 
     var slotEl = document.getElementById('tk-notify-slot');
-    if (slotEl) slotEl.textContent = '';   // البانر يختفي والمودال هو اللي بياخد الدور
+    if (slotEl) slotEl.classList.add('tk-slot-hidden');   // البانر يختفي ورا المودال من غير ما الصفحة تنط لفوق
     document.body.appendChild(wrap);
     document.documentElement.classList.add('tk-modal-open');
 

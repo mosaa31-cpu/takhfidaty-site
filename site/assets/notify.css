@@ -299,3 +299,10 @@ html.tk-modal-open { overflow: hidden; }
   .tk-modal-card h2 { font-size: 18px; }
   .tk-modal-on { font-size: 15px; padding: 13px 16px; }
 }
+
+/* CLS: the banner is injected after paint, so hold its space from the first frame */
+#tk-notify-slot.is-reserved { min-height: 100px; }
+#tk-notify-slot.tk-slot-hidden { visibility: hidden; }
+@media (max-width: 720px) {
+  #tk-notify-slot.is-reserved { min-height: 156px; }
+}

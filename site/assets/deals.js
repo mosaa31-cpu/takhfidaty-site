@@ -202,6 +202,8 @@
     if (page < 1) page = 1;
     var start = (page - 1) * PAGE;
     var end = Math.min(start + PAGE, view.length);
+    grid.classList.remove('is-loading');
+    grid.removeAttribute('aria-busy');
     grid.textContent = '';
     for (var i = start; i < end; i++) grid.appendChild(card(view[i]));
     moreBtn.hidden = true;

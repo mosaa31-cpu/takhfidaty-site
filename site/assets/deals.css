@@ -88,6 +88,10 @@
 
 .live-searchbar-clear:hover { background: #e6e2d8; }
 
+/* CLS: hold grid height until the first page of cards is in */
+.deals-grid.is-loading { min-height: 60vh; }
+@media (max-width: 720px) { .deals-grid.is-loading { min-height: 80vh; } }
+
 /* ---------- pagination ---------- */
 .live-pager {
   display: flex;
