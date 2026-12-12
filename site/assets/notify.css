@@ -87,8 +87,15 @@
 
 .tk-x:hover { background: rgba(18, 22, 28, .06); }
 
+/* inline icons */
+.tk-ico { flex: none; display: block; }
+.tk-banner-icon .tk-ico { width: 20px; height: 20px; }
+
 /* per-deal watch button */
 .tk-watch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   align-self: flex-start;
   margin-top: 8px;
   font-family: inherit;
