@@ -19,7 +19,7 @@ const SLUGS = {
 };
 
 // Sources we ship links for; shown in the report even at zero so a dead source is visible.
-const KNOWN_SOURCES = ['tg', 'tg-desc', 'bot', 'fb', 'direct'];
+const KNOWN_SOURCES = ['tg', 'tg-pinned', 'tg-desc', 'bot', 'fb', 'ig', 'x', 'wa', 'google', 'bing', 'direct'];
 
 const BOT_RE = /bot\b|bot\/|crawl|spider|slurp|curl\/|wget|python-|headless|phantom|facebookexternalhit|preview|monitor|uptime|axios|go-http|okhttp|libwww|scrapy/i;
 const GIF = Uint8Array.from(atob('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'), (c) => c.charCodeAt(0));
