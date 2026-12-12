@@ -182,3 +182,8 @@
   .live-status { margin-bottom: 8px; }
   .live-pager-top { margin: 2px 0 12px; }
 }
+
+/* mobile: the pager above the grid is redundant there, the status line stays */
+@media (max-width: 720px) {
+  .live-pager-top { display: none; }
+}

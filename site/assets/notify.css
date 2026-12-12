@@ -319,3 +319,32 @@ html.tk-modal-open { overflow: hidden; }
 
 /* مفيش إطار أزرق حوالين الكارت (التركيز للقارئ بس) */
 .tk-sheet-card:focus, .tk-sheet-card:focus-visible { outline: none; }
+
+/* ---------- mobile: one compact line so the first cards stay near the fold ---------- */
+@media (max-width: 720px) {
+  .tk-banner {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    margin: 10px 0 10px;
+    border-radius: 14px;
+  }
+  .tk-banner-icon { width: 26px; height: 26px; border-radius: 9px; font-size: 13px; }
+  .tk-banner-icon .tk-ico { width: 13px; height: 13px; }
+  .tk-banner-copy { gap: 0; min-width: 0; }
+  .tk-banner-copy b {
+    display: block;
+    font-size: 12.5px;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tk-banner-copy span { display: none; }
+  .tk-banner-actions { gap: 4px; margin-inline-start: auto; flex: none; }
+  .tk-banner-actions .btn { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+  .tk-banner-actions .tk-x { width: 26px; height: 26px; font-size: 16px; line-height: 1; }
+  #tk-notify-slot.is-reserved { min-height: 76px; }
+}
