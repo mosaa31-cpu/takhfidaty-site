@@ -25,6 +25,7 @@ sys.path.insert(0, HERE)
 
 import archive  # noqa: E402
 import picks  # noqa: E402
+import quality  # noqa: E402
 import articles  # noqa: E402
 import categories  # noqa: E402
 import gen_pages  # noqa: E402
@@ -162,6 +163,10 @@ def main():
     deals = [d for d in (feed.get('deals') or []) if isinstance(d, dict)]
     if len(deals) < MIN_DEALS:
         raise SystemExit('ABORT: feed returned only %d deals, refusing to touch the site' % len(deals))
+
+    deals, dropped = quality.split(deals)
+    if dropped:
+        log('skipped %d products with no real title / no category / no image' % len(dropped))
 
     live = live_asins(deals)
     before = page_files()

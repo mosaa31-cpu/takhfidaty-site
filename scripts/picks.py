@@ -36,6 +36,49 @@ SECTION_START = '<!--PICKS:START-->'
 SECTION_END = '<!--PICKS:END-->'
 
 
+# كلمات بتأكد إن عنوان المنتج فعلاً من القسم اللي الفيد حاططه فيه.
+# الكروت المختارة بتطلب تأكيد إيجابي: لو العنوان مش بيقول حاجة عن القسم، المنتج مايتعرضش.
+KW = {
+    'electronics': ['شاشة', 'سماع', 'كابل', 'شاحن', 'لابتوب', 'ماوس', 'كيبورد', 'هارد', 'فلاش',
+                    'موبايل', 'تلفزيون', 'كاميرا', 'ساعة', 'ذكية', 'monitor', 'screen', 'headphone',
+                    'earbud', 'cable', 'charger', 'usb', 'hdmi', 'speaker', 'power bank', 'watch',
+                    'camera', 'ssd', 'router', 'mouse', 'keyboard'],
+    'home': ['حلل', 'طقم', 'مكنسة', 'قلاية', 'مفرمة', 'محضرة', 'سيراميك', 'أطباق', 'اطباق', 'منظف',
+             'حافظات', 'أدراج', 'ادراج', 'مرتبة', 'بطانية', 'ملاية', 'وسادة', 'منظم', 'شماعة', 'صحون',
+             'أكواب', 'اكواب', 'مافن', 'مطبخ', 'cookware', 'vacuum', 'fryer', 'pan', 'pot',
+             'organizer', 'storage', 'mattress', 'pillow', 'towel', 'kitchen', 'blender', 'heater'],
+    'fashion': ['حذاء', 'شنطة', 'تيشيرت', 'قميص', 'بنطلون', 'جاكيت', 'فستان', 'كوتشي', 'شوز',
+                'جوارب', 'محفظة', 'حزام', 'نظارة', 'كاشمير', 'shoe', 'sneaker', 'bag', 'shirt',
+                'dress', 'jacket', 'wallet', 'belt', 'trouser', 'coat'],
+    'grocery': ['مكرونة', 'أرز', 'ارز', 'زيت', 'سكر', 'شاي', 'قهوة', 'نسكافيه', 'صوص', 'صلصة',
+                'حليب', 'جبنة', 'شوكولاتة', 'بسكويت', 'عسل', 'مكسرات', 'pasta', 'sauce', 'rice',
+                'oil', 'coffee', 'tea', 'chocolate', 'biscuit', 'honey', 'milk', 'nuts'],
+    'beauty': ['سيروم', 'كريم', 'شامبو', 'ماسك', 'مكياج', 'شفاه', 'عطر', 'مزيل', 'فرشاة', 'رموش',
+               'serum', 'cream', 'shampoo', 'mask', 'makeup', 'lipstick', 'perfume', 'mascara',
+               'cleanser', 'lotion'],
+    'sports': ['رياضي', 'دمبل', 'كرة', 'سجادة', 'يوغا', 'جيم', 'تنس', 'dumbbell', 'ball', 'yoga',
+               'fitness', 'sport', 'tennis', 'running'],
+    'kids': ['طفل', 'أطفال', 'اطفال', 'لعبة', 'kids', 'baby', 'toy', 'children'],
+    'office': ['مكتب', 'كرسي', 'أقلام', 'اقلام', 'دفاتر', 'ورق', 'printer', 'desk', 'chair',
+               'pen', 'notebook', 'office'],
+    'tools': ['عدة', 'مفك', 'مفتاح', 'منشار', 'drill', 'tool', 'wrench', 'screwdriver'],
+    'arts': ['ألوان', 'الوان', 'رسم', 'كانفاس', 'canvas', 'paint', 'brush', 'art'],
+    'health': ['ميزان', 'ضغط', 'فيتامين', 'حرارة', 'طبي', 'vitamin', 'thermometer', 'medical'],
+    'pets': ['كلب', 'قط', 'قطة', 'حيوان', 'pet', 'dog', 'cat '],
+    'care': ['عناية', 'معقم', 'صابون', 'soap', 'sanitizer', 'care'],
+}
+
+
+def category_ok(title, cat):
+    t = (title or '').lower()
+    return any(k in t for k in KW.get(cat, []))
+
+
+def _card_title(card):
+    m = re.search(r'class="deal-title">(.*?)</h3>', card, re.S)
+    return re.sub(r'<[^>]+>', '', m.group(1)) if m else ''
+
+
 def _go_map(site):
     path = os.path.join(site, '_redirects')
     out = {}
@@ -106,13 +149,20 @@ def build(site, deals):
         section = page[start:end]
 
     cards = re.findall(r'<article class="deal".*?</article>', section, re.S)
+    rev = {v: k for k, v in LABEL.items()}
     kept, used, out = 0, set(), []
     for c in cards:
         a = _card_asin(c, go)
-        if a and a in live and a not in used:
-            out.append(c)
-            used.add(a)
-            kept += 1
+        if not a or a not in live or a in used:
+            continue
+        # a card only stays if its own title actually looks like its category
+        chip = re.search(r'class="chip">([^<]*)<', c)
+        slug = rev.get((chip.group(1) or '').strip()) if chip else None
+        if slug and not category_ok(live[a].get('title') or _card_title(c), slug):
+            continue
+        out.append(c)
+        used.add(a)
+        kept += 1
 
     added = 0
     if len(out) < COUNT:
@@ -126,7 +176,9 @@ def build(site, deals):
         while len(out) < COUNT:
             progressed = False
             for c in list(order):
-                pool = [d for d in by_cat.get(c, []) if (d.get('asin') or '').upper() not in used]
+                pool = [d for d in by_cat.get(c, [])
+                        if (d.get('asin') or '').upper() not in used
+                        and category_ok(d.get('title'), c)]
                 if pool:
                     d = pool[0]
                     out.append(_gen_card(d))
