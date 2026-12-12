@@ -26,14 +26,15 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2312161c'/%3E%3Ctext x='32' y='45' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3E%D9%AA%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/deals.css">
 <script type="application/ld+json">{"@type":"Organization","@id":"https://takhfidaty.pages.dev/#org","name":"تخفيضاتي","url":"https://takhfidaty.pages.dev/","email":"mosaa31@gmail.com"}</script>
 <script type="application/ld+json">{"@type":"WebSite","@id":"https://takhfidaty.pages.dev/#site","name":"تخفيضاتي","url":"https://takhfidaty.pages.dev/","inLanguage":"ar-EG","publisher":{"@id":"https://takhfidaty.pages.dev/#org"}}</script>
-<script type="application/ld+json">{"@type":"ItemList","name":"عروض الأسبوع","itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"WebPage","name":"سماعات Xiaomi Redmi Buds 8 Active","url":"https://takhfidaty.pages.dev/go/earbuds"}},{"@type":"ListItem","position":2,"item":{"@type":"WebPage","name":"طقم حلل جرانيت Top Chef 10 قطع","url":"https://takhfidaty.pages.dev/go/cookware"}},{"@type":"ListItem","position":3,"item":{"@type":"WebPage","name":"باور بانك Anker Zolo 20,000 مللي أمبير","url":"https://takhfidaty.pages.dev/go/powerbank"}},{"@type":"ListItem","position":4,"item":{"@type":"WebPage","name":"محضرة طعام Braun FP 3235 بـ12 وظيفة","url":"https://takhfidaty.pages.dev/go/braun"}},{"@type":"ListItem","position":5,"item":{"@type":"WebPage","name":"قلاية هوائية Philips 3000 XL 6.2 لتر","url":"https://takhfidaty.pages.dev/go/airfryer"}},{"@type":"ListItem","position":6,"item":{"@type":"WebPage","name":"سخان كهربائي Ariston Rubis Pro 50 لتر","url":"https://takhfidaty.pages.dev/go/heater"}},{"@type":"ListItem","position":7,"item":{"@type":"WebPage","name":"باور بانك Anker 20,000 مللي أمبير 45 واط","url":"https://takhfidaty.pages.dev/go/anker45"}},{"@type":"ListItem","position":8,"item":{"@type":"WebPage","name":"محضرة طعام Bosch MultiTalent 3 Plus","url":"https://takhfidaty.pages.dev/go/bosch"}}]}</script>
 <!--TKNOTIFY:START-->
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/assets/notify.css">
 <script src="/assets/notify.js" defer></script>
 <!--TKNOTIFY:END-->
+<script src="/assets/deals.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">تخطي إلى المحتوى</a>
@@ -56,310 +57,55 @@
   </div>
 </div>
 <main id="main">
+<div class="wrap"><div id="tk-notify-slot"></div></div>
+<script src="/assets/reserve.js"></script>
 
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <span class="eyebrow"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg> رصد مباشر من بوت تخفيضاتي</span>
-      <h1>كل عروض أمازون مصر اللي رصدناها — <em>محدّثة، ومقسّمة صفحات فمش زحمة لينكات</em></h1>
-      <form class="home-search" action="/deals" method="get" role="search">
-        <svg class="home-search-ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10.5 3.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5.2 12.2 5 5"/></svg>
-        <label class="sr-only" for="home-q">دوّر على منتج أو براند</label>
-        <input id="home-q" name="q" type="search" placeholder="دوّر على منتج أو براند…" autocomplete="off" enterkeyhint="search" style="text-overflow:ellipsis">
-        <button type="submit" class="btn btn-deal home-search-btn">ابحث</button>
-      </form>
-      <p class="lead">الصفحة بتتحدّث لوحدها أول ما البوت يرصد عروض جديدة على أمازون مصر. كل العروض موجودة، بتقلّب بينها صفحة صفحة، وكل عرض بيوصلك لصفحة المنتج على أمازون، والسعر والحالة اللي تشوفهم هناك هما المعتمدين. وجنب كل عرض، مقالات بتوريك إزاي تختار الحاجة الصح قبل ما تدفع.</p>
-      <div class="hero-actions">
-        <a class="btn btn-ghost" href="/articles.html">اقرأ المقالات</a>
-      </div>
-      <div class="hero-facts">
-        <div class="fact"><b>كل يوم</b><span>تحديث العروض</span></div>
-        <div class="fact"><b>19</b><span>مقال عملي</span></div>
-        <div class="fact"><b>صفر</b><span>أكواد وتنبيهات</span></div>
-      </div>
-    </div>
-    <aside class="spotlight">
-      <span class="spotlight-label">عرض مرصود</span>
-      <div class="spotlight-media"><img src="/assets/img/earbuds.jpg" alt="سماعات Xiaomi Redmi Buds 8 Active" width="600" height="600" fetchpriority="high"></div>
-      <h2 class="spotlight-title">سماعات Xiaomi Redmi Buds 8 Active</h2>
-      <div class="price-block">
-        <div class="price-on-amazon"><b>السعر على أمازون</b><span>السعر والحالة بيتغيروا على أمازون، فالسعر المعتمد هو اللي بتشوفه في صفحة المنتج.</span></div>
-      </div>
-      <a class="btn btn-deal" href="/go/earbuds" target="_blank" rel="nofollow sponsored noopener">شوف السعر على أمازون</a>
-    </aside>
+<section class="hero hero-short">
+  <div class="wrap">
+    <span class="eyebrow"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg> رصد مباشر من بوت تخفيضاتي</span>
+    <h1>كل عروض أمازون مصر اللي رصدناها — <em>محدّثة، ومقسّمة صفحات فمش زحمة لينكات</em></h1>
+    <p class="lead">بتتحدّث لوحدها أول ما البوت يرصد عرض جديد. كل عرض بيوصلك لصفحة المنتج على أمازون، والسعر والحالة اللي تشوفهم هناك هما المعتمدين.</p>
   </div>
 </section>
 
-<section class="section">
+<section class="section" style="padding-top:34px">
   <div class="wrap">
-    <div class="section-head">
-      <div>
-        <div class="kicker">من العروض المرصودة</div>
-        <h2>عروض الأسبوع</h2>
-        <p>نماذج من العروض اللي رصدناها في أقسام مختلفة، كلها من صفحات منتجات على أمازون مصر. مفيش أسعار محفوظة هنا: السعر بتشوفه في صفحة المنتج. وكل العروض المرصودة في صفحة العروض، مقسّمة صفحات.</p>
-      </div>
+    <div class="live-facts" aria-label="ملخص الصفحة">
+      <div class="fact"><b id="stat-count">—</b><span>عرض شغال دلوقتي</span></div>
+      <div class="fact"><b id="stat-cats">—</b><span>قسم</span></div>
+      <div class="fact"><b id="stat-updated">—</b><span>آخر تحديث</span></div>
     </div>
-    <div class="deals-grid">
-      <article class="deal" data-cat="سماعات" id="deal-earbuds">
-  <div class="deal-media">
-    <img src="/assets/img/earbuds.jpg" alt="سماعات Xiaomi Redmi Buds 8 Active" width="600" height="600">
-    
-  </div>
-  <div class="deal-body">
-    <span class="chip">سماعات</span>
-    <h3 class="deal-title">سماعات Xiaomi Redmi Buds 8 Active<span>Xiaomi Redmi Buds 8 Active</span></h3>
-    <p class="deal-note">بلوتوث 5.4، بطارية لحد 37 ساعة، ومقاومة عرق وغبار IP54، وتوصيل بجهازين في نفس الوقت.</p>
-    <ul class="deal-points">
-      <li><b>لمين:</b> مكالمات وشغل وجيم يومي، ومحتاج بطارية تعيش الأسبوع.</li>
-      <li><b>راجعه قبل ما تشتري:</b> هل التوصيل بجهازين شغال مع موبايلك، والضمان محلي ولا دولي.</li>
-      <li><b>عيب محتمل:</b> مفيش عزل ضوضاء قوي، فمش الأفضل في مترو زحمة.</li>
-    </ul>
-    <div class="price-block">
-      <div class="price-on-amazon"><b>السعر على أمازون</b><span>السعر والحالة بيتغيروا على أمازون، فالسعر المعتمد هو اللي بتشوفه في صفحة المنتج.</span></div>
-    </div>
-    <div class="deal-meta"><span class="rating-group"><span class="star">★ 4.2</span><span class="rev-count">3,719 تقييم</span></span></div>
-    <div class="seller-line">بيتباع عن طريق <bdi>Plugs and GO والشحن من أمازون</bdi></div>
-    <a class="btn btn-deal" href="/go/earbuds" target="_blank" rel="nofollow sponsored noopener">شوف السعر على أمازون</a>
-    <a class="deal-guide" href="/articles/earbuds-guide">اقرأ قبل ما تشتري</a>
-  </div>
-</article>
-      <article class="deal" data-cat="مطبخ" id="deal-cookware">
-  <div class="deal-media">
-    <img src="/assets/img/cookware.jpg" alt="طقم حلل جرانيت Top Chef 10 قطع" width="600" height="600">
-    
-  </div>
-  <div class="deal-body">
-    <span class="chip">مطبخ</span>
-    <h3 class="deal-title">طقم حلل جرانيت Top Chef 10 قطع<span>Top Chef 10-Piece Granite Cookware Set</span></h3>
-    <p class="deal-note">حلل 18 و20 و22 و24 و28 سم بطبقة جرانيت غير لاصقة، من أكتر الأطقم اللي بتتكرر في قوائم المفضلة.</p>
-    <ul class="deal-points">
-      <li><b>لمين:</b> مطبخ بيطبخ كل يوم وعايز طقم يغطي أحجام مختلفة.</li>
-      <li><b>راجعه قبل ما تشتري:</b> عدد القطع الفعلي في العلبة، وإن الطبقة الجرانيت سليمة من غير خدوش.</li>
-      <li><b>عيب محتمل:</b> الجرانيت تقيل، ومحتاج معاملة ناعمة عشان الطبقة تعيش.</li>
-    </ul>
-    <div class="price-block">
-      <div class="price-on-amazon"><b>السعر على أمازون</b><span>السعر والحالة بيتغيروا على أمازون، فالسعر المعتمد هو اللي بتشوفه في صفحة المنتج.</span></div>
-    </div>
-    <div class="deal-meta"><span class="rating-group"><span class="star">★ 4.4</span><span class="rev-count">27 تقييم</span></span></div>
-    <div class="seller-line">بيتباع عن طريق <bdi>أمازون مصر</bdi></div>
-    <a class="btn btn-deal" href="/go/cookware" target="_blank" rel="nofollow sponsored noopener">شوف السعر على أمازون</a>
-    <a class="deal-guide" href="/articles/cookware-granite">اقرأ قبل ما تشتري</a>
-  </div>
-</article>
-      <article class="deal" data-cat="باور بانك" id="deal-powerbank">
-  <div class="deal-media">
-    <img src="/assets/img/powerbank.jpg" alt="باور بانك Anker Zolo 20,000 مللي أمبير" loading="lazy" width="600" height="600">
-    
-  </div>
-  <div class="deal-body">
-    <span class="chip">باور بانك</span>
-    <h3 class="deal-title">باور بانك Anker Zolo 20,000 مللي أمبير<span>Anker Zolo Power Bank 20KmAh 22.5W</span></h3>
-    <p class="deal-note">22.5 واط، منفذ USB-C للدخل والخرج، وضمان 18 شهر من أنكر.</p>
-    <ul class="deal-points">
-      <li><b>لمين:</b> سفر وشغل بره البيت أيام طويلة.</li>
-      <li><b>راجعه قبل ما تشتري:</b> إن الشحن السريع 22.5 واط شغال مع موبايلك، وفاقد الطاقة معناه سعة فعلية أقل.</li>
-      <li><b>عيب محتمل:</b> تقيل في الجيب، وبياخد وقت طويل لحد ما يتشحن كامل.</li>
-    </ul>
-    <div class="price-block">
-      <div class="price-on-amazon"><b>السعر على أمازون</b><span>السعر والحالة بيتغيروا على أمازون، فالسعر المعتمد هو اللي بتشوفه في صفحة المنتج.</span></div>
-    </div>
-    <div class="deal-meta"><span class="rating-group"><span class="star">★ 4.2</span><span class="rev-count">95 تقييم</span></span></div>
-    <div class="seller-line">بيتباع عن طريق <bdi>أمازون مصر</bdi></div>
-    <a class="btn btn-deal" href="/go/powerbank" target="_blank" rel="nofollow sponsored noopener">شوف السعر على أمازون</a>
-    <a class="deal-guide" href="/articles/powerbank-guide">اقرأ قبل ما تشتري</a>
-  </div>
-</article>
-      <article class="deal" data-cat="محضرات طعام" id="deal-braun">
-  <div class="deal-media">
-    <img src="/assets/img/braun.jpg" alt="محضرة طعام Braun FP 3235 بـ12 وظيفة" loading="lazy" width="600" height="600">
-    
-  </div>
-  <div class="deal-body">
-    <span class="chip">محضرات طعام</span>
-    <h3 class="deal-title">محضرة طعام Braun FP 3235 بـ12 وظيفة<span>Braun FP 3235 SI PurEase 12-in-1</span></h3>
-    <p class="deal-note">800 واط، وعاء 2.1 لتر، و12 وظيفة في جهاز واحد بدل 3 أجهزة على الرخامة.</p>
-    <ul class="deal-points">
-      <li><b>لمين:</b> مطبخ صغير عايز كبة وخلاط ومضرب في جهاز واحد.</li>
-      <li><b>راجعه قبل ما تشتري:</b> الملحقات اللي بتيجي في العلبة، وتوفر قطع الغيار.</li>
-      <li><b>عيب محتمل:</b> 800 واط مش هيعجن عجين تقيل كل يوم، وتنضيفه تفاصيله أكتر من الكبة العادية.</li>
-    </ul>
-    <div class="price-block">
-      <div class="price-on-amazon"><b>السعر على أمازون</b><span>السعر والحالة بيتغيروا على أمازون، فالسعر المعتمد هو اللي بتشوفه في صفحة المنتج.</span></div>
-    </div>
-    <div class="deal-meta"><span class="rating-group"><span class="star">★ 3.8</span><span class="rev-count">159 تقييم</span></span></div>
-    <div class="seller-line">بيتباع عن طريق <bdi>Aziz-Store والشحن من أمازون</bdi></div>
-    <a class="btn btn-deal" href="/go/braun" target="_blank" rel="nofollow sponsored noopener">شوف السعر على أمازون</a>
-    <a class="deal-guide" href="/articles/food-processor-guide">اقرأ قبل ما تشتري</a>
-  </div>
-</article>
-      <article class="deal" data-cat="مطبخ" id="deal-airfryer">
-  <div class="deal-media">
-    <img src="/assets/img/philips.jpg" alt="قلاية هوائية Philips 3000 XL 6.2 لتر" loading="lazy" width="600" height="600">
-    
-  </div>
-  <div class="deal-body">
-    <span class="chip">مطبخ</span>
-    <h3 class="deal-title">قلاية هوائية Philips 3000 XL 6.2 لتر<span>Philips Airfryer 3000 Series XL HD9257/80</span></h3>
-    <p class="deal-note">سلة 6.2 لتر بشباك متابعة وتقنية RapidAir، تكفي أسرة من 4 لـ5 أفراد.</p>
-    <ul class="deal-points">
-      <li><b>لمين:</b> أسرة من 4 لـ5 أفراد بتطبخ كميات كبيرة مرة واحدة.</li>
-      <li><b>راجعه قبل ما تشتري:</b> مقاس السلة على رخامتك، وإن الشباك بيتفك للتنضيف.</li>
-      <li><b>عيب محتمل:</b> 6.2 لتر بياخد مساحة على الرخامة، وسحب الكهربا أعلى من المقاسات الصغيرة.</li>
-    </ul>
-    <div class="price-block">
-      <div class="price-on-amazon"><b>السعر على أمازون</b><span>السعر والحالة بيتغيروا على أمازون، فالسعر المعتمد هو اللي بتشوفه في صفحة المنتج.</span></div>
-    </div>
-    <div class="deal-meta"><span class="rating-group"><span class="star">★ 3.6</span><span class="rev-count">91 تقييم</span></span></div>
-    <div class="seller-line">بيتباع عن طريق <bdi>أمازون مصر</bdi></div>
-    <a class="btn btn-deal" href="/go/airfryer" target="_blank" rel="nofollow sponsored noopener">شوف السعر على أمازون</a>
-    <a class="deal-guide" href="/articles/airfryer-guide">اقرأ قبل ما تشتري</a>
-  </div>
-</article>
-      <article class="deal" data-cat="سخانات" id="deal-heater">
-  <div class="deal-media">
-    <img src="/assets/img/heater.jpg" alt="سخان كهربائي Ariston Rubis Pro 50 لتر" loading="lazy" width="600" height="600">
-    
-  </div>
-  <div class="deal-body">
-    <span class="chip">سخانات</span>
-    <h3 class="deal-title">سخان كهربائي Ariston Rubis Pro 50 لتر<span>Ariston Electric Water Heater 50 Liters RUBIS PRO 50 V EG</span></h3>
-    <p class="deal-note">خزان 50 لتر مناسب لأسرة من 3 لـ4 أفراد، تصنيع إيطالي بضمان محلي وقطع غيار متوفرة.</p>
-    <ul class="deal-points">
-      <li><b>لمين:</b> شقة فيها 3 لـ4 أفراد وحمام رئيسي واحد.</li>
-      <li><b>راجعه قبل ما تشتري:</b> أبعاد الخزان على مكان التركيب، ووجود فني معتمد في محافظتك.</li>
-      <li><b>عيب محتمل:</b> 50 لتر ممكن ميكفيش لو الاستخدام متكرر ورا بعضه، والتركيب بيتكلف.</li>
-    </ul>
-    <div class="price-block">
-      <div class="price-on-amazon"><b>السعر على أمازون</b><span>السعر والحالة بيتغيروا على أمازون، فالسعر المعتمد هو اللي بتشوفه في صفحة المنتج.</span></div>
-    </div>
-    <div class="deal-meta"><span class="rating-group"><span class="star">★ 3.9</span><span class="rev-count">103 تقييم</span></span></div>
-    <div class="seller-line">بيتباع عن طريق <bdi>أمازون مصر</bdi></div>
-    <a class="btn btn-deal" href="/go/heater" target="_blank" rel="nofollow sponsored noopener">شوف السعر على أمازون</a>
-    <a class="deal-guide" href="/articles/water-heater">اقرأ قبل ما تشتري</a>
-  </div>
-</article>
-      <article class="deal" data-cat="باور بانك" id="deal-anker45">
-  <div class="deal-media">
-    <img src="/assets/img/anker45.jpg" alt="باور بانك Anker 20,000 مللي أمبير 45 واط" loading="lazy" width="600" height="600">
-    
-  </div>
-  <div class="deal-body">
-    <span class="chip">باور بانك</span>
-    <h3 class="deal-title">باور بانك Anker 20,000 مللي أمبير 45 واط<span>Anker Power Bank 20,000mAh 45W Dual USB-C Cables</span></h3>
-    <p class="deal-note">45 واط وكابلين USB-C مدمجين، يعني مش محتاج تشيل كابل معاك.</p>
-    <ul class="deal-points">
-      <li><b>لمين:</b> حد بيشحن موبايل ولابتوب خفيف من نفس الباور بانك.</li>
-      <li><b>راجعه قبل ما تشتري:</b> إن اللابتوب بيقبل شحن USB-C بـ45 واط، وحدود السعة المسموحة في الطيران.</li>
-      <li><b>عيب محتمل:</b> الكابلات المدمجة قصيرة، ومش هتوصلك لو المقبس بعيد.</li>
-    </ul>
-    <div class="price-block">
-      <div class="price-on-amazon"><b>السعر على أمازون</b><span>السعر والحالة بيتغيروا على أمازون، فالسعر المعتمد هو اللي بتشوفه في صفحة المنتج.</span></div>
-    </div>
-    <div class="deal-meta"><span class="rating-group"><span class="star">★ 4.6</span><span class="rev-count">2,098 تقييم</span></span></div>
-    <div class="seller-line">بيتباع عن طريق <bdi>Fekra.Store-DT</bdi></div>
-    <a class="btn btn-deal" href="/go/anker45" target="_blank" rel="nofollow sponsored noopener">شوف السعر على أمازون</a>
-    <a class="deal-guide" href="/articles/powerbank-guide">اقرأ قبل ما تشتري</a>
-  </div>
-</article>
-      <article class="deal" data-cat="محضرات طعام" id="deal-bosch">
-  <div class="deal-media">
-    <img src="/assets/img/bosch.jpg" alt="محضرة طعام Bosch MultiTalent 3 Plus" loading="lazy" width="600" height="600">
-    
-  </div>
-  <div class="deal-body">
-    <span class="chip">محضرات طعام</span>
-    <h3 class="deal-title">محضرة طعام Bosch MultiTalent 3 Plus<span>Bosch MultiTalent 3 Plus 900W</span></h3>
-    <p class="deal-note">900 واط، وعاء 2.3 لتر، وسرعة 17,000 لفة، مع ملحقات للعجن والتقطيع.</p>
-    <ul class="deal-points">
-      <li><b>لمين:</b> عجن وخبز وتقطيع بكميات أكبر من مطبخ عادي.</li>
-      <li><b>راجعه قبل ما تشتري:</b> الملحقات اللي في العلبة، ووزن الجهاز على مكان ثابت.</li>
-      <li><b>عيب محتمل:</b> أغلى من المحضرات الصغيرة، وبياخد مساحة أكبر.</li>
-    </ul>
-    <div class="price-block">
-      <div class="price-on-amazon"><b>السعر على أمازون</b><span>السعر والحالة بيتغيروا على أمازون، فالسعر المعتمد هو اللي بتشوفه في صفحة المنتج.</span></div>
-    </div>
-    <div class="deal-meta"><span class="rating-group"><span class="rev-count">لسه مفيش تقييمات على المنتج</span></span></div>
-    <div class="seller-line">بيتباع عن طريق <bdi>المفيد-للتجاره</bdi></div>
-    <a class="btn btn-deal" href="/go/bosch" target="_blank" rel="nofollow sponsored noopener">شوف السعر على أمازون</a>
-    <a class="deal-guide" href="/articles/dough-kneading-guide">اقرأ قبل ما تشتري</a>
-  </div>
-</article>
-    </div>
-  </div>
-</section>
 
-<section class="section">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <div class="kicker">قبل ما تشتري</div>
-        <h2>مقالات تساعدك تشتري صح</h2>
-        <p>مش مراجعات منتجات بالنيابة عن الشركات. مقالات بتشرح المعايير اللي تختار بيها، والغش اللي بتقابل بيه في السوق المصري.</p>
-      </div>
-      <a class="more-link" href="/articles.html">كل المقالات ←</a>
+    <div class="live-searchbar">
+      <svg class="live-searchbar-ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10.5 3.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5.2 12.2 5 5"/></svg>
+      <label class="sr-only" for="live-q">دوّر في كل العروض بالاسم أو البراند</label>
+      <input type="search" id="live-q" placeholder="دوّر على منتج أو براند في كل العروض…" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="live-searchbar-clear" id="live-q-clear" aria-label="امسح البحث" hidden>×</button>
+      <button type="button" class="live-lucky" id="live-lucky" title="افتح عرض عشوائي من العروض المرصودة"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 7h3l3 10h3M4 17h3l2-5m3-5h5m-2.5-2.5L20 7l-2.5 2.5"/></svg> فاجئني</button>
     </div>
-    <div class="posts">
-      <a class="post" href="/articles/bluetooth-cutting">
-  <div class="post-meta"><span class="chip">صوتيات</span><span class="sep"></span><span>4 دقائق قراءة</span><span class="sep"></span><span>9 ديسمبر 2026</span></div>
-  <h3>سماعة بلوتوث تقطع الصوت: الأسباب والحل</h3>
-  <p>التقطيع مش دايماً عيب في السماعة. فيه أسباب بتتعامل معاها في دقيقة، وأسباب تانية معناها إن السماعة فعلاً مش مناسبة لاستخدامك.</p>
-</a>
-      <a class="post" href="/articles/dough-kneading-guide.html">
-  <div class="post-meta"><span class="chip">مطبخ</span><span class="sep"></span><span>4 دقائق قراءة</span><span class="sep"></span><span>9 ديسمبر 2026</span></div>
-  <h3>عجين في البيت: إيه اللي محتاجه من المحضرة عشان تعجن صح؟</h3>
-  <p>العجين بيبوظ مش بسبب الوصفة بس. قوة الموتور، وحجم الوعاء، وسرعة العجن بيفرقوا أكتر من عدد الوظائف المكتوبة على العلبة.</p>
-</a>
-      <a class="post" href="/articles/energy-label">
-  <div class="post-meta"><span class="chip">أجهزة منزلية</span><span class="sep"></span><span>4 دقائق قراءة</span><span class="sep"></span><span>9 ديسمبر 2026</span></div>
-  <h3>بطاقة كفاءة الطاقة في مصر: الثلاجة والغسالة والتكييف</h3>
-  <p>بطاقة كفاءة الطاقة إجبارية على الثلاجات والغسالات والتكييفات والسخانات الكهربائية. إزاي تقراها وتقارن جهازين بنفس السعة من غير ما تتغش.</p>
-</a>
-      <a class="post" href="/articles/food-processor-guide.html">
-  <div class="post-meta"><span class="chip">مطبخ</span><span class="sep"></span><span>4 دقائق قراءة</span><span class="sep"></span><span>9 ديسمبر 2026</span></div>
-  <h3>محضرة طعام: إمتى تحتاجها فعلًا وإمتى الكبة تكفي؟</h3>
-  <p>12 وظيفة على العلبة مش معناها إنك هتستخدمهم. الفرق بين محضرة الطعام والكبة والخلاط، والمواصفات اللي بتفرق في الاستخدام اليومي.</p>
-</a>
-      <a class="post" href="/articles/online-returns">
-  <div class="post-meta"><span class="chip">أساسيات الشراء</span><span class="sep"></span><span>4 دقائق قراءة</span><span class="sep"></span><span>9 ديسمبر 2026</span></div>
-  <h3>إزاي ترجع أو تستبدل منتج اشتريته أونلاين في مصر؟</h3>
-  <p>ليك 14 يوم ترجع السلعة من غير أسباب، و30 يوم لو فيها عيب. إزاي تستخدم الحق ده صح، وإيه اللي بيسقطه، وإزاي تجهز الشكوى لو المتجر رفض.</p>
-</a>
-      <a class="post" href="/articles/powerbank-flight">
-  <div class="post-meta"><span class="chip">شواحن وكابلات</span><span class="sep"></span><span>4 دقائق قراءة</span><span class="sep"></span><span>9 ديسمبر 2026</span></div>
-  <h3>الباور بانك في الطيارة: المسموح والممنوع قبل ما تسافر</h3>
-  <p>مصر للطيران بتسمح بباور بانك واحد في الحقيبة اليدوية بسعة 100 واط/ساعة، وممنوع استخدامه على الطيارة. إزاي تحسب السعة، وإيه اللي يترفض عند البوابة.</p>
-</a>
-    </div>
-  </div>
-</section>
 
-<section class="section">
-  <div class="wrap">
-    <div class="method">
-      <div class="section-head" style="margin-bottom:10px">
-        <div>
-          <div class="kicker">المنهجية</div>
-          <h2>إزاي بنرصد العرض وبنراجعه</h2>
-        </div>
-        <a class="more-link" href="/about.html">المنهجية كاملة ←</a>
-      </div>
-      <div class="method-grid">
-        <div class="step"><span class="step-num">1</span><div><h3>بنبدأ من صفحة المنتج</h3><p>بنفتح صفحة المنتج على أمازون مصر ونقرا الوصف والمواصفات من الصفحة نفسها، مش من صورة أو بوست.</p></div></div>
-        <div class="step"><span class="step-num">2</span><div><h3>بنستبعد العروض الناقصة</h3><p>منتج عنوانه مش واضح، أو قسمه مش معروف، أو صورته مش شغالة — مش بيتنشر.</p></div></div>
-        <div class="step"><span class="step-num">3</span><div><h3>بنكتب لمين مناسب</h3><p>جنب العروض اللي بنعرضها بالتفاصيل، بنكتب لمين مناسب وإيه اللي تراجعه قبل ما تدفع.</p></div></div>
+    <div class="live-toolbar">
+      <div class="filters" role="group" aria-label="فلترة بالأقسام" id="live-filters">
+        <button class="filter" type="button" data-filter="all" aria-pressed="true">كل الأقسام</button>
       </div>
     </div>
-  </div>
-</section>
 
-<section class="section">
-  <div class="wrap">
-    <div class="band">
-      <div>
-        <h2>العروض بتوصل أسرع على تليجرام</h2>
-        <p>على القناة بننشر العروض الجديدة أول ما نتأكد منها. الموقع ده بيفضل الأفضلية للعروض اللي ليها شرح ومقال.</p>
-      </div>
-      <a class="btn" href="https://t.me/takhfidaty_eg" target="_blank" rel="noopener">قناة تخفيضاتي على تليجرام</a>
+    <p class="live-status" id="live-status" role="status" aria-live="polite">بنحمّل العروض…</p>
+
+    <nav class="live-pager live-pager-top" id="live-pager-top" aria-label="ترقيم صفحات العروض — أعلى الشبكة" hidden></nav>
+
+    <h2 class="sr-only">عروض أمازون مصر المرصودة</h2>
+
+    <div class="deals-grid is-loading" id="live-grid" aria-busy="true"></div>
+
+    <nav class="live-pager" id="live-pager" aria-label="ترقيم صفحات العروض" hidden></nav>
+
+    <noscript>
+      <p class="arch-empty">عشان تشوف العروض الحية، لازم تفتح JavaScript في المتصفح. تقدر كمان تتابع العروض على <a href="https://t.me/takhfidaty_eg">قناة تليجرام</a>، وتقرا <a href="/articles">المقالات</a> اللي بتساعدك تختار.</p>
+    </noscript>
+
+    <div class="live-more">
+      <button class="btn btn-ghost" type="button" id="live-more" hidden>شوف عروض أكتر</button>
     </div>
   </div>
 </section>
