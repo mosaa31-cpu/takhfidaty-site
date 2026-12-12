@@ -306,3 +306,16 @@ html.tk-modal-open { overflow: hidden; }
 @media (max-width: 720px) {
   #tk-notify-slot.is-reserved { min-height: 172px; }
 }
+
+/* ---------- شاشة إضافة الموقع للشاشة الرئيسية (آيفون) ---------- */
+.tk-sheet-card { max-height: 88vh; overflow-y: auto; }
+.tk-sheet-icon {
+  width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+  margin: 0 auto 10px; background: rgba(207, 42, 28, .1); color: var(--deal, #cf2a1c);
+}
+.tk-sheet-card ol { padding-inline-start: 22px; }
+.tk-sheet-card li { margin: 0 0 8px; }
+.tk-sheet-note { font-size: 12.5px; line-height: 1.6; color: #6b7280; margin: 10px 0 0; }
+
+/* مفيش إطار أزرق حوالين الكارت (التركيز للقارئ بس) */
+.tk-sheet-card:focus, .tk-sheet-card:focus-visible { outline: none; }
