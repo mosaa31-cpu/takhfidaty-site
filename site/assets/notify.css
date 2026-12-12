@@ -306,3 +306,43 @@ html.tk-modal-open { overflow: hidden; }
 @media (max-width: 720px) {
   #tk-notify-slot.is-reserved { min-height: 172px; }
 }
+
+/* ---------- شاشة إضافة الموقع للشاشة الرئيسية (آيفون) ---------- */
+.tk-sheet-card { max-height: 88vh; overflow-y: auto; }
+.tk-sheet-icon {
+  width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+  margin: 0 auto 10px; background: rgba(207, 42, 28, .1); color: var(--deal, #cf2a1c);
+}
+.tk-sheet-card ol { padding-inline-start: 22px; }
+.tk-sheet-card li { margin: 0 0 8px; }
+.tk-sheet-note { font-size: 12.5px; line-height: 1.6; color: #6b7280; margin: 10px 0 0; }
+
+/* مفيش إطار أزرق حوالين الكارت (التركيز للقارئ بس) */
+.tk-sheet-card:focus, .tk-sheet-card:focus-visible { outline: none; }
+
+/* ---------- mobile: one compact line so the first cards stay near the fold ---------- */
+@media (max-width: 720px) {
+  .tk-banner {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    margin: 10px 0 10px;
+    border-radius: 14px;
+  }
+  .tk-banner-icon { width: 26px; height: 26px; border-radius: 9px; font-size: 13px; }
+  .tk-banner-icon .tk-ico { width: 13px; height: 13px; }
+  .tk-banner-copy { gap: 0; flex: 1 1 auto; min-width: 0; }
+  .tk-banner-copy b {
+    display: block;
+    font-size: 12.5px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .tk-banner-copy span { display: none; }
+  .tk-banner-actions { gap: 4px; margin-inline-start: 4px; flex: none; width: auto; justify-content: flex-start; }
+  .tk-banner-actions .btn { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+  .tk-banner-actions .tk-x { width: 26px; height: 26px; font-size: 16px; line-height: 1; }
+  #tk-notify-slot.is-reserved { min-height: 76px; }
+}

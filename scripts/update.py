@@ -30,6 +30,7 @@ import feed as rss  # noqa: E402
 import articles  # noqa: E402
 import categories  # noqa: E402
 import gen_pages  # noqa: E402
+import prerender  # noqa: E402
 
 FEED = 'https://takhfidaty-deals-api.mosaa31.workers.dev/deals.json'
 SITE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'site'))
@@ -117,26 +118,119 @@ def titles_for(pages):
 
 def rebuild_link_block(rows):
     import html as _html
-    path = os.path.join(SITE, 'deals.html')
-    h = open(path, encoding='utf-8').read()
     links = '\n'.join('        <a href="/p/%s">%s</a>' % (a, _html.escape(t)) for a, t in rows)
-    block = ('<!--ALLPRODUCTS:START-->\n'
-             '<section class="section" id="all-products" style="padding-top:10px">\n'
-             '  <div class="wrap">\n'
-             '    <details>\n'
-             '      <summary style="cursor:pointer;font-weight:800;font-size:15px">كل المنتجات (%d)</summary>\n'
-             '      <div style="display:flex;flex-wrap:wrap;gap:9px 16px;margin-top:16px;font-size:13.5px;line-height:1.6">\n'
-             '%s\n'
-             '      </div>\n'
-             '    </details>\n'
-             '  </div>\n'
-             '</section>\n'
-             '<!--ALLPRODUCTS:END-->') % (len(rows), links)
-    new = re.sub(r'<!--ALLPRODUCTS:START-->.*?<!--ALLPRODUCTS:END-->', lambda m: block, h, flags=re.S)
-    if new == h:
-        return False
-    open(path, 'w', encoding='utf-8').write(new)
-    return True
+    section = ('<section class="section" id="all-products" style="padding-top:10px">\n'
+               '  <div class="wrap">\n'
+               '    <details>\n'
+               '      <summary style="cursor:pointer;font-weight:800;font-size:15px">كل المنتجات (%d)</summary>\n'
+               '      <p style="margin:10px 0 0;font-size:13px;line-height:1.7">مرتّبين بالاسم، وكل واحد ليه صفحة على الموقع. '
+               'الأحدث أول بأول في <a href="/">الصفحة الرئيسية</a>، وكل اللي رصدناه مقسّم بالأسابيع في '
+               '<a href="/archive">أرشيف العروض</a>.</p>\n'
+               '      <div style="display:flex;flex-wrap:wrap;gap:9px 16px;margin-top:16px;font-size:13.5px;line-height:1.6">\n'
+               '%s\n'
+               '      </div>\n'
+               '    </details>\n'
+               '  </div>\n'
+               '</section>') % (len(rows), links)
+    changed = 0
+    for name in ('index.html', 'deals.html'):
+        path = os.path.join(SITE, name)
+        if not os.path.isfile(path):
+            continue
+        h = open(path, encoding='utf-8').read()
+        if '<!--ALLPRODUCTS:START-->' not in h:
+            continue
+        new_h = re.sub(r'<!--ALLPRODUCTS:START-->.*?<!--ALLPRODUCTS:END-->',
+                       lambda m: '<!--ALLPRODUCTS:START-->\n' + section + '\n<!--ALLPRODUCTS:END-->',
+                       h, flags=re.S)
+        if new_h != h:
+            open(path, 'w', encoding='utf-8').write(new_h)
+            changed += 1
+    return changed
+
+
+CLEAN_LINKS = {
+    '/index.html': '/',
+    '/deals.html': '/deals',
+    '/articles.html': '/articles',
+    '/about.html': '/about',
+    '/contact.html': '/contact',
+    '/disclosure.html': '/disclosure',
+    '/privacy.html': '/privacy',
+    '/archive.html': '/archive',
+}
+
+
+
+def prune_dead_cards(site, pages):
+    """Remove any product card / ItemList entry whose /p/ page no longer exists.
+
+    The article blocks and their schema are generated from an older feed, so a deal
+    that ended leaves a link to a deleted page. Internal links must never 404.
+    The ItemList is parsed and re-serialised, never string-sliced, so the JSON stays valid.
+    """
+    import json as _json
+    changed = 0
+    art = os.path.join(site, 'articles')
+    if not os.path.isdir(art):
+        return 0
+
+    def keep_block(m):
+        blk = m.group(0)
+        hit = re.search(r'href="/p/([A-Z0-9]{10})"', blk)
+        if hit and hit.group(1) not in pages:
+            return ''
+        return blk
+
+    def rebuild_list(new):
+        """Rebuild the ItemList from the cards that survived, so the schema always matches the page."""
+        pairs = []
+        for m in re.finditer(r'<article class="deal"[^>]*>.*?</article>', new, flags=re.S):
+            blk = m.group(0)
+            h3 = re.search(r'<h3 class="deal-title[^"]*">(.*?)</h3>', blk, flags=re.S)
+            ln = re.search(r'href="/p/([A-Z0-9]{10})"', blk)
+            if h3 and ln:
+                pairs.append((ln.group(1), h3.group(1).strip()))
+        if not pairs:
+            return new
+        ld = {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': i + 1,
+             'url': 'https://takhfidaty.pages.dev/p/%s' % a, 'name': t}
+            for i, (a, t) in enumerate(pairs)]}
+        script = ('<script type="application/ld+json">%s</script>'
+                  % _json.dumps(ld, ensure_ascii=False, separators=(',', ':')))
+        return re.sub(r'(<!--ARTLIST:START-->)<script type="application/ld\+json">.*?</script>(<!--ARTLIST:END-->)',
+                      lambda m: m.group(1) + script + m.group(2), new, flags=re.S)
+
+    for f in sorted(os.listdir(art)):
+        if not f.endswith('.html'):
+            continue
+        path = os.path.join(art, f)
+        h = open(path, encoding='utf-8').read()
+        new = re.sub(r'<article class="deal"[^>]*>.*?</article>\s*', keep_block, h, flags=re.S)
+        new = rebuild_list(new)
+        if new != h:
+            open(path, 'w', encoding='utf-8').write(new)
+            changed += 1
+    return changed
+
+
+def clean_links(site):
+    """Internal links straight to the clean URL: every .html link costs a 308 hop."""
+    changed = 0
+    for root, _dirs, files in os.walk(site):
+        for f in files:
+            if not f.endswith('.html'):
+                continue
+            path = os.path.join(root, f)
+            h = open(path, encoding='utf-8').read()
+            new = h
+            for a, b in CLEAN_LINKS.items():
+                new = new.replace('href="%s"' % a, 'href="%s"' % b)
+            if new != h:
+                open(path, 'w', encoding='utf-8').write(new)
+                changed += 1
+    return changed
 
 
 def rebuild_known(pages):
@@ -192,7 +286,7 @@ def main():
     history = archive.load(hist_path)
     archive.merge(history, deals)
     archive.save(hist_path, history)
-    arch_weeks, arch_total = archive.build(SITE, history, gen_pages.HEADER, gen_pages.FOOTER)
+    arch_weeks, arch_total = archive.build(SITE, history, gen_pages.HEADER, gen_pages.FOOTER, pages)
     art_changed = articles.apply(SITE, deals, categories, cats_avail)
     added = len(written - before)
     removed = len(stale)
@@ -201,6 +295,9 @@ def main():
     notify_changed = notify.inject(SITE)
     block_changed = rebuild_link_block(titles_for(pages))
     known_changed = rebuild_known(pages)
+    dead_cards = prune_dead_cards(SITE, pages)
+    clean_changed = clean_links(SITE)
+    prerendered = prerender.inject(SITE, deals, pages, feed.get('generated_at'))
 
     log('pages: %d (added %d, removed %d)' % (len(pages), added, removed))
     log('category pages: %d; footer strip updated on %d files' % (len(cat_pages), strip_changed))
@@ -213,7 +310,11 @@ def main():
         % (total_urls, total_urls - len(pages) - len(cat_pages), len(cat_pages), len(pages)))
     log('deals.html link block changed: %s' % block_changed)
     log('deals.js KNOWN changed: %s' % known_changed)
-    if added == 0 and removed == 0 and not block_changed and not known_changed:
+    log('dead product cards pruned on %d article files' % dead_cards)
+    log('clean-URL links fixed on %d files' % clean_changed)
+    log('homepage prerender changed: %s' % prerendered)
+    if (added == 0 and removed == 0 and not block_changed and not known_changed
+            and not clean_changed and not prerendered):
         log('nothing changed today')
 
 

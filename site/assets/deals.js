@@ -108,7 +108,10 @@
     img.decoding = 'async';
     img.width = 300;
     img.height = 300;
-    img.addEventListener('error', function () { media.style.display = 'none'; });
+    img.addEventListener('error', function () { img.classList.add('is-loaded'); media.style.display = 'none'; });
+    img.addEventListener('load', function () { img.classList.add('is-loaded'); });
+    if (img.complete) img.classList.add('is-loaded');
+    setTimeout(function () { img.classList.add('is-loaded'); }, 2500);
     media.appendChild(img);
     art.appendChild(media);
 
@@ -145,6 +148,8 @@
   var page = 1;
   var pagerEls = ['live-pager-top', 'live-pager'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
   var clearBtn = document.getElementById('live-q-clear');
+  var luckyEl = document.getElementById('live-lucky');
+  if (luckyEl) luckyEl.addEventListener('click', lucky);
 
   function haystack(d) {
     return ((d.title || '') + ' ' + (CAT_LABEL[d.cat] || '') + ' ' + (d.asin || '')).toLowerCase();
@@ -219,12 +224,25 @@
     return b;
   }
 
+  function calm() {
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
+
   function goPage(n) {
     page = n;
     renderPage();
     writeUrl(true);
     var top = grid.getBoundingClientRect().top + window.scrollY - 90;
+    if (calm()) { window.scrollTo(0, top); return; }
     try { window.scrollTo({ top: top, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, top); }
+  }
+
+  function lucky() {
+    // «فاجئني» بيفتح صفحة المنتج على موقعنا بس: الكارت اللي مالهوش صفحة بيتستبعد
+    var pool = ((view && view.length) ? view : all).filter(function (d) { return KNOWN[d.asin]; });
+    if (!pool.length) return;
+    var d = pool[Math.floor(Math.random() * pool.length)];
+    location.href = '/p/' + d.asin;
   }
 
   function buildPager(tp) {

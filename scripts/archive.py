@@ -3,7 +3,8 @@
 
 - كل عرض بيترصد بيتسجل في data/archive.json بأول وآخر يوم اتشاف فيه.
 - الصفحة بتتقسم بأسابيع (ISO)، والأسبوع الحالي في الأول.
-- العرض اللي خرج من الفيد بيتعلّم "انتهى" وبيفضل لينكه لصفحة المنتج.
+- العرض اللي خرج من الفيد بيتعلّم "انتهى". لينكات المنتجات بتتحط بس لو صفحة
+  /p/<ASIN> لسه موجودة، عشان مفيش لينك داخلي يودي على 404.
 - مفيش أسعار ولا نسب خصم، زي باقي الموقع.
 """
 
@@ -70,21 +71,23 @@ def load(path):
         return {}
 
 
-def _row(e, live):
+def _row(e, live, pages=None):
     cat = CAT_LABEL.get(e.get('cat') or 'other', 'عروض')
     title = html.escape((e.get('title') or '').strip())
     if len(title) > 90:
         title = html.escape((e.get('title') or '').strip()[:88].rsplit(' ', 1)[0].rstrip()) + '…'
     badge = ('<span class="arch-badge arch-live">متاح دلوقتي</span>' if live
              else '<span class="arch-badge arch-ended">انتهى</span>')
+    linked = pages is None or e['asin'] in pages
+    name = ('<a href="/p/%s">%s</a>' % (e['asin'], title)) if linked else ('<span>%s</span>' % title)
     return ('      <li class="arch-row">\n'
             '        <div class="arch-main"><span class="chip">%s</span>'
-            '<a href="/p/%s">%s</a></div>\n'
+            '%s</div>\n'
             '        %s\n'
-            '      </li>\n' % (html.escape(cat), e['asin'], title, badge))
+            '      </li>\n' % (html.escape(cat), name, badge))
 
 
-def build(site, history, header, footer):
+def build(site, history, header, footer, pages=None):
     """Write /archive.html. Returns (number of distinct weeks, rows written)."""
     now = datetime.datetime.now(TZ)
     cur = now.isocalendar()
@@ -119,7 +122,7 @@ def build(site, history, header, footer):
     if live_rows:
         parts.append('<h2>الأسبوع الحالي — %s</h2>\n  <ul class="arch-list">\n%s  </ul>'
                      % (week_label(cur_key),
-                        ''.join(_row(e, True) for e in live_rows)))
+                        ''.join(_row(e, True, pages) for e in live_rows)))
     else:
         parts.append('<h2>الأسبوع الحالي — %s</h2>\n  <p class="arch-empty">مفيش عروض جديدة الأسبوع ده لحد دلوقتي. '
                      'شوف <a href="/deals">العروض الحية</a>.</p>' % week_label(cur_key))
@@ -128,14 +131,14 @@ def build(site, history, header, footer):
         parts.append('<h2>أسابيع سابقة</h2>')
         for k, rows in old_rows:
             parts.append('<h3 style="font-size:17px;margin:22px 0 6px">أسبوع %s</h3>\n  <ul class="arch-list">\n%s  </ul>'
-                         % (week_label(k), ''.join(_row(e, e.get('live')) for e in rows)))
+                         % (week_label(k), ''.join(_row(e, e.get('live'), pages) for e in rows)))
     else:
         parts.append('<h2>أسابيع سابقة</h2>\n  <p class="arch-empty">لسه مفيش أسابيع سابقة. أول ما يعدّي أسبوع، '
                      'عروضه هتتنقل هنا من غير أسعار.</p>')
 
     if ended:
         parts.append('<h2>عروض وقفت</h2>\n  <ul class="arch-list">\n%s  </ul>'
-                     % ''.join(_row(e, False) for e in ended))
+                     % ''.join(_row(e, False, pages) for e in ended))
 
     body = '\n  '.join(parts)
     total = len(history)

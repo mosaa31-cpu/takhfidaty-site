@@ -208,7 +208,7 @@ def page(d, rel=None):
     if brand: ld1["brand"] = {"@type":"Brand","name":brand}
     ld2 = {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
         {"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://takhfidaty.pages.dev/"},
-        {"@type":"ListItem","position":2,"name":"عروض الأسبوع","item":"https://takhfidaty.pages.dev/deals.html"},
+        {"@type":"ListItem","position":2,"name":"عروض الأسبوع","item":"https://takhfidaty.pages.dev/deals"},
         {"@type":"ListItem","position":3,"name":title,"item":url}]}
     rel = rel or []
     lis = ['<li><b>لمين:</b> %s</li>' % s1,
@@ -259,7 +259,7 @@ def page(d, rel=None):
 <section class="section" style="padding-top:26px">
   <div class="wrap">
     <nav class="crumbs" aria-label="مسار التنقل">
-      <a href="/">الرئيسية</a><span>›</span><a href="/deals.html">عروض الأسبوع</a><span>›</span><span aria-current="page">{esc(clip(title,60))}</span>
+      <a href="/">الرئيسية</a><span>›</span><a href="/deals">عروض الأسبوع</a><span>›</span><span aria-current="page">{esc(clip(title,60))}</span>
     </nav>
     <div class="pdp">
       <div class="pdp-media">
@@ -277,7 +277,7 @@ def page(d, rel=None):
         <a class="btn btn-deal" href="https://www.amazon.eg/dp/{asin}?tag={TAG}" target="_blank" rel="nofollow sponsored noopener">شوف السعر على أمازون</a>
         <div class="pdp-links">
           <a href="{guide}">اقرا الدليل اللي يساعدك تقرر</a>
-          <a href="/deals.html">كل العروض الحية</a>
+          <a href="/deals">كل العروض الحية</a>
         </div>
         {RELBLOCK}
         <div class="pdp-meta">

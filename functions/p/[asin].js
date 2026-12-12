@@ -159,6 +159,23 @@ ${img ? `<meta property="og:image" content="${img}">` : ""}
 </html>`;
 }
 
+// صفحة 404 حقيقية بحالة 404: نفس صفحة الموقع (فيها بحث وروابط أقسام)، مش تحويل ومش صفحة بيضاء.
+const FALLBACK_404 = '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>الصفحة مش موجودة — تخفيضاتي</title><body style="font-family:system-ui;padding:40px;text-align:center"><h1>الصفحة مش موجودة</h1><p><a href="/">أحدث العروض</a> · <a href="/deals">كل العروض</a> · <a href="/articles">المقالات</a></p></body></html>';
+
+async function notFound(staticRes) {
+  let body = "";
+  try { if (staticRes && staticRes.status === 404) body = await staticRes.text(); } catch (e) { body = ""; }
+  if (!body || body.length < 200) body = FALLBACK_404;
+  return new Response(body, {
+    status: 404,
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "public, max-age=60",
+      "x-takhfidaty-dynamic": "404",
+    },
+  });
+}
+
 export async function onRequestGet(context) {
   const { params, next } = context;
   const asin = String((params && params.asin) || "").toUpperCase();
@@ -178,12 +195,12 @@ export async function onRequestGet(context) {
   }
   // A brand name on its own is not a product title: send it to the deals page like a missing page.
   if (product && product.title && String(product.title).trim().split(/\s+/).length < 3) {
-    return Response.redirect(SITE + "/deals", 302);
+    return notFound(staticRes);
   }
   if (!product || !product.title) {
-    // Valid ASIN but no data any more (the deal ended and the static page was pruned):
-    // send the visitor to the live deals page instead of a dead 404. Channel posts keep working.
-    return Response.redirect(SITE + "/deals", 302);
+    // ASIN صالح بس مفيش بيانات: العرض خلص والصفحة اتشالت. 404 حقيقي بحالة 404،
+    // عشان جوجل ما يعتبرهاش soft-404 وتاكل ميزانية زحف على روابط ميتة.
+    return notFound(staticRes);
   }
 
   return new Response(page(product), {

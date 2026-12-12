@@ -11,13 +11,18 @@
     sub: null,
     watches: [],
     all: false,
-    dismissed: false
+    dismissed: false,
+    iosGuide: false,
+    iosOld: false
   };
 
   // أيقونات SVG مدمجة: الإيموجي بيطلع مربع فاضي على أجهزة مفيهاش خط إيموجي
   var ICO_BELL = '<svg class="tk-ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.2a6.2 6.2 0 0 0-6.2 6.2v3.4L4.2 14.9c-.6 1 .1 2.2 1.2 2.2h13.2c1.1 0 1.8-1.2 1.2-2.2l-1.6-3.1V8.4A6.2 6.2 0 0 0 12 2.2Zm0 19.6a3.1 3.1 0 0 0 2.9-2.1H9.1A3.1 3.1 0 0 0 12 21.8Z"/></svg>';
   var ICO_CHECK = '<svg class="tk-ico" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.6l5 5 10-11"/></svg>';
 
+  function isPhone() {
+    try { return window.matchMedia('(max-width: 720px)').matches; } catch (e) { return false; }
+  }
   function isIOS() {
     return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -132,7 +137,7 @@
     var slot = document.getElementById('tk-notify-slot');
     if (!slot) return;
     slot.innerHTML = '';
-    if (!state.supported) return;
+    if (!state.supported && !state.iosGuide && !state.iosOld) return;
     if (state.dismissed && !state.sub) return;
 
     var box = el('div', 'tk-banner' + (state.sub ? ' is-on' : ''));
@@ -142,21 +147,33 @@
     if (state.sub) {
       copy.appendChild(el('b', null, 'الإشعارات مفعّلة'));
       copy.appendChild(el('span', null, 'هنبعتلك أول ما ينزل عرض جديد. تقدر تتابع منتج معين بالزر اللي جنبه.'));
+    } else if (state.iosGuide) {
+      copy.appendChild(el('b', null, 'الإشعارات على الآيفون خطوتين'));
+      copy.appendChild(el('span', null, 'ضيف الموقع للشاشة الرئيسية، وبعدها فعّل الإشعارات من الأيقونة. من غير تسجيل.'));
+    } else if (state.iosOld) {
+      copy.appendChild(el('b', null, 'الإشعارات محتاجة iOS 16.4'));
+      copy.appendChild(el('span', null, 'حدّث نظام الآيفون، وبعدها افتح الموقع من الأيقونة على الشاشة الرئيسية.'));
     } else if (state.permission === 'denied') {
       copy.appendChild(el('b', null, 'الإشعارات مقفولة من المتصفح'));
       copy.appendChild(el('span', null, 'افتح إعدادات الموقع في المتصفح واسمح بالإشعارات، وبعدها ارجع هنا.'));
     } else {
-      copy.appendChild(el('b', null, 'عايز تعرف أول ما ينزل عرض؟'));
+      copy.appendChild(el('b', null, isPhone() ? 'عايز تعرف أول ما ينزل عرض؟' : 'عايز تعرف أول ما ينزل عرض؟'));
       copy.appendChild(el('span', null, 'فعّل الإشعارات — من غير تسجيل ومن غير إيميل. تقدر تقفلها في أي وقت.'));
     }
 
     var actions = el('div', 'tk-banner-actions');
-    if (!state.sub && state.permission !== 'denied') {
-      var on = el('button', 'btn btn-primary btn-sm', 'فعّل الإشعارات');
+    if (state.iosGuide && !state.sub) {
+      var how = el('button', 'btn btn-primary btn-sm', 'إزاي؟');
+      how.type = 'button';
+      how.addEventListener('click', function () { showIOSSheet(); });
+      actions.appendChild(how);
+    } else if (!state.sub && state.permission !== 'denied') {
+      var onLabel = isPhone() ? 'فعّل' : 'فعّل الإشعارات';
+      var on = el('button', 'btn btn-primary btn-sm', onLabel);
       on.type = 'button';
       on.addEventListener('click', function () {
         on.disabled = true; on.textContent = '...';
-        enable().catch(function () { on.disabled = false; on.textContent = 'فعّل الإشعارات'; });
+        enable().catch(function () { on.disabled = false; on.textContent = onLabel; });
       });
       actions.appendChild(on);
     }
@@ -235,7 +252,7 @@
   }
 
   function maybeModal() {
-    if (!state.supported) return;
+    if (!state.supported && !state.iosGuide) return;
     if (state.sub || state.all) return;
     if (state.permission !== 'default') return;
     if (document.getElementById('tk-modal')) return;
@@ -253,10 +270,10 @@
         '<div class="tk-modal-icon">' + ICO_BELL + '</div>' +
         '<h2 id="tk-modal-title">عايز تعرف أول ما ينزل عرض؟</h2>' +
         '<p>فعّل الإشعارات وهنبعتلك أول ما نرصد عرض جديد على أمازون مصر. من غير تسجيل ومن غير إيميل، وتقدر تقفلها في أي وقت.</p>' +
-        (isIOS() && !isStandalone()
-          ? '<p class="tk-modal-ios">على الآيفون: لازم تضيف الموقع للشاشة الرئيسية الأول (زر المشاركة ← إضافة إلى الشاشة الرئيسية) عشان الإشعارات تشتغل.</p>'
+        (state.iosGuide
+          ? '<p class="tk-modal-ios">على الآيفون الإشعارات بتشتغل من الأيقونة على الشاشة الرئيسية، مش من سفاري. دقيقة واحدة وخلاص.</p>'
           : '') +
-        '<button type="button" class="tk-modal-on">فعّل الإشعارات</button>' +
+        '<button type="button" class="tk-modal-on">' + (state.iosGuide ? 'إزاي أضيفه للشاشة الرئيسية؟' : 'فعّل الإشعارات') + '</button>' +
       '</div>';
 
     var slotEl = document.getElementById('tk-notify-slot');
@@ -269,6 +286,7 @@
     wrap.querySelector('.tk-modal-on').addEventListener('click', function () {
       markModal();
       hideModal();
+      if (state.iosGuide) { showIOSSheet(); return; }
       enable().catch(function () {});
     });
     wrap.querySelector('.tk-modal-x').addEventListener('click', close);
@@ -287,25 +305,46 @@
     s = el('div', 'tk-sheet');
     s.id = 'tk-ios-sheet';
     s.innerHTML = '' +
-      '<div class="tk-sheet-card" role="dialog" aria-modal="true" aria-labelledby="tk-ios-title">' +
+      '<div class="tk-sheet-card" role="dialog" aria-modal="true" aria-labelledby="tk-ios-title" tabindex="-1">' +
       '<button class="tk-x tk-sheet-x" type="button" aria-label="إغلاق">×</button>' +
-      '<h2 id="tk-ios-title">خطوتين على الآيفون</h2>' +
-      '<p>سفاري مش بيسمح بالإشعارات غير بعد ما تضيف الموقع للشاشة الرئيسية.</p>' +
+      '<div class="tk-sheet-icon">' +
+        '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">' +
+        '<path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ' +
+        'd="M12 3.2v11M8.6 6.6 12 3.2l3.4 3.4M5.2 12.2v6.6a1.6 1.6 0 0 0 1.6 1.6h10.4a1.6 1.6 0 0 0 1.6-1.6v-6.6"/></svg>' +
+      '</div>' +
+      '<h2 id="tk-ios-title">ضيف «تخفيضاتي» للشاشة الرئيسية</h2>' +
+      '<p>الإشعارات على الآيفون بتشتغل من الأيقونة على الشاشة الرئيسية، مش من سفاري. دقيقة واحدة وخلاص.</p>' +
       '<ol>' +
-      '<li>دوس زر <b>المشاركة</b> في سفاري (المربع اللي فيه سهم لفوق).</li>' +
-      '<li>اختار <b>إضافة إلى الشاشة الرئيسية</b>، وبعدها افتح الموقع من الأيقونة الجديدة.</li>' +
-      '<li>هتلاقي زر «فعّل الإشعارات» جاهز هناك.</li>' +
+      '<li>دوس زر <b>المشاركة</b> تحت في سفاري (المربع اللي فيه سهم لفوق).</li>' +
+      '<li>اختار <b>«إضافة إلى الشاشة الرئيسية»</b> من القائمة، وبعدين <b>«إضافة»</b>.</li>' +
+      '<li>اقفل سفاري وافتح <b>«تخفيضاتي»</b> من الأيقونة الجديدة.</li>' +
+      '<li>دوس <b>«فعّل الإشعارات»</b> واسمح بالإشعارات.</li>' +
       '</ol>' +
+      '<p class="tk-sheet-note">محتاج iOS 16.4 أو أحدث. ولو الزرار مش باين، هتلاقي «إضافة إلى الشاشة الرئيسية» جوه قائمة المشاركة نفسها.</p>' +
       '<button class="btn btn-primary tk-sheet-ok" type="button">تمام</button>' +
       '</div>';
     document.body.appendChild(s);
     s.querySelector('.tk-sheet-x').addEventListener('click', hideIOSSheet);
     s.querySelector('.tk-sheet-ok').addEventListener('click', hideIOSSheet);
     s.addEventListener('click', function (e) { if (e.target === s) hideIOSSheet(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && s.classList.contains('is-open')) hideIOSSheet();
+    });
     return s;
   }
-  function showIOSSheet() { iosSheet().classList.add('is-open'); }
-  function hideIOSSheet() { var s = document.getElementById('tk-ios-sheet'); if (s) s.classList.remove('is-open'); }
+  function showIOSSheet() {
+    var s = iosSheet();
+    s.classList.add('is-open');
+    document.documentElement.classList.add('tk-modal-open');
+    var card = s.querySelector('.tk-sheet-card');
+    if (card && card.focus) card.focus({ preventScroll: true });
+  }
+  function hideIOSSheet() {
+    var s = document.getElementById('tk-ios-sheet');
+    if (!s) return;
+    s.classList.remove('is-open');
+    document.documentElement.classList.remove('tk-modal-open');
+  }
 
   function highlight() {
     var m = /[?&]p=([A-Z0-9]{10})/.exec(location.search);
@@ -333,7 +372,12 @@
   function init() {
     load();
     state.supported = supported();
-    if (!state.supported) return;
+    state.iosGuide = isIOS() && !isStandalone();
+    state.iosOld = isIOS() && isStandalone() && !state.supported;
+    if (!state.supported) {
+      if (state.iosGuide || state.iosOld) { render(); setTimeout(maybeModal, 1200); }
+      return;
+    }
     state.permission = (typeof Notification !== 'undefined' && Notification.permission) || 'default';
     navigator.serviceWorker.getRegistration('/').then(function (reg) {
       return reg ? reg.pushManager.getSubscription() : null;
