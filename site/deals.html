@@ -60,15 +60,7 @@
 </div>
 <main id="main">
 <!--TKNOTIFY-SLOT--><div class="wrap"><div id="tk-notify-slot"></div></div>
-<script>/* reserve the banner height before first paint so nothing jumps when it renders */
-(function(){try{
- if(!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window))return;
- var s={};try{s=JSON.parse(localStorage.getItem("tk_push_v1")||"{}")}catch(e){}
- var hasList=(s.watches&&s.watches.length)||s.all;
- if(s.dismissed&&!hasList&&Notification.permission!=="granted")return;
- var el=document.getElementById("tk-notify-slot");
- if(el)el.className="is-reserved";
-}catch(e){}})();</script>
+<script src="/assets/reserve.js"></script>
 <section class="section" style="padding-top:34px">
   <div class="wrap">
     <div class="section-head">
