@@ -128,6 +128,7 @@
   }
 
   function banner() {
+    if (document.getElementById('tk-modal')) return;
     var slot = document.getElementById('tk-notify-slot');
     if (!slot) return;
     slot.innerHTML = '';
@@ -257,10 +258,12 @@
         '<button type="button" class="tk-modal-on">فعّل الإشعارات</button>' +
       '</div>';
 
+    var slotEl = document.getElementById('tk-notify-slot');
+    if (slotEl) slotEl.textContent = '';   // البانر يختفي والمودال هو اللي بياخد الدور
     document.body.appendChild(wrap);
     document.documentElement.classList.add('tk-modal-open');
 
-    function close() { markModal(); hideModal(); }
+    function close() { markModal(); hideModal(); render(); }
 
     wrap.querySelector('.tk-modal-on').addEventListener('click', function () {
       markModal();
@@ -272,8 +275,9 @@
     document.addEventListener('keydown', function onEsc(e) {
       if (e.key === 'Escape') { document.removeEventListener('keydown', onEsc); close(); }
     });
-    var on = wrap.querySelector('.tk-modal-on');
-    if (on && on.focus) on.focus();
+    wrap.setAttribute('tabindex', '-1');
+    wrap.style.outline = 'none';
+    if (wrap.focus) wrap.focus({ preventScroll: true });
   }
 
   function iosSheet() {
