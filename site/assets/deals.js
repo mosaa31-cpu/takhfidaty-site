@@ -201,6 +201,7 @@
     var counts = {};
     all.forEach(function (d) { counts[d.cat] = (counts[d.cat] || 0) + 1; });
     var cats = CAT_ORDER.filter(function (c) { return counts[c]; });
+    if (cat !== 'all' && !counts[cat]) cat = 'all';  // preset for a category that has nothing right now
     filterWrap.textContent = '';
     var b = el('button', 'filter', 'كل الأقسام (' + ar(all.length) + ')');
     b.type = 'button';
