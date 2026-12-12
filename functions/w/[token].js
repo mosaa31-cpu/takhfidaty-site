@@ -6,8 +6,8 @@
 //
 // لو الرمز مش معروف → 404 حقيقي بصفحة الموقع. مفيش أسعار ولا ادعاء خصم.
 //
-// مصدر الاسم: Service Binding اسمه WATCH_SVC (لما يتحط على المشروع) بيرجع
-// {"title": "...", "asin": "..."} للرمز ده وبس. مفيش وصول لقاعدة بيانات المتابعات
+// مصدر الاسم: Service Binding اسمه WATCH_PREVIEW (بيئة المعاينة بس) على خدمة
+// takhfidaty-watch-preview، مسار /t/<token>، بيرجع {"ok":true,"asin":"...","title":"..."}. مفيش وصول لقاعدة بيانات المتابعات
 // من مشروع الموقع. على دومين المعاينة بس (watch-preview.*) وفي غياب الـbinding،
 // البيانات بتيجي من خدمة تجريبية ببيانات وهمية: /w/demo.json.
 
@@ -63,14 +63,16 @@ function page(title, canonicalPath) {
 
 async function productTitle(token, env, url) {
   const host = url.hostname;
-  if (env && env.WATCH_SVC) {
+  if (env && env.WATCH_PREVIEW) {
+    // الربط الداخلي: خدمة takhfidaty-watch-preview على بيئة المعاينة بس.
     try {
-      const r = await env.WATCH_SVC.fetch("https://watch/api/page?token=" + encodeURIComponent(token), {
+      const r = await env.WATCH_PREVIEW.fetch("https://watch-preview.internal/t/" + encodeURIComponent(token), {
         headers: { accept: "application/json" },
       });
       if (!r.ok) return null;
       const data = await r.json();
-      return data && data.title ? String(data.title) : null;
+      if (!data || data.ok !== true) return null;
+      return data.title ? String(data.title) : null;
     } catch (e) { return null; }
   }
   if (/^watch-preview\./.test(host)) {
