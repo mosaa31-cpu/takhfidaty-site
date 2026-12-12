@@ -161,6 +161,44 @@ CLEAN_LINKS = {
 }
 
 
+
+def prune_dead_cards(site, pages):
+    """Remove any product card / ItemList entry whose /p/ page no longer exists.
+
+    The article blocks and their schema are generated from an older feed, so a deal
+    that ended leaves a link to a deleted page. Internal links must never 404.
+    """
+    changed = 0
+    art = os.path.join(site, 'articles')
+    if not os.path.isdir(art):
+        return 0
+    for f in sorted(os.listdir(art)):
+        if not f.endswith('.html'):
+            continue
+        path = os.path.join(art, f)
+        h = open(path, encoding='utf-8').read()
+        new = h
+
+        def keep_block(m):
+            blk = m.group(0)
+            hit = re.search(r'href="/p/([A-Z0-9]{10})"', blk)
+            if hit and hit.group(1) not in pages:
+                return ''
+            return blk
+
+        def keep_item(m):
+            return m.group(0) if m.group(1) in pages else ''
+
+        new = re.sub(r'<article class="deal"[^>]*>.*?</article>\s*', keep_block, new, flags=re.S)
+        new = re.sub(r'\{"@type":"ListItem","position":\d+,"url":"[^"]*/p/([A-Z0-9]{10})"[^}]*\},?',
+                     keep_item, new, flags=re.S)
+        new = new.replace('"itemListElement":[,', '"itemListElement":[')
+        if new != h:
+            open(path, 'w', encoding='utf-8').write(new)
+            changed += 1
+    return changed
+
+
 def clean_links(site):
     """Internal links straight to the clean URL: every .html link costs a 308 hop."""
     changed = 0
@@ -232,7 +270,7 @@ def main():
     history = archive.load(hist_path)
     archive.merge(history, deals)
     archive.save(hist_path, history)
-    arch_weeks, arch_total = archive.build(SITE, history, gen_pages.HEADER, gen_pages.FOOTER)
+    arch_weeks, arch_total = archive.build(SITE, history, gen_pages.HEADER, gen_pages.FOOTER, pages)
     art_changed = articles.apply(SITE, deals, categories, cats_avail)
     added = len(written - before)
     removed = len(stale)
@@ -241,6 +279,7 @@ def main():
     notify_changed = notify.inject(SITE)
     block_changed = rebuild_link_block(titles_for(pages))
     known_changed = rebuild_known(pages)
+    dead_cards = prune_dead_cards(SITE, pages)
     clean_changed = clean_links(SITE)
     prerendered = prerender.inject(SITE, deals, pages, feed.get('generated_at'))
 
@@ -255,6 +294,7 @@ def main():
         % (total_urls, total_urls - len(pages) - len(cat_pages), len(cat_pages), len(pages)))
     log('deals.html link block changed: %s' % block_changed)
     log('deals.js KNOWN changed: %s' % known_changed)
+    log('dead product cards pruned on %d article files' % dead_cards)
     log('clean-URL links fixed on %d files' % clean_changed)
     log('homepage prerender changed: %s' % prerendered)
     if (added == 0 and removed == 0 and not block_changed and not known_changed
