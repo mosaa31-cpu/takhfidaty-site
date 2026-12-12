@@ -176,7 +176,11 @@ export async function onRequestGet(context) {
   } catch (e) {
     product = null;
   }
-  if (!product || !product.title) return staticRes;
+  if (!product || !product.title) {
+    // Valid ASIN but no data any more (the deal ended and the static page was pruned):
+    // send the visitor to the live deals page instead of a dead 404. Channel posts keep working.
+    return Response.redirect(SITE + "/deals", 302);
+  }
 
   return new Response(page(product), {
     status: 200,
