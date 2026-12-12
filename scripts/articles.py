@@ -88,7 +88,7 @@ def _card(d):
     img = html.escape(d.get('img') or '')
     asin = (d.get('asin') or '').strip().upper()
     short = title if len(title) <= 90 else (title[:88].rsplit(' ', 1)[0].rstrip() + '…')
-    return f'''<article class="deal">
+    return f'''<article class="deal" data-asin="{asin}">
   <div class="deal-media"><img src="{img}" alt="{title}" width="300" height="300" loading="lazy" decoding="async"></div>
   <div class="deal-body">
     <h3 class="deal-title live-title">{short}</h3>

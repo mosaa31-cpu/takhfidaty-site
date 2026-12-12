@@ -1,0 +1,281 @@
+/* takhfidaty — web push client. No dependencies, no login. */
+(function () {
+  'use strict';
+
+  var API = window.TK_API || 'https://takhfidaty-notify.mosaa31.workers.dev';
+  var LS = 'tk_push_v1';
+
+  var state = {
+    supported: false,
+    permission: 'default',
+    sub: null,
+    watches: [],
+    all: false,
+    dismissed: false
+  };
+
+  function isIOS() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true;
+  }
+  function supported() {
+    return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  }
+  function b64ToU8(base64) {
+    var pad = '='.repeat((4 - (base64.length % 4)) % 4);
+    var raw = atob((base64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  function save() {
+    try {
+      localStorage.setItem(LS, JSON.stringify({
+        watches: state.watches, all: state.all, dismissed: state.dismissed
+      }));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(LS) || '{}');
+      state.watches = v.watches || [];
+      state.all = !!v.all;
+      state.dismissed = !!v.dismissed;
+    } catch (e) {}
+  }
+
+  function post(path, body) {
+    return fetch(API + path, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json().catch(function () { return {}; }); });
+  }
+
+  function ensureSW() {
+    return navigator.serviceWorker.register('/sw.js', { scope: '/' })
+      .then(function () { return navigator.serviceWorker.ready; });
+  }
+
+  function enable() {
+    if (!state.supported) return Promise.reject(new Error('unsupported'));
+    if (isIOS() && !isStandalone()) { showIOSSheet(); return Promise.reject(new Error('ios_install')); }
+    return Notification.requestPermission().then(function (perm) {
+      state.permission = perm;
+      if (perm !== 'granted') { render(); throw new Error('denied'); }
+      return ensureSW().then(function (reg) {
+        return fetch(API + '/vapid').then(function (r) { return r.json(); }).then(function (j) {
+          return reg.pushManager.getSubscription().then(function (existing) {
+            if (existing) return existing;
+            return reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: b64ToU8(j.key)
+            });
+          });
+        });
+      }).then(function (sub) {
+        state.sub = sub;
+        state.all = true;
+        save();
+        return post('/subscribe', { sub: sub.toJSON(), all: true, watches: state.watches });
+      }).then(function () { render(); return true; });
+    });
+  }
+
+  function disable() {
+    return (state.sub ? state.sub.unsubscribe() : Promise.resolve())
+      .then(function () {
+        if (state.sub) return post('/unsubscribe', { endpoint: state.sub.endpoint });
+      })
+      .then(function () {
+        state.sub = null; state.all = false; state.watches = []; save(); render();
+      });
+  }
+
+  function toggleWatch(asin, btn) {
+    var has = state.watches.indexOf(asin) !== -1;
+    function apply() {
+      return post('/watches', {
+        sub: state.sub.toJSON(),
+        add: has ? [] : [asin],
+        remove: has ? [asin] : [],
+        all: state.all
+      }).then(function (r) {
+        state.watches = (r && r.watches) || state.watches;
+        save(); render();
+      });
+    }
+    if (!state.sub) {
+      return enable().then(function () { return apply(); }).catch(function () {});
+    }
+    return apply();
+  }
+
+  /* ---------- UI ---------- */
+  function el(tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html != null) n.innerHTML = html;
+    return n;
+  }
+
+  function banner() {
+    var slot = document.getElementById('tk-notify-slot');
+    if (!slot) return;
+    slot.innerHTML = '';
+    if (!state.supported) return;
+    if (state.dismissed && !state.sub) return;
+
+    var box = el('div', 'tk-banner' + (state.sub ? ' is-on' : ''));
+
+    var icon = el('div', 'tk-banner-icon', state.sub ? '✓' : '🔔');
+    var copy = el('div', 'tk-banner-copy');
+    if (state.sub) {
+      copy.appendChild(el('b', null, 'الإشعارات مفعّلة'));
+      copy.appendChild(el('span', null, 'هنبعتلك أول ما ينزل عرض جديد. تقدر تتابع منتج معين بالزر اللي جنبه.'));
+    } else if (state.permission === 'denied') {
+      copy.appendChild(el('b', null, 'الإشعارات مقفولة من المتصفح'));
+      copy.appendChild(el('span', null, 'افتح إعدادات الموقع في المتصفح واسمح بالإشعارات، وبعدها ارجع هنا.'));
+    } else {
+      copy.appendChild(el('b', null, 'عايز تعرف أول ما ينزل عرض؟'));
+      copy.appendChild(el('span', null, 'فعّل الإشعارات — من غير تسجيل ومن غير إيميل. تقدر تقفلها في أي وقت.'));
+    }
+
+    var actions = el('div', 'tk-banner-actions');
+    if (!state.sub && state.permission !== 'denied') {
+      var on = el('button', 'btn btn-primary btn-sm', 'فعّل الإشعارات');
+      on.type = 'button';
+      on.addEventListener('click', function () {
+        on.disabled = true; on.textContent = '...';
+        enable().catch(function () { on.disabled = false; on.textContent = 'فعّل الإشعارات'; });
+      });
+      actions.appendChild(on);
+    }
+    if (state.sub) {
+      var off = el('button', 'tk-link', 'إيقاف');
+      off.type = 'button';
+      off.addEventListener('click', function () { disable(); });
+      actions.appendChild(off);
+    }
+    if (!state.sub) {
+      var x = el('button', 'tk-x', '×');
+      x.type = 'button';
+      x.setAttribute('aria-label', 'إخفاء');
+      x.addEventListener('click', function () { state.dismissed = true; save(); render(); });
+      actions.appendChild(x);
+    }
+
+    box.appendChild(icon);
+    box.appendChild(copy);
+    box.appendChild(actions);
+    slot.appendChild(box);
+  }
+
+  function asinOf(card) {
+    var a = card.getAttribute ? card.getAttribute('data-asin') : null;
+    if (a && /^[A-Z0-9]{10}$/.test(a)) return a;
+    var links = card.querySelectorAll('a[href*="/dp/"], a[href*="/gp/product/"]');
+    for (var i = 0; i < links.length; i++) {
+      var href = links[i].getAttribute('href') || '';
+      var m = href.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/);
+      if (m) return m[1];
+    }
+    return null;
+  }
+
+  function watchButtons() {
+    var cards = document.querySelectorAll('[data-asin], .deal');
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var asin = asinOf(card);
+      if (!asin) continue;
+      var host = card.querySelector('.tk-watch-host') || card.querySelector('.deal-body');
+      if (!host || host.querySelector('.tk-watch')) continue;
+      var on = state.watches.indexOf(asin) !== -1;
+      var b = el('button', 'tk-watch' + (on ? ' is-on' : ''), on ? '🔔 متابع' : '🔔 تابع');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.addEventListener('click', function (a, node) {
+        return function () {
+          node.disabled = true;
+          toggleWatch(a, node).then(function () { node.disabled = false; });
+        };
+      }(asin, b));
+      host.appendChild(b);
+    }
+  }
+
+  function iosSheet() {
+    var s = document.getElementById('tk-ios-sheet');
+    if (s) return s;
+    s = el('div', 'tk-sheet');
+    s.id = 'tk-ios-sheet';
+    s.innerHTML = '' +
+      '<div class="tk-sheet-card" role="dialog" aria-modal="true" aria-labelledby="tk-ios-title">' +
+      '<button class="tk-x tk-sheet-x" type="button" aria-label="إغلاق">×</button>' +
+      '<h2 id="tk-ios-title">خطوتين على الآيفون</h2>' +
+      '<p>سفاري مش بيسمح بالإشعارات غير بعد ما تضيف الموقع للشاشة الرئيسية.</p>' +
+      '<ol>' +
+      '<li>دوس زر <b>المشاركة</b> في سفاري (المربع اللي فيه سهم لفوق).</li>' +
+      '<li>اختار <b>إضافة إلى الشاشة الرئيسية</b>، وبعدها افتح الموقع من الأيقونة الجديدة.</li>' +
+      '<li>هتلاقي زر «فعّل الإشعارات» جاهز هناك.</li>' +
+      '</ol>' +
+      '<button class="btn btn-primary tk-sheet-ok" type="button">تمام</button>' +
+      '</div>';
+    document.body.appendChild(s);
+    s.querySelector('.tk-sheet-x').addEventListener('click', hideIOSSheet);
+    s.querySelector('.tk-sheet-ok').addEventListener('click', hideIOSSheet);
+    s.addEventListener('click', function (e) { if (e.target === s) hideIOSSheet(); });
+    return s;
+  }
+  function showIOSSheet() { iosSheet().classList.add('is-open'); }
+  function hideIOSSheet() { var s = document.getElementById('tk-ios-sheet'); if (s) s.classList.remove('is-open'); }
+
+  function highlight() {
+    var m = /[?&]p=([A-Z0-9]{10})/.exec(location.search);
+    if (!m) return;
+    var card = document.querySelector('[data-asin="' + m[1] + '"]');
+    if (!card) {
+      var hits = document.querySelectorAll('a[href*="' + m[1] + '"]');
+      for (var hi = 0; hi < hits.length; hi++) {
+        var up = hits[hi];
+        while (up && up !== document.body && !(up.classList && up.classList.contains('deal'))) up = up.parentNode;
+        if (up && up !== document.body) { card = up; break; }
+      }
+    }
+    if (card) {
+      card.classList.add('tk-hit');
+      setTimeout(function () { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 400);
+    }
+  }
+
+  function render() {
+    banner();
+    watchButtons();
+  }
+
+  function init() {
+    load();
+    state.supported = supported();
+    if (!state.supported) return;
+    state.permission = (typeof Notification !== 'undefined' && Notification.permission) || 'default';
+    navigator.serviceWorker.getRegistration('/').then(function (reg) {
+      return reg ? reg.pushManager.getSubscription() : null;
+    }).then(function (sub) {
+      state.sub = sub || null;
+      render();
+      highlight();
+    }).catch(function () { render(); });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+  document.addEventListener('tk:refresh', render);
+})();

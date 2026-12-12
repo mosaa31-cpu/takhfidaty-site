@@ -24,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import archive  # noqa: E402
+import notify  # noqa: E402
 import picks  # noqa: E402
 import quality  # noqa: E402
 import articles  # noqa: E402
@@ -197,12 +198,14 @@ def main():
     added = len(written - before)
     removed = len(stale)
     total_urls = rebuild_sitemap(pages, archive_ok=(arch_weeks >= 2))
+    notify_changed = notify.inject(SITE)
     block_changed = rebuild_link_block(titles_for(pages))
     known_changed = rebuild_known(pages)
 
     log('pages: %d (added %d, removed %d)' % (len(pages), added, removed))
     log('category pages: %d; footer strip updated on %d files' % (len(cat_pages), strip_changed))
     log('articles updated: %d' % art_changed)
+    log('notify tags injected: %d pages' % notify_changed)
     log('picks: kept %d, added %d' % (picks_kept, picks_added))
     log('archive: %d weeks, %d deals%s' % (arch_weeks, arch_total,
         '' if arch_weeks >= 2 else ' (not in sitemap yet)'))
