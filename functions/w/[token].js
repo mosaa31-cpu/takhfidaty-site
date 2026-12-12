@@ -5,11 +5,23 @@
 // مفيش بحث عام بالكود، ومفيش أي بيانات عن مين بيتابع إيه.
 //
 // لو الرمز مش معروف → 404 حقيقي بصفحة الموقع. مفيش أسعار ولا ادعاء خصم.
-// على دومين المعاينة بس (watch-preview.*) البيانات بتيجي من /w/demo.json للتجربة.
+//
+// مصدر الاسم: Service Binding اسمه WATCH_SVC (لما يتحط على المشروع) بيرجع
+// {"title": "...", "asin": "..."} للرمز ده وبس. مفيش وصول لقاعدة بيانات المتابعات
+// من مشروع الموقع. على دومين المعاينة بس (watch-preview.*) وفي غياب الـbinding،
+// البيانات بتيجي من خدمة تجريبية ببيانات وهمية: /w/demo.json.
 
 const WATCH_API = "https://amazon-eg-price-tracker.mosaa31.workers.dev/api/watch-page";
 const SITE = "https://takhfidaty.pages.dev";
 const TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;
+
+// الصفحة شخصية لصاحبها: مفيش كاش مشترك، ومفيش إرسال لعنوان الصفحة كـreferrer.
+const HEADERS = {
+  "content-type": "text/html; charset=utf-8",
+  "cache-control": "private, no-store, max-age=0",
+  "referrer-policy": "no-referrer",
+  "x-robots-tag": "noindex, follow",
+};
 
 const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -20,6 +32,7 @@ function page(title, canonicalPath) {
 <title>${esc(head)} — تخفيضاتي</title>
 <meta name="description" content="صفحة المنتج اللي بيتابعه بوت تخفيضاتي. مفيش أسعار محفوظة عندنا — السعر والحالة على أمازون.">
 <meta name="robots" content="noindex,follow">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#12161c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2312161c'/%3E%3Ctext x='32' y='45' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3E%D9%AA%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="/assets/site.css">
@@ -50,6 +63,16 @@ function page(title, canonicalPath) {
 
 async function productTitle(token, env, url) {
   const host = url.hostname;
+  if (env && env.WATCH_SVC) {
+    try {
+      const r = await env.WATCH_SVC.fetch("https://watch/api/page?token=" + encodeURIComponent(token), {
+        headers: { accept: "application/json" },
+      });
+      if (!r.ok) return null;
+      const data = await r.json();
+      return data && data.title ? String(data.title) : null;
+    } catch (e) { return null; }
+  }
   if (/^watch-preview\./.test(host)) {
     // معاينة فقط: بيانات تجريبية معزولة، مفيش أي اتصال ببيانات الإنتاج
     try {
@@ -77,15 +100,15 @@ export async function onRequestGet(context) {
   const url = new URL(request.url);
   const token = String((params && params.token) || "");
   if (!TOKEN_RE.test(token)) {
-    return new Response(page("", url.pathname), { status: 404, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=60" } });
+    return new Response(page("", url.pathname), { status: 404, headers: HEADERS });
   }
   const title = await productTitle(token, env, url);
   if (!title) {
-    return new Response(page("", url.pathname), { status: 404, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=60" } });
+    return new Response(page("", url.pathname), { status: 404, headers: HEADERS });
   }
   return new Response(page(title, url.pathname), {
     status: 200,
-    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", "x-takhfidaty-watch": "1" },
+    headers: { ...HEADERS, "x-takhfidaty-watch": "1" },
   });
 }
 
