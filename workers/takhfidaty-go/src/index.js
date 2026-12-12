@@ -75,47 +75,78 @@ function fmtPct(a, b) {
 }
 
 async function collect(env, days) {
-  const since = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
   const sinceDay = dayOf(Math.floor((Date.now() - days * 86400000) / 1000));
   const q = (sql, ...args) => env.DB.prepare(sql).bind(...args).all();
 
-  const [pvSrc, ckSrc, pvDay, ckDay, topPaths, topAsins, totals, lastRow] = await Promise.all([
-    q(`SELECT src, COUNT(*) AS n FROM pv WHERE day >= ? AND bot = 0 GROUP BY src ORDER BY n DESC`, sinceDay),
-    q(`SELECT src, COUNT(*) AS n, SUM(ok) AS ok_n FROM clicks WHERE day >= ? AND bot = 0 GROUP BY src ORDER BY n DESC`, sinceDay),
-    q(`SELECT day, src, COUNT(*) AS n FROM pv WHERE day >= ? AND bot = 0 GROUP BY day, src ORDER BY day DESC`, sinceDay),
-    q(`SELECT day, src, COUNT(*) AS n, SUM(ok) AS ok_n FROM clicks WHERE day >= ? AND bot = 0 GROUP BY day, src ORDER BY day DESC`, sinceDay),
-    q(`SELECT path, COUNT(*) AS n FROM pv WHERE day >= ? AND bot = 0 GROUP BY path ORDER BY n DESC LIMIT 12`, sinceDay),
-    q(`SELECT asin, src, COUNT(*) AS n FROM clicks WHERE day >= ? AND bot = 0 GROUP BY asin, src ORDER BY n DESC LIMIT 12`, sinceDay),
-    q(`SELECT (SELECT COUNT(*) FROM pv WHERE bot = 0) AS pv_all, (SELECT COUNT(*) FROM clicks WHERE bot = 0) AS ck_all, (SELECT COUNT(*) FROM pv WHERE bot = 1) AS pv_bot, (SELECT COUNT(*) FROM clicks WHERE bot = 1) AS ck_bot`),
-    q(`SELECT MAX(ts) AS t FROM pv`),
-  ]);
+  // A "burst" = the same page (or product) opened 3+ times from the same source and
+  // device class inside an hour. That is a checker or a crawler, not a reader, so it
+  // is kept out of the human numbers and shown on its own. No visitor identifier is stored.
+  const PVB = `SELECT id, COUNT(*) OVER w AS c, MAX(ts) OVER w - MIN(ts) OVER w AS sp
+               FROM pv WHERE day >= ? AND bot = 0
+               WINDOW w AS (PARTITION BY path,src,dev)`;
+  const CKB = `SELECT id, COUNT(*) OVER w AS c, MAX(ts) OVER w - MIN(ts) OVER w AS sp
+               FROM clicks WHERE day >= ? AND bot = 0
+               WINDOW w AS (PARTITION BY slug,src)`;
+  const isBurst = '(b.c >= 3 AND b.sp <= 3600)';
 
-  const pv = new Map(pvSrc.results.map((r) => [r.src, r.n]));
-  const ck = new Map(ckSrc.results.map((r) => [r.src, r.n]));
-  const ckOk = new Map(ckSrc.results.map((r) => [r.src, r.ok_n || 0]));
-  const allSrc = [...new Set([...KNOWN_SOURCES, ...pv.keys(), ...ck.keys()])];
+  const [pvHuman, ckHuman, pvSusp, ckSusp, pvBot, ckBot, pvDay, ckDay, topPaths, topAsins, allTime] =
+    await Promise.all([
+      q(`SELECT p.src AS src, COUNT(*) AS n FROM pv p JOIN (${PVB}) b ON b.id = p.id
+         WHERE p.day >= ? AND p.bot = 0 AND NOT ${isBurst} GROUP BY p.src ORDER BY n DESC`, sinceDay, sinceDay),
+      q(`SELECT p.src AS src, COUNT(*) AS n FROM clicks p JOIN (${CKB}) b ON b.id = p.id
+         WHERE p.day >= ? AND p.bot = 0 AND NOT ${isBurst} GROUP BY p.src ORDER BY n DESC`, sinceDay, sinceDay),
+      q(`SELECT p.src AS src, COUNT(*) AS n FROM pv p JOIN (${PVB}) b ON b.id = p.id
+         WHERE p.day >= ? AND p.bot = 0 AND ${isBurst} GROUP BY p.src ORDER BY n DESC`, sinceDay, sinceDay),
+      q(`SELECT p.src AS src, COUNT(*) AS n FROM clicks p JOIN (${CKB}) b ON b.id = p.id
+         WHERE p.day >= ? AND p.bot = 0 AND ${isBurst} GROUP BY p.src ORDER BY n DESC`, sinceDay, sinceDay),
+      q(`SELECT COUNT(*) AS n FROM pv WHERE day >= ? AND bot = 1`, sinceDay),
+      q(`SELECT COUNT(*) AS n FROM clicks WHERE day >= ? AND bot = 1`, sinceDay),
+      q(`SELECT p.day AS day, p.src AS src, COUNT(*) AS n FROM pv p JOIN (${PVB}) b ON b.id = p.id
+         WHERE p.day >= ? AND p.bot = 0 AND NOT ${isBurst} GROUP BY p.day, p.src ORDER BY p.day DESC`, sinceDay, sinceDay),
+      q(`SELECT p.day AS day, p.src AS src, COUNT(*) AS n FROM clicks p JOIN (${CKB}) b ON b.id = p.id
+         WHERE p.day >= ? AND p.bot = 0 AND NOT ${isBurst} GROUP BY p.day, p.src ORDER BY p.day DESC`, sinceDay, sinceDay),
+      q(`SELECT p.path AS path, COUNT(*) AS n FROM pv p JOIN (${PVB}) b ON b.id = p.id
+         WHERE p.day >= ? AND p.bot = 0 AND NOT ${isBurst} GROUP BY p.path ORDER BY n DESC LIMIT 12`, sinceDay, sinceDay),
+      q(`SELECT p.asin AS asin, p.src AS src, COUNT(*) AS n FROM clicks p JOIN (${CKB}) b ON b.id = p.id
+         WHERE p.day >= ? AND p.bot = 0 AND NOT ${isBurst} GROUP BY p.asin, p.src ORDER BY n DESC LIMIT 12`, sinceDay, sinceDay),
+      q(`SELECT (SELECT COUNT(*) FROM pv WHERE bot = 0) AS pv_all, (SELECT COUNT(*) FROM clicks WHERE bot = 0) AS ck_all,
+                (SELECT COUNT(*) FROM pv WHERE bot = 1) AS pv_bot, (SELECT COUNT(*) FROM clicks WHERE bot = 1) AS ck_bot`),
+    ]);
+
+  const toMap = (rows) => new Map(rows.results.map((r) => [r.src, r.n]));
+  const pv = toMap(pvHuman), ck = toMap(ckHuman), pvS = toMap(pvSusp), ckS = toMap(ckSusp);
+  const allSrc = [...new Set([...KNOWN_SOURCES, ...pv.keys(), ...ck.keys(), ...pvS.keys(), ...ckS.keys()])];
+  const sum = (m) => [...m.values()].reduce((a, b) => a + b, 0);
 
   return {
     generated_at: new Date().toISOString(),
     days,
     since_day: sinceDay,
-    since_iso_guess: since,
-    sources: allSrc.map((s) => ({
-      src: s,
-      pageviews: pv.get(s) || 0,
-      clicks: ck.get(s) || 0,
-      clicks_ok: ckOk.get(s) || 0,
-      ctr: fmtPct(ck.get(s) || 0, pv.get(s) || 0),
-    })).sort((a, b) => b.clicks - a.clicks || b.pageviews - a.pageviews),
+    sources: allSrc
+      .map((s) => ({
+        src: s,
+        pageviews: pv.get(s) || 0,
+        clicks: ck.get(s) || 0,
+        ctr: fmtPct(ck.get(s) || 0, pv.get(s) || 0),
+        suspicious_pv: pvS.get(s) || 0,
+        suspicious_clicks: ckS.get(s) || 0,
+      }))
+      .sort((a, b) => b.clicks - a.clicks || b.pageviews - a.pageviews || b.suspicious_pv - a.suspicious_pv),
     daily_pv: pvDay.results,
     daily_clicks: ckDay.results,
     top_paths: topPaths.results,
     top_asins: topAsins.results,
-    totals: totals.results[0] || {},
-    last_pv_ts: lastRow.results[0] ? lastRow.results[0].t : null,
+    totals: {
+      pv_h: sum(pv),
+      ck_h: sum(ck),
+      pv_s: sum(pvS),
+      ck_s: sum(ckS),
+      pv_b: pvBot.results[0].n,
+      ck_b: ckBot.results[0].n,
+      ...(allTime.results[0] || {}),
+    },
   };
 }
-
 
 function linksHtml() {
   const rows = [
@@ -155,7 +186,7 @@ tr:last-child td{border-bottom:0}
 function reportHtml(d, days, key) {
   const rows = d.sources
     .map(
-      (s) => `<tr><td class="src">${esc(s.src)}</td><td>${s.pageviews}</td><td>${s.clicks}</td><td>${s.ctr}</td><td>${s.clicks === 0 && s.pageviews === 0 ? '<span class="dead">صفر</span>' : ''}</td></tr>`
+      (s) => `<tr><td class="src">${esc(s.src)}</td><td>${s.pageviews}</td><td>${s.clicks}</td><td>${s.ctr}</td><td>${s.suspicious_pv ? '<span class="warnbox">' + s.suspicious_pv + '</span>' : '—'}</td><td>${s.clicks === 0 && s.pageviews === 0 && !s.suspicious_pv ? '<span class="dead">صفر</span>' : ''}</td></tr>`
     )
     .join('');
 
@@ -192,13 +223,31 @@ th{background:#1b2431;color:var(--mut);font-weight:600;font-size:13px}
 tr:last-child td{border-bottom:0}.src{font-weight:700;font-family:ui-monospace,monospace}
 .dead{color:var(--warn);font-size:12px;border:1px solid var(--warn);border-radius:6px;padding:1px 6px}
 .note{color:var(--mut);font-size:12px;margin-top:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 8px}
+.card2{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card2 .k{color:var(--mut);font-size:12.5px;margin-bottom:2px}
+.card2 .v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.card2 .v.ok{color:var(--ok)}
+.card2.dim{opacity:.65}
+.card2.warn .v{color:var(--warn)}
+.warnbox{color:var(--warn);font-weight:700}
+.card2.dim .v{font-size:20px}
 a{color:var(--ok)}
 </style></head><body>
 <h1>تقرير المصادر — تخفيضاتي</h1>
 <div class="sub">آخر ${days} ${days >= 3 && days <= 10 ? 'أيام' : 'يوم'} · من ${esc(d.since_day)} · آخر زيارة: ${esc(last)} (توقيت القاهرة) · <a href="?k=${encodeURIComponent(key)}&days=1">يوم</a> · <a href="?k=${encodeURIComponent(key)}&days=7">٧ أيام</a> · <a href="?k=${encodeURIComponent(key)}&days=30">٣٠ يوم</a></div>
 
-<h2>المصادر</h2>
-<div class="wrap"><table><thead><tr><th>المصدر</th><th>زيارات</th><th>كليكات أمازون</th><th>كليك / زيارة</th><th></th></tr></thead><tbody>${rows}<tr><td class="src">الإجمالي</td><td>${d.sources.reduce((a, b) => a + b.pageviews, 0)}</td><td>${d.sources.reduce((a, b) => a + b.clicks, 0)}</td><td>${fmtPct(d.sources.reduce((a, b) => a + b.clicks, 0), d.sources.reduce((a, b) => a + b.pageviews, 0))}</td><td></td></tr></tbody></table></div>
+<div class="cards">
+  <div class="card2"><div class="k">زيارات بشرية</div><div class="v">${d.totals.pv_h || 0}</div></div>
+  <div class="card2"><div class="k">كليكات أمازون بشرية</div><div class="v ok">${d.totals.ck_h || 0}</div></div>
+  <div class="card2 warn"><div class="k">زيارات مشكوك فيها (مستبعدة)</div><div class="v">${d.totals.pv_s || 0}</div></div>
+  <div class="card2 dim"><div class="k">زيارات بوت (مستبعدة)</div><div class="v">${d.totals.pv_b || 0}</div></div>
+  <div class="card2 dim"><div class="k">كليكات بوت (مستبعدة)</div><div class="v">${d.totals.ck_b || 0}</div></div>
+</div>
+<div class="note" style="margin:2px 0 4px">«مشكوك فيها» = نفس الصفحة أو نفس المنتج اتفتح ٣ مرات أو أكتر من نفس المصدر ونفس نوع الجهاز في أقل من ساعة. ده فحص آلي أو زاحف، مش قارئ، فمش بيتحسب في الزيارات البشرية ولا في نسبة الكليك.</div>
+
+<h2>المصادر (بشري فقط)</h2>
+<div class="wrap"><table><thead><tr><th>المصدر</th><th>زيارات</th><th>كليكات أمازون</th><th>كليك / زيارة</th><th>مشكوك</th><th></th></tr></thead><tbody>${rows}<tr><td class="src">الإجمالي</td><td>${d.sources.reduce((a, b) => a + b.pageviews, 0)}</td><td>${d.sources.reduce((a, b) => a + b.clicks, 0)}</td><td>${fmtPct(d.sources.reduce((a, b) => a + b.clicks, 0), d.sources.reduce((a, b) => a + b.pageviews, 0))}</td><td>${d.sources.reduce((a, b) => a + b.suspicious_pv, 0)}</td><td></td></tr></tbody></table></div>
 <div class="note">الزيارات = مرات تحميل الصفحة (مش زوار فريدين، لأن مفيش كوكيز). الكليكات = ضغطة على لينك أمازون واتنفذ التحويل. البوتات والزحف مستبعدة. من غير أي بيانات شخصية. المصادر: tg منشورات القناة · tg-desc وصف القناة · bot رسايل البوت · fb فيسبوك · google/bing بحث · direct من غير وسم.</div>
 
 <h2>يوم بيوم</h2>
@@ -210,7 +259,7 @@ a{color:var(--ok)}
 <h2>أعلى المنتجات</h2>
 <div class="wrap"><table><thead><tr><th>ASIN</th><th>المصدر</th><th>كليكات</th></tr></thead><tbody>${topA || '<tr><td colspan="3">—</td></tr>'}</tbody></table></div>
 
-<div class="note">الإجمالي الكلي من البداية: ${d.totals.pv_all || 0} زيارة و ${d.totals.ck_all || 0} كليك (مستبعد ${d.totals.pv_bot || 0} زيارة و ${d.totals.ck_bot || 0} كليك بوت).</div>
+<div class="note">الإجمالي من البداية (بشري): ${d.totals.pv_all || 0} زيارة و ${d.totals.ck_all || 0} كليك · بوت: ${d.totals.pv_bot || 0} زيارة و ${d.totals.ck_bot || 0} كليك.</div>
 </body></html>`;
 }
 
@@ -273,7 +322,12 @@ export default {
       if (!env.STATS_KEY || key !== env.STATS_KEY) return txt('forbidden', 403);
       let days = parseInt(url.searchParams.get('days') || '7', 10);
       if (!(days >= 1 && days <= 90)) days = 7;
-      const data = await collect(env, days);
+      let data;
+      try {
+        data = await collect(env, days);
+      } catch (e) {
+        return json({ error: 'collect_failed', message: String((e && e.message) || e) }, 500);
+      }
       if (path === '/stats') return json(data);
       return new Response(reportHtml(data, days, key), {
         headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' },
