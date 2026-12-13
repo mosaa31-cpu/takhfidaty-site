@@ -33,6 +33,7 @@ import gen_pages  # noqa: E402
 import prerender  # noqa: E402
 
 FEED = 'https://takhfidaty-deals-api.mosaa31.workers.dev/deals.json'
+SPECS = 'https://takhfidaty-specs-test.mosaa31.workers.dev/specs.json'
 SITE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'site'))
 MIN_DEALS = 50  # a real feed is hundreds; anything less means something is wrong
 
@@ -55,6 +56,21 @@ def fetch_feed():
             log('feed attempt %d failed: %s' % (attempt + 1, e))
             time.sleep(10)
     raise SystemExit('ABORT: could not read the deals feed (%s)' % last)
+
+
+def fetch_specs():
+    """Generated product fields from the specs worker.
+
+    Optional on purpose: any failure here just means the pages keep the
+    template bullets they have today.
+    """
+    try:
+        req = urllib.request.Request(SPECS, headers={'User-Agent': 'takhfidaty-daily/1.0'})
+        with urllib.request.urlopen(req, timeout=45) as r:
+            return (json.loads(r.read().decode('utf-8')) or {}).get('specs') or {}
+    except Exception as e:  # noqa: BLE001 - the daily job must still run
+        log('specs endpoint unavailable, using template bullets: %s' % e)
+        return {}
 
 
 def live_asins(deals):
@@ -275,7 +291,9 @@ def main():
     cats_avail = categories.available(deals)
     strip_changed = categories.inject_footer_strip(SITE, cats_avail)
     gen_pages.init(os.path.join(SITE, 'deals.html'))
-    written = set(gen_pages.render_all(deals, SITE))
+    specs_map = fetch_specs()
+    log('generated specs available for %d products' % len(specs_map))
+    written = set(gen_pages.render_all(deals, SITE, specs_map))
 
     stale = before - written
     for a in stale:
