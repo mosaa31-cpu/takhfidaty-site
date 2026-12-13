@@ -51,16 +51,25 @@ function page(p) {
   const advice = SHOW_PRICES && p.advice ? esc(p.advice) : "";
   const unit = SHOW_PRICES && num(p.unitPrice) && p.unitLabel ? num(p.unitPrice) + " جنيه / " + esc(p.unitLabel) : "";
   const desc = title + " — عرض من قسم " + cat + " رصدناه على أمازون مصر. الصفحة بتوريك السعر اللي رصدناه وإيه اللي تراجعه قبل ما تشتري.";
-  const jsonld = JSON.stringify({
-    "@context": "https://schema.org",
+  const product = {
     "@type": "Product",
     name: String(p.title || ""),
     image: p.image ? [p.image] : undefined,
     description: desc,
     sku: p.asin,
-    offers: price
-      ? { "@type": "Offer", priceCurrency: "EGP", price: Number(p.price), availability: "https://schema.org/InStock", url: SITE + "/p/" + p.asin }
-      : undefined,
+    ...(p.brand ? { brand: { "@type": "Brand", name: String(p.brand) } } : {}),
+    ...(price
+      ? { offers: { "@type": "Offer", priceCurrency: "EGP", price: Number(p.price), availability: "https://schema.org/InStock", url: SITE + "/p/" + p.asin } }
+      : {}),
+  };
+  const jsonld = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "ItemPage",
+    name: String(p.title || ""),
+    url: SITE + "/p/" + p.asin,
+    inLanguage: "ar-EG",
+    primaryImageOfPage: p.image ? { "@type": "ImageObject", url: p.image } : undefined,
+    mainEntity: product,
   }).replace(/</g, "\\u003c");
 
   return `<!doctype html>
