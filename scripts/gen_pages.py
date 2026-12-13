@@ -24,6 +24,15 @@ def init(site_html_path):
 
 
 TAG = 'takhfidaty-21'
+DESC_TAILS = [
+    'السعر والحالة بيتشوفوا على أمازون قبل ما تطلب.',
+    'المواصفات الكاملة موجودة على صفحة أمازون، والسعر بيتغير.',
+    'راجع المقاس والموديل قبل الشراء، والسعر على أمازون.',
+    'المنتج متاح على أمازون مصر، والسعر المعتمد هناك.',
+    'التفاصيل والمواصفات على صفحة أمازون، والسعر بيتحدث.',
+    'شوف الصور والتقييمات على أمازون قبل ما تقرر.',
+]
+
 CAT_SLUGS = {'fashion','electronics','home','grocery','beauty','kids','sports','pets','arts','health','tools','office','care','other'}
 
 CAT = {
@@ -205,7 +214,8 @@ def page(d, rel=None, specs=None):
     if use_specs:
         desc = f"{specs['khulasa'].strip()} {specs['specs'].strip()}"
     else:
-        desc = f"{title} — عرض من قسم {label} رصدناه على أمازون مصر. الصفحة بتوريك مين يناسبه وإيه اللي تراجعه قبل ما تشتري، والسعر بيتشوف على أمازون."
+        tail = DESC_TAILS[(h >> 7) % len(DESC_TAILS)]
+        desc = f"{clip(title, 60)} — {s1} {tail} القسم: {label}."
     img_src = d.get('img') or 'https://takhfidaty.pages.dev/assets/img/earbuds.jpg'
     og_card = 'https://takhfidaty.pages.dev/assets/img/og/cat-%s.png' % (cat if cat in CAT_SLUGS else 'other')
     url = f"https://takhfidaty.pages.dev/p/{asin}"
@@ -249,15 +259,15 @@ def page(d, rel=None, specs=None):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(title)} — عرض على أمازون مصر | تخفيضاتي</title>
-<meta name="description" content="{esc(clip(desc,300))}">
+<title>{esc(clip(title,45))} | تخفيضاتي</title>
+<meta name="description" content="{esc(clip(desc,155))}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#12161c">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="product">
 <meta property="og:site_name" content="تخفيضاتي">
-<meta property="og:title" content="{esc(title)} — تخفيضاتي">
-<meta property="og:description" content="{esc(clip(desc,250))}">
+<meta property="og:title" content="{esc(clip(title,60))} | تخفيضاتي">
+<meta property="og:description" content="{esc(clip(desc,155))}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{esc(og_card)}">
 <meta property="og:image:width" content="1200">
@@ -265,8 +275,8 @@ def page(d, rel=None, specs=None):
 <meta property="og:image:alt" content="{esc(title)}">
 <meta property="og:locale" content="ar_EG">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{esc(title)} — تخفيضاتي">
-<meta name="twitter:description" content="{esc(clip(desc,200))}">
+<meta name="twitter:title" content="{esc(clip(title,60))} | تخفيضاتي">
+<meta name="twitter:description" content="{esc(clip(desc,155))}">
 <meta name="twitter:image" content="{esc(og_card)}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2312161c'/%3E%3Ctext x='32' y='45' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3E%D9%AA%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
