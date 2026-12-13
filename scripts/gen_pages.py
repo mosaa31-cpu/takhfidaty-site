@@ -168,23 +168,23 @@ AR = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
 def arn(n): return str(n).translate(AR)
 
 STYLE = """<style>
-.crumbs{font-size:13px;color:#6b7280;margin:0 0 14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.crumbs a{color:#6b7280;text-decoration:none}
+.crumbs{font-size:13px;color:#6b655c;margin:0 0 14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.crumbs a{color:#6b655c;text-decoration:none}
 .crumbs a:hover{text-decoration:underline}
 .pdp{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;align-items:start}
-.pdp-media{background:#fff;border:1px solid #e2dfd6;border-radius:16px;padding:14px;display:flex;align-items:center;justify-content:center;min-height:220px}
+.pdp-media{background:#fff;border:1px solid #e8e0d1;border-radius:16px;padding:14px;display:flex;align-items:center;justify-content:center;min-height:220px}
 .pdp-media img{width:100%;height:auto;max-height:340px;object-fit:contain;display:block;border-radius:10px}
 .pdp h1{font-size:clamp(20px,2.6vw,28px);font-weight:900;line-height:1.45;margin:8px 0 12px}
 .pdp .deal-points{margin:0 0 14px}
 .pdp .btn-deal{display:block;text-align:center;margin-top:12px}
-.pdp-links{margin-top:12px;font-size:14px;color:#6b7280;display:flex;gap:10px;flex-wrap:wrap}
-.pdp-links a{color:#12161c;text-decoration:underline}
+.pdp-links{margin-top:12px;font-size:14px;color:#6b655c;display:flex;gap:10px;flex-wrap:wrap}
+.pdp-links a{color:#0a0a0e;text-decoration:underline}
 .pdp-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.pdp-meta span{font-size:12px;background:#f4f2ec;border:1px solid #e2dfd6;border-radius:999px;padding:4px 10px;color:#414b57}
-.pdp-related{margin-top:22px;border-top:1px solid #e2dfd6;padding-top:14px}
+.pdp-meta span{font-size:12px;background:#fdf5e7;border:1px solid #e8e0d1;border-radius:999px;padding:4px 10px;color:#3d3a35}
+.pdp-related{margin-top:22px;border-top:1px solid #e8e0d1;padding-top:14px}
 .pdp-related h2{font-size:16px;font-weight:800;margin:0 0 8px}
 .pdp-related ul{margin:0;padding:0;list-style:none;display:flex;gap:10px;flex-wrap:wrap}
-.pdp-related a{font-size:13px;color:#12161c;background:#f4f2ec;border:1px solid #e2dfd6;border-radius:999px;padding:6px 12px;text-decoration:none}
+.pdp-related a{font-size:13px;color:#0a0a0e;background:#fdf5e7;border:1px solid #e8e0d1;border-radius:999px;padding:6px 12px;text-decoration:none}
 @media(max-width:720px){.pdp{grid-template-columns:1fr;gap:18px}.pdp-media{min-height:0}.pdp-media img{max-height:300px}}
 </style>"""
 
@@ -262,7 +262,7 @@ def page(d, rel=None, specs=None):
 <title>{esc(clip(title,45))} | تخفيضاتي</title>
 <meta name="description" content="{esc(clip(desc,155))}">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#12161c">
+<meta name="theme-color" content="#0a0a0e">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="product">
 <meta property="og:site_name" content="تخفيضاتي">
@@ -278,7 +278,7 @@ def page(d, rel=None, specs=None):
 <meta name="twitter:title" content="{esc(clip(title,60))} | تخفيضاتي">
 <meta name="twitter:description" content="{esc(clip(desc,155))}">
 <meta name="twitter:image" content="{esc(og_card)}">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2312161c'/%3E%3Ctext x='32' y='45' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3E%D9%AA%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0a0e'/%3E%3Ctext x='32' y='45' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3E%D9%AA%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/deals.css">

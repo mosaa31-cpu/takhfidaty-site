@@ -241,7 +241,7 @@ def build(site, deals, header, footer):
 <title>{html.escape(h1)} — تخفيضاتي</title>
 <meta name="description" content="{html.escape(label)}: {html.escape(paras[0])[:150]}">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#12161c">
+<meta name="theme-color" content="#0a0a0e">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="تخفيضاتي">
@@ -257,7 +257,7 @@ def build(site, deals, header, footer):
 <meta name="twitter:title" content="{html.escape(h1)} — تخفيضاتي">
 <meta name="twitter:description" content="{html.escape(paras[0])[:200]}">
 <meta name="twitter:image" content="{SITE_BASE}/assets/img/og/cat-{slug}.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2312161c'/%3E%3Ctext x='32' y='45' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3E%D9%AA%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0a0e'/%3E%3Ctext x='32' y='45' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3E%D9%AA%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/deals.css">
@@ -277,7 +277,7 @@ def build(site, deals, header, footer):
       </div>
     </div>
     <div class="prose" style="max-width:760px">{intro}</div>
-    <p style="margin:18px 0 6px;color:#5c6572;font-size:14px">{len(items)} عرض في القسم ده دلوقتي، وبيتحدّثوا تلقائيًا.</p>
+    <p style="margin:18px 0 6px;color:#6b655c;font-size:14px">{len(items)} عرض في القسم ده دلوقتي، وبيتحدّثوا تلقائيًا.</p>
     <div class="deals-grid" style="margin-top:14px">
 {cards}
     </div>

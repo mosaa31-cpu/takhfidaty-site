@@ -150,7 +150,7 @@ def build(site, history, header, footer, pages=None):
 <title>أرشيف العروض اللي نزلت قبل كده — تخفيضاتي</title>
 <meta name="description" content="كل عرض اتنشر على الموقع محفوظ هنا بأسابيعه، من غير أسعار ولا نسب خصم، ولينك كل عرض بيفتح صفحته على أمازون.">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#12161c">
+<meta name="theme-color" content="#0a0a0e">
 <link rel="canonical" href="{SITE_BASE}/archive">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="تخفيضاتي">
@@ -165,7 +165,7 @@ def build(site, history, header, footer, pages=None):
 <meta name="twitter:title" content="أرشيف العروض — تخفيضاتي">
 <meta name="twitter:description" content="كل عرض اتنشر على الموقع محفوظ هنا بأسابيعه، من غير أسعار.">
 <meta name="twitter:image" content="{SITE_BASE}/assets/img/og/og-site.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2312161c'/%3E%3Ctext x='32' y='45' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3E%D9%AA%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0a0e'/%3E%3Ctext x='32' y='45' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3E%D9%AA%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 </head>
