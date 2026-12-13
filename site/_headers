@@ -26,3 +26,11 @@
 /d310665773873b6b3f33e5edeb4c53c0.txt
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=3600
+
+
+# Category pages: keep the empty/dynamic ones out of the index, index the ones with real products.
+/c/care
+  X-Robots-Tag: noindex, follow
+
+/c/other
+  X-Robots-Tag: index, follow
