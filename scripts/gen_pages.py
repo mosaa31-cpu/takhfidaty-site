@@ -216,9 +216,11 @@ def page(d, rel=None, specs=None):
            "inLanguage":"ar-EG",
            "primaryImageOfPage":{"@type":"ImageObject","url":img_src},
            "mainEntity":product}
+    cat_slug = cat if cat in CAT_SLUGS else 'other'
+    cat_url = "https://takhfidaty.pages.dev/c/%s" % cat_slug
     ld2 = {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
         {"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://takhfidaty.pages.dev/"},
-        {"@type":"ListItem","position":2,"name":"عروض الأسبوع","item":"https://takhfidaty.pages.dev/"},
+        {"@type":"ListItem","position":2,"name":label,"item":cat_url},
         {"@type":"ListItem","position":3,"name":title,"item":url}]}
     rel = rel or []
     if use_specs:
@@ -279,7 +281,7 @@ def page(d, rel=None, specs=None):
 <section class="section" style="padding-top:26px">
   <div class="wrap">
     <nav class="crumbs" aria-label="مسار التنقل">
-      <a href="/">الرئيسية</a><span>›</span><a href="/">عروض الأسبوع</a><span>›</span><span aria-current="page">{esc(clip(title,60))}</span>
+      <a href="/">الرئيسية</a><span>›</span><a href="/c/{cat_slug}">{label}</a><span>›</span><span aria-current="page">{esc(clip(title,60))}</span>
     </nav>
     <div class="pdp">
       <div class="pdp-media">
