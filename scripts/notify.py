@@ -16,7 +16,7 @@ TAGS = (START + '\n'
         '<script src="/assets/notify.js" defer></script>\n'
         + END)
 
-THEME = '<meta name="theme-color" content="#12161c">'
+THEME = '<meta name="theme-color" content="#0a0a0e">'
 SLOT = ('<div class="wrap"><div id="tk-notify-slot"></div></div>\n'
         '<script src="/assets/reserve.js"></script>')
 SLOT_MARK = '<!--TKNOTIFY-SLOT-->'

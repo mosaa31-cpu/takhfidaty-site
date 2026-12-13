@@ -102,7 +102,7 @@ def _block(cat_label, cat_slug, items):
     return (BLOCK_START + f'''
 <div class="art-products" style="margin-top:30px">
   <h2 style="font-size:20px;margin-bottom:6px">عروض من القسم ده على أمازون</h2>
-  <p style="color:#5c6572;font-size:14px;margin-bottom:16px">عروض حية من <a href="/c/{cat_slug}">قسم {html.escape(cat_label)}</a>. السعر والحالة على أمازون وبيتغيروا في أي وقت.</p>
+  <p style="color:#6b655c;font-size:14px;margin-bottom:16px">عروض حية من <a href="/c/{cat_slug}">قسم {html.escape(cat_label)}</a>. السعر والحالة على أمازون وبيتغيروا في أي وقت.</p>
   <div class="deals-grid">
 {cards}
   </div>
