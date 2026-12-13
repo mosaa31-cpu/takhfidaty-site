@@ -119,6 +119,25 @@ def rebuild_sitemap(pages, archive_ok=True):
     return len(keep) + len(cats) + len(pages)
 
 
+ASSET_RE = re.compile(r'(/assets/[A-Za-z0-9._/-]+\.(?:css|js))(?:\?v=[0-9A-Za-z]+)?')
+
+
+def stamp_assets(site, stamp):
+    """Put ?v=<stamp> on every CSS/JS asset link so a cached copy can't win."""
+    changed = 0
+    for root, _dirs, files in os.walk(site):
+        for f in files:
+            if not f.endswith('.html'):
+                continue
+            p = os.path.join(root, f)
+            h = open(p, encoding='utf-8').read()
+            new = ASSET_RE.sub(lambda m: m.group(1) + '?v=' + stamp, h)
+            if new != h:
+                open(p, 'w', encoding='utf-8').write(new)
+                changed += 1
+    return changed
+
+
 def titles_for(pages):
     """Read each page's <title> for the anchor text of the link block."""
     out = []
@@ -317,6 +336,7 @@ def main():
     dead_cards = prune_dead_cards(SITE, pages)
     clean_changed = clean_links(SITE)
     prerendered = prerender.inject(SITE, deals, pages, feed.get('generated_at'))
+    stamped = stamp_assets(SITE, TODAY.replace('-', ''))
 
     log('pages: %d (added %d, removed %d)' % (len(pages), added, removed))
     log('category pages: %d; footer strip updated on %d files' % (len(cat_pages), strip_changed))
@@ -332,8 +352,9 @@ def main():
     log('dead product cards pruned on %d article files' % dead_cards)
     log('clean-URL links fixed on %d files' % clean_changed)
     log('homepage prerender changed: %s' % prerendered)
+    log('asset version stamped on %d files' % stamped)
     if (added == 0 and removed == 0 and not block_changed and not known_changed
-            and not clean_changed and not prerendered):
+            and not clean_changed and not prerendered and not stamped):
         log('nothing changed today')
 
 
