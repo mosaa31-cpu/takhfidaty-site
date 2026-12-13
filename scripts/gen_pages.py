@@ -209,8 +209,13 @@ def page(d, rel=None, specs=None):
     img_src = d.get('img') or 'https://takhfidaty.pages.dev/assets/img/earbuds.jpg'
     og_card = 'https://takhfidaty.pages.dev/assets/img/og/cat-%s.png' % (cat if cat in CAT_SLUGS else 'other')
     url = f"https://takhfidaty.pages.dev/p/{asin}"
-    ld1 = {"@context":"https://schema.org","@type":"Product","name":title,"image":[img_src],"sku":asin,"url":url}
-    if brand: ld1["brand"] = {"@type":"Brand","name":brand}
+    product = {"@type":"Product","name":title,"image":[img_src],"sku":asin,"url":url,
+               "description":desc[:300]}
+    if brand: product["brand"] = {"@type":"Brand","name":brand}
+    ld1 = {"@context":"https://schema.org","@type":"ItemPage","name":title,"url":url,
+           "inLanguage":"ar-EG",
+           "primaryImageOfPage":{"@type":"ImageObject","url":img_src},
+           "mainEntity":product}
     ld2 = {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
         {"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://takhfidaty.pages.dev/"},
         {"@type":"ListItem","position":2,"name":"عروض الأسبوع","item":"https://takhfidaty.pages.dev/"},
