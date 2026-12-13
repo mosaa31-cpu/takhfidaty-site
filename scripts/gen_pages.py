@@ -179,10 +179,12 @@ STYLE = """<style>
 @media(max-width:720px){.pdp{grid-template-columns:1fr;gap:18px}.pdp-media{min-height:0}.pdp-media img{max-height:300px}}
 </style>"""
 
-def page(d, rel=None):
+def page(d, rel=None, specs=None):
     cat = d.get('cat') or 'other'
     label, noun, suits, check, flaw, guide = CAT.get(cat, CAT['other'])
     title = d['title'].strip()
+    SPEC_KEYS = ('khulasa', 'specs', 'lemin', 'rageh', 'eib', 'badeel')
+    use_specs = bool(specs) and all((specs.get(k) or '').strip() for k in SPEC_KEYS)
     asin = d['asin']
     brand = brand_of(title)
     sp = specs_of(title)
@@ -200,7 +202,10 @@ def page(d, rel=None):
     kind = 'مستعمل · أمازون ريسيل' if used else 'جديد'
     if used:
         s2 = "ده عرض من أمازون ريسيل (مستعمل)، فالحالة بتبقى مكتوبة على صفحة المنتج. " + s2
-    desc = f"{title} — عرض من قسم {label} رصدناه على أمازون مصر. الصفحة بتوريك مين يناسبه وإيه اللي تراجعه قبل ما تشتري، والسعر بيتشوف على أمازون."
+    if use_specs:
+        desc = f"{specs['khulasa'].strip()} {specs['specs'].strip()}"
+    else:
+        desc = f"{title} — عرض من قسم {label} رصدناه على أمازون مصر. الصفحة بتوريك مين يناسبه وإيه اللي تراجعه قبل ما تشتري، والسعر بيتشوف على أمازون."
     img_src = d.get('img') or 'https://takhfidaty.pages.dev/assets/img/earbuds.jpg'
     og_card = 'https://takhfidaty.pages.dev/assets/img/og/cat-%s.png' % (cat if cat in CAT_SLUGS else 'other')
     url = f"https://takhfidaty.pages.dev/p/{asin}"
@@ -211,12 +216,22 @@ def page(d, rel=None):
         {"@type":"ListItem","position":2,"name":"عروض الأسبوع","item":"https://takhfidaty.pages.dev/"},
         {"@type":"ListItem","position":3,"name":title,"item":url}]}
     rel = rel or []
-    lis = ['<li><b>لمين:</b> %s</li>' % s1,
-           '<li><b>لمين كمان:</b> %s</li>' % esc(s2)]
-    if check:
-        lis.append('<li><b>راجعه قبل ما تشتري:</b> %s</li>' % check)
-    if flaw:
-        lis.append('<li><b>عيب محتمل:</b> %s</li>' % flaw)
+    if use_specs:
+        lis = [
+            '<li><b>الخلاصة:</b> %s</li>' % esc(specs['khulasa'].strip()),
+            '<li><b>المواصفات المهمة:</b> %s</li>' % esc(specs['specs'].strip()),
+            '<li><b>لمين:</b> %s</li>' % esc(specs['lemin'].strip()),
+            '<li><b>راجعه قبل ما تشتري:</b> %s</li>' % esc(specs['rageh'].strip()),
+            '<li><b>عيب محتمل:</b> %s</li>' % esc(specs['eib'].strip()),
+            '<li><b>بديل لو:</b> %s</li>' % esc(specs['badeel'].strip()),
+        ]
+    else:
+        lis = ['<li><b>لمين:</b> %s</li>' % s1,
+               '<li><b>لمين كمان:</b> %s</li>' % esc(s2)]
+        if check:
+            lis.append('<li><b>راجعه قبل ما تشتري:</b> %s</li>' % check)
+        if flaw:
+            lis.append('<li><b>عيب محتمل:</b> %s</li>' % flaw)
     LIS = '\n          '.join(lis)
     RELBLOCK = ''
     if rel:
@@ -295,7 +310,7 @@ def page(d, rel=None):
 
 
 
-def render_all(deals, outdir):
+def render_all(deals, outdir, specs_map=None):
     """Write one page per live deal. Returns the list of ASINs written."""
     from collections import defaultdict
     bycat = defaultdict(list)
@@ -327,6 +342,6 @@ def render_all(deals, outdir):
         d = dict(d)
         d['asin'] = asin
         open('%s/p/%s.html' % (outdir, asin), 'w', encoding='utf-8').write(
-            page(d, related(asin, d.get('cat') or 'other')))
+            page(d, related(asin, d.get('cat') or 'other'), (specs_map or {}).get(asin)))
         urls.append(asin)
     return urls
