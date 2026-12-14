@@ -18,6 +18,7 @@ ART_CAT = {
     'best-time-to-buy': 'other',
     'bluetooth-cutting': 'electronics',
     'charger-guide': 'electronics',
+    'clothing-size-guide': 'fashion',
     'cookware-granite': 'home',
     'dough-kneading-guide': 'home',
     'earbuds-guide': 'electronics',
@@ -45,6 +46,8 @@ ART_SEO = {
                           'التقطيع مش دايمًا عيب في السماعة. أسباب من الموبايل ومن السماعة نفسها، وإزاي تعرف إيه السبب في دقيقتين.'),
     'charger-guide': ('شاحن سريع للموبايل: إزاي تختار الشاحن المناسب',
                       'القدرة والمنفذ والكابل اللي بيفرقوا في سرعة الشحن، وإزاي تتأكد إن الشاحن متوافق مع موبايلك قبل الشراء.'),
+    'clothing-size-guide': ('مقاسات اللبس أونلاين: إزاي تختار المقاس من غير إرجاع',
+                            'إزاي تختار مقاس اللبس أونلاين صح: تقيس إيه، تقرا إيه في جدول المقاسات، وفرق القصات والخامات بين الماركات قبل ما تدفع.'),
     'cookware-granite': ('حلل الجرانيت: إيه اللي بيعيش وإيه اللي بيتقشر',
                          'الفرق بين الطقم اللي بيعيش سنين واللي بيتقشر بعد شهور، وإيه اللي تراجعه في الطبقة والقاعدة قبل ما تشتري.'),
     'dough-kneading-guide': ('محضرة طعام للعجين: إيه اللي تحتاجه فعلًا؟',
@@ -172,7 +175,7 @@ def apply(site, deals, cats, avail=None):
             h = re.sub(r'(<meta property="og:description" content=")[^"]*(")', lambda m: m.group(1) + html.escape(desc) + m.group(2), h, count=1)
             h = re.sub(r'(<meta name="twitter:description" content=")[^"]*(")', lambda m: m.group(1) + html.escape(desc) + m.group(2), h, count=1)
             # headline in the BlogPosting schema
-            h = re.sub(r'("@type":"BlogPosting","headline":")[^"]*(")',
+            h = re.sub(r'("@type":\s*"BlogPosting",\s*"headline":\s*")[^"]*(")',
                        lambda m: m.group(1) + html.escape(title) + m.group(2), h, count=1)
 
         if h != orig:
