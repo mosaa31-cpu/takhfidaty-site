@@ -13,6 +13,7 @@ What it does, in order:
 Usage: python3 scripts/update.py [site_dir]
 """
 
+import hashlib
 import json
 import os
 import re
@@ -24,6 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import archive  # noqa: E402
+import entity  # noqa: E402
 import notify  # noqa: E402
 import quality  # noqa: E402
 import feed as rss  # noqa: E402
@@ -91,7 +93,44 @@ def page_files():
     return {f[:-5] for f in os.listdir(d) if f.endswith('.html')}
 
 
-def rebuild_sitemap(pages, archive_ok=True):
+HASHES = os.path.join(os.path.dirname(HERE), 'data', 'page-hashes.json')
+
+
+def page_hashes():
+    """sha1 of every /p/ page, with the asset ?v= stamp normalised out."""
+    out = {}
+    d = os.path.join(SITE, 'p')
+    if not os.path.isdir(d):
+        return out
+    for f in sorted(os.listdir(d)):
+        if not f.endswith('.html'):
+            continue
+        h = open(os.path.join(d, f), encoding='utf-8').read()
+        out[f[:-5]] = hashlib.sha1(re.sub(r'[?]v=[0-9]+', '', h).encode('utf-8')).hexdigest()
+    return out
+
+
+def sitemap_state():
+    """(previous page hashes, previous lastmod per URL)."""
+    try:
+        hashes = json.load(open(HASHES, encoding='utf-8'))
+    except Exception:  # noqa: BLE001 - first run, or a bad file: start clean
+        hashes = {}
+    lastmods = {}
+    path = os.path.join(SITE, 'sitemap.xml')
+    if os.path.isfile(path):
+        xml = open(path, encoding='utf-8').read()
+        for loc, lm in re.findall(r'<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>', xml):
+            lastmods[loc] = lm
+    return hashes, lastmods
+
+
+def save_hashes(hashes):
+    os.makedirs(os.path.dirname(HASHES), exist_ok=True)
+    json.dump(hashes, open(HASHES, 'w', encoding='utf-8'), ensure_ascii=False, sort_keys=True)
+
+
+def rebuild_sitemap(pages, archive_ok=True, lastmod_for=None):
     path = os.path.join(SITE, 'sitemap.xml')
     old = open(path, encoding='utf-8').read()
     keep = [u for u in re.findall(r'<url>(.*?)</url>', old, re.S)
@@ -109,7 +148,8 @@ def rebuild_sitemap(pages, archive_ok=True):
     )
     body += ''.join(
         '<url><loc>https://takhfidaty.pages.dev/p/%s</loc><lastmod>%s</lastmod>'
-        '<changefreq>daily</changefreq><priority>0.6</priority></url>\n' % (a, TODAY)
+        '<changefreq>daily</changefreq><priority>0.6</priority></url>\n'
+        % (a, (lastmod_for(a) if lastmod_for else TODAY))
         for a in sorted(pages)
     )
     xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -328,7 +368,18 @@ def main():
     art_changed = articles.apply(SITE, deals, categories, cats_avail)
     added = len(written - before)
     removed = len(stale)
-    total_urls = rebuild_sitemap(pages, archive_ok=(arch_weeks >= 2))
+    entity_changed = entity.apply(SITE)
+    old_hashes, old_lastmods = sitemap_state()
+    new_hashes = page_hashes()
+
+    def _lastmod(asin):
+        url = 'https://takhfidaty.pages.dev/p/%s' % asin
+        if old_hashes.get(asin) and old_hashes.get(asin) == new_hashes.get(asin) and url in old_lastmods:
+            return old_lastmods[url]
+        return TODAY
+
+    total_urls = rebuild_sitemap(pages, archive_ok=(arch_weeks >= 2), lastmod_for=_lastmod)
+    save_hashes(new_hashes)
     feed_changed = rss.build(SITE, deals, pages)
     notify_changed = notify.inject(SITE)
     block_changed = rebuild_link_block(titles_for(pages))
@@ -342,6 +393,7 @@ def main():
     log('category pages: %d; footer strip updated on %d files' % (len(cat_pages), strip_changed))
     log('articles updated: %d' % art_changed)
     log('notify tags injected: %d pages' % notify_changed)
+    log('structured data cleaned on %d pages' % entity_changed)
     log('feed.xml changed: %s' % feed_changed)
     log('archive: %d weeks, %d deals%s' % (arch_weeks, arch_total,
         '' if arch_weeks >= 2 else ' (not in sitemap yet)'))
