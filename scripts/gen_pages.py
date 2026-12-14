@@ -14,6 +14,58 @@ def clip(text, n):
     cut = text[:n].rsplit(' ', 1)[0].rstrip(' ،,.')
     return (cut or text[:n].rstrip()) + '…'
 
+
+SUFFIX = ' | تخفيضاتي'
+TAIL_WORDS = {'من', 'في', 'على', 'مع', 'و', 'أو', 'إلى', 'عن', 'لل', 'ال', 'بـ', 'كـ', 'ذات'}
+
+
+def serp_title(title, limit=72):
+    """A clean <title>: no mid-word cuts, no trailing ellipsis.
+
+    Long Amazon titles are trimmed at a natural separator (، / - / | / parenthesis)
+    so the title reads as a phrase, not a chopped string; a trailing preposition
+    or conjunction left over from the cut is dropped.
+    """
+    t = ' '.join((title or '').split()).strip()
+    t = re.sub(r'\s*[…]\s*$', '', t).strip()
+    room = limit - len(SUFFIX)
+    if len(t) > room:
+        for sep in ('، ', ' - ', ' – ', ' | ', ' ('):
+            i = t.find(sep)
+            if 18 <= i <= room:
+                t = t[:i].strip(' ،-|(')
+                break
+    if len(t) > room:
+        t = t[:room].rsplit(' ', 1)[0].rstrip(' ،-|(') or t[:room]
+    words = t.split()
+    while len(words) > 2 and words[-1] in TAIL_WORDS:
+        words.pop()
+    t = ' '.join(words).rstrip(' ،-|(')
+    return t + SUFFIX
+
+
+def serp_desc(parts, limit=158):
+    """A complete meta description: whole sentences, ends with a full stop."""
+    out = ''
+    for part in parts:
+        part = (part or '').strip()
+        if not part:
+            continue
+        cand = (out + ' ' + part).strip() if out else part
+        if len(cand) <= limit:
+            out = cand
+            continue
+        room = limit - len(out) - 1
+        if room >= 40:
+            cut = part[:room].rsplit(' ', 1)[0].rstrip(' ،,.')
+            if cut:
+                out = (out + ' ' + cut).rstrip(' ،,.')
+        break
+    out = out.strip()
+    if out and out[-1] not in '.!؟':
+        out += '.'
+    return out
+
 def init(site_html_path):
     """Load the shared header/footer from a rendered site page (deals.html)."""
     global HEADER, FOOTER
@@ -216,11 +268,15 @@ def page(d, rel=None, specs=None):
     else:
         tail = DESC_TAILS[(h >> 7) % len(DESC_TAILS)]
         desc = f"{clip(title, 60)} — {s1} {tail} القسم: {label}."
+    if use_specs:
+        meta_desc = serp_desc([specs['khulasa'], specs['specs']])
+    else:
+        meta_desc = serp_desc([f"{noun} في قسم {label}.", s1, tail])
     img_src = d.get('img') or 'https://takhfidaty.pages.dev/assets/img/earbuds.jpg'
     og_card = 'https://takhfidaty.pages.dev/assets/img/og/cat-%s.png' % (cat if cat in CAT_SLUGS else 'other')
     url = f"https://takhfidaty.pages.dev/p/{asin}"
     product = {"@type":"Product","name":title,"image":[img_src],"sku":asin,"url":url,
-               "description":desc[:300]}
+               "description":desc[:300],"category":label,"inLanguage":"ar-EG"}
     if brand: product["brand"] = {"@type":"Brand","name":brand}
     ld1 = {"@context":"https://schema.org","@type":"ItemPage","name":title,"url":url,
            "inLanguage":"ar-EG",
@@ -259,15 +315,15 @@ def page(d, rel=None, specs=None):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(clip(title,45))} | تخفيضاتي</title>
-<meta name="description" content="{esc(clip(desc,155))}">
+<title>{esc(serp_title(title))}</title>
+<meta name="description" content="{esc(meta_desc)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0a0a0e">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="product">
 <meta property="og:site_name" content="تخفيضاتي">
-<meta property="og:title" content="{esc(clip(title,60))} | تخفيضاتي">
-<meta property="og:description" content="{esc(clip(desc,155))}">
+<meta property="og:title" content="{esc(serp_title(title))}">
+<meta property="og:description" content="{esc(meta_desc)}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{esc(og_card)}">
 <meta property="og:image:width" content="1200">
@@ -275,8 +331,8 @@ def page(d, rel=None, specs=None):
 <meta property="og:image:alt" content="{esc(title)}">
 <meta property="og:locale" content="ar_EG">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{esc(clip(title,60))} | تخفيضاتي">
-<meta name="twitter:description" content="{esc(clip(desc,155))}">
+<meta name="twitter:title" content="{esc(serp_title(title))}">
+<meta name="twitter:description" content="{esc(meta_desc)}">
 <meta name="twitter:image" content="{esc(og_card)}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0a0e'/%3E%3Ctext x='32' y='45' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3E%D9%AA%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
@@ -298,7 +354,7 @@ def page(d, rel=None, specs=None):
         <img src="{esc(img_src)}" alt="{esc(title)}" width="600" height="600" loading="eager" decoding="async">
       </div>
       <div class="pdp-body">
-        <span class="chip">{label}</span>
+        <a class="chip" style="text-decoration:none" href="/c/{cat_slug}">{label}</a>
         <h1>{esc(title)}</h1>
         <ul class="deal-points">
           {LIS}
@@ -309,6 +365,7 @@ def page(d, rel=None, specs=None):
         <a class="btn btn-deal" href="https://www.amazon.eg/dp/{asin}?tag={TAG}" target="_blank" rel="nofollow sponsored noopener">شوف السعر على أمازون</a>
         <div class="pdp-links">
           <a href="{guide}">اقرا الدليل اللي يساعدك تقرر</a>
+          <a href="/c/{cat_slug}">كل عروض {label}</a>
           <a href="/">كل العروض الحية</a>
         </div>
         {RELBLOCK}
