@@ -19,7 +19,8 @@ import re
 import time
 
 PAGE = 48
-TAG = 'takhfidaty-21'
+TAG = ''  # no valid Amazon.eg tag yet (the Associates account is on amazon.ae)
+TAGQ = ('?tag=' + TAG) if TAG else ''
 AMZ = 'https://www.amazon.eg/dp/'
 ORIGIN = 'https://takhfidaty.pages.dev'
 
@@ -100,8 +101,8 @@ def card(d, known, eager):
     if a in known:
         btn = ('<a class="btn btn-deal" href="/p/%s">شوف السعر على أمازون</a>' % a)
     else:
-        btn = ('<a class="btn btn-deal" href="%s%s?tag=%s" target="_blank" '
-               'rel="nofollow sponsored noopener">شوف السعر على أمازون</a>' % (AMZ, a, TAG))
+        btn = ('<a class="btn btn-deal" href="%s%s%s" target="_blank" '
+               'rel="nofollow sponsored noopener">شوف السعر على أمازون</a>' % (AMZ, a, TAGQ))
     guide = GUIDE.get(d.get('cat')) or GUIDE['other']
     return ('<article class="deal" data-asin="%s">'
             '<div class="deal-media"><img src="%s" alt="%s" width="300" height="300" '
