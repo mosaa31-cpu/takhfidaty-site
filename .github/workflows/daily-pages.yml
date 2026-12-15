@@ -38,10 +38,6 @@ jobs:
             git push || echo "push failed - continuing, production deploy still runs"
           fi
 
-      - name: Include Pages Functions in the deploy directory
-        run: |
-          rm -rf site/functions
-          cp -r functions site/functions
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
