@@ -151,6 +151,10 @@
   var luckyEl = document.getElementById('live-lucky');
   if (luckyEl) luckyEl.addEventListener('click', lucky);
 
+  var amzCard = document.getElementById('amz-search');
+  var amzLink = document.getElementById('amz-search-link');
+  var amzNote = document.getElementById('amz-search-note');
+
   function haystack(d) {
     return ((d.title || '') + ' ' + (CAT_LABEL[d.cat] || '') + ' ' + (d.asin || '')).toLowerCase();
   }
@@ -201,6 +205,33 @@
     syncClear();
   }
 
+
+  // Amazon search card: always under the local results, tag comes from the same TAG source.
+  function updateAmazonCard() {
+    if (!amzCard || !amzLink) return;
+    var needle = q.trim();
+    var url = 'https://www.amazon.eg/';
+    if (needle) url = 'https://www.amazon.eg/s?k=' + encodeURIComponent(needle);
+    if (TAG) url += (url.indexOf('?') >= 0 ? '&' : '?') + 'tag=' + encodeURIComponent(TAG);
+    amzLink.setAttribute('href', url);
+    amzLink.textContent = needle ? 'ابحث عن «' + needle + '» على أمازون' : 'ابحث على أمازون';
+    var noLocal = needle && view.length === 0;
+    if (amzNote) {
+      if (noLocal) {
+        amzNote.textContent = 'مفيش نتائج محلية لـ«' + needle + '». جرّب تدوّر عليها على أمازون.';
+        amzNote.hidden = false;
+      } else {
+        amzNote.textContent = '';
+        amzNote.hidden = true;
+      }
+    }
+    if (noLocal) {
+      amzCard.classList.add('is-empty');
+    } else {
+      amzCard.classList.remove('is-empty');
+    }
+  }
+
   function renderPage() {
     var tp = totalPages();
     if (page > tp) page = tp;
@@ -213,6 +244,7 @@
     for (var i = start; i < end; i++) grid.appendChild(card(view[i]));
     moreBtn.hidden = true;
     updateStatus(start, end);
+    updateAmazonCard();
     buildPager(tp);
     try { document.dispatchEvent(new Event('tk:refresh')); } catch (e) {}
   }

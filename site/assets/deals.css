@@ -187,3 +187,32 @@
 @media (max-width: 720px) {
   .live-pager-top { display: none; }
 }
+
+/* Amazon search card — first thing on the results page, always above the local grid */
+.amz-search { margin: 12px 0 16px; }
+.amz-search-inner {
+  border: 1px solid #e6d9b8;
+  background: #fffdf6;
+  border-radius: 18px;
+  padding: 20px 22px;
+  text-align: start;
+}
+.amz-search-title { margin: 0 0 8px; font-size: 19px; font-weight: 800; }
+.amz-search-text { margin: 0 0 14px; font-size: 15px; line-height: 1.75; color: #4a4a4a; }
+.amz-search-btn { display: inline-block; font-size: 16px; padding: 12px 24px; }
+.amz-search-note { margin: 10px 0 0; font-size: 12.5px; line-height: 1.6; color: #6b6b6b; }
+/* no local results: the card is the page's main content */
+.amz-search.is-empty { margin: 14px 0 20px; }
+.amz-search.is-empty .amz-search-inner { border-color: #e0a92e; background: #fff6e0; padding: 26px 24px; }
+.amz-search.is-empty .amz-search-title { font-size: 22px; }
+.amz-search.is-empty .amz-search-text { font-size: 16px; }
+.amz-search.is-empty .amz-search-btn { width: 100%; text-align: center; font-size: 17px; padding: 15px 26px; }
+@media (max-width: 720px) {
+  .amz-search-inner { padding: 16px; border-radius: 14px; }
+  .amz-search-title { font-size: 17px; }
+  .amz-search-text { font-size: 14px; }
+  .amz-search-btn { width: 100%; text-align: center; }
+  .amz-search.is-empty .amz-search-inner { padding: 20px 16px; }
+  .amz-search.is-empty .amz-search-title { font-size: 20px; }
+  .amz-search.is-empty .amz-search-btn { font-size: 16px; padding: 14px 18px; }
+}
