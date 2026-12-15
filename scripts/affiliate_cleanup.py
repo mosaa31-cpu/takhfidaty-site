@@ -45,6 +45,8 @@ NEW_FOOTER_SPAN = ('<span>لينكات أمازون في الموقع بتوصل
                    'اللينكات دلوقتي.</span>')
 
 NOTE_RE = re.compile(r'<p class="disclosure-note">.*?</p>', re.S)
+DISC_P_RE = re.compile(
+    r'<p\b(?![^>]*assoc-line)[^>]*>(?:(?!</p>).)*أسوشيتس(?:(?!</p>).)*</p>', re.S)
 NEW_NOTE = ('<p class="disclosure-note">المقال ده مش إعلان. اللينكات اللي بتودي على '
             'أمازون في الصفحة دي بتوصل لصفحة المنتج على أمازون مصر، ومفيش عليها تاج '
             'أفلييت، ومفيش عمولة بتتاخد منها دلوقتي. '
@@ -161,6 +163,8 @@ def main():
     if os.path.isfile(disc):
         with open(disc, encoding='utf-8') as fh:
             page = fh.read()
+        # every paragraph that claims programme membership, whatever its wording
+        page = DISC_P_RE.sub('<p>%s</p>' % NEW_P1, page)
         page = re.sub(r'<p class="assoc-line">.*?</p>',
                       '<p class="assoc-line">%s</p>' % NEW_P2, page, flags=re.S)
         save(disc, page)
