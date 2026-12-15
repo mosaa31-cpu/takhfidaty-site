@@ -122,6 +122,13 @@ for path in sorted(html_files):
         text = text.replace('<div class="footer-bottom">',
                             '<div class="footer-bottom">\n      ' + COPYRIGHT, 1)
         save(path, text, old)
+    # collapse an identical footer span that an earlier pass left twice
+    with open(path, encoding='utf-8') as fh:
+        text = fh.read()
+    dup = re.compile(r'(<span>(?:(?!</span>).)*بيشارك في برنامج أمازون(?:(?!</span>).)*</span>)'
+                     r'\s*\1')
+    if dup.search(text):
+        save(path, dup.sub(r'\1', text), text)
 
 # --- every direct amazon.eg link in the HTML -------------------------------
 AMZ_HREF = re.compile(r'href="(https://www\.amazon\.eg/dp/[A-Z0-9]{10})([^"]*)"')
