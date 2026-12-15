@@ -1,16 +1,13 @@
-name: Affiliate cleanup preview
+name: Affiliate cleanup
 
 on:
-  push:
-    branches:
-      - affiliate-cleanup
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  preview:
+  cleanup:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,9 +24,20 @@ jobs:
         run: python scripts/affiliate_cleanup.py site
       - name: Keep the sitemap trimmed with real lastmod
         run: python scripts/sitemap_polish.py site
-      - name: Deploy preview
+      - name: Commit the cleaned site
+        run: |
+          git config user.name "takhfidaty-bot"
+          git config user.email "takhfidaty-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to clean"
+          else
+            git commit -m "affiliate: drop the tag and the Associates claim for good"
+            git push
+          fi
+      - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy site --project-name=takhfidaty --branch=affiliate-cleanup --commit-dirty=true
+          command: pages deploy site --project-name=takhfidaty --branch=main --commit-dirty=true
