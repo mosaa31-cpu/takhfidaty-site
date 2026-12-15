@@ -87,7 +87,9 @@ BANNER_RE = re.compile(r'<span class="aff-ar">[^<]*</span>')
 BANNER_AFF = '<span class="aff-ar">بناخد عمولة على مشتريات أمازون المؤهلة من غير ما يتغير السعر</span>'
 BANNER_OFF = '<span class="aff-ar">لينكات الشراء بتودي على متجر أمازون</span>'
 
-FOOTER_RE = re.compile(r'<span>[^<]*أمازون[^<]*\.</span>')
+FOOTER_RE = re.compile(r'<span>(?:(?!</span>).)*(?:بيشارك في برنامج أمازون|لينكات أمازون في الموقع)(?:(?!</span>).)*</span>')
+COPYRIGHT = ('<span>© 2026 تخفيضاتي. مفيش أسعار محفوظة على الموقع. السعر المعتمد هو اللي '
+             'في صفحة المنتج على أمازون.</span>')
 FOOTER_AFF = ('<span>الموقع بيشارك في برنامج أمازون أسوشيتس (Amazon Associates) بهوية '
               '%s. بناخد عمولة على المشتريات المؤهلة من غير ما يتغير السعر اللي بتدفعه.</span>' % TAG)
 FOOTER_OFF = ('<span>لينكات أمازون في الموقع بتوصل لصفحة المنتج على أمازون مصر، والسعر '
@@ -112,6 +114,14 @@ for root, _dirs, files in os.walk(SITE):
             html_files.append(os.path.join(root, name))
 for path in sorted(html_files):
     patch(path, [(BANNER_RE, BANNER), (FOOTER_RE, FOOTER), (NOTE_RE, NOTE)])
+    # a footer that lost its copyright line (an earlier pass overwrote it) gets it back
+    with open(path, encoding='utf-8') as fh:
+        text = fh.read()
+    if 'footer-bottom' in text and '© 2026' not in text:
+        old = text
+        text = text.replace('<div class="footer-bottom">',
+                            '<div class="footer-bottom">\n      ' + COPYRIGHT, 1)
+        save(path, text, old)
 
 # --- every direct amazon.eg link in the HTML -------------------------------
 AMZ_HREF = re.compile(r'href="(https://www\.amazon\.eg/dp/[A-Z0-9]{10})([^"]*)"')
