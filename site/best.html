@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أقوى عروض أمازون مصر دلوقتي — تخفيضاتي</title>
+<meta name="description" content="أقوى العروض اللي رصدناها على أمازون مصر، مرتبة: العروض الخاطفة الأول وبعدها الأحدث. شارك الصفحة مع اللي بتدور على حاجة.">
+<link rel="canonical" href="https://takhfidaty.pages.dev/best">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="تخفيضاتي">
+<meta property="og:title" content="أقوى عروض أمازون مصر دلوقتي — تخفيضاتي">
+<meta property="og:description" content="العروض الخاطفة الأول وبعدها الأحدث، من أمازون مصر. الصفحة بتتحدّث لوحدها.">
+<meta property="og:url" content="https://takhfidaty.pages.dev/best">
+<meta property="og:image" content="https://takhfidaty.pages.dev/assets/img/og/og-site.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="أقوى عروض أمازون مصر دلوقتي — تخفيضاتي">
+<meta name="twitter:description" content="العروض الخاطفة الأول وبعدها الأحدث، من أمازون مصر.">
+<meta name="twitter:image" content="https://takhfidaty.pages.dev/assets/img/og/og-site.png">
+<meta name="theme-color" content="#0a0a0e">
+<link rel="stylesheet" href="/assets/site.css?v=20261215">
+<style>
+  .best-wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 40px; }
+  .best-head { padding: 22px 0 8px; }
+  .best-head h1 { margin: 0 0 8px; font-size: 26px; }
+  .best-head p { margin: 0 0 14px; color: #4a4a4a; font-size: 15px; line-height: 1.7; }
+  .best-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+  .best-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .best-card { background: #fffdf6; border: 1px solid #eadfc4; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; }
+  .best-card img { width: 100%; height: 160px; object-fit: contain; background: #fff; border-radius: 10px; }
+  .best-card h2 { font-size: 14px; line-height: 1.5; margin: 10px 0 6px; }
+  .best-badge { display: inline-block; font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #fff1cf; color: #7a5200; align-self: flex-start; }
+  .best-card .btn { margin-top: 8px; }
+  .best-card .btn-share { margin-top: 6px; width: 100%; }
+  .best-empty { color: #6b6b6b; }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="/"><span class="brand-mark">٪</span> تخفيضاتي</a>
+    <nav class="nav">
+      <a href="/">الرئيسية</a>
+      <a href="/articles">المقالات</a>
+      <a href="https://t.me/takhfidaty_eg" target="_blank" rel="noopener">القناة على تليجرام</a>
+    </nav>
+  </div>
+</header>
+<main class="best-wrap">
+  <section class="best-head">
+    <h1>أقوى العروض دلوقتي</h1>
+    <p>العروض الخاطفة الأول، وبعدها الأحدث. الترتيب بيتحدّث لوحده كل ما البوت يرصد عروض جديدة — من غير ترتيب مدفوع.</p>
+    <div class="best-actions">
+      <button type="button" class="btn btn-primary" id="best-share">شارك الصفحة</button>
+      <a class="btn btn-ghost" href="https://t.me/takhfidaty_eg" target="_blank" rel="noopener">تابع القناة على تليجرام</a>
+    </div>
+  </section>
+  <p class="best-empty" id="best-status">بنحمّل العروض…</p>
+  <div class="best-grid" id="best-grid"></div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="footer-bottom"><span>© 2026 تخفيضاتي. مفيش أسعار محفوظة على الموقع. السعر المعتمد هو اللي في صفحة المنتج على أمازون.</span></p>
+  </div>
+</footer>
+<script src="/assets/site.js?v=20261215" defer></script>
+<script>
+(function () {
+  'use strict';
+  var API = 'https://takhfidaty-deals-api.mosaa31.workers.dev/deals.json';
+  var grid = document.getElementById('best-grid');
+  var status = document.getElementById('best-status');
+  var shareBtn = document.getElementById('best-share');
+  if (shareBtn) shareBtn.addEventListener('click', function () {
+    if (window.tkShare) window.tkShare(location.origin + '/best', 'أقوى عروض أمازون مصر دلوقتي — تخفيضاتي');
+  });
+
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+
+  function card(d, rank) {
+    var a = document.createElement('article');
+    a.className = 'best-card';
+    if (d.flash) { var b = document.createElement('span'); b.className = 'best-badge'; b.textContent = 'عرض خاطف'; a.appendChild(b); }
+    var img = document.createElement('img');
+    img.src = d.img; img.alt = d.title; img.loading = rank < 4 ? 'eager' : 'lazy'; img.decoding = 'async';
+    img.addEventListener('error', function () { img.style.visibility = 'hidden'; });
+    a.appendChild(img);
+    var h = document.createElement('h2'); h.textContent = d.title; a.appendChild(h);
+    var go = document.createElement('a');
+    go.className = 'btn btn-deal';
+    go.href = '/p/' + d.asin;
+    go.textContent = 'شوف العرض';
+    a.appendChild(go);
+    var sh = document.createElement('button');
+    sh.type = 'button'; sh.className = 'btn btn-share'; sh.textContent = 'شارك';
+    sh.addEventListener('click', function () {
+      if (window.tkShare) window.tkShare(location.origin + '/p/' + d.asin, d.title);
+    });
+    a.appendChild(sh);
+    return a;
+  }
+
+  fetch(API, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+    var deals = (j && j.deals) || [];
+    deals.sort(function (x, y) {
+      if ((y.flash || 0) !== (x.flash || 0)) return (y.flash || 0) - (x.flash || 0);
+      return (y.first || 0) - (x.first || 0);
+    });
+    var top = deals.slice(0, 40);
+    grid.textContent = '';
+    for (var i = 0; i < top.length; i++) grid.appendChild(card(top[i], i));
+    status.textContent = top.length ? ('أول ' + ar(top.length) + ' عرض من ' + ar(deals.length) + '.') : 'مفيش عروض دلوقتي — الصفحة بتتحدّث لوحدها أول ما البوت يرصد عروض جديدة.';
+  }).catch(function () {
+    status.textContent = 'تعذّر تحميل العروض دلوقتي. جرّب تحديث الصفحة.';
+  });
+})();
+</script>
+</body>
+</html>
