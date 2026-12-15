@@ -1,6 +1,9 @@
 name: Affiliate cleanup preview
 
 on:
+  push:
+    branches:
+      - affiliate-cleanup
   workflow_dispatch:
 
 permissions:
