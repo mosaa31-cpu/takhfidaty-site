@@ -39,3 +39,43 @@
   .live-status { margin-bottom: 10px; }
 }
 @media (max-width:720px){.site-header{background:#0a0a0e;-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* --- product page on small screens (15 Dec 2026) --- */
+@media (max-width: 720px) {
+  .pdp .pdp-body h1 {
+    font-size: 20px;
+    line-height: 1.5;
+    margin: 8px 0 10px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pdp .pdp-media {
+    max-height: 280px;
+    overflow: hidden;
+  }
+  .pdp .pdp-media img {
+    display: block;
+    margin: 0 auto;
+    width: auto;
+    max-width: 100%;
+    max-height: 260px;
+    object-fit: contain;
+  }
+  .pdp .pdp-body .btn,
+  .pdp .pdp-body .btn-deal,
+  .pdp .pdp-body .btn-share,
+  .pdp .pdp-body a.btn {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+    margin-inline: 0;
+  }
+}
+@media (max-width: 400px) {
+  .pdp .pdp-body h1 { font-size: 19px; }
+  .pdp .pdp-media img { max-height: 230px; }
+}
