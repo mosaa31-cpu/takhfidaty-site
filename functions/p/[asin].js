@@ -107,6 +107,14 @@ ${img ? `<meta property="og:image" content="${img}">` : ""}
   .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;display:grid;grid-template-columns:1fr 320px;gap:26px}
   @media(max-width:760px){.card{grid-template-columns:1fr}}
   h1{font-size:26px;line-height:1.45;margin:10px 0 14px}
+  @media(max-width:760px){
+    h1{font-size:20px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .shot img{max-height:260px;object-fit:contain;width:auto;max-width:100%}
+    .btns .btn{width:100%;text-align:center;box-sizing:border-box}
+    main{padding:18px 0 40px}
+    .card{padding:16px}
+  }
+  @media(max-width:400px){h1{font-size:19px}.shot img{max-height:230px}}
   .badge{display:inline-block;background:#f1ece0;border-radius:999px;padding:4px 12px;font-size:13px;color:var(--muted)}
   .pricebox{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0}
   .price{font-size:30px;font-weight:800;margin:0}
