@@ -60,6 +60,94 @@
       '&s=' + encodeURIComponent(src) + '&n=' + Math.random().toString(36).slice(2);
   } catch (e) {}
 
+
+  // --- share ---------------------------------------------------------------
+  function shareUrl(u, t) {
+    return {
+      wa: 'https://wa.me/?text=' + encodeURIComponent(t + ' ' + u),
+      fb: 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(u),
+      tg: 'https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(t)
+    };
+  }
+
+  function closeSharePop() {
+    var p = document.getElementById('tk-share-pop');
+    if (p && p.parentNode) p.parentNode.removeChild(p);
+  }
+
+  function openSharePop(u, t) {
+    var mobile = false;
+    try {
+      mobile = window.matchMedia('(max-width: 720px)').matches || window.matchMedia('(pointer: coarse)').matches;
+    } catch (e) {}
+    if (mobile && navigator.share) {
+      try { navigator.share({ title: t, url: u }).catch(function () {}); return; } catch (e) {}
+    }
+    closeSharePop();
+    var L = shareUrl(u, t);
+    var pop = document.createElement('div');
+    pop.id = 'tk-share-pop';
+    pop.className = 'tk-share-pop';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', 'شارك العرض');
+    var box = document.createElement('div');
+    box.className = 'tk-share-box';
+    var h = document.createElement('p');
+    h.className = 'tk-share-title';
+    h.textContent = 'شارك العرض';
+    box.appendChild(h);
+    var mk = function (label, href, cls) {
+      var a = document.createElement('a');
+      a.className = 'tk-share-opt ' + (cls || '');
+      a.textContent = label;
+      if (href) { a.href = href; a.target = '_blank'; a.rel = 'noopener'; }
+      else {
+        a.href = '#';
+        a.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          var done = function () { a.textContent = 'اتنسخ ✓'; };
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done, done);
+            else done();
+          } catch (e) { done(); }
+        });
+      }
+      box.appendChild(a);
+    };
+    mk('واتساب', L.wa, 'is-wa');
+    mk('فيسبوك', L.fb, 'is-fb');
+    mk('تليجرام', L.tg, 'is-tg');
+    mk('انسخ اللينك', null, 'is-copy');
+    var x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'tk-share-close';
+    x.textContent = 'إلغاء';
+    x.addEventListener('click', closeSharePop);
+    box.appendChild(x);
+    pop.appendChild(box);
+    pop.addEventListener('click', function (ev) { if (ev.target === pop) closeSharePop(); });
+    document.body.appendChild(pop);
+  }
+  window.tkShare = openSharePop;
+  window.tkShareClose = closeSharePop;
+
+  function addProductShare() {
+    var deal = document.querySelector('main .btn-deal');
+    if (!deal || document.getElementById('tk-share-btn')) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'tk-share-btn';
+    b.className = 'btn btn-share';
+    b.textContent = 'شارك العرض';
+    b.addEventListener('click', function () { openSharePop(location.href, document.title); });
+    deal.parentNode.insertBefore(b, deal.nextSibling);
+  }
+
+  try {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addProductShare);
+    else addProductShare();
+  } catch (e) {}
+
   function fixTag(a) {
     var href = '';
     try { href = a.href || a.getAttribute('href') || ''; } catch (e) { return; }
