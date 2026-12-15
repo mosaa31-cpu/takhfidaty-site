@@ -9,7 +9,7 @@
 (function () {
   var WORKER = 'https://takhfidaty-go.mosaa31.workers.dev';
   var KEY = 'tk_src';
-  var TAG = '';
+  var TAG = 'takhfidaty00-21';
   var OK = /^[a-z0-9_-]{1,24}$/;
   var AMZ_LINK = /^https?:\/\/(?:www\.)?amazon\.[a-z.]{2,6}\//i;
   var AMZ_ASIN = /^https?:\/\/(?:www\.)?amazon\.[a-z.]{2,6}\/(?:[^?#]*\/)?(?:dp|gp\/product)\/([A-Z0-9]{10})/i;

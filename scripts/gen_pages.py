@@ -75,7 +75,7 @@ def init(site_html_path):
     return HEADER, FOOTER
 
 
-TAG = ''  # no valid Amazon.eg tag yet (the Associates account is on amazon.ae)
+TAG = 'takhfidaty00-21'# no valid Amazon.eg tag yet (the Associates account is on amazon.ae)
 TAGQ = ('?tag=' + TAG) if TAG else ''
 DESC_TAILS = [
     'السعر والحالة بيتشوفوا على أمازون قبل ما تطلب.',
