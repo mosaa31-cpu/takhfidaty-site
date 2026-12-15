@@ -76,7 +76,11 @@
   }
 
   function openSharePop(u, t) {
-    if (navigator.share) {
+    var mobile = false;
+    try {
+      mobile = window.matchMedia('(max-width: 720px)').matches || window.matchMedia('(pointer: coarse)').matches;
+    } catch (e) {}
+    if (mobile && navigator.share) {
       try { navigator.share({ title: t, url: u }).catch(function () {}); return; } catch (e) {}
     }
     closeSharePop();
