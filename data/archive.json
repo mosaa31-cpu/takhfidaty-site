@@ -1,10 +1,10 @@
 {
 "B0DC5F7P3N": {
 "asin": "B0DC5F7P3N",
-"title": "Capixy Lashes Treatment Serum 10Ml",
+"title": "سيروم كابيكسي لاشس للعناية بالرموش 10 مل",
 "cat": "beauty",
 "first": 1797076289,
-"last": 1797356102,
+"last": 1797356402,
 "live": true
 },
 "B09JZHKLW9": {
@@ -212,15 +212,15 @@
 "title": "JOYROOM S-CL020A9 30W USB-C to Lightning Fast Charging Cable, 1m - White",
 "cat": "electronics",
 "first": 1796562509,
-"last": 1797183602,
-"live": false
+"last": 1797356402,
+"live": true
 },
 "B07SNSXNSX": {
 "asin": "B07SNSXNSX",
 "title": "Panasonic CR2032 3V Lithium Coin Battery (Pack of 2)",
 "cat": "electronics",
 "first": 1796562509,
-"last": 1797348902,
+"last": 1797356402,
 "live": true
 },
 "B095CLQ1PT": {
@@ -236,7 +236,7 @@
 "title": "Xiaomi REDMI Buds 8 Active, Bluetooth Earbuds Semi-in-ear, 14.2mm Titanium-Diaphragm Driver with Strong Bass, Up to 37h Battery Life, Dual-device Connection, 5 EQ Settings, Bluetoo",
 "cat": "electronics",
 "first": 1796562509,
-"last": 1797348902,
+"last": 1797356402,
 "live": true
 },
 "B0D268VQM3": {
@@ -1484,7 +1484,7 @@
 "title": "سكيتشرز حذاء رياضي جو ووك 8 للنساء",
 "cat": "fashion",
 "first": 1796763089,
-"last": 1797356102,
+"last": 1797356402,
 "live": true
 },
 "B0CN1J2BZS": {
@@ -1581,7 +1581,7 @@
 "cat": "fashion",
 "first": 1796756189,
 "last": 1797183602,
-"live": true
+"live": false
 },
 "B0HRKHP2DH": {
 "asin": "B0HRKHP2DH",
@@ -6121,10 +6121,10 @@
 },
 "B0DC5DYDHL": {
 "asin": "B0DC5DYDHL",
-"title": "Capixy Anti Hair Loss Vials 70Ml",
+"title": "كابيكي أمبولات ضد تساقط الشعر 70 مل",
 "cat": "beauty",
 "first": 1797177602,
-"last": 1797356102,
+"last": 1797356402,
 "live": true
 },
 "B0F8437568": {
@@ -6141,7 +6141,7 @@
 "cat": "fashion",
 "first": 1797174902,
 "last": 1797183602,
-"live": true
+"live": false
 },
 "B0DHXH1MDW": {
 "asin": "B0DHXH1MDW",
@@ -6220,7 +6220,7 @@
 "title": "حذاء رانفيستا للرجال من اديداس",
 "cat": "fashion",
 "first": 1797184202,
-"last": 1797356102,
+"last": 1797356402,
 "live": true
 },
 "B0F2BCT2FB": {
@@ -6281,10 +6281,10 @@
 },
 "B0HBX8YCQ2": {
 "asin": "B0HBX8YCQ2",
-"title": "Capixy Anti-Dandruff Hair Shampoo",
+"title": "كابيكسي شامبو مضاد لقشرة الشعر",
 "cat": "beauty",
 "first": 1797178802,
-"last": 1797356102,
+"last": 1797356402,
 "live": true
 },
 "B0HRHCC9FW": {
@@ -6293,7 +6293,7 @@
 "cat": "fashion",
 "first": 1797180602,
 "last": 1797183602,
-"live": true
+"live": false
 },
 "B0HRHTDGB3": {
 "asin": "B0HRHTDGB3",
@@ -6301,7 +6301,7 @@
 "cat": "fashion",
 "first": 1797180602,
 "last": 1797183602,
-"live": true
+"live": false
 },
 "B0CKS1CMRM": {
 "asin": "B0CKS1CMRM",
@@ -6436,7 +6436,7 @@
 "title": "منتج للتدريج - الاستلام والتخزين",
 "cat": "home",
 "first": 1797258302,
-"last": 1797356102,
+"last": 1797356402,
 "live": true
 },
 "B0D94Q2VLQ": {
@@ -7788,7 +7788,7 @@
 "title": "شامبو كابيكسي لتسميد الشعر 250 مل",
 "cat": "beauty",
 "first": 1797269401,
-"last": 1797356102,
+"last": 1797356402,
 "live": true
 },
 "B0BNWCY54Q": {
@@ -8212,7 +8212,7 @@
 "title": "طقم ملابس داخلية حرارية من بلوزة وبنطلون مبطنة بالصوف، طبقة أساسية للتزلج وملابس شتوية دافئة وعملية للرجال من سيميا",
 "cat": "fashion",
 "first": 1797272402,
-"last": 1797356102,
+"last": 1797356402,
 "live": true
 },
 "B0CKY14JS4": {
@@ -8972,7 +8972,7 @@
 "title": "ميكروويف ديجيتال بلاك ستون BS-30 U، سعة 30 لتر، قدرة 1440 وات، 8 برامج",
 "cat": "home",
 "first": 1797343202,
-"last": 1797356102,
+"last": 1797356402,
 "live": true
 },
 "B0BLCKJNJB": {
@@ -9084,7 +9084,7 @@
 "title": "حذاء ترايل اليكتريفي نيترو 4 للرجال بطول الكاحل من بوما، لون أسود",
 "cat": "fashion",
 "first": 1797353702,
-"last": 1797356102,
+"last": 1797356402,
 "live": true
 },
 "B0F2BZ2WH1": {
@@ -9092,7 +9092,7 @@
 "title": "حذاء ساميت اي تي للرجال من سكيتشرز",
 "cat": "fashion",
 "first": 1797351602,
-"last": 1797356102,
+"last": 1797356402,
 "live": true
 },
 "B0FGVTBNK3": {
@@ -9100,7 +9100,7 @@
 "title": "حذاء نسائي موديل 138275 من سكيتشرز",
 "cat": "fashion",
 "first": 1797355202,
-"last": 1797356102,
+"last": 1797356402,
 "live": true
 },
 "B0FW7DGPM1": {
@@ -9108,7 +9108,7 @@
 "title": "حذاء ركض جالكسي 8 من اديداس",
 "cat": "fashion",
 "first": 1797351602,
-"last": 1797356102,
+"last": 1797356402,
 "live": true
 },
 "B0H717MNGM": {
@@ -9124,7 +9124,7 @@
 "title": "حذاء رياضي لكرة القدم ستارز وترتان نظام تريكو للراحة للجنسين من Runner",
 "cat": "fashion",
 "first": 1797355202,
-"last": 1797356102,
+"last": 1797356402,
 "live": true
 },
 "B0F1XBPSZG": {
