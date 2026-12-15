@@ -35,10 +35,6 @@ jobs:
             git commit -m "affiliate: apply the tag from data/affiliate.json"
             git push
           fi
-      - name: Include Pages Functions in the deploy directory
-        run: |
-          rm -rf site/functions
-          cp -r functions site/functions
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
