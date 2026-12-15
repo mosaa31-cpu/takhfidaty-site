@@ -75,7 +75,8 @@ def init(site_html_path):
     return HEADER, FOOTER
 
 
-TAG = 'takhfidaty-21'
+TAG = ''  # no valid Amazon.eg tag yet (the Associates account is on amazon.ae)
+TAGQ = ('?tag=' + TAG) if TAG else ''
 DESC_TAILS = [
     'السعر والحالة بيتشوفوا على أمازون قبل ما تطلب.',
     'المواصفات الكاملة موجودة على صفحة أمازون، والسعر بيتغير.',
@@ -362,7 +363,7 @@ def page(d, rel=None, specs=None):
         <div class="price-block">
           <div class="price-on-amazon"><b>السعر على أمازون</b><span>السعر والحالة بيتغيروا على أمازون، فالسعر المعتمد هو اللي بتشوفه في صفحة المنتج. الموقع مش بيحفظ أسعار.</span></div>
         </div>
-        <a class="btn btn-deal" href="https://www.amazon.eg/dp/{asin}?tag={TAG}" target="_blank" rel="nofollow sponsored noopener">شوف السعر على أمازون</a>
+        <a class="btn btn-deal" href="https://www.amazon.eg/dp/{asin}{TAGQ}" target="_blank" rel="nofollow sponsored noopener">شوف السعر على أمازون</a>
         <div class="pdp-links">
           <a href="{guide}">اقرا الدليل اللي يساعدك تقرر</a>
           <a href="/c/{cat_slug}">كل عروض {label}</a>
