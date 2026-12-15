@@ -51,6 +51,8 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
     text-overflow: ellipsis;
+    unicode-bidi: plaintext;
+    text-align: start;
   }
   .pdp .pdp-media {
     max-height: 280px;
