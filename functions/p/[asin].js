@@ -17,7 +17,7 @@ const CHANNEL = "https://t.me/takhfidaty_eg";
 const SHOW_PRICES = false;
 // No valid Amazon.eg Associates tag exists yet (the account is on amazon.ae), so
 // links stay clean rather than carrying a tag that earns nothing.
-const AFF_TAG = "";
+const AFF_TAG = "takhfidaty00-21";
 
 const esc = (v) =>
   String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
