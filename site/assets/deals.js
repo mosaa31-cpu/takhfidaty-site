@@ -224,14 +224,20 @@
     if (TAG) url += (url.indexOf('?') >= 0 ? '&' : '?') + 'tag=' + encodeURIComponent(TAG);
     amzLink.setAttribute('href', url);
     amzLink.textContent = needle ? 'ابحث عن «' + needle + '» على أمازون' : 'ابحث على أمازون';
+    var noLocal = needle && view.length === 0;
     if (amzNote) {
-      if (needle && view.length === 0) {
+      if (noLocal) {
         amzNote.textContent = 'مفيش نتائج محلية لـ«' + needle + '». جرّب تدوّر عليها على أمازون.';
-        amzCard.classList.add('is-empty');
+        amzNote.hidden = false;
       } else {
-        amzNote.textContent = 'الكارت ده هيوديك على أمازون، والسعر النهائي والتوافر بيتحددوا هناك.';
-        amzCard.classList.remove('is-empty');
+        amzNote.textContent = '';
+        amzNote.hidden = true;
       }
+    }
+    if (noLocal) {
+      amzCard.classList.add('is-empty');
+    } else {
+      amzCard.classList.remove('is-empty');
     }
   }
 
