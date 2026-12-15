@@ -10,9 +10,9 @@ commission is taken.
 What it changes:
   * site/assets/deals.js  - the client-side card renderer stops adding ?tag=
   * every site/**/*.html  - the disclosure banner drops the membership claim and
-                            the "As an Amazon Associate" line; the footer and the
-                            article disclosure note become neutral; any
-                            ?tag=takhfidaty-21 left in a URL is removed
+                            the "As an Amazon Associate" line; the footer, the
+                            article note and any leftover paragraph that still
+                            mentions the tag or the programme become neutral
   * site/disclosure.html  - the programme claim is replaced by a plain statement
                             plus a conditional note about the future
   * the /go/<slug> buttons in 7 articles - they 404 today; they become direct
@@ -38,11 +38,11 @@ NEW_BANNER_AR = 'لينكات الشراء بتودي على متجر أمازو
 OLD_ARIA = 'aria-label="إفصاح اللينكات التابعة"'
 NEW_ARIA = 'aria-label="ملاحظة عن لينكات الشراء"'
 
-OLD_FOOTER = ('الموقع بيشارك في برنامج أمازون أسوشيتس (Amazon Associates)، واللينكات '
-              'لأمازون في الموقع لينكات تابعة موسومة بتاج ' + TAG + '. بناخد عمولة على '
-              'المشتريات المؤهلة، والسعر اللي بتدفعه مش بيتغير.')
-NEW_FOOTER = ('لينكات أمازون في الموقع بتوصل لصفحة المنتج على أمازون مصر، والسعر '
-              'المعتمد هو اللي في صفحة المنتج. مفيش عمولة بتتاخد على اللينكات دلوقتي.')
+# Any footer sentence that claims programme membership, whatever its wording.
+FOOTER_RE = re.compile(r'<span>[^<]*أسوشيتس[^<]*</span>')
+NEW_FOOTER_SPAN = ('<span>لينكات أمازون في الموقع بتوصل لصفحة المنتج على أمازون مصر، '
+                   'والسعر المعتمد هو اللي في صفحة المنتج. مفيش عمولة بتتاخد على '
+                   'اللينكات دلوقتي.</span>')
 
 NOTE_RE = re.compile(r'<p class="disclosure-note">.*?</p>', re.S)
 NEW_NOTE = ('<p class="disclosure-note">المقال ده مش إعلان. اللينكات اللي بتودي على '
@@ -69,6 +69,26 @@ NEW_ITEM = ('مفيش عمولة بتتاخد على اللينكات دلوقت
 OLD_LINK_LINE = 'اللينك التابع بيوديك'
 NEW_LINK_LINE = 'لينك المنتج بيوديك'
 
+# "how the site earns" on /about and the affiliate section on /privacy
+OLD_ABOUT = ('الموقع بيكسب من عمولة أمازون على المشتريات المؤهلة اللي بتيجي من اللينكات '
+             'التابعة في الموقع (تاج ' + TAG + '). العمولة دي مش بتغيّر السعر اللي بتدفعه، '
+             'ومش بتأثر على اختيارنا للعروض.')
+NEW_ABOUT = ('الموقع مش بيكسب من أي عمولة على اللينكات دلوقتي: لينكات أمازون هنا بتوصل '
+             'لصفحة المنتج من غير تاج أفلييت، ومفيش عمولة بتتاخد منها. لو انضمينا '
+             'لبرنامج أمازون أسوشيتس مستقبلاً، هنوضح ده في الإفصاح.')
+
+OLD_PRIVACY = ('اللينكات اللي بتودي على أمازون في الموقع لينكات تابعة موسومة بتاج '
+               '<bdi dir="ltr">' + TAG + '</bdi>، يعني أمازون بتعرف إنك جيت من الموقع، '
+               'وبناخد عمولة لو اشتريت. ده مش بيغيّر السعر اللي بتدفعه.')
+NEW_PRIVACY = ('اللينكات اللي بتودي على أمازون في الموقع بتوصل لصفحة المنتج من غير تاج '
+               'أفلييت، ومفيش عمولة بتتاخد منها دلوقتي. لو بقى فيه حساب أفلييت مستقبلاً، '
+               'هنوضحه في صفحة الإفصاح.')
+
+PAGE_PAIRS = {
+    'about.html': [(OLD_ABOUT, NEW_ABOUT)],
+    'privacy.html': [(OLD_PRIVACY, NEW_PRIVACY)],
+}
+
 # --- /go/<slug> buttons that 404 today -> the real product page -------------
 GO_TO_ASIN = {
     'airfryer': 'B0C8NV1365',
@@ -87,8 +107,13 @@ NEW_TAG_LINE = "var TAG = '';  // no valid Amazon.eg tag yet"
 OLD_HREF_LINE = "a.href = AMZ + d.asin + '?tag=' + TAG;"
 NEW_HREF_LINE = "a.href = AMZ + d.asin + (TAG ? '?tag=' + TAG : '');"
 
+# A paragraph that still carries the tag and matched none of the known wordings.
+TAG_P_RE = re.compile(r'<p\b[^>]*>(?:(?!</p>).)*' + re.escape(TAG) +
+                      r'(?:(?!</p>).)*</p>', re.S)
+
 changed_files = 0
 changed_spots = 0
+scrubbed = []
 
 
 def save(path, text):
@@ -115,10 +140,21 @@ def patch_text(path, pairs):
 
 def main():
     global changed_files, changed_spots
-
     js = os.path.join(SITE, 'assets', 'deals.js')
     if os.path.isfile(js):
         patch_text(js, [(OLD_TAG_LINE, NEW_TAG_LINE), (OLD_HREF_LINE, NEW_HREF_LINE)])
+
+    # site/_redirects carries the /go/<slug> -> amazon.eg rules, and each one
+    # still appends the tag. A 302 there puts the tag on the real destination.
+    redirects = os.path.join(SITE, '_redirects')
+    if os.path.isfile(redirects):
+        with open(redirects, encoding='utf-8') as fh:
+            text = fh.read()
+        cleaned = text.replace('?tag=' + TAG, '')
+        if cleaned != text:
+            save(redirects, cleaned)
+            changed_files += 1
+            changed_spots += text.count('?tag=' + TAG)
 
     # The disclosure page first, so the generic pass also cleans its banner.
     disc = os.path.join(SITE, 'disclosure.html')
@@ -147,15 +183,22 @@ def main():
             (OLD_ARIA, NEW_ARIA),
             ('<span class="aff-ar">%s</span>' % OLD_BANNER_AR,
              '<span class="aff-ar">%s</span>' % NEW_BANNER_AR),
-            (OLD_FOOTER, NEW_FOOTER),
         ]
         for slug, asin in GO_TO_ASIN.items():
             pairs.append(('href="/go/%s"' % slug,
                           'href="https://www.amazon.eg/dp/%s"' % asin))
         for old, new in pairs:
             text = text.replace(old, new)
+        for old, new in PAGE_PAIRS.get(os.path.basename(path), []):
+            text = text.replace(old, new)
         text = NOTE_RE.sub(NEW_NOTE, text)
-        text = text.replace('?tag=' + TAG, '').replace('&tag=' + TAG, '')
+        text = FOOTER_RE.sub(NEW_FOOTER_SPAN, text)
+        if TAG in text:
+            text, n = TAG_P_RE.subn('<p>%s</p>' % NEW_P1, text)
+            if TAG in text:
+                text = text.replace(TAG, '')
+                n += 1
+            scrubbed.append('%s (%d)' % (path, n))
         if text != orig:
             save(path, text)
             changed_files += 1
@@ -163,7 +206,7 @@ def main():
 
     # --- verify nothing of the old claim or a dead /go/ link survives -------
     leftovers = []
-    for path in sorted(html_files + [js]):
+    for path in sorted(html_files + [js, redirects]):
         if not os.path.isfile(path):
             continue
         with open(path, encoding='utf-8') as fh:
@@ -173,8 +216,16 @@ def main():
                 leftovers.append('%s: %s' % (path, needle))
         for m in go_pattern.finditer(text):
             leftovers.append('%s: /go/%s still linked' % (path, m.group(1)))
+    if os.path.isfile(redirects):
+        with open(redirects, encoding='utf-8') as fh:
+            red_text = fh.read()
+        if TAG in red_text:
+            leftovers.append('site/_redirects: %s' % TAG)
     print('affiliate-cleanup: %d files changed, %d replacement passes'
           % (changed_files, changed_spots))
+    if scrubbed:
+        print('affiliate-cleanup: %d files needed the fallback scrub: %s'
+              % (len(scrubbed), ', '.join(scrubbed[:8])))
     if leftovers:
         print('affiliate-cleanup: STILL PRESENT:')
         for item in leftovers[:20]:
