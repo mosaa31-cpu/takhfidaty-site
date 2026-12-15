@@ -1,0 +1,32 @@
+name: Affiliate cleanup preview
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Strip the affiliate tag and the Associates claim
+        run: python scripts/affiliate_cleanup.py site
+      - name: Regenerate product, category and archive pages
+        run: python scripts/update.py site
+      - name: Re-verify after regeneration
+        run: python scripts/affiliate_cleanup.py site
+      - name: Keep the sitemap trimmed with real lastmod
+        run: python scripts/sitemap_polish.py site
+      - name: Deploy preview
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=takhfidaty --branch=affiliate-cleanup --commit-dirty=true
