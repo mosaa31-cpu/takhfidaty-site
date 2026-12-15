@@ -15,7 +15,9 @@ const CHANNEL = "https://t.me/takhfidaty_eg";
 // الأسعار على الصفحة متوقفة افتراضيًا: قرار أحمد ٩ ديسمبر ٢٠٢٦ إن الموقع يفضل بدون أسعار
 // (شروط أمازون أسوشيتس). التشغيل بيتطلب موافقته الصريحة: غيّر القيمة لـ true.
 const SHOW_PRICES = false;
-const AFF_TAG = "takhfidaty-21";
+// No valid Amazon.eg Associates tag exists yet (the account is on amazon.ae), so
+// links stay clean rather than carrying a tag that earns nothing.
+const AFF_TAG = "";
 
 const esc = (v) =>
   String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -150,7 +152,7 @@ ${img ? `<meta property="og:image" content="${img}">` : ""}
       </div>
       ${advice ? `<div class="advice">${advice}</div>` : ""}
       <div class="btns">
-        <a class="btn" href="https://www.amazon.eg/dp/${esc(p.asin)}?tag=${AFF_TAG}" rel="nofollow sponsored noopener" target="_blank">شوف السعر على أمازون</a>
+        <a class="btn" href="https://www.amazon.eg/dp/${esc(p.asin)}${AFF_TAG ? `?tag=${AFF_TAG}` : ""}" rel="nofollow sponsored noopener" target="_blank">شوف السعر على أمازون</a>
         <a class="btn ghost" href="/deals">شوف كل العروض</a>
         <a class="btn ghost" href="${CHANNEL}">تابعنا على تليجرام</a>
       </div>
