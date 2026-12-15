@@ -132,6 +132,15 @@
     a.textContent = 'شوف السعر على أمازون';
     body.appendChild(a);
 
+    var sh = el('button', 'btn btn-share', 'شارك');
+    sh.type = 'button';
+    sh.setAttribute('aria-label', 'شارك العرض');
+    sh.addEventListener('click', function () {
+      var u = location.origin + '/p/' + d.asin;
+      if (window.tkShare) window.tkShare(u, d.title);
+    });
+    body.appendChild(sh);
+
     var guide = GUIDE[d.cat] || GUIDE.other;
     if (guide) {
       var g = document.createElement('a');
