@@ -164,8 +164,20 @@
   var amzLink = document.getElementById('amz-search-link');
   var amzNote = document.getElementById('amz-search-note');
 
+  // Arabic search normalisation: أ/إ/آ -> ا, ة -> ه, ى -> ي, and drop tashkeel,
+  // tatweel and zero-width marks, so «مكنسه» finds «مكنسة» and «اديداس» finds «أديداس».
+  var AR_MAP = { '\u0623': '\u0627', '\u0625': '\u0627', '\u0622': '\u0627', '\u0629': '\u0647', '\u0649': '\u064a', '\u0624': '\u0648', '\u0626': '\u064a' };
+  function norm(s) {
+    return String(s == null ? '' : s)
+      .toLowerCase()
+      .replace(/[\u064b-\u0652\u0670\u0640\u200c\u200d\u200e\u200f]/g, '')
+      .replace(/[\u0623\u0625\u0622\u0629\u0649\u0624\u0626]/g, function (c) { return AR_MAP[c] || c; })
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
   function haystack(d) {
-    return ((d.title || '') + ' ' + (CAT_LABEL[d.cat] || '') + ' ' + (d.asin || '')).toLowerCase();
+    return norm((d.title || '') + ' ' + (CAT_LABEL[d.cat] || '') + ' ' + (d.asin || ''));
   }
 
   function totalPages() {
@@ -203,7 +215,7 @@
 
   function apply(resetPage) {
     if (resetPage) page = 1;
-    var needle = q.trim().toLowerCase();
+    var needle = norm(q.trim());
     view = all.filter(function (d) {
       if (cat !== 'all' && d.cat !== cat) return false;
       if (needle && haystack(d).indexOf(needle) === -1) return false;
