@@ -124,29 +124,67 @@ function dealPage(deal) {
   const img = deal.img ? esc(deal.img) : "";
   const url = "https://takhfidaty.pages.dev/p/" + asin;
   const amazon = "https://www.amazon.eg/dp/" + asin + "?tag=" + AFF_TAG;
+  const catHref = "/c/" + esc(cat);
+  const CSS =
+    ".tkp{max-width:1000px;margin:0 auto;padding:26px 18px 50px}" +
+    ".tkp-crumb{font-size:13px;color:#6b7280;margin:0 0 16px}" +
+    ".tkp-card{background:#fff;border:1px solid #e8e0d1;border-radius:18px;padding:22px;display:grid;grid-template-columns:1fr 320px;gap:26px}" +
+    "@media(max-width:760px){.tkp-card{grid-template-columns:1fr}}" +
+    ".tkp-chip{display:inline-block;background:#f1ece0;border-radius:999px;padding:4px 12px;font-size:13px;color:#3d3a35}" +
+    ".tkp h1{font-size:26px;line-height:1.45;margin:10px 0 14px}" +
+    ".tkp-box{border:1px solid #e8e0d1;border-radius:14px;padding:14px 16px;margin:16px 0}" +
+    ".tkp-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}" +
+    ".tkp-btn{display:inline-block;background:#0a0a0e;color:#fff;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:700;font-size:15px}" +
+    ".tkp-ghost{background:transparent;color:#0a0a0e;border:1px solid #e8e0d1}" +
+    ".tkp-note{font-size:13px;color:#6b7280;margin-top:14px}" +
+    ".tkp-shot{border:1px solid #e8e0d1;border-radius:14px;background:#fff;padding:10px;text-align:center}" +
+    ".tkp-shot img{max-width:100%;height:auto;border-radius:8px}";
+  const header =
+    '<header class="site-header"><div class="wrap header-inner">' +
+    '<a class="brand" href="/" aria-label="تخفيضاتي — الصفحة الرئيسية">' +
+    '<span class="brand-mark">٪</span><span class="brand-name">تخفيضاتي</span>' +
+    '<span class="brand-tag">عروض ومقالات</span></a>' +
+    '<nav class="nav" aria-label="أقسام الموقع"><a href="/">الرئيسية</a>' +
+    '<a href="/articles">المقالات</a><a href="/about">إزاي بنختار</a>' +
+    '<a href="/contact">تواصل</a></nav>' +
+    '<div class="header-cta"><a class="btn btn-ghost btn-sm" href="https://t.me/takhfidaty_eg" target="_blank" rel="noopener">القناة على تليجرام</a></div>' +
+    "</div></header>";
+  const footer =
+    '<footer class="site-footer"><div class="wrap"><div class="footer-grid">' +
+    '<div><a class="brand" href="/"><span class="brand-mark">٪</span><span class="brand-name">تخفيضاتي</span></a>' +
+    "<p>موقع عروض تحريري لمصر. بنرصد عروض أمازون مصر أول بأول، وبنقسّمها صفحات، وبنشرح إزاي تختار الحاجة الصح قبل ما تدفع.</p></div>" +
+    '<div class="footer-col"><h3>الموقع</h3><a href="/">الرئيسية</a><a href="/articles">المقالات</a>' +
+    '<a href="' + catHref + '">' + esc(catLabel) + "</a></div>" +
+    '<div class="footer-col"><h3>عن الموقع</h3><a href="/about">إزاي بنختار العروض</a>' +
+    '<a href="/contact">تواصل معانا</a><a href="/disclosure">الإفصاح عن اللينكات التابعة</a></div>' +
+    '</div><div class="footer-bottom">' +
+    "<span>© 2026 تخفيضاتي. مفيش أسعار محفوظة على الموقع. السعر المعتمد هو اللي في صفحة المنتج على أمازون.</span>" +
+    "<span>" + DISCLOSURE + "</span></div></div></footer>";
+
   return (
     '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<meta name="robots" content="noindex,follow">' +
-    '<title>' + title + " — تخفيضاتي</title>" +
+    "<title>" + title + " — تخفيضاتي</title>" +
     '<meta name="description" content="' + title + " — عرض من قسم " + esc(catLabel) + ' رصدناه على أمازون مصر.">' +
     '<link rel="canonical" href="' + url + '">' +
     '<link rel="stylesheet" href="/assets/site.css">' +
-    '<style>.tkp{max-width:960px;margin:0 auto;padding:24px 18px 48px}.tkp-card{background:#fff;border:1px solid #e8e0d1;border-radius:18px;padding:22px;display:grid;grid-template-columns:1fr 300px;gap:24px}@media(max-width:760px){.tkp-card{grid-template-columns:1fr}}.tkp-chip{display:inline-block;background:#f1ece0;border-radius:999px;padding:4px 12px;font-size:13px;color:#3d3a35}.tkp h1{font-size:24px;line-height:1.5;margin:12px 0 16px}.tkp-box{border:1px solid #e8e0d1;border-radius:14px;padding:14px 16px;margin:14px 0}.tkp-btn{display:inline-block;background:#0a0a0e;color:#fff;text-decoration:none;padding:13px 22px;border-radius:12px;font-weight:700}.tkp-note{font-size:13px;color:#6b7280;margin-top:14px}.tkp img{max-width:100%;border-radius:12px}</style>' +
-    "</head><body>" +
-    '<header class="site-header"><div class="wrap"><a class="brand" href="/">تخفيضاتي</a></div></header>' +
-    '<main class="tkp"><div class="tkp-card"><div>' +
+    "<style>" + CSS + "</style>" +
+    "</head><body>" + header +
+    '<main class="tkp"><div class="tkp-crumb"><a href="/">الرئيسية</a> ← <a href="' + catHref + '">' + esc(catLabel) + "</a></div>" +
+    '<div class="tkp-card"><div>' +
     '<span class="tkp-chip">' + esc(catLabel) + "</span>" +
     "<h1>" + title + "</h1>" +
     '<div class="tkp-box"><p style="margin:0;font-weight:700">السعر والحالة على أمازون</p>' +
     '<p class="tkp-note" style="margin:6px 0 0">السعر المعتمد هو اللي في صفحة المنتج على أمازون، وممكن يتغير في أي وقت.</p></div>' +
+    '<div class="tkp-btns">' +
     '<a class="tkp-btn" href="' + amazon + '" rel="nofollow sponsored noopener" target="_blank">شوف السعر على أمازون</a>' +
-    '<p class="tkp-note"><a href="/c/' + esc(cat) + '">كل عروض ' + esc(catLabel) + "</a> · <a href="/">أحدث العروض</a></p>" +
-    "</div><div>" + (img ? '<img src="' + img + '" alt="' + title + '" loading="lazy">' : "") + "</div></div></main>" +
-    '<footer class="site-footer"><div class="wrap"><div class="footer-bottom">' +
-    '<span>© 2026 تخفيضاتي. مفيش أسعار محفوظة على الموقع. السعر المعتمد هو اللي في صفحة المنتج على أمازون.</span>' +
-    "<span>" + DISCLOSURE + "</span>" +
-    "</div></div></footer></body></html>"
+    '<a class="tkp-btn tkp-ghost" href="' + catHref + '">كل عروض ' + esc(catLabel) + "</a>" +
+    '<a class="tkp-btn tkp-ghost" href="/">أحدث العروض</a></div>' +
+    '<p class="tkp-note">الصفحة دي بتتحدث تلقائيًا. لو العرض خلص على أمازون، هتلاقي في قسم ' + esc(catLabel) + " عروض تانية شغالة.</p>" +
+    '</div><div class="tkp-shot">' + (img ? '<img src="' + img + '" alt="' + title + '" loading="lazy">' : "") + "</div></div></main>" +
+    footer +
+    "</body></html>"
   );
 }
 
