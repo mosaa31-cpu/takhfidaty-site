@@ -1,12 +1,12 @@
 // functions/_middleware.js — baseline security headers for every HTML page,
-// plus a hard stop for the retired admin panel.
+// a hard stop for the retired admin panel, and the Amazon disclosure line.
 //
 // Why the headers: site/_headers covers the static files, but a Pages Function's
 // own responses (the on-demand /p/<ASIN> pages and the 404 pages they return)
 // never pass through _headers, so those pages were served with no
 // Content-Security-Policy, no X-Content-Type-Options and no Referrer-Policy.
 // This middleware fills them in for any HTML response that arrives without them.
-// It never changes a body and never touches assets, feeds, XML or JSON.
+// It never touches assets, feeds, XML or JSON.
 //
 // Why the /admin stop: site/admin.html was the old KV dashboard. Its API
 // (/api/login, /api/content, /api/upload) no longer exists, so the page could
@@ -14,8 +14,14 @@
 // have covered deals, articles, uploads and stats. The file is gone from the
 // deploy; this makes the URL answer 410 even if an old copy is still cached at
 // the edge, and keeps it out of any future static export by accident.
+//
+// Why the disclosure: Amazon Associates requires the sentence below to be
+// visible on the site. Adding it here covers every page, including the ones the
+// Functions render, without touching the 400+ generated HTML files.
 
 const RETIRED = new Set(["/admin", "/admin.html", "/admin/"]);
+
+const DISCLOSURE = '<span>As an Amazon Associate I earn from qualifying purchases.</span>';
 
 const CSP = [
   "default-src 'self'",
@@ -35,6 +41,23 @@ const SECURITY = {
   "referrer-policy": "strict-origin-when-cross-origin",
   "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
 };
+
+// Put the English disclosure next to the Arabic commission line in the footer,
+// or at the end of the footer when that line is not there. Idempotent.
+function withDisclosure(html) {
+  if (html.indexOf("As an Amazon Associate") >= 0) return html;
+  const ar = html.indexOf("بناخد عمولة");
+  if (ar >= 0) {
+    const close = html.indexOf("</span>", ar);
+    if (close > 0) {
+      const at = close + 7;
+      return html.slice(0, at) + "\n      " + DISCLOSURE + html.slice(at);
+    }
+  }
+  const footer = html.lastIndexOf("</footer>");
+  if (footer >= 0) return html.slice(0, footer) + "  " + DISCLOSURE + "\n" + html.slice(footer);
+  return html;
+}
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
@@ -64,17 +87,23 @@ export async function onRequest(context) {
   try {
     const type = String(res.headers.get("content-type") || "").toLowerCase();
     if (!type.includes("text/html")) return res;
+
     const headers = new Headers(res.headers);
     for (const name of Object.keys(SECURITY)) {
       if (!headers.has(name)) headers.set(name, SECURITY[name]);
     }
-    return new Response(res.body, {
+
+    const html = await res.text();
+    const out = withDisclosure(html);
+    if (out.length !== html.length) headers.delete("content-length");
+
+    return new Response(out, {
       status: res.status,
       statusText: res.statusText,
       headers,
     });
   } catch (e) {
-    // Never break a page because of a header: serve the original response.
+    // Never break a page because of a header or a footer line.
     return res;
   }
 }
