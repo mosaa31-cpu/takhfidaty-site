@@ -42,21 +42,27 @@ const SECURITY = {
   "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
 };
 
-// Put the English disclosure next to the Arabic commission line in the footer,
-// or at the end of the footer when that line is not there. Idempotent.
+// Put the English disclosure in the FOOTER, next to the Arabic commission line
+// when the page has one there, otherwise at the end of the footer. Pages that
+// already carry the line in their footer are left alone; a page that mentions it
+// somewhere else (the top notice bar, /disclosure) still gets it in the footer.
 function withDisclosure(html) {
-  if (html.indexOf("As an Amazon Associate") >= 0) return html;
-  const ar = html.indexOf("بناخد عمولة");
+  const footerEnd = html.lastIndexOf("</footer>");
+  if (footerEnd < 0) return html;
+  const footerStart = html.lastIndexOf("<footer", footerEnd);
+  const scope = footerStart >= 0 ? footerStart : 0;
+  const inFooter = html.slice(scope, footerEnd);
+  if (inFooter.indexOf("As an Amazon Associate") >= 0) return html;
+
+  const ar = inFooter.lastIndexOf("بناخد عمولة");
   if (ar >= 0) {
-    const close = html.indexOf("</span>", ar);
-    if (close > 0) {
+    const close = html.indexOf("</span>", scope + ar);
+    if (close > 0 && close < footerEnd) {
       const at = close + 7;
       return html.slice(0, at) + "\n      " + DISCLOSURE + html.slice(at);
     }
   }
-  const footer = html.lastIndexOf("</footer>");
-  if (footer >= 0) return html.slice(0, footer) + "  " + DISCLOSURE + "\n" + html.slice(footer);
-  return html;
+  return html.slice(0, footerEnd) + "  " + DISCLOSURE + "\n" + html.slice(footerEnd);
 }
 
 export async function onRequest(context) {
