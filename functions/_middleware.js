@@ -116,7 +116,28 @@ async function feedDeal(asin) {
   return null;
 }
 
-function dealPage(deal) {
+function endedBlock(catLabel, cat) {
+  const idx = feedCache;
+  const rows = (idx.byCat && idx.byCat[cat]) || [];
+  let links = "";
+  for (let i = 0; i < rows.length && i < 6; i++) {
+    links += '<li><a href="/p/' + esc(rows[i].asin) + '">' + esc(String(rows[i].title).slice(0, 90)) + "</a></li>";
+  }
+  return (
+    '<div class="tk-ended" data-ended="1" role="status">' +
+    "<strong>العرض ده خلص على أمازون.</strong> الصفحة سايبينها عشان اللينكات القديمة تشتغل، " +
+    "بس السعر والتوافر مش زي ما كانوا." +
+    "</div>" +
+    '<div class="tk-ended-alt"><h2>عروض شغالة دلوقتي في ' + esc(catLabel) + "</h2>" +
+    (links ? "<ul>" + links + "</ul>" : "") +
+    '<p><a href="/c/' + esc(cat) + '">كل عروض ' + esc(catLabel) + '</a> · <a href="/">أحدث العروض</a></p></div>' +
+    "<style>.tk-ended{margin:16px 0;padding:14px 16px;border:1px solid #f0d9a8;background:#fdf5e7;border-radius:12px;font-size:15px;line-height:1.9}" +
+    ".tk-ended-alt{margin:22px 0;padding:16px;border:1px solid #e8e0d1;border-radius:14px;background:#fff}" +
+    ".tk-ended-alt h2{font-size:16px;margin:0 0 10px}.tk-ended-alt ul{margin:0;padding-inline-start:18px;line-height:2}</style>"
+  );
+}
+
+function dealPage(deal, ended) {
   const asin = String(deal.asin).toUpperCase();
   const title = esc(String(deal.title || "").slice(0, 140));
   const cat = deal.cat || "other";
@@ -164,7 +185,7 @@ function dealPage(deal) {
   return (
     '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<meta name="robots" content="noindex,follow">' +
+    '<meta name="robots" content="' + (ended ? "index,follow" : "noindex,follow") + '">' +
     "<title>" + title + " — تخفيضاتي</title>" +
     '<meta name="description" content="' + title + " — عرض من قسم " + esc(catLabel) + ' رصدناه على أمازون مصر.">' +
     '<link rel="canonical" href="' + url + '">' +
@@ -178,7 +199,8 @@ function dealPage(deal) {
     '<div class="tkp-box"><p style="margin:0;font-weight:700">السعر والحالة على أمازون</p>' +
     '<p class="tkp-note" style="margin:6px 0 0">السعر المعتمد هو اللي في صفحة المنتج على أمازون، وممكن يتغير في أي وقت.</p></div>' +
     '<div class="tkp-btns">' +
-    '<a class="tkp-btn" href="' + amazon + '" rel="nofollow sponsored noopener" target="_blank">شوف السعر على أمازون</a>' +
+    '<a class="tkp-btn" href="' + amazon + '" rel="nofollow sponsored noopener" target="_blank">' + (ended ? "شوف المنتج على أمازون" : "شوف السعر على أمازون") + "</a>" +
+    (ended ? endedBlock(catLabel, cat) : "") +
     '<a class="tkp-btn tkp-ghost" href="' + catHref + '">كل عروض ' + esc(catLabel) + "</a>" +
     '<a class="tkp-btn tkp-ghost" href="/">أحدث العروض</a></div>' +
     '<p class="tkp-note">الصفحة دي بتتحدث تلقائيًا. لو العرض خلص على أمازون، هتلاقي في قسم ' + esc(catLabel) + " عروض تانية شغالة.</p>" +
@@ -225,6 +247,27 @@ async function feedIndex() {
   }
   feedCache = { at: now, asins: asins, byCat: byCat };
   return feedCache;
+}
+
+const INDEX_URL = "https://takhfidaty.pages.dev/data/deals-index.json";
+let indexCache = { at: 0, deals: {} };
+
+async function indexLookup(asin) {
+  const now = Date.now();
+  if (now - indexCache.at > 300000) {
+    try {
+      const res = await fetch(INDEX_URL, { cf: { cacheTtl: 300, cacheEverything: true } });
+      if (res.ok) {
+        const body = await res.json();
+        indexCache = { at: now, deals: (body && body.deals) || {} };
+      }
+    } catch (e) {
+      return null;
+    }
+  }
+  const row = indexCache.deals[asin];
+  if (!row) return null;
+  return { asin: asin, title: row[0], cat: row[1] || "other", img: "" };
 }
 
 async function trackerCategory(asin) {
@@ -309,9 +352,14 @@ export async function onRequest(context) {
 
     // A live deal with no static page yet: build it from the feed instead of 404.
     if (res.status === 404) {
-      const deal = await feedDeal(asin);
+      let deal = await feedDeal(asin);
+      let ended = false;
+      if (!deal || !deal.title) {
+        deal = await indexLookup(asin);
+        ended = true;
+      }
       if (deal && deal.title) {
-        return new Response(dealPage(deal), {
+        return new Response(dealPage(deal, ended), {
           status: 200,
           headers: Object.assign({}, SECURITY, {
             "content-type": "text/html; charset=utf-8",
