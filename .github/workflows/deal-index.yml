@@ -1,0 +1,46 @@
+name: Deal index
+
+on:
+  schedule:
+    # 02:35 UTC, right after the daily page build (02:17) and before the sitemap polish (02:45).
+    - cron: '35 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deal-index
+  cancel-in-progress: false
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build the published deal index
+        run: python scripts/build_index.py site
+
+      - name: Commit the index
+        run: |
+          git config user.name "takhfidaty-bot"
+          git config user.email "takhfidaty-bot@users.noreply.github.com"
+          git add site/data/deals-index.json
+          if git diff --cached --quiet; then
+            echo "index unchanged"
+          else
+            git commit -m "daily: publish the deal index"
+            git push || echo "push failed - continuing, production deploy still runs"
+          fi
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=takhfidaty --branch=main --commit-dirty=true
