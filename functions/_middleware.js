@@ -158,7 +158,7 @@ function dealPage(deal, ended) {
     ".tkp-btn{display:inline-block;background:#0a0a0e;color:#fff;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:700;font-size:15px}" +
     ".tkp-ghost{background:transparent;color:#0a0a0e;border:1px solid #e8e0d1}" +
     ".tkp-note{font-size:13px;color:#6b7280;margin-top:14px}" +
-    ".tkp-shot{border:1px solid #e8e0d1;border-radius:14px;background:#fff;padding:10px;text-align:center}" +
+    ".tkp-shot{border:1px solid #e8e0d1;border-radius:14px;background:#fff;padding:10px;text-align:center}.tkp-noimg{grid-template-columns:1fr}" +
     ".tkp-shot img{max-width:100%;height:auto;border-radius:8px}";
   const header =
     '<header class="site-header"><div class="wrap header-inner">' +
@@ -193,18 +193,18 @@ function dealPage(deal, ended) {
     "<style>" + CSS + "</style>" +
     "</head><body>" + header +
     '<main class="tkp"><div class="tkp-crumb"><a href="/">الرئيسية</a> ← <a href="' + catHref + '">' + esc(catLabel) + "</a></div>" +
-    '<div class="tkp-card"><div>' +
+    (img ? '<div class="tkp-card">' : '<div class="tkp-card tkp-noimg">') + "<div>" +
     '<span class="tkp-chip">' + esc(catLabel) + "</span>" +
     "<h1>" + title + "</h1>" +
+    (ended ? endedBlock(catLabel, cat) : "") +
     '<div class="tkp-box"><p style="margin:0;font-weight:700">السعر والحالة على أمازون</p>' +
     '<p class="tkp-note" style="margin:6px 0 0">السعر المعتمد هو اللي في صفحة المنتج على أمازون، وممكن يتغير في أي وقت.</p></div>' +
     '<div class="tkp-btns">' +
     '<a class="tkp-btn" href="' + amazon + '" rel="nofollow sponsored noopener" target="_blank">' + (ended ? "شوف المنتج على أمازون" : "شوف السعر على أمازون") + "</a>" +
-    (ended ? endedBlock(catLabel, cat) : "") +
     '<a class="tkp-btn tkp-ghost" href="' + catHref + '">كل عروض ' + esc(catLabel) + "</a>" +
     '<a class="tkp-btn tkp-ghost" href="/">أحدث العروض</a></div>' +
     '<p class="tkp-note">الصفحة دي بتتحدث تلقائيًا. لو العرض خلص على أمازون، هتلاقي في قسم ' + esc(catLabel) + " عروض تانية شغالة.</p>" +
-    '</div><div class="tkp-shot">' + (img ? '<img src="' + img + '" alt="' + title + '" loading="lazy">' : "") + "</div></div></main>" +
+    '</div>' + (img ? '<div class="tkp-shot"><img src="' + img + '" alt="' + title + '" loading="lazy"></div>' : "") + "</div></main>" +
     footer +
     "</body></html>"
   );
