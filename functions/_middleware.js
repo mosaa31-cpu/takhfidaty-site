@@ -352,6 +352,17 @@ function withQuestionLinks(html, path) {
 // The generated pages style .btn-deal inside their own <style>; the hand-written
 // question pages inherit site.css only, where the label came out dark on dark.
 // One rule here keeps every call-to-action readable.
+// Two generated-link defects found in the 16 Dec crawl: related-post links point at
+// /articles/<slug>.html (a 308 hop to the canonical path) and pages whose category
+// resolves to "other" link to /c/other, which has no page (404). Normalise both at
+// serve time until the generator itself emits canonical hrefs.
+function withLinkFix(html) {
+  if (html.indexOf(".html") < 0 && html.indexOf("/c/other") < 0) return html;
+  return html
+    .replace(/\/articles\/([a-z0-9-]+)\.html(?=["'#?])/g, "/articles/$1")
+    .replace(/\/c\/other(?=["'#?\s])/g, "/");
+}
+
 const CTA_CSS = "<style>.btn.btn-deal{color:#fff;background:#0a0a0e;border-color:#0a0a0e}</style>";
 
 function withCtaFix(html) {
@@ -434,7 +445,7 @@ export async function onRequest(context) {
     }
 
     const html = await res.text();
-    const out = withCtaFix(withQuestionLinks(withDisclosure(html), path));
+    const out = withCtaFix(withQuestionLinks(withLinkFix(withDisclosure(html)), path));
     if (out.length !== html.length) headers.delete("content-length");
 
     return new Response(out, {
