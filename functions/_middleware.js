@@ -319,6 +319,35 @@ function markEnded(html, banner) {
   return out;
 }
 
+
+// ── Internal links: articles -> question pages ────────────────────────────────
+// The question pages are the ones assistants quote; the 20 buying guides should
+// point at them. Injected server-side so the links are in the HTML a crawler
+// gets, without touching 20 hand-written files.
+
+const Q_LINKS = [
+  ["/q/amazon-eg-real-deals", "فين ألاقي عروض أمازون مصر الحقيقية؟"],
+  ["/q/real-discount-check", "إزاي تعرف إن الخصم على أمازون حقيقي؟"],
+  ["/seasons", "مواسم تخفيضات أمازون مصر"],
+];
+
+function withQuestionLinks(html, path) {
+  if (path.indexOf("/articles/") !== 0) return html;
+  if (html.indexOf("tk-qlinks") >= 0) return html;
+  let items = "";
+  for (let i = 0; i < Q_LINKS.length; i++) {
+    items += '<li><a href="' + Q_LINKS[i][0] + '">' + Q_LINKS[i][1] + "</a></li>";
+  }
+  const block =
+    '<aside class="tk-qlinks" style="margin:28px 0 0;padding:16px;border:1px solid #e8e0d1;border-radius:14px;background:#fff">' +
+    '<h2 style="font-size:16px;margin:0 0 10px">أسئلة مرتبطة</h2><ul style="margin:0;padding-inline-start:18px;line-height:2">' +
+    items +
+    '<li><a href="/q/">كل الأسئلة عن العروض</a></li></ul></aside>';
+  const i = html.lastIndexOf("</main>");
+  if (i > 0) return html.slice(0, i) + block + html.slice(i);
+  return html;
+}
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
@@ -393,7 +422,7 @@ export async function onRequest(context) {
     }
 
     const html = await res.text();
-    const out = withDisclosure(html);
+    const out = withQuestionLinks(withDisclosure(html), path);
     if (out.length !== html.length) headers.delete("content-length");
 
     return new Response(out, {
