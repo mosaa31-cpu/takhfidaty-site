@@ -188,6 +188,94 @@ function dealPage(deal) {
   );
 }
 
+
+// ── "Deal ended" pages ─────────────────────────────────────────────────────────
+// A /p/ page can outlive the deal (channel posts, Reels links, search results).
+// When the ASIN is no longer in the live feed the page must say so instead of
+// pretending the offer is still on, and it must stay indexable with a real
+// alternative path for the visitor. Nothing here changes a page whose deal is
+// still live.
+
+const TRACKER_API = "https://amazon-eg-price-tracker.mosaa31.workers.dev/api/product?asin=";
+
+let feedCache = { at: 0, asins: new Set(), byCat: {} };
+
+async function feedIndex() {
+  const now = Date.now();
+  if (now - feedCache.at < 300000 && feedCache.asins.size) return feedCache;
+  const asins = new Set();
+  const byCat = {};
+  try {
+    const res = await fetch(FEED, { cf: { cacheTtl: 300, cacheEverything: true } });
+    if (res.ok) {
+      const body = await res.json();
+      const deals = (body && body.deals) || [];
+      for (let i = 0; i < deals.length; i++) {
+        const d = deals[i] || {};
+        const a = String(d.asin || "").toUpperCase();
+        if (!a) continue;
+        asins.add(a);
+        const c = d.cat || "other";
+        if (!byCat[c]) byCat[c] = [];
+        if (byCat[c].length < 8) byCat[c].push({ asin: a, title: String(d.title || "") });
+      }
+    }
+  } catch (e) {
+    return feedCache;
+  }
+  feedCache = { at: now, asins: asins, byCat: byCat };
+  return feedCache;
+}
+
+async function trackerCategory(asin) {
+  try {
+    const res = await fetch(TRACKER_API + encodeURIComponent(asin), {
+      cf: { cacheTtl: 300, cacheEverything: true },
+    });
+    if (!res.ok) return "other";
+    const j = await res.json();
+    return String((j && j.category) || "other");
+  } catch (e) {
+    return "other";
+  }
+}
+
+function endedBanner(cat, alternatives) {
+  const label = CAT_AR[cat] || CAT_AR.other;
+  let links = "";
+  for (let i = 0; i < alternatives.length; i++) {
+    const it = alternatives[i];
+    if (!it || !it.asin) continue;
+    links += '<li><a href="/p/' + esc(it.asin) + '">' + esc(String(it.title).slice(0, 90)) + "</a></li>";
+  }
+  return (
+    '<div class="tk-ended" data-ended="1" role="status">' +
+    "<strong>العرض ده خلص على أمازون.</strong> الصفحة سايبينها عشان اللينكات القديمة تشتغل، " +
+    "بس السعر والتوافر مش زي ما كانوا. العروض الشغالة دلوقتي في نفس القسم تحت." +
+    "</div>" +
+    '<div class="tk-ended-alt"><h2>عروض شغالة دلوقتي في ' + esc(label) + "</h2>" +
+    (links ? "<ul>" + links + "</ul>" : "") +
+    '<p><a href="/c/' + esc(cat) + '">كل عروض ' + esc(label) + '</a> · <a href="/">أحدث العروض</a></p></div>' +
+    "<style>.tk-ended{margin:16px 0;padding:14px 16px;border:1px solid #f0d9a8;background:#fdf5e7;border-radius:12px;font-size:15px;line-height:1.9}" +
+    ".tk-ended-alt{margin:22px 0;padding:16px;border:1px solid #e8e0d1;border-radius:14px;background:#fff}" +
+    ".tk-ended-alt h2{font-size:16px;margin:0 0 10px}.tk-ended-alt ul{margin:0;padding-inline-start:18px;line-height:2}" +
+    ".tk-ended-alt a{text-decoration:none}</style>"
+  );
+}
+
+function markEnded(html, banner) {
+  if (html.indexOf('data-ended="1"') >= 0) return html;
+  let out = html.replace('<meta name="robots" content="noindex,follow">', '<meta name="robots" content="index,follow">');
+  out = out.replace("شوف السعر على أمازون", "شوف المنتج على أمازون");
+  const h1 = out.indexOf("</h1>");
+  if (h1 > 0) out = out.slice(0, h1 + 5) + banner + out.slice(h1 + 5);
+  else {
+    const m = out.indexOf("<main");
+    if (m > 0) out = out.slice(0, m + 5) + banner + out.slice(m + 5);
+  }
+  return out;
+}
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
@@ -214,19 +302,36 @@ export async function onRequest(context) {
 
   const res = await context.next();
 
-  // A live deal with no static page yet: build it from the feed instead of 404.
   const m = ASIN_RE.exec(path);
-  if (m && res.status === 404) {
-    const deal = await feedDeal(m[1]);
-    if (deal && deal.title) {
-      return new Response(dealPage(deal), {
-        status: 200,
-        headers: Object.assign({}, SECURITY, {
-          "content-type": "text/html; charset=utf-8",
-          "cache-control": "public, max-age=300",
-          "x-takhfidaty-feed-page": "1",
-        }),
-      });
+  if (m) {
+    const asin = m[1];
+    const idx = await feedIndex();
+
+    // A live deal with no static page yet: build it from the feed instead of 404.
+    if (res.status === 404) {
+      const deal = await feedDeal(asin);
+      if (deal && deal.title) {
+        return new Response(dealPage(deal), {
+          status: 200,
+          headers: Object.assign({}, SECURITY, {
+            "content-type": "text/html; charset=utf-8",
+            "cache-control": "public, max-age=300",
+            "x-takhfidaty-feed-page": "1",
+          }),
+        });
+      }
+    }
+
+    // A page for a deal that is no longer in the live feed: keep it, say so.
+    if (res.status === 200 && idx.asins.size && !idx.asins.has(asin)) {
+      const cat = await trackerCategory(asin);
+      const banner = endedBanner(cat, (idx.byCat[cat] || []).filter(function (x) { return x.asin !== asin; }).slice(0, 6));
+      const headers = new Headers(res.headers);
+      for (const name of Object.keys(SECURITY)) if (!headers.has(name)) headers.set(name, SECURITY[name]);
+      headers.set("x-takhfidaty-ended", "1");
+      headers.delete("content-length");
+      const html = await res.text();
+      return new Response(markEnded(html, banner), { status: 200, headers });
     }
   }
 
