@@ -102,14 +102,23 @@ def _card(d):
 
 def _block(cat_label, cat_slug, items):
     cards = '\n'.join(_card(d) for d in items)
+    # A category with no published /c/ page (the 'other' bucket) must not be linked:
+    # the crawler followed it to a 404.
+    if cat_slug:
+        lede = ('عروض حية من <a href="/c/%s">قسم %s</a>. السعر والحالة على أمازون وبيتغيروا في أي وقت.'
+                % (cat_slug, html.escape(cat_label)))
+        more = '<p style="margin-top:14px"><a href="/c/%s">شوف كل عروض قسم %s</a></p>' % (cat_slug, html.escape(cat_label))
+    else:
+        lede = 'عروض حية رصدناها على أمازون. السعر والحالة على أمازون وبيتغيروا في أي وقت.'
+        more = '<p style="margin-top:14px"><a href="/deals">شوف كل العروض الحية</a></p>'
     return (BLOCK_START + f'''
 <div class="art-products" style="margin-top:30px">
   <h2 style="font-size:20px;margin-bottom:6px">عروض من القسم ده على أمازون</h2>
-  <p style="color:#6b655c;font-size:14px;margin-bottom:16px">عروض حية من <a href="/c/{cat_slug}">قسم {html.escape(cat_label)}</a>. السعر والحالة على أمازون وبيتغيروا في أي وقت.</p>
+  <p style="color:#6b655c;font-size:14px;margin-bottom:16px">{lede}</p>
   <div class="deals-grid">
 {cards}
   </div>
-  <p style="margin-top:14px"><a href="/c/{cat_slug}">شوف كل عروض قسم {html.escape(cat_label)}</a></p>
+  {more}
 </div>
 ''' + BLOCK_END)
 
@@ -141,7 +150,7 @@ def apply(site, deals, cats, avail=None):
         if avail is not None and cat not in avail:
             continue
         label = cats.CATS[cat][0]
-        block = _block(label, cat, items[:N_PRODUCTS])
+        block = _block(label, cat if cat in cats.CATS and cat != 'other' else None, items[:N_PRODUCTS])
         listing = _itemlist(items[:N_PRODUCTS])
 
         # 1. product block (before the related-articles closing div)
@@ -177,6 +186,12 @@ def apply(site, deals, cats, avail=None):
             # headline in the BlogPosting schema
             h = re.sub(r'("@type":\s*"BlogPosting",\s*"headline":\s*")[^"]*(")',
                        lambda m: m.group(1) + html.escape(title) + m.group(2), h, count=1)
+
+        # 5. internal links: /articles/<slug>.html is a 308 hop to the canonical
+        #    path, so every hand-written related-post link gets rewritten here.
+        h = re.sub(r'(href=")/articles/([a-z0-9-]+)\.html(")', r'\1/articles/\2\3', h)
+        h = re.sub(r'(href="https://takhfidaty\.pages\.dev)/articles/([a-z0-9-]+)\.html(")',
+                   r'\1/articles/\2\3', h)
 
         if h != orig:
             open(p, 'w', encoding='utf-8').write(h)

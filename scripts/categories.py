@@ -15,6 +15,35 @@ import re
 
 SITE_BASE = 'https://takhfidaty.pages.dev'
 
+# Upstream files a handful of products under 'other'. These title rules put the
+# obvious ones on a real category page instead of leaving them unlinked.
+CAT_OVERRIDES = (
+    ('beauty', ('ماسك', 'كريم', 'مرطب', 'صن سكرين', 'واقي شمس', 'لوشن', 'سيرم', 'غسول',
+                'صابون', 'شامبو', 'بلسم', 'مكياج', 'ماكياج', 'ليب بالم', 'مزيل', 'مقشر',
+                'تونر', 'فاونديشن', 'كونسيلر', 'سبراي', 'بادي', 'هير',
+                'cream', 'mask', 'moisturiz', 'cleanser', 'sunscreen', 'sun cream', 'lotion',
+                'serum', 'shampoo', 'conditioner', 'lip balm', 'lip care', 'body wash',
+                'hand soap', 'soap', 'scrub', 'toner', 'foundation', 'concealer', 'makeup',
+                'loofah', 'hair oil', 'parachute', 'parchute', 'maybelline', 'spray')),
+    ('grocery', ('knorr', 'seasoning mix', 'شوربة', 'توابل', 'بهارات')),
+    ('electronics', ('kindle', 'e-reader', 'قارئ إلكتروني', 'ميكروفون', 'microphone',
+                     'لابتوب', 'تابلت', 'هيدفون')),
+)
+
+
+def effective_cat(d):
+    """The category a product is published under (never the unlinked 'other' bucket
+    when a keyword rule can place it)."""
+    cat = d.get('cat') or 'other'
+    if cat != 'other':
+        return cat
+    t = (d.get('title') or '').lower()
+    for slug, keys in CAT_OVERRIDES:
+        if any(k in t for k in keys):
+            return slug
+    return 'other'
+
+
 # label, h1, intro paragraphs, related article slugs
 CATS = {
     'electronics': (
@@ -190,7 +219,7 @@ def available(deals):
     seen = set()
     for d in deals:
         if re.fullmatch(r'[A-Z0-9]{10}', (d.get('asin') or '').strip().upper()):
-            seen.add(d.get('cat') or 'other')
+            seen.add(effective_cat(d))
     return [s for s in CAT_ORDER if s in seen]
 
 
@@ -201,7 +230,7 @@ def build(site, deals, header, footer):
         a = (d.get('asin') or '').strip().upper()
         if not re.fullmatch(r'[A-Z0-9]{10}', a):
             continue
-        by.setdefault(d.get('cat') or 'other', []).append(d)
+        by.setdefault(effective_cat(d), []).append(d)
 
     os.makedirs(os.path.join(site, 'c'), exist_ok=True)
     written = []
