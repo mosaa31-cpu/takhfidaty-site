@@ -348,6 +348,18 @@ function withQuestionLinks(html, path) {
   return html;
 }
 
+
+// The generated pages style .btn-deal inside their own <style>; the hand-written
+// question pages inherit site.css only, where the label came out dark on dark.
+// One rule here keeps every call-to-action readable.
+const CTA_CSS = "<style>.btn.btn-deal{color:#fff;background:#0a0a0e;border-color:#0a0a0e}</style>";
+
+function withCtaFix(html) {
+  if (html.indexOf("tk-cta-fix") >= 0 || html.indexOf("btn-deal") < 0) return html;
+  const i = html.lastIndexOf("</head>");
+  if (i < 0) return html;
+  return html.slice(0, i) + CTA_CSS.replace("<style>", '<style data-tk="tk-cta-fix">') + html.slice(i);
+}
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
@@ -422,7 +434,7 @@ export async function onRequest(context) {
     }
 
     const html = await res.text();
-    const out = withQuestionLinks(withDisclosure(html), path);
+    const out = withCtaFix(withQuestionLinks(withDisclosure(html), path));
     if (out.length !== html.length) headers.delete("content-length");
 
     return new Response(out, {
