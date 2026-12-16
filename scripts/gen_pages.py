@@ -19,7 +19,7 @@ SUFFIX = ' | تخفيضاتي'
 TAIL_WORDS = {'من', 'في', 'على', 'مع', 'و', 'أو', 'إلى', 'عن', 'لل', 'ال', 'بـ', 'كـ', 'ذات'}
 
 
-def serp_title(title, limit=72):
+def serp_title(title, limit=72, extra=''):
     """A clean <title>: no mid-word cuts, no trailing ellipsis.
 
     Long Amazon titles are trimmed at a natural separator (، / - / | / parenthesis)
@@ -28,7 +28,7 @@ def serp_title(title, limit=72):
     """
     t = ' '.join((title or '').split()).strip()
     t = re.sub(r'\s*[…]\s*$', '', t).strip()
-    room = limit - len(SUFFIX)
+    room = limit - len(SUFFIX) - len(extra)
     if len(t) > room:
         for sep in ('، ', ' - ', ' – ', ' | ', ' ('):
             i = t.find(sep)
@@ -41,7 +41,7 @@ def serp_title(title, limit=72):
     while len(words) > 2 and words[-1] in TAIL_WORDS:
         words.pop()
     t = ' '.join(words).rstrip(' ،-|(')
-    return t + SUFFIX
+    return t + extra + SUFFIX
 
 
 def serp_desc(parts, limit=158):
@@ -87,6 +87,37 @@ DESC_TAILS = [
 ]
 
 CAT_SLUGS = {'fashion','electronics','home','grocery','beauty','kids','sports','pets','arts','health','tools','office','care','other'}
+# 'other' is a bucket, not a published /c/ page: linking it is a 404 for the crawler.
+LINK_CATS = CAT_SLUGS - {'other'}
+
+# Upstream files a handful of products under 'other'. These title rules put the
+# obvious ones on a real category page instead of leaving them unlinked.
+CAT_OVERRIDES = (
+    ('beauty', ('ماسك', 'كريم', 'مرطب', 'صن سكرين', 'واقي شمس', 'لوشن', 'سيرم', 'غسول',
+                'صابون', 'شامبو', 'بلسم', 'مكياج', 'ماكياج', 'ليب بالم', 'مزيل', 'مقشر',
+                'تونر', 'فاونديشن', 'كونسيلر', 'سبراي', 'بادي', 'هير',
+                'cream', 'mask', 'moisturiz', 'cleanser', 'sunscreen', 'sun cream', 'lotion',
+                'serum', 'shampoo', 'conditioner', 'lip balm', 'lip care', 'body wash',
+                'hand soap', 'soap', 'scrub', 'toner', 'foundation', 'concealer', 'makeup',
+                'loofah', 'hair oil', 'parachute', 'parchute', 'maybelline', 'spray')),
+    ('grocery', ('knorr', 'seasoning mix', 'شوربة', 'توابل', 'بهارات')),
+    ('electronics', ('kindle', 'e-reader', 'قارئ إلكتروني', 'ميكروفون', 'microphone',
+                     'لابتوب', 'تابلت', 'هيدفون')),
+)
+
+
+def effective_cat(d):
+    """The category a product is published under (never the unlinked 'other' bucket
+    when a keyword rule can place it)."""
+    cat = d.get('cat') or 'other'
+    if cat != 'other':
+        return cat
+    t = (d.get('title') or '').lower()
+    for slug, keys in CAT_OVERRIDES:
+        if any(k in t for k in keys):
+            return slug
+    return 'other'
+
 
 CAT = {
  'fashion': ('أزياء', 'قطعة لبس',
@@ -241,13 +272,14 @@ STYLE = """<style>
 @media(max-width:720px){.pdp{grid-template-columns:1fr;gap:18px}.pdp-media{min-height:0}.pdp-media img{max-height:300px}}
 </style>"""
 
-def page(d, rel=None, specs=None):
-    cat = d.get('cat') or 'other'
+def page(d, rel=None, specs=None, dup=False):
+    cat = effective_cat(d)
     label, noun, suits, check, flaw, guide = CAT.get(cat, CAT['other'])
     title = d['title'].strip()
     SPEC_KEYS = ('khulasa', 'specs', 'lemin', 'rageh', 'eib', 'badeel')
     use_specs = bool(specs) and all((specs.get(k) or '').strip() for k in SPEC_KEYS)
     asin = d['asin']
+    extra = f" (موديل {asin[-4:].upper()})" if dup else ""
     brand = brand_of(title)
     sp = specs_of(title)
     h = int(hashlib.sha256(asin.encode()).hexdigest(), 16)
@@ -272,7 +304,7 @@ def page(d, rel=None, specs=None):
     if use_specs:
         meta_desc = serp_desc([specs['khulasa'], specs['specs']])
     else:
-        meta_desc = serp_desc([f"{noun} في قسم {label}.", s1, tail])
+        meta_desc = serp_desc([f"{clip(title, 52)} — {noun} في قسم {label}.", s1, tail])
     img_src = d.get('img') or 'https://takhfidaty.pages.dev/assets/img/earbuds.jpg'
     og_card = 'https://takhfidaty.pages.dev/assets/img/og/cat-%s.png' % (cat if cat in CAT_SLUGS else 'other')
     url = f"https://takhfidaty.pages.dev/p/{asin}"
@@ -283,12 +315,13 @@ def page(d, rel=None, specs=None):
            "inLanguage":"ar-EG",
            "primaryImageOfPage":{"@type":"ImageObject","url":img_src},
            "mainEntity":product}
-    cat_slug = cat if cat in CAT_SLUGS else 'other'
-    cat_url = "https://takhfidaty.pages.dev/c/%s" % cat_slug
-    ld2 = {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
-        {"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://takhfidaty.pages.dev/"},
-        {"@type":"ListItem","position":2,"name":label,"item":cat_url},
-        {"@type":"ListItem","position":3,"name":title,"item":url}]}
+    cat_slug = cat if cat in LINK_CATS else None
+    cat_url = ("https://takhfidaty.pages.dev/c/%s" % cat_slug) if cat_slug else None
+    crumbs = [{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://takhfidaty.pages.dev/"}]
+    if cat_slug:
+        crumbs.append({"@type":"ListItem","position":2,"name":label,"item":cat_url})
+    crumbs.append({"@type":"ListItem","position":len(crumbs)+1,"name":title,"item":url})
+    ld2 = {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":crumbs}
     rel = rel or []
     if use_specs:
         lis = [
@@ -307,6 +340,10 @@ def page(d, rel=None, specs=None):
         if flaw:
             lis.append('<li><b>عيب محتمل:</b> %s</li>' % flaw)
     LIS = '\n          '.join(lis)
+    crumb_cat = ('<a href="/c/%s">%s</a><span>›</span>' % (cat_slug, label)) if cat_slug else ''
+    chip_html = ('<a class="chip" style="text-decoration:none" href="/c/%s">%s</a>' % (cat_slug, label)) if cat_slug else '<span class="chip">%s</span>' % label
+    allcat_html = ('<a href="/c/%s">كل عروض %s</a>' % (cat_slug, label)) if cat_slug else '<a href="/deals">كل العروض</a>'
+    title_tag = esc(serp_title(title, extra=extra))
     RELBLOCK = ''
     if rel:
         items = ''.join(f'<li><a href="/p/{a}">{esc(t)}</a></li>' for a,t in rel)
@@ -316,14 +353,14 @@ def page(d, rel=None, specs=None):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(serp_title(title))}</title>
+<title>{title_tag}</title>
 <meta name="description" content="{esc(meta_desc)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0a0a0e">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="product">
 <meta property="og:site_name" content="تخفيضاتي">
-<meta property="og:title" content="{esc(serp_title(title))}">
+<meta property="og:title" content="{title_tag}">
 <meta property="og:description" content="{esc(meta_desc)}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{esc(og_card)}">
@@ -332,7 +369,7 @@ def page(d, rel=None, specs=None):
 <meta property="og:image:alt" content="{esc(title)}">
 <meta property="og:locale" content="ar_EG">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{esc(serp_title(title))}">
+<meta name="twitter:title" content="{title_tag}">
 <meta name="twitter:description" content="{esc(meta_desc)}">
 <meta name="twitter:image" content="{esc(og_card)}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0a0e'/%3E%3Ctext x='32' y='45' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3E%D9%AA%3C/text%3E%3C/svg%3E">
@@ -348,14 +385,14 @@ def page(d, rel=None, specs=None):
 <section class="section" style="padding-top:26px">
   <div class="wrap">
     <nav class="crumbs" aria-label="مسار التنقل">
-      <a href="/">الرئيسية</a><span>›</span><a href="/c/{cat_slug}">{label}</a><span>›</span><span aria-current="page">{esc(clip(title,60))}</span>
+      <a href="/">الرئيسية</a><span>›</span>{crumb_cat}<span aria-current="page">{esc(clip(title,60))}</span>
     </nav>
     <div class="pdp">
       <div class="pdp-media">
         <img src="{esc(img_src)}" alt="{esc(title)}" width="600" height="600" loading="eager" decoding="async">
       </div>
       <div class="pdp-body">
-        <a class="chip" style="text-decoration:none" href="/c/{cat_slug}">{label}</a>
+        {chip_html}
         <h1>{esc(title)}</h1>
         <ul class="deal-points">
           {LIS}
@@ -366,7 +403,7 @@ def page(d, rel=None, specs=None):
         <a class="btn btn-deal" href="https://www.amazon.eg/dp/{asin}{TAGQ}" target="_blank" rel="nofollow sponsored noopener">شوف السعر على أمازون</a>
         <div class="pdp-links">
           <a href="{guide}">اقرا الدليل اللي يساعدك تقرر</a>
-          <a href="/c/{cat_slug}">كل عروض {label}</a>
+          {allcat_html}
           <a href="/">كل العروض الحية</a>
         </div>
         {RELBLOCK}
@@ -392,7 +429,7 @@ def render_all(deals, outdir, specs_map=None):
     for d in deals:
         a = (d.get('asin') or '').strip().upper()
         if re.fullmatch(r'[A-Z0-9]{10}', a):
-            bycat[d.get('cat') or 'other'].append((a, (d.get('title') or '').strip()))
+            bycat[effective_cat(d)].append((a, (d.get('title') or '').strip()))
 
     def related(asin, cat, n=3):
         pool = bycat.get(cat) or []
@@ -407,6 +444,9 @@ def render_all(deals, outdir, specs_map=None):
                 break
         return out
 
+    from collections import Counter
+    tc = Counter(' '.join((d.get('title') or '').lower().split()) for d in deals)
+
     os.makedirs(outdir + '/p', exist_ok=True)
     urls, seen = [], set()
     for d in deals:
@@ -417,6 +457,7 @@ def render_all(deals, outdir, specs_map=None):
         d = dict(d)
         d['asin'] = asin
         open('%s/p/%s.html' % (outdir, asin), 'w', encoding='utf-8').write(
-            page(d, related(asin, d.get('cat') or 'other'), (specs_map or {}).get(asin)))
+            page(d, related(asin, effective_cat(d)), (specs_map or {}).get(asin),
+                 dup=tc[' '.join((d.get('title') or '').lower().split())] > 1))
         urls.append(asin)
     return urls
