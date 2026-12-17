@@ -3,9 +3,51 @@
    وبيسجل: زيارة الصفحة، وكل ضغطة على لينك أمازون مع المصدر.
    لينك أمازون بيفضل مباشر والكليك بيتسجل بـbeacon.
 
+
    التاج: TAG فاضي = اللينك بيطلع نضيف من غير tag. لو اتحط تاج، بيتطبق على
    كل لينكات أمازون في الصفحة. (أحمد قرر نشيل takhfidaty-21 لحد ما يبقى
    فيه حساب مصري شغال.) */
+// Keep keyboard navigation inside the dialog, then restore focus on close.
+window.tkModalFocus = (function () {
+  var active = null;
+  function close(root) {
+    if (!active || active.root !== root) return;
+    var entry = active;
+    active = null;
+    document.removeEventListener('keydown', key, true);
+    entry.background.forEach(function (el) { el.inert = false; });
+    if (entry.previous && entry.previous.isConnected) entry.previous.focus({preventScroll:true});
+  }
+  function items(card) {
+    return Array.from(card.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),[tabindex="0"]'))
+      .filter(function (el) { return el.getClientRects().length > 0; });
+  }
+  function key(e) {
+    if (!active) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); active.dismiss(); return; }
+    if (e.key !== 'Tab') return;
+    var focus = items(active.card), i = focus.indexOf(document.activeElement);
+    if (!focus.length) { e.preventDefault(); active.card.focus(); return; }
+    if (i < 0 || (e.shiftKey ? i === 0 : i === focus.length - 1)) {
+      e.preventDefault(); focus[e.shiftKey ? focus.length - 1 : 0].focus();
+    }
+  }
+  function open(root, card, dismiss) {
+    if (active && active.root === root) return;
+    if (active) active.dismiss();
+    var previous = document.activeElement;
+    var background = Array.from(document.body.children).filter(function (el) {
+      return el !== root && !el.inert && !/^(SCRIPT|STYLE|LINK)$/.test(el.tagName);
+    });
+    background.forEach(function (el) { el.inert = true; });
+    active = {root:root,card:card,dismiss:dismiss,previous:previous,background:background};
+    document.addEventListener('keydown', key, true);
+    var first = items(card)[0] || card;
+    first.focus({preventScroll:true});
+  }
+  return {open:open,close:close};
+})();
+
 (function () {
   var WORKER = 'https://takhfidaty-go.mosaa31.workers.dev';
   var KEY = 'tk_src';
@@ -13,6 +55,7 @@
   var OK = /^[a-z0-9_-]{1,24}$/;
   var AMZ_LINK = /^https?:\/\/(?:www\.)?amazon\.[a-z.]{2,6}\//i;
   var AMZ_ASIN = /^https?:\/\/(?:www\.)?amazon\.[a-z.]{2,6}\/(?:[^?#]*\/)?(?:dp|gp\/product)\/([A-Z0-9]{10})/i;
+
 
   function clean(v) {
     v = String(v || '').toLowerCase().trim().slice(0, 24);
@@ -24,6 +67,7 @@
   function ownHost() {
     try { return String(location.hostname || '').replace(/^www\./, ''); } catch (e) { return ''; }
   }
+
 
   function fromReferrer() {
     var r = '';
@@ -44,6 +88,7 @@
     } catch (e) { return ''; }
   }
 
+
   var src = clean(q('src') || q('utm_source'));
   if (!src) {
     try { src = clean(sessionStorage.getItem(KEY)); } catch (e) { src = ''; }
@@ -53,12 +98,16 @@
   /* بنخزن المصدر دايمًا (حتى direct) عشان التنقل الداخلي يفضل على نفس المصدر */
   try { sessionStorage.setItem(KEY, src); } catch (e) {}
 
+
   try {
     var px = new Image(1, 1);
+    px.crossOrigin = 'anonymous';
     px.referrerPolicy = 'no-referrer';
     px.src = WORKER + '/v?p=' + encodeURIComponent(location.pathname) +
       '&s=' + encodeURIComponent(src) + '&n=' + Math.random().toString(36).slice(2);
   } catch (e) {}
+
+
 
 
   // --- share ---------------------------------------------------------------
@@ -70,10 +119,12 @@
     };
   }
 
+
   function closeSharePop() {
     var p = document.getElementById('tk-share-pop');
-    if (p && p.parentNode) p.parentNode.removeChild(p);
+    if (p) { window.tkModalFocus.close(p); p.remove(); }
   }
+
 
   function openSharePop(u, t) {
     var mobile = false;
@@ -89,6 +140,8 @@
     pop.id = 'tk-share-pop';
     pop.className = 'tk-share-pop';
     pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-modal', 'true');
+    pop.tabIndex = -1;
     pop.setAttribute('aria-label', 'شارك العرض');
     var box = document.createElement('div');
     box.className = 'tk-share-box';
@@ -127,9 +180,11 @@
     pop.appendChild(box);
     pop.addEventListener('click', function (ev) { if (ev.target === pop) closeSharePop(); });
     document.body.appendChild(pop);
+    window.tkModalFocus.open(pop, pop, closeSharePop);
   }
   window.tkShare = openSharePop;
   window.tkShareClose = closeSharePop;
+
 
   function addProductShare() {
     var deal = document.querySelector('main .btn-deal');
@@ -143,10 +198,12 @@
     deal.parentNode.insertBefore(b, deal.nextSibling);
   }
 
+
   try {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addProductShare);
     else addProductShare();
   } catch (e) {}
+
 
   function fixTag(a) {
     var href = '';
@@ -166,6 +223,7 @@
     } catch (e) {}
   }
 
+
   function asinOf(a) {
     var href = '';
     try { href = a.getAttribute('href') || a.href || ''; } catch (e) { href = ''; }
@@ -174,6 +232,7 @@
     var m = href.match(AMZ_ASIN);
     return m ? m[1].toUpperCase() : '';
   }
+
 
   function track(asin) {
     var u = WORKER + '/c?asin=' + encodeURIComponent(asin) +
@@ -184,10 +243,12 @@
     } catch (e) {}
     try {
       var im = new Image(1, 1);
+      im.crossOrigin = 'anonymous';
       im.referrerPolicy = 'no-referrer';
       im.src = u;
     } catch (e) {}
   }
+
 
   function amazonLinks() {
     var out = [];
@@ -199,10 +260,12 @@
     return out;
   }
 
+
   function prepareAll() {
     var as = amazonLinks();
     for (var i = 0; i < as.length; i++) fixTag(as[i]);
   }
+
 
   document.addEventListener('click', function (e) {
     var t = e.target;
@@ -213,6 +276,7 @@
     fixTag(a);
     track(asin);
   }, true);
+
 
   /* كليك بالكيبورد أو فتح في تاب جديد من غير ماوس */
   document.addEventListener('auxclick', function (e) {
@@ -225,6 +289,7 @@
     track(asin);
   }, true);
 
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', prepareAll);
   } else {
@@ -232,6 +297,7 @@
   }
   window.addEventListener('load', prepareAll);
 })();
+
 
 (function () {
   var grid = document.getElementById('deals-grid');
@@ -248,4 +314,22 @@
       });
     });
   }
+})();
+
+
+(function () {
+  var form = document.getElementById('contact-compose');
+  if (!form) return;
+  form.hidden = false;
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    var topic = document.getElementById('contact-topic').value.replace(/[\r\n]+/g, ' ').trim();
+    var message = document.getElementById('contact-message').value.trim();
+    if (!topic || !message) return;
+    var recipient = form.getAttribute('data-recipient');
+    if (!recipient) return;
+    document.getElementById('contact-compose-note').textContent = 'لو تطبيق البريد فتح، راجع الرسالة واضغط إرسال من هناك. الموقع نفسه ما بعتش حاجة.';
+    location.href = 'mailto:' + recipient + '?subject=' + encodeURIComponent(topic) + '&body=' + encodeURIComponent(message);
+  });
 })();
