@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """تخفيضاتي — daily refresh of /p/<ASIN> pages, sitemap and internal links.
 
+
 What it does, in order:
   1. Fetch the live deals feed (same JSON that powers /deals).
   2. Abort without touching anything if the feed looks broken.
@@ -10,8 +11,10 @@ What it does, in order:
   6. Rewrite the "كل المنتجات" link block in deals.html.
   7. Rewrite the KNOWN map in assets/deals.js (so cards only link to pages that exist).
 
+
 Usage: python3 scripts/update.py [site_dir]
 """
+
 
 import hashlib
 import json
@@ -21,8 +24,10 @@ import sys
 import time
 import urllib.request
 
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+
 
 import archive  # noqa: E402
 import entity  # noqa: E402
@@ -34,16 +39,22 @@ import categories  # noqa: E402
 import gen_pages  # noqa: E402
 import prerender  # noqa: E402
 
+
 FEED = 'https://takhfidaty-deals-api.mosaa31.workers.dev/deals.json'
 SPECS = 'https://takhfidaty-specs-test.mosaa31.workers.dev/specs.json'
 SITE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'site'))
 MIN_DEALS = 50  # a real feed is hundreds; anything less means something is wrong
 
+
 ASIN_RE = re.compile(r'^[A-Z0-9]{10}$')
+
+
 
 
 def log(msg):
     print(msg, flush=True)
+
+
 
 
 def fetch_feed():
@@ -60,8 +71,11 @@ def fetch_feed():
     raise SystemExit('ABORT: could not read the deals feed (%s)' % last)
 
 
+
+
 def fetch_specs():
     """Generated product fields from the specs worker.
+
 
     Optional on purpose: any failure here just means the pages keep the
     template bullets they have today.
@@ -75,6 +89,8 @@ def fetch_specs():
         return {}
 
 
+
+
 def live_asins(deals):
     out = []
     seen = set()
@@ -86,6 +102,8 @@ def live_asins(deals):
     return out
 
 
+
+
 def page_files():
     d = os.path.join(SITE, 'p')
     if not os.path.isdir(d):
@@ -93,7 +111,11 @@ def page_files():
     return {f[:-5] for f in os.listdir(d) if f.endswith('.html')}
 
 
+
+
 HASHES = os.path.join(os.path.dirname(HERE), 'data', 'page-hashes.json')
+
+
 
 
 def page_hashes():
@@ -106,8 +128,10 @@ def page_hashes():
         if not f.endswith('.html'):
             continue
         h = open(os.path.join(d, f), encoding='utf-8').read()
-        out[f[:-5]] = hashlib.sha1(re.sub(r'[?]v=[0-9]+', '', h).encode('utf-8')).hexdigest()
+        out[f[:-5]] = hashlib.sha1(ASSET_RE.sub(lambda m: m.group(1), h).encode('utf-8')).hexdigest()
     return out
+
+
 
 
 def sitemap_state():
@@ -125,9 +149,13 @@ def sitemap_state():
     return hashes, lastmods
 
 
+
+
 def save_hashes(hashes):
     os.makedirs(os.path.dirname(HASHES), exist_ok=True)
     json.dump(hashes, open(HASHES, 'w', encoding='utf-8'), ensure_ascii=False, sort_keys=True)
+
+
 
 
 def rebuild_sitemap(pages, archive_ok=True, lastmod_for=None):
@@ -159,23 +187,41 @@ def rebuild_sitemap(pages, archive_ok=True, lastmod_for=None):
     return len(keep) + len(cats) + len(pages)
 
 
+
+
 ASSET_RE = re.compile(r'(/assets/[A-Za-z0-9._/-]+\.(?:css|js))(?:\?v=[0-9A-Za-z]+)?')
 
 
-def stamp_assets(site, stamp):
-    """Put ?v=<stamp> on every CSS/JS asset link so a cached copy can't win."""
+
+
+def stamp_assets(site):
+    """Version CSS/JS by bytes, including multiple releases in a day."""
     changed = 0
+    versions = {}
+
+    def version(m):
+        uri = m.group(1)
+        if uri not in versions:
+            p = os.path.join(site, uri.lstrip('/'))
+            if os.path.isfile(p):
+                with open(p, 'rb') as fh:
+                    versions[uri] = hashlib.sha256(fh.read()).hexdigest()[:12]
+            else:
+                versions[uri] = ''
+        return uri + '?v=' + versions[uri] if versions[uri] else m.group(0)
     for root, _dirs, files in os.walk(site):
         for f in files:
             if not f.endswith('.html'):
                 continue
             p = os.path.join(root, f)
             h = open(p, encoding='utf-8').read()
-            new = ASSET_RE.sub(lambda m: m.group(1) + '?v=' + stamp, h)
+            new = ASSET_RE.sub(version, h)
             if new != h:
                 open(p, 'w', encoding='utf-8').write(new)
                 changed += 1
     return changed
+
+
 
 
 def titles_for(pages):
@@ -189,6 +235,8 @@ def titles_for(pages):
             t = t[:59].rstrip() + '…'
         out.append((a, t))
     return out
+
+
 
 
 def rebuild_link_block(rows):
@@ -224,6 +272,8 @@ def rebuild_link_block(rows):
     return changed
 
 
+
+
 CLEAN_LINKS = {
     '/index.html': '/',
     '/deals.html': '/',
@@ -238,8 +288,12 @@ CLEAN_LINKS = {
 
 
 
+
+
+
 def prune_dead_cards(site, pages):
     """Remove any product card / ItemList entry whose /p/ page no longer exists.
+
 
     The article blocks and their schema are generated from an older feed, so a deal
     that ended leaves a link to a deleted page. Internal links must never 404.
@@ -251,12 +305,14 @@ def prune_dead_cards(site, pages):
     if not os.path.isdir(art):
         return 0
 
+
     def keep_block(m):
         blk = m.group(0)
         hit = re.search(r'href="/p/([A-Z0-9]{10})"', blk)
         if hit and hit.group(1) not in pages:
             return ''
         return blk
+
 
     def rebuild_list(new):
         """Rebuild the ItemList from the cards that survived, so the schema always matches the page."""
@@ -278,6 +334,7 @@ def prune_dead_cards(site, pages):
         return re.sub(r'(<!--ARTLIST:START-->)<script type="application/ld\+json">.*?</script>(<!--ARTLIST:END-->)',
                       lambda m: m.group(1) + script + m.group(2), new, flags=re.S)
 
+
     for f in sorted(os.listdir(art)):
         if not f.endswith('.html'):
             continue
@@ -289,6 +346,8 @@ def prune_dead_cards(site, pages):
             open(path, 'w', encoding='utf-8').write(new)
             changed += 1
     return changed
+
+
 
 
 def clean_links(site):
@@ -309,6 +368,8 @@ def clean_links(site):
     return changed
 
 
+
+
 def rebuild_known(pages):
     path = os.path.join(SITE, 'assets', 'deals.js')
     s = open(path, encoding='utf-8').read()
@@ -323,17 +384,22 @@ def rebuild_known(pages):
     return True
 
 
+
+
 def main():
     global TODAY
     TODAY = time.strftime('%Y-%m-%d', time.gmtime())
 
+
     if not os.path.isfile(os.path.join(SITE, 'deals.html')):
         raise SystemExit('ABORT: %s does not look like the site root' % SITE)
+
 
     feed = fetch_feed()
     deals = [d for d in (feed.get('deals') or []) if isinstance(d, dict)]
     if len(deals) < MIN_DEALS:
         raise SystemExit('ABORT: feed returned only %d deals, refusing to touch the site' % len(deals))
+
 
     deals, dropped = quality.split(deals)
     broken_img = quality.check_images(deals, os.path.join(os.path.dirname(HERE), 'data', 'images.json'))
@@ -343,9 +409,11 @@ def main():
     if dropped:
         log('skipped %d products with no real title / no category / no image' % len(dropped))
 
+
     live = live_asins(deals)
     before = page_files()
     log('feed: %d deals, %d unique ASINs; pages before: %d' % (len(deals), len(live), len(before)))
+
 
     cats_avail = categories.available(deals)
     strip_changed = categories.inject_footer_strip(SITE, cats_avail)
@@ -354,10 +422,12 @@ def main():
     log('generated specs available for %d products' % len(specs_map))
     written = set(gen_pages.render_all(deals, SITE, specs_map))
 
+
     stale = before - written
     for a in stale:
         os.remove(os.path.join(SITE, 'p', a + '.html'))
     pages = page_files()
+
 
     cat_pages = categories.build(SITE, deals, gen_pages.HEADER, gen_pages.FOOTER)
     hist_path = os.path.join(os.path.dirname(HERE), 'data', 'archive.json')
@@ -372,11 +442,13 @@ def main():
     old_hashes, old_lastmods = sitemap_state()
     new_hashes = page_hashes()
 
+
     def _lastmod(asin):
         url = 'https://takhfidaty.pages.dev/p/%s' % asin
         if old_hashes.get(asin) and old_hashes.get(asin) == new_hashes.get(asin) and url in old_lastmods:
             return old_lastmods[url]
         return TODAY
+
 
     total_urls = rebuild_sitemap(pages, archive_ok=(arch_weeks >= 2), lastmod_for=_lastmod)
     save_hashes(new_hashes)
@@ -387,7 +459,8 @@ def main():
     dead_cards = prune_dead_cards(SITE, pages)
     clean_changed = clean_links(SITE)
     prerendered = prerender.inject(SITE, deals, pages, feed.get('generated_at'))
-    stamped = stamp_assets(SITE, TODAY.replace('-', ''))
+    stamped = stamp_assets(SITE)
+
 
     log('pages: %d (added %d, removed %d)' % (len(pages), added, removed))
     log('category pages: %d; footer strip updated on %d files' % (len(cat_pages), strip_changed))
@@ -408,6 +481,8 @@ def main():
     if (added == 0 and removed == 0 and not block_changed and not known_changed
             and not clean_changed and not prerendered and not stamped):
         log('nothing changed today')
+
+
 
 
 if __name__ == '__main__':
