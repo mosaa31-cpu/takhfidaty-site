@@ -1,30 +1,37 @@
 name: Deal index
 
+
 on:
   schedule:
     # 02:35 UTC, right after the daily page build (02:17) and before the sitemap polish (02:45).
     - cron: '35 2 * * *'
   workflow_dispatch:
 
+
 permissions:
   contents: write
+
 
 concurrency:
   group: deal-index
   cancel-in-progress: false
 
+
 jobs:
   index:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
+
       - name: Build the published deal index
         run: python scripts/build_index.py site
+
 
       - name: Commit the index
         run: |
@@ -38,8 +45,9 @@ jobs:
             git push || echo "push failed - continuing, production deploy still runs"
           fi
 
+
       - name: Deploy to Cloudflare Pages
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
