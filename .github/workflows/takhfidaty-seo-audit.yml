@@ -1,6 +1,11 @@
 name: Temporary Takhfidaty SEO audit
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: full, or links-only to rerun just the crawl
+        required: false
+        default: full
 permissions: {}
 concurrency:
   group: takhfidaty-public-seo-audit
@@ -52,6 +57,7 @@ jobs:
           print('Frozen URL count:',len(urls))
           PY
       - name: Unlighthouse mobile audits for every frozen URL
+        if: inputs.mode != 'links-only'
         continue-on-error: true
         timeout-minutes: 101
         shell: bash
@@ -72,6 +78,7 @@ jobs:
           timeout 96m node_modules/.bin/unlighthouse-ci --config-file unlighthouse.config.ts --mobile --output-path unlighthouse --reporter jsonExpanded 2>&1 | tee ../reports/unlighthouse-run.log
           echo "Unlighthouse exit: ${PIPESTATUS[0]}"
       - name: Render a saved snapshot for every sitemap URL
+        if: inputs.mode != 'links-only'
         continue-on-error: true
         timeout-minutes: 20
         shell: bash
@@ -89,6 +96,7 @@ jobs:
         run: |
           set -euo pipefail
           cd audit/work
+          export PATH="$PWD/../venv/bin:$PATH"
           ../venv/bin/python - <<'PY' 2>&1 | tee ../reports/advertools-crawl.log
           import json, advertools as adv
           urls=json.load(open('urls.json'))
@@ -123,6 +131,7 @@ jobs:
           json.dump({'rows':len(rows),'status':dict(statuses),'edges':len(edges),'noindex':noindex,'no_inbound':sorted(expected-set(incoming)-{base+'/'})},open('../reports/adver-summary.json','w'),indent=2)
           PY
       - name: MEER SEO toolbox no-key technical tools
+        if: inputs.mode != 'links-only'
         continue-on-error: true
         timeout-minutes: 8
         shell: bash
@@ -140,6 +149,7 @@ jobs:
             echo "$command exit: $?"
           done
       - name: SEOnaut with disposable local MySQL
+        if: inputs.mode != 'links-only'
         continue-on-error: true
         timeout-minutes: 13
         shell: bash
