@@ -20,6 +20,8 @@
 // Functions render, without touching the 400+ generated HTML files.
 
 
+
+
 const RETIRED = new Set([
   "/admin",
   "/admin.html",
@@ -34,7 +36,11 @@ const RETIRED = new Set([
 ]);
 
 
+
+
 const DISCLOSURE = '<span>As an Amazon Associate I earn from qualifying purchases.</span>';
+
+
 
 
 const CSP = [
@@ -54,6 +60,8 @@ const CSP = [
   "form-action 'self'",
   "upgrade-insecure-requests",
 ].join("; ");
+
+
 
 
 const PERMISSIONS = [
@@ -80,6 +88,8 @@ const PERMISSIONS = [
 ].join(", ");
 
 
+
+
 const SECURITY = {
   "content-security-policy": CSP,
   "x-frame-options": "DENY",
@@ -89,6 +99,8 @@ const SECURITY = {
   "permissions-policy": PERMISSIONS,
   "cross-origin-opener-policy": "same-origin",
 };
+
+
 
 
 // Put the English disclosure in the FOOTER, next to the Arabic commission line
@@ -102,6 +114,8 @@ function withDisclosure(html) {
   const scope = footerStart >= 0 ? footerStart : 0;
   const inFooter = html.slice(scope, footerEnd);
   if (inFooter.indexOf("As an Amazon Associate") >= 0) return html;
+
+
 
 
   const ar = inFooter.lastIndexOf("بناخد عمولة");
@@ -118,6 +132,10 @@ function withDisclosure(html) {
 
 
 
+
+
+
+
 // ── Live-deal fallback for /p/<ASIN> ───────────────────────────────────────────
 // The daily job writes a static page per deal at 02:17 UTC, so a deal that goes
 // live at 17:00 had no page until the next run and the channel/Reels links 404'd.
@@ -125,9 +143,13 @@ function withDisclosure(html) {
 // by reading the same deals feed the homepage uses (edge-cached 5 minutes).
 
 
+
+
 const FEED = "https://takhfidaty-deals-api.mosaa31.workers.dev/deals.json";
 const AFF_TAG = "takhfidaty00-21";
 const ASIN_RE = /^\/p\/([A-Z0-9]{10})\/?$/;
+
+
 
 
 const CAT_AR = {
@@ -150,11 +172,15 @@ const CAT_AR = {
 };
 
 
+
+
 function esc(v) {
   return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
   });
 }
+
+
 
 
 async function feedDeal(asin) {
@@ -171,6 +197,8 @@ async function feedDeal(asin) {
   }
   return null;
 }
+
+
 
 
 function endedBlock(catLabel, cat) {
@@ -193,6 +221,8 @@ function endedBlock(catLabel, cat) {
     ".tk-ended-alt h2{font-size:16px;margin:0 0 10px}.tk-ended-alt ul{margin:0;padding-inline-start:18px;line-height:2}</style>"
   );
 }
+
+
 
 
 function dealPage(deal, ended) {
@@ -241,6 +271,8 @@ function dealPage(deal, ended) {
     "<span>" + DISCLOSURE + "</span></div></div></footer>";
 
 
+
+
   return (
     '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
@@ -272,6 +304,10 @@ function dealPage(deal, ended) {
 
 
 
+
+
+
+
 // ── "Deal ended" pages ─────────────────────────────────────────────────────────
 // A /p/ page can outlive the deal (channel posts, Reels links, search results).
 // When the ASIN is no longer in the live feed the page must say so instead of
@@ -280,10 +316,32 @@ function dealPage(deal, ended) {
 // still live.
 
 
+
+
 const TRACKER_API = "https://amazon-eg-price-tracker.mosaa31.workers.dev/api/product?asin=";
 
 
-let feedCache = { at: 0, asins: new Set(), byCat: {} };
+
+
+let feedCache = { at: 0, asins: new Set(), byCat: {}, seenByAsin: new Map() };
+
+const SEEN_DATE = new Intl.DateTimeFormat("ar-EG", {
+  timeZone: "Africa/Cairo", day: "numeric", month: "long", year: "numeric",
+});
+function lastSeenBadge(value) {
+  const ts = Number(value);
+  if (!Number.isSafeInteger(ts) || ts <= 0 || ts > Date.now() / 1000 + 300) return "";
+  return '<span data-last-seen="' + ts + '">آخر رصد: ' + SEEN_DATE.format(new Date(ts * 1000)) + '</span>';
+}
+function withLastSeen(html, value) {
+  const badge = lastSeenBadge(value);
+  if (!badge) return html;
+  const re = /<span(?: data-last-seen="[0-9]+")?>آخر رصد:[^<]*<\/span>/;
+  if (re.test(html)) return html.replace(re, badge);
+  return html.replace('<div class="pdp-meta">', '<div class="pdp-meta">' + badge);
+}
+
+
 
 
 async function feedIndex() {
@@ -291,6 +349,7 @@ async function feedIndex() {
   if (now - feedCache.at < 300000 && feedCache.asins.size) return feedCache;
   const asins = new Set();
   const byCat = {};
+  const seenByAsin = new Map();
   try {
     const res = await fetch(FEED, { cf: { cacheTtl: 300, cacheEverything: true } });
     if (res.ok) {
@@ -301,6 +360,7 @@ async function feedIndex() {
         const a = String(d.asin || "").toUpperCase();
         if (!a) continue;
         asins.add(a);
+        if (d.seen) seenByAsin.set(a, d.seen);
         const c = d.cat || "other";
         if (!byCat[c]) byCat[c] = [];
         if (byCat[c].length < 8) byCat[c].push({ asin: a, title: String(d.title || "") });
@@ -309,13 +369,17 @@ async function feedIndex() {
   } catch (e) {
     return feedCache;
   }
-  feedCache = { at: now, asins: asins, byCat: byCat };
+  feedCache = { at: now, asins, byCat, seenByAsin };
   return feedCache;
 }
 
 
+
+
 const INDEX_URL = "https://takhfidaty.pages.dev/data/deals-index.json";
 let indexCache = { at: 0, deals: {} };
+
+
 
 
 async function indexLookup(asin) {
@@ -337,6 +401,8 @@ async function indexLookup(asin) {
 }
 
 
+
+
 async function trackerCategory(asin) {
   try {
     const res = await fetch(TRACKER_API + encodeURIComponent(asin), {
@@ -349,6 +415,8 @@ async function trackerCategory(asin) {
     return "other";
   }
 }
+
+
 
 
 function endedBanner(cat, alternatives) {
@@ -375,6 +443,8 @@ function endedBanner(cat, alternatives) {
 }
 
 
+
+
 function markEnded(html, banner) {
   if (html.indexOf('data-ended="1"') >= 0) return html;
   let out = html.replace('<meta name="robots" content="noindex,follow">', '<meta name="robots" content="index,follow">');
@@ -391,10 +461,16 @@ function markEnded(html, banner) {
 
 
 
+
+
+
+
 // ── Internal links: articles -> question pages ────────────────────────────────
 // The question pages are the ones assistants quote; the 20 buying guides should
 // point at them. Injected server-side so the links are in the HTML a crawler
 // gets, without touching 20 hand-written files.
+
+
 
 
 const Q_LINKS = [
@@ -402,6 +478,8 @@ const Q_LINKS = [
   ["/q/real-discount-check", "إزاي تعرف إن الخصم على أمازون حقيقي؟"],
   ["/seasons", "مواسم تخفيضات أمازون مصر"],
 ];
+
+
 
 
 function withQuestionLinks(html, path) {
@@ -424,6 +502,10 @@ function withQuestionLinks(html, path) {
 
 
 
+
+
+
+
 // The generated pages style .btn-deal inside their own <style>; the hand-written
 // question pages inherit site.css only, where the label came out dark on dark.
 // One rule here keeps every call-to-action readable.
@@ -439,7 +521,11 @@ function withLinkFix(html) {
 }
 
 
+
+
 const CTA_CSS = "<style>.btn.btn-deal{color:#fff;background:#0a0a0e;border-color:#0a0a0e}</style>";
+
+
 
 
 function withCtaFix(html) {
@@ -456,9 +542,13 @@ const BLOCKED_RE =
   /(^|\/)\.(?!well-known(\/|$))|^\/wp-(admin|login|config)|(^|\/)(backup|backups|private)(\/|$)|(^|\/)[^/]*\.(sql|bak|old|orig|swp|zip|tar|gz|env)$/i;
 
 
+
+
 function blockedPath(path) {
   return BLOCKED_RE.test(path);
 }
+
+
 
 
 // 2) One generic error page for anything that throws. No stack, no path, no
@@ -475,6 +565,8 @@ const ERROR_PAGE =
   "</body></html>";
 
 
+
+
 function serverError() {
   return new Response(ERROR_PAGE, {
     status: 500,
@@ -485,6 +577,8 @@ function serverError() {
     }),
   });
 }
+
+
 
 
 // Same answer for a blocked path as for a page that does not exist: a plain 404.
@@ -506,6 +600,8 @@ function notFoundPlain() {
     }
   );
 }
+
+
 
 
 function tooMany() {
@@ -530,12 +626,16 @@ function tooMany() {
 }
 
 
+
+
 // 3) Burst limit for the one path that does real work per request: a /p/ page
 //    that is not cached and has to be built from the feed. 120 requests a minute
 //    per client, counted inside the isolate. It fails open on purpose: a cold
 //    isolate or any error can only let a request through, never block a reader.
 const LIMIT_PER_MIN = 120;
 const hits = new Map();
+
+
 
 
 function overLimit(request) {
@@ -553,12 +653,18 @@ function overLimit(request) {
 }
 
 
+
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
 
 
+
+
   if (blockedPath(path)) return notFoundPlain();
+
+
 
 
   if (RETIRED.has(path) || RETIRED.has(path + "/")) {
@@ -582,6 +688,8 @@ export async function onRequest(context) {
   }
 
 
+
+
   let res;
   try {
     res = await context.next();
@@ -590,10 +698,16 @@ export async function onRequest(context) {
   }
 
 
+
+
+  let latestSeen;
   const m = ASIN_RE.exec(path);
   if (m) {
     const asin = m[1];
     const idx = await feedIndex();
+    latestSeen = idx.seenByAsin.get(asin);
+
+
 
 
     // A live deal with no static page yet: build it from the feed instead of 404.
@@ -618,6 +732,8 @@ export async function onRequest(context) {
     }
 
 
+
+
     // A page for a deal that is no longer in the live feed: keep it, say so.
     if (res.status === 200 && idx.asins.size && !idx.asins.has(asin)) {
       const cat = await trackerCategory(asin);
@@ -632,9 +748,13 @@ export async function onRequest(context) {
   }
 
 
+
+
   try {
     const type = String(res.headers.get("content-type") || "").toLowerCase();
     if (!type.includes("text/html")) return res;
+
+
 
 
     const headers = new Headers(res.headers);
@@ -647,9 +767,14 @@ export async function onRequest(context) {
     headers.delete("access-control-allow-origin");
 
 
+
+
     const html = await res.text();
-    const out = withCtaFix(withQuestionLinks(withLinkFix(withDisclosure(html)), path));
+    const dated = latestSeen ? withLastSeen(html, latestSeen) : html;
+    const out = withCtaFix(withQuestionLinks(withLinkFix(withDisclosure(dated)), path));
     if (out.length !== html.length) headers.delete("content-length");
+
+
 
 
     return new Response(out, {
