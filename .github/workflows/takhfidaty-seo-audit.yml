@@ -41,12 +41,14 @@ jobs:
           sitemap=pd.concat([adv.sitemap_to_df(x,max_workers=2) for x in declared],ignore_index=True)
           assert not sitemap.empty
           sitemap.to_csv('../reports/sitemaps.csv',index=False)
-          urls=sorted(set(sitemap.loc.dropna()))
+          urls=sorted({str(x).strip() for x in sitemap['loc'].dropna() if str(x).strip()})
           assert all(urlsplit(x).hostname==urlsplit(base).hostname and re.fullmatch(r'/[A-Za-z0-9_/-]*',urlsplit(x).path or '/') for x in urls)
           paths=[urlsplit(x).path or '/' for x in urls]
           json.dump(paths,open('routes.json','w'))
           json.dump(urls,open('urls.json','w'))
-          json.dump({'declared':declared,'sitemap_rows':len(sitemap),'unique_urls':len(urls)},open('../reports/universe.json','w'))
+          json.dump({'declared':declared,'sitemap_rows':len(sitemap),'unique_urls':len(urls)},
+                    open('../reports/universe.json','w'))
+          print('Sitemaps:',declared)
           print('Frozen URL count:',len(urls))
           PY
       - name: Unlighthouse mobile audits for every frozen URL
@@ -104,7 +106,9 @@ jobs:
             url=d.get('url',''); status=d.get('status','unknown'); statuses[str(status)]+=1
             meta=' '.join(str(v or '') for k,v in d.items() if k in ('meta_robots','resp_headers_x-robots-tag'))
             if 'noindex' in meta.lower(): noindex.append(url)
-            for x in str(d.get('links_url') or '').split('@@'):
+            raw=d.get('links_url') or []
+            raw='@@'.join(raw) if isinstance(raw,list) else str(raw)
+            for x in raw.split('@@'):
               if not x: continue
               target=urljoin(url,x).split('#',1)[0].split('?',1)[0]
               if urlsplit(target).hostname!=urlsplit(base).hostname or target==url: continue
