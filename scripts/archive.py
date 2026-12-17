@@ -2,12 +2,16 @@
 """أرشيف العروض — بيتولّد من الفيد ومن ملف تاريخ محلي، مش مكتوب بإيد.
 
 
+
+
 - كل عرض بيترصد بيتسجل في data/archive.json بأول وآخر يوم اتشاف فيه.
 - الصفحة بتتقسم بأسابيع (ISO)، والأسبوع الحالي في الأول.
 - العرض اللي خرج من الفيد بيتعلّم "انتهى". لينكات المنتجات بتتحط بس لو صفحة
   /p/<ASIN> لسه موجودة، عشان مفيش لينك داخلي يودي على 404.
 - مفيش أسعار ولا نسب خصم، زي باقي الموقع.
 """
+
+
 
 
 import datetime
@@ -18,8 +22,12 @@ import re
 from zoneinfo import ZoneInfo
 
 
+
+
 SITE_BASE = 'https://takhfidaty.pages.dev'
 TZ = ZoneInfo("Africa/Cairo")
+
+
 
 
 CAT_LABEL = {
@@ -35,14 +43,26 @@ AR_DIGITS = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
 
 
 
+
+
+
+
 def ar(v):
     return str(v).translate(AR_DIGITS)
 
 
 
 
+
+
+
+
 def day(ts):
     return datetime.datetime.fromtimestamp(int(ts), TZ)
+
+
+
+
 
 
 
@@ -72,9 +92,17 @@ def merge(history, deals, now=None):
 
 
 
+
+
+
+
 def save(path, history):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     json.dump(history, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+
+
+
+
 
 
 
@@ -84,6 +112,10 @@ def load(path):
         return json.load(open(path, encoding='utf-8'))
     except Exception:
         return {}
+
+
+
+
 
 
 
@@ -106,7 +138,13 @@ def _row(e, live, pages=None):
 
 
 
+
+
+
+
 PAGE_SIZE = 48
+
+
 
 
 def week_label(k):
@@ -118,8 +156,12 @@ def week_label(k):
                                      ar(end.day), AR_MONTHS[end.month - 1], ar(end.year))
 
 
+
+
 def week_path(k, page=1):
     return '/archive-%04d-w%02d%s' % (k[0], k[1], '' if page == 1 else '-page-' + str(page))
+
+
 
 
 def week_nav(k, number, count):
@@ -136,7 +178,23 @@ def week_nav(k, number, count):
     return '<nav aria-label="صفحات الأسبوع" style="display:flex;gap:8px;margin:16px 0">' + ''.join(nav) + '</nav>', links
 
 
-def _write(site, path, heading, body, rows, header, footer, pages, total, head_nav=''):
+
+
+META_TAIL = ' كل العروض مرصودة من صفحات أمازون، والسعر المعتمد هو اللي في صفحة المنتج.'
+
+
+def meta_text(text, limit=155, floor=120):
+    text = ' '.join((text or '').split())
+    if len(text) > limit:
+        text = text[:limit].rsplit(' ', 1)[0].rstrip(' ،,.') + '.'
+    if len(text) < floor:
+        text = text + META_TAIL
+        if len(text) > limit:
+            text = text[:limit].rsplit(' ', 1)[0].rstrip(' ،,.') + '.'
+    return text
+
+
+def _write(site, path, heading, body, rows, header, footer, pages, total, head_nav='', desc='', title=''):
     known = [e for e in rows if pages is None or e['asin'] in pages]
     itemlist = json.dumps({'@context':'https://schema.org', '@type':'ItemList',
         'name':heading, 'numberOfItems':len(known), 'itemListElement':[
@@ -147,8 +205,8 @@ def _write(site, path, heading, body, rows, header, footer, pages, total, head_n
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(heading)} | تخفيضاتي</title>
-<meta name="description" content="كل عرض اتنشر على الموقع محفوظ هنا بأسابيعه، من غير أسعار ولا نسب خصم، ولينك كل عرض بيفتح صفحته على أمازون.">
+<title>{html.escape(title or heading)} | تخفيضاتي</title>
+<meta name="description" content="{html.escape(desc or meta_text(heading))}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0a0a0e">
 <link rel="canonical" href="{SITE_BASE}{path}">
@@ -176,6 +234,8 @@ def _write(site, path, heading, body, rows, header, footer, pages, total, head_n
 {header}<main id="main">
 
 
+
+
 <section class="page wrap">
   <h1>{html.escape(heading)}</h1>
   <p>بنحفظ هنا كل عرض اتنشر، من غير أسعار. السعر القديم مش دليل على حاجة، واللينكات بتفتح صفحات المنتجات اللي لسه موجودة على تخفيضاتي.
@@ -191,8 +251,12 @@ def _write(site, path, heading, body, rows, header, footer, pages, total, head_n
         out.write(page)
 
 
+
+
 def _list(rows, pages):
     return '<ul class="arch-list">\n' + ''.join(_row(e, e.get('live'), pages) for e in rows) + '</ul>'
+
+
 
 
 def build(site, history, header, footer, pages=None):
@@ -220,9 +284,13 @@ def build(site, history, header, footer, pages=None):
             page_rows = rows[(n-1)*PAGE_SIZE:n*PAGE_SIZE]
             nav, head_nav = week_nav(k, n, count)
             heading = f'أرشيف أسبوع {week_label(k)}' + (f'، صفحة {ar(n)}' if n > 1 else '')
+            page_part = f'، صفحة {ar(n)}' if n > 1 else ''
+            page_title = f'أرشيف {week_label(k)}{page_part}'
+            page_desc = meta_text(f'أرشيف عروض أسبوع {week_label(k)}{page_part}: كل العروض اللي رصدناها في الأسبوع ده')
             body = f'<p><a href="/archive">كل أسابيع الأرشيف</a> · {ar(len(rows))} عرض في الأسبوع ده</p>'
             body += _list(page_rows, pages) + nav
-            _write(site, path, heading, body, page_rows, header, footer, pages, total, head_nav)
+            _write(site, path, heading, body, page_rows, header, footer, pages, total, head_nav,
+                   desc=page_desc, title=page_title)
     for name in os.listdir(site):
         if re.fullmatch(r'archive-[0-9]{4}-w[0-9]{2}(?:-page-[0-9]+)?\.html', name) and name not in expected:
             os.remove(os.path.join(site,name))
@@ -233,5 +301,7 @@ def build(site, history, header, footer, pages=None):
     body += _list(sample, pages) if sample else '<p>مفيش عروض جديدة الأسبوع ده لحد دلوقتي.</p>'
     older = ''.join(f'<li><a class="btn btn-ghost" style="min-height:44px" href="{week_path(k)}">أسبوع {week_label(k)} ({ar(len(weeks[k]))})</a></li>' for k in sorted(weeks, reverse=True) if k < cur)
     body += '<h2>أسابيع سابقة</h2>' + (f'<ul class="arch-weeks" style="display:grid;gap:8px;list-style:none;padding:0">{older}</ul>' if older else '<p>لسه مفيش أسابيع سابقة.</p>')
-    _write(site, '/archive', 'أرشيف العروض', body, sample, header, footer, pages, total)
+    index_desc = meta_text('أرشيف تخفيضاتي: كل عرض اتنشر على الموقع محفوظ بأسبوعه، وبروابط لصفحات المنتجات اللي لسه موجودة')
+    _write(site, '/archive', 'أرشيف العروض', body, sample, header, footer, pages, total,
+           desc=index_desc, title='أرشيف العروض')
     return len(weeks), total
