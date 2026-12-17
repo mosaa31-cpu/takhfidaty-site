@@ -23,7 +23,7 @@ jobs:
           echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"
           echo "PUPPETEER_EXECUTABLE_PATH=$CHROME" >> "$GITHUB_ENV"
           python3 -m venv audit/venv
-          audit/venv/bin/pip --quiet install advertools==0.18.0 beautifulsoup4
+          audit/venv/bin/pip --quiet install advertools==0.18.0 beautifulsoup4 scrapy
           cd audit/work
           echo '{}' > package.json
           npm install --no-audit --no-fund --silent @unlighthouse/cli@0.20.0 crawler-snapshot@0.1.1
@@ -63,7 +63,7 @@ jobs:
           export default {
             site: 'https://takhfidaty.pages.dev',
             urls: JSON.parse(readFileSync('routes.json','utf8')),
-            scanner: { samples: 1, dynamicSampling: false, throttle: true, device: 'mobile' },
+            scanner: { samples: 1, maxRoutes: 600, dynamicSampling: false, throttle: true, device: 'mobile' },
             puppeteerOptions: { executablePath: process.env.CHROME_PATH, headless: true, args: ['--no-sandbox','--disable-dev-shm-usage'] },
             puppeteerClusterOptions: { maxConcurrency: 2 },
             ci: { reporter: 'jsonExpanded', buildStatic: false },
@@ -80,9 +80,11 @@ jobs:
           cd audit/work
           timeout 18m node_modules/.bin/crawler-snapshot snapshot "$SITE" --routes routes.json --out ../reports/snapshots --concurrency 2 --delay 350 2>&1 | tee ../reports/crawler-snapshot.log
           echo "crawler-snapshot exit: ${PIPESTATUS[0]}"
+          # Keep the rendered pages out of the report archive; they are packed on their own.
+          if [ -d ../reports/snapshots ]; then mv ../reports/snapshots ../snapshots; fi
       - name: Advertools crawl and public internal link checks
         continue-on-error: true
-        timeout-minutes: 10
+        timeout-minutes: 22
         shell: bash
         run: |
           set -euo pipefail
@@ -206,11 +208,29 @@ jobs:
           expected=json.loads((loc/'universe.json').read_text()) if (loc/'universe.json').exists() else {}
           print('Sitemap:',expected,'valid Lighthouse results:',sum(1 for r in rows if not r.get('error') and r.get('performance') is not None))
           print('Weakest measured pages:',[{'url':i.get('url'),'performance':i.get('performance'),'accessibility':i.get('accessibility'),'seo':i.get('seo')} for i in sorted(rows,key=lambda r:r.get('performance') if r.get('performance') is not None else 1)[:12]])
-          print('Snapshot HTML files:',len(list((loc/'snapshots').glob('**/index.html'))),'SEOnaut CSV:',(loc/'seonaut.csv').exists())
+          snap=base/'snapshots'
+          print('Snapshot HTML files:',len(list(snap.glob('**/index.html'))),'SEOnaut CSV:',(loc/'seonaut.csv').exists())
+          if (loc/'indexability.csv').exists():
+            import csv as _csv
+            rows=list(_csv.DictReader(open(loc/'indexability.csv',encoding='utf-8')))
+            from collections import Counter as _C
+            print('HTTP status:',dict(_C(r['status'] for r in rows)))
+            print('titles over 60 chars:',sum(1 for r in rows if len(r['title'] or '')>60),
+                  'missing description:',sum(1 for r in rows if not (r['description'] or '').strip()),
+                  'duplicate titles:',sum(v-1 for v in _C(r['title'] for r in rows).values() if v>1),
+                  'noindex:',sum(1 for r in rows if 'noindex' in (r['robots'] or '').lower()))
           PY
           tar -czf takhfidaty-seo-report.tar.gz -C audit reports
-          bytes=$(stat -c %s takhfidaty-seo-report.tar.gz)
-          test "$bytes" -le 104857600 || { echo 'Archive over the 100 MiB safety ceiling; uploading structured summaries separately.'; rm takhfidaty-seo-report.tar.gz; }
+          if [ -d audit/snapshots ]; then tar -czf takhfidaty-snapshots.tar.gz -C audit snapshots; fi
+          for f in takhfidaty-seo-report.tar.gz takhfidaty-snapshots.tar.gz; do
+            [ -f "$f" ] || continue
+            bytes=$(stat -c %s "$f")
+            echo "$f $bytes bytes"
+            if [ "$bytes" -gt 104857600 ]; then
+              echo "$f is over the 100 MiB ceiling; keeping the structured summaries only."
+              rm -f "$f"
+            fi
+          done
       - name: Upload private repository audit artifacts for one day
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -218,6 +238,7 @@ jobs:
           name: takhfidaty-seo-audit
           path: |
             takhfidaty-seo-report.tar.gz
+            takhfidaty-snapshots.tar.gz
             audit/reports/universe.json
             audit/reports/lighthouse-routes.json
             audit/reports/adver-summary.json
