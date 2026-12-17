@@ -1,14 +1,7 @@
 name: Daily backup
 
-# What this protects: the state the site cannot regenerate - the live deals feed
-# as it looked today, the data/*.json files the generators read, the sitemap as
-# served, and the D1 click database. Everything lands in backups/<UTC day>/ as
-# gzipped files plus a manifest of sizes and sha256 hashes, committed to this
-# repository, which is a different provider from the one serving the site.
-#
-# The "Prove the snapshot restores" step is the point: it decompresses every
-# file, checks its sha256 against the manifest and parses it as JSON or SQL. A
-# backup that cannot be read back turns this run red the same day.
+# Off-site snapshot of the live feed, sitemap, and site state JSON on GitHub.
+# This does not export the optional click analytics D1 database.
 
 on:
   schedule:
@@ -32,20 +25,6 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-
-      - name: Export the click database (disabled unless explicitly enabled)
-        if: ${{ vars.ENABLE_D1_EXPORT == 'true' }}
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
-            echo '::error::D1 export was enabled, but CLOUDFLARE_D1_TOKEN is not set.'
-            exit 1
-          fi
-          out="$PWD/backups/$(date -u +%F)"
-          mkdir -p "$out"
-          npx --yes wrangler@4.175.0 d1 export takhfidaty-clicks --config workers/takhfidaty-go/wrangler.toml --remote --output "$out/takhfidaty-clicks.sql"
 
       - name: Snapshot the live feed and the site data
         run: python scripts/backup_snapshot.py .
