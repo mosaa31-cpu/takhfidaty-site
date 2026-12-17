@@ -23,6 +23,7 @@
 <meta name="twitter:description" content="لو لقيت عرض غلط، أو منتج مش زي الوصف، أو عندك اقتراح لقسم جديد، اكتب لنا على الإيميل. بنقرأ كل رسالة وبنصحح الأخطاء اللي بتوصلنا.">
 <meta name="twitter:image" content="https://takhfidaty.pages.dev/assets/img/og/og-site.png">
 
+
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0a0e'/%3E%3Ctext x='32' y='45' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3E%D9%AA%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=7b8140aba8b2">
@@ -50,11 +51,20 @@
 </header>
 <main id="main">
 
+
 <section class="page wrap">
   <h1>تواصل معانا</h1>
   <p>بنقرأ كل رسالة. لو لقيت سعر اتغير، أو منتج مش زي الوصف، أو عندك اقتراح لقسم جديد، ابعتلنا.</p>
   <h2>الإيميل</h2>
   <p><a href="mailto:mosaa31@gmail.com">mosaa31@gmail.com</a> — بنرد عادةً خلال ٤٨ ساعة.</p>
+  <form id="contact-compose" class="contact-compose" data-recipient="mosaa31@gmail.com" hidden aria-describedby="contact-compose-note">
+    <label for="contact-topic">موضوع الرسالة</label>
+    <input id="contact-topic" type="text" maxlength="80" required>
+    <label for="contact-message">رسالتك</label>
+    <textarea id="contact-message" maxlength="400" rows="5" required></textarea>
+    <button class="btn btn-primary" type="submit">افتح الرسالة في تطبيق البريد</button>
+    <p id="contact-compose-note" role="status">الموقع مش بيحفظ الرسالة ومش بيبعتها. النموذج بيفتحها في تطبيق البريد، وإنت بتراجعها وتبعتها من هناك. بلاش تبعت بيانات دفع أو معلومات حساسة.</p>
+  </form>
   <h2>تليجرام</h2>
   <p>قناة العروض اليومية: <a href="https://t.me/takhfidaty_eg" target="_blank" rel="noopener">https://t.me/takhfidaty_eg</a></p>
   <h2>للشركات والمتاجر</h2>
