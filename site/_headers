@@ -1,9 +1,12 @@
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-  X-Frame-Options: SAMEORIGIN
+  X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://m.media-amazon.com https://takhfidaty-go.mosaa31.workers.dev data:; connect-src 'self' https://takhfidaty-go.mosaa31.workers.dev https://takhfidaty-notify.mosaa31.workers.dev https://takhfidaty-deals-api.mosaa31.workers.dev; frame-ancestors 'self'; base-uri 'self'; form-action 'self'
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), encrypted-media=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://m.media-amazon.com https://takhfidaty-go.mosaa31.workers.dev data:; connect-src 'self' https://takhfidaty-go.mosaa31.workers.dev https://takhfidaty-notify.mosaa31.workers.dev https://takhfidaty-deals-api.mosaa31.workers.dev; font-src 'self'; manifest-src 'self'; worker-src 'self'; media-src 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests
+
 
 # Static assets: a day of browser cache plus a week of stale-while-revalidate.
 # One rule only - Cloudflare appends every matching rule, so a second /assets/*
@@ -11,46 +14,59 @@
 /assets/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
+
 /sitemap.xml
   Content-Type: application/xml; charset=utf-8
   Cache-Control: public, max-age=1800, stale-while-revalidate=86400
+
 
 /robots.txt
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
+
 /
   Cache-Control: public, max-age=0, s-maxage=300, stale-while-revalidate=86400
+
 
 /index.html
   Cache-Control: public, max-age=0, s-maxage=300, stale-while-revalidate=86400
 
+
 /p/*
   Cache-Control: public, max-age=0, s-maxage=300, stale-while-revalidate=3600
 
+
 /c/*
   Cache-Control: public, max-age=0, s-maxage=300, stale-while-revalidate=3600
+
 
 /sw.js
   Content-Type: application/javascript; charset=utf-8
   Cache-Control: no-store, max-age=0
 
+
 /manifest.webmanifest
   Content-Type: application/manifest+json; charset=utf-8
   Cache-Control: public, max-age=3600
 
+
 /feed.xml
   Content-Type: application/rss+xml; charset=utf-8
   Cache-Control: public, max-age=1800
+
 
 /d310665773873b6b3f33e5edeb4c53c0.txt
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=3600
 
 
+
+
 # Category pages: keep the empty/dynamic ones out of the index, index the ones with real products.
 /c/care
   X-Robots-Tag: noindex, follow
+
 
 /c/other
   X-Robots-Tag: index, follow
