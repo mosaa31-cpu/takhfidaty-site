@@ -1,9 +1,13 @@
 import json, re, html, os, hashlib, datetime
+from zoneinfo import ZoneInfo
+
 
 import sys
 # usage: python3 gen-pages.py <site-deals.html> <deals.json> <out-dir>
 HEADER = ''
 FOOTER = ''
+
+
 
 
 def clip(text, n):
@@ -15,12 +19,17 @@ def clip(text, n):
     return (cut or text[:n].rstrip()) + '…'
 
 
+
+
 SUFFIX = ' | تخفيضاتي'
 TAIL_WORDS = {'من', 'في', 'على', 'مع', 'و', 'أو', 'إلى', 'عن', 'لل', 'ال', 'بـ', 'كـ', 'ذات'}
 
 
+
+
 def serp_title(title, limit=72, extra=''):
     """A clean <title>: no mid-word cuts, no trailing ellipsis.
+
 
     Long Amazon titles are trimmed at a natural separator (، / - / | / parenthesis)
     so the title reads as a phrase, not a chopped string; a trailing preposition
@@ -42,6 +51,8 @@ def serp_title(title, limit=72, extra=''):
         words.pop()
     t = ' '.join(words).rstrip(' ،-|(')
     return t + extra + SUFFIX
+
+
 
 
 def serp_desc(parts, limit=158):
@@ -66,6 +77,7 @@ def serp_desc(parts, limit=158):
         out += '.'
     return out
 
+
 def init(site_html_path):
     """Load the shared header/footer from a rendered site page (deals.html)."""
     global HEADER, FOOTER
@@ -73,6 +85,8 @@ def init(site_html_path):
     HEADER = site[site.index('<body>'):site.index('<main id="main">')]
     FOOTER = site[site.index('<footer class="site-footer">'):]
     return HEADER, FOOTER
+
+
 
 
 TAG = 'takhfidaty00-21'# no valid Amazon.eg tag yet (the Associates account is on amazon.ae)
@@ -86,9 +100,11 @@ DESC_TAILS = [
     'شوف الصور والتقييمات على أمازون قبل ما تقرر.',
 ]
 
+
 CAT_SLUGS = {'fashion','electronics','home','grocery','beauty','kids','sports','pets','arts','health','tools','office','care','other'}
 # 'other' is a bucket, not a published /c/ page: linking it is a 404 for the crawler.
 LINK_CATS = CAT_SLUGS - {'other'}
+
 
 # Upstream files a handful of products under 'other'. These title rules put the
 # obvious ones on a real category page instead of leaving them unlinked.
@@ -106,6 +122,8 @@ CAT_OVERRIDES = (
 )
 
 
+
+
 def effective_cat(d):
     """The category a product is published under (never the unlinked 'other' bucket
     when a keyword rule can place it)."""
@@ -117,6 +135,8 @@ def effective_cat(d):
         if any(k in t for k in keys):
             return slug
     return 'other'
+
+
 
 
 CAT = {
@@ -218,6 +238,7 @@ CAT = {
    '/articles/real-discount'),
 }
 
+
 # الأقسام هنا تجميع واسع: قسم «تجميل وعناية» فيه ماكينات حلاقة وسيرومات مع بعض،
 # وقسم «بقالة» فيه أكل ومنظفات. فأي كلام عن مكونات أو صلاحية أو نوع بشرة يبقى
 # غلط على نص المنتجات. النصوص اللي تحت عامة وصح على أي منتج: الموديل والمقاس
@@ -227,7 +248,9 @@ GENERIC_CHECK = 'الموديل والرقم المكتوب في اسم المن
 GENERIC_FLAW = 'التقييمات السلبية بتوضح العيوب المتكررة في نفس الموديل، وقراءتها قبل الشراء بتوفر عليك إرجاع.'
 CAT = {k: (v[0], v[1], v[2], GENERIC_CHECK, GENERIC_FLAW, v[5]) for k, v in CAT.items()}
 
+
 BRAND_STOP = set('the and for with set pack pcs piece new original premium plus pro max mini of'.split())
+
 
 def brand_of(title):
     m = re.findall(r'[A-Za-z][A-Za-z0-9\-\+\.]{2,}', title)
@@ -237,7 +260,9 @@ def brand_of(title):
         return w
     return None
 
+
 SPEC_RE = re.compile(r'(\d[\d,\.]*)\s*(واط|وات|لتر|مل|مللي|ساعة|ساعات|بوصة|إنش|كجم|كيلو|قطعة|قطع|W\b|L\b|ml\b|mAh)', re.I)
+
 
 def specs_of(title):
     out = []
@@ -246,10 +271,30 @@ def specs_of(title):
         if len(out) >= 2: break
     return out
 
+
 def esc(s): return html.escape(s, quote=True)
+
 
 AR = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
 def arn(n): return str(n).translate(AR)
+
+
+CAIRO = ZoneInfo('Africa/Cairo')
+MONTHS_AR = ('يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+             'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر')
+
+
+def seen_badge(value):
+    try:
+        if not value or not 0 < int(value) <= datetime.datetime.now(datetime.timezone.utc).timestamp() + 300:
+            return ''
+        d = datetime.datetime.fromtimestamp(int(value), CAIRO)
+    except (ValueError, TypeError, OverflowError, OSError):
+        return ''
+    label = f'{arn(d.day)} {MONTHS_AR[d.month - 1]} {arn(d.year)}'
+    return f'<span data-last-seen="{int(value)}">آخر رصد: {label}</span>'
+
+
 
 STYLE = """<style>
 .crumbs{font-size:13px;color:#6b655c;margin:0 0 14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -271,6 +316,7 @@ STYLE = """<style>
 .pdp-related a{font-size:13px;color:#0a0a0e;background:#fdf5e7;border:1px solid #e8e0d1;border-radius:999px;padding:6px 12px;text-decoration:none}
 @media(max-width:720px){.pdp{grid-template-columns:1fr;gap:18px}.pdp-media{min-height:0}.pdp-media img{max-height:300px}}
 </style>"""
+
 
 def page(d, rel=None, specs=None, dup=False):
     cat = effective_cat(d)
@@ -410,7 +456,7 @@ def page(d, rel=None, specs=None, dup=False):
         <div class="pdp-meta">
           <span>القسم: {label}</span>
           <span>النوع: {kind}</span>
-          <span>آخر رصد: {arn('12')} ديسمبر {arn('2026')}</span>
+          {seen_badge(d.get('seen'))}
           <span>ASIN: {asin}</span>
         </div>
       </div>
@@ -422,6 +468,9 @@ def page(d, rel=None, specs=None, dup=False):
 
 
 
+
+
+
 def render_all(deals, outdir, specs_map=None):
     """Write one page per live deal. Returns the list of ASINs written."""
     from collections import defaultdict
@@ -430,6 +479,7 @@ def render_all(deals, outdir, specs_map=None):
         a = (d.get('asin') or '').strip().upper()
         if re.fullmatch(r'[A-Z0-9]{10}', a):
             bycat[effective_cat(d)].append((a, (d.get('title') or '').strip()))
+
 
     def related(asin, cat, n=3):
         pool = bycat.get(cat) or []
@@ -444,8 +494,10 @@ def render_all(deals, outdir, specs_map=None):
                 break
         return out
 
+
     from collections import Counter
     tc = Counter(' '.join((d.get('title') or '').lower().split()) for d in deals)
+
 
     os.makedirs(outdir + '/p', exist_ok=True)
     urls, seen = [], set()
