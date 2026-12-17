@@ -1,23 +1,21 @@
 #!/usr/bin/env python3
-"""Polish site/sitemap.xml after scripts/update.py has rebuilt it.
+"""Check and polish site/sitemap.xml after scripts/update.py has rebuilt it.
 
-Two problems with the generated sitemap:
+What this does now (17 Dec 2026):
 
-  * lastmod is not honest. The static pages keep the date they were first added
-    (the homepage has said 2026-12-09 since launch even though it was rebuilt on
-    2026-12-12), while every /c/ page and every /p/ page gets stamped with
-    today's date on each run. Google ignores a lastmod that never moves and
-    discounts one that moves every day.
-  * it lists all ~490 product pages, none of which Google has discovered, which
-    buries the ~40 pages that matter.
+  * lastmod becomes the date of the last commit that touched the page's own file,
+    which is exactly when its content really changed. Google discounts a lastmod
+    that never moves and ignores one that moves every day.
+  * every <loc> is checked: it must be an absolute https URL on our own domain,
+    and the page it points at must exist (a static file, or a /p/ page that the
+    Pages Function renders on demand). A loc with no page behind it is a 404 for
+    the crawler, so it is dropped and reported.
+  * nothing else is removed. Every real page stays in the sitemap: discovery is
+    the point of the file, and trimming healthy pages works against that.
 
-So: lastmod becomes the date of the last commit that touched the page's own
-file (that is exactly when its content really changed), and the product list is
-trimmed to the products the homepage currently features. Everything else stays
-in the sitemap, and every product page keeps its place on the site and its links
-from the category pages.
-
-Usage: python scripts/sitemap_polish.py [site]
+Usage:
+  python scripts/sitemap_polish.py [site]          # rewrite the sitemap
+  python scripts/sitemap_polish.py [site] --check  # validate only, exit 1 on a broken loc
 """
 import os
 import re
@@ -25,13 +23,17 @@ import subprocess
 import sys
 
 BASE = 'https://takhfidaty.pages.dev'
-MAX_PRODUCTS = 40
-SITE = sys.argv[1] if len(sys.argv) > 1 else 'site'
+SITE = next((a for a in sys.argv[1:] if not a.startswith('-')), 'site')
+CHECK = '--check' in sys.argv
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITEMAP = os.path.join(SITE, 'sitemap.xml')
 
 URL_RE = re.compile(
     r'<url>\s*<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>(.*?)</url>', re.S)
+
+# Pages that exist only as a Function: there is no file on disk, and the
+# function answers 200 for every live ASIN (and 404 for a dead one).
+DYNAMIC_PREFIXES = ('/p/',)
 
 
 def local_file(url):
@@ -60,24 +62,20 @@ def git_date(path):
     return stamp if re.fullmatch(r'\d{4}-\d{2}-\d{2}', stamp) else None
 
 
-def featured_products():
-    """Product ASINs in the order the homepage links them."""
-    try:
-        with open(os.path.join(SITE, 'index.html'), encoding='utf-8') as fh:
-            home = fh.read()
-    except OSError:
-        return []
-    seen = []
-    for asin in re.findall(r'href="/p/([A-Z0-9]{10})"', home):
-        if asin not in seen:
-            seen.append(asin)
-    return seen
+def page_exists(url):
+    """Is there something behind this URL on the deployed site?"""
+    if not url.startswith(BASE + '/') and url.rstrip('/') != BASE:
+        return False
+    path = url[len(BASE):] or '/'
+    if any(path.startswith(p) for p in DYNAMIC_PREFIXES):
+        return bool(re.fullmatch(r'/p/[A-Z0-9]{10}', path))
+    return local_file(url) is not None
 
 
 def main():
     if not os.path.isfile(SITEMAP):
         print('sitemap-polish: no sitemap at %s' % SITEMAP)
-        return 0
+        return 1
     with open(SITEMAP, encoding='utf-8') as fh:
         xml = fh.read()
     blocks = URL_RE.findall(xml)
@@ -85,29 +83,29 @@ def main():
         print('sitemap-polish: could not parse %s, leaving it alone' % SITEMAP)
         return 1
 
-    featured = featured_products()
-    rank = {BASE + '/p/' + a: i for i, a in enumerate(featured)}
-    products = [u for u, _lm, _rest in blocks if '/p/' in u]
-    keep = sorted(products, key=lambda u: (rank.get(u, 10 ** 6), u))[:MAX_PRODUCTS]
-    keep = set(keep)
-
-    out = []
-    moved = 0
+    out, dropped, moved = [], [], 0
     for url, old_lm, rest in blocks:
-        if '/p/' in url and url not in keep:
+        if not page_exists(url):
+            dropped.append(url)
             continue
         lm = git_date(local_file(url)) or old_lm
         if lm != old_lm:
             moved += 1
         out.append('<url><loc>%s</loc><lastmod>%s</lastmod>%s</url>' % (url, lm, rest))
 
+    for url in dropped:
+        print('sitemap-polish: dropped %s (no page behind it)' % url)
+
+    print('sitemap-polish: %d urls, %d lastmod changed, %d broken dropped'
+          % (len(out), moved, len(dropped)))
+
+    if CHECK:
+        return 1 if dropped else 0
+
     head, _, tail = xml.partition('<urlset')
     open_tag = '<urlset' + tail.split('>', 1)[0] + '>'
     with open(SITEMAP, 'w', encoding='utf-8') as fh:
         fh.write(head + open_tag + '\n' + '\n'.join(out) + '\n</urlset>\n')
-
-    print('sitemap-polish: %d urls (%d of %d products kept), %d lastmod changed'
-          % (len(out), len(keep), len(products), moved))
     return 0
 
 
