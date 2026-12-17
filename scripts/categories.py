@@ -1,19 +1,26 @@
 #!/usr/bin/env python3
 """صفحات الأقسام (/c/<slug>) + ربطها في فوتر الموقع.
 
+
 الصفحة بتتولّد من نفس العروض الحية اللي بتغذي /deals و/p، وبتستخدم نفس كلاسات
 الموقع (deals.css) عشان الشكل يفضل زي ما هو. كل قسم ليه نص مكتوب مخصوص ليه،
 ومفيش أي أسعار.
 
+
 بتتنفذ من scripts/update.py بعد توليد صفحات المنتجات.
 """
+
 
 import html
 import json
 import os
 import re
 
+
 SITE_BASE = 'https://takhfidaty.pages.dev'
+PAGE_SIZE = 48
+EVERGREEN = frozenset(('kids', 'pets'))
+
 
 # Upstream files a handful of products under 'other'. These title rules put the
 # obvious ones on a real category page instead of leaving them unlinked.
@@ -31,6 +38,8 @@ CAT_OVERRIDES = (
 )
 
 
+
+
 def effective_cat(d):
     """The category a product is published under (never the unlinked 'other' bucket
     when a keyword rule can place it)."""
@@ -42,6 +51,8 @@ def effective_cat(d):
         if any(k in t for k in keys):
             return slug
     return 'other'
+
+
 
 
 # label, h1, intro paragraphs, related article slugs
@@ -177,14 +188,19 @@ CATS = {
     ),
 }
 
+
 CAT_ORDER = ['electronics', 'home', 'fashion', 'grocery', 'beauty', 'sports', 'kids',
              'office', 'tools', 'arts', 'health', 'pets', 'toys', 'garden', 'care', 'other']
+
 
 # أسئلة شائعة لكل قسم — نص مكتوب مخصوص لكل قسم، وبيستخدم كمان في FAQPage schema.
 FAQS = {'electronics': [['إزاي أتأكد إن الموديل هو اللي محتاجه؟', 'الاسم على أمازون بيشيل أكتر من نسخة، والكود اللي في اسم المنتج (زي A15 أو Pro) هو اللي بيفرق في الذاكرة والمنافذ. قارن الكود اللي في العنوان بالكود اللي في صفحة الشركة المصنعة قبل ما تطلب.'], ['الضمان المحلي بيفرق في إيه؟', 'الضمان المحلي بيتصلح في مصر عن طريق وكيل، والدولي غالبًا بيحتاج تبعته بره على حسابك. راجع خانة الضمان في صفحة المنتج وشوف مين الوكيل قبل الدفع.'], ['فين السعر؟', 'الموقع مش بيحفظ أسعار. السعر والحالة بيتشوفوا على أمازون وقت ما تفتح صفحة المنتج، واللينك في كل عرض بيوديك للسعر الحالي.']], 'home': [['أقيس إيه قبل ما أشتري جهاز للبيت؟', 'المساحة المتاحة بالظبط (العرض والعمق والارتفاع) والكهربا اللي الجهاز محتاجها. جهاز أكبر من المكان أو محتاج خط مباشر صعب ترجعه بعد التركيب.'], ['قطع الغيار متوفرة؟', 'اقرا تقييمات اللي اشتروا الجهاز من سنة. الشكاوى من قطع غيار مش موجودة أو مركز خدمة بعيد بتقولك حاجة أهم من أي مواصفة على الورق.'], ['الاستهلاك بيوفر فعلًا؟', 'المقارنة الصح هي الاستهلاك السنوي المكتوب على بطاقة كفاءة الطاقة، مش القدرة بالواط. الفرق بين جهازين بيبان في فاتورة الكهرباء بعد شهور.']], 'fashion': [['أختار المقاس إزاي من غير ما أقيس؟', 'قيس قطعة عندك بتقيس كويس (الصدر والوسط والطول) وقارن الأرقام بجدول المقاسات في صفحة المنتج، مش بالمقاس اللي بتلبسه عادةً، لأن الجداول بتختلف بين ماركة والتانية.'], ['لو المقاس جه غلط؟', 'شوف سياسة الاستبدال في صفحة المنتج قبل الدفع: بعض القطع استبدالها مجاني وبعضها المشتري بيتحمل شحن الإرجاع. اقراها الأول عشان تعرف حقك.'], ['الصور بتبان أحسن من الواقع؟', 'اقرا التقييمات اللي بتتكلم عن الخامة والمقاس تحديدًا، وصور المشترين لو موجودة، لأن إضاءة صور المتجر بتخلي اللون مختلف عن اللي هيوصلك.']], 'grocery': [['إمتى الطلب أونلاين يوفر فعلًا؟', 'لما تشتري كمية، والصلاحية طويلة، والشحن مش بيقلب الفرق. احسب سعر الوحدة (الكيلو أو اللتر) مش سعر العبوة.'], ['أتأكد من الصلاحية إزاي؟', 'تاريخ الصلاحية مكتوب في الصور أو الوصف. لو مش مكتوب، اسأل البائع من صفحة المنتج قبل الطلب، خصوصًا في المعلبات والأغذية الجافة.'], ['العبوة الكبيرة أرخص دائمًا؟', 'في سعر الوحدة غالبًا، بس لو الاستهلاك بطيء المنتج بيبوظ والفرق بيروح. خد الكمية اللي هتخلص في مدة الصلاحية.']], 'beauty': [['أعرف إن المنتج مناسب لبشرتي؟', 'المكونات مكتوبة في الوصف. لو عندك حساسية من مكوّن معروف استبعده من الأول، وتجربة صغيرة على منطقة محدودة أوفر من الإرجاع.'], ['أجهزة العناية أختارها إزاي؟', 'بالقدرة والاستخدام: استخدام يومي خفيف مش زي تصفيف أسبوعي. وراجع التقييمات بعد فترة استخدام، لأن الحرارة والبطارية بيبانوا بعد شهر مش أول يوم.'], ['أعرف إنه أصلي؟', 'شوف البائع (أمازون نفسها ولا بائع خارجي)، والضمان، والتقييمات اللي بتفرق بين الأصلي والتقليد. لو السعر أقل بكتير من السوق، اقرا التقييمات السلبية الأول.']], 'sports': [['المقاس في اللبس الرياضي؟', 'أغلب الماركات بتكتب جدول مقاسات بالسنتيمتر، فقيس الصدر أو الوسط وقارن. اللبس الضيق مش دايمًا أحسن في الأداء.'], ['أجهزة الرياضة المنزلية تستاهل؟', 'لو هتستخدمها ٣ مرات في الأسبوع على الأقل. الأجهزة الكبيرة محتاجة مساحة وأرضية ثابتة، والرخيصة بتبقى أقل ثباتًا.'], ['الاستخدام جوه البيت ولا بره بيفرق؟', 'بيفرق في الخامة والمقاومة للماء. حاجة مكتوب عليها للاستخدام الداخلي مش هتستحمل الشمس والمطر.']], 'kids': [['السن المناسب إزاي أتأكد منه؟', 'السن المكتوب على العلبة والوصف. الحاجة الأكبر من سن الطفل بتتبوظ بسرعة، والأصغر بتبقى خطر لو فيها قطع صغيرة.'], ['الخامة والتنضيف؟', 'شوف تعليقات المشترين عن الغسيل والتنضيف، لأن اللي بيتفك أو بيتغير لونه بعد أول غسلة بيبان في التقييمات.'], ['هدية لطفل مش عارف مقاسه؟', 'اختار حاجة السن فيها واضح زي الألعاب والمستلزمات، مش اللبس. ولو لبس، شوف سياسة الاستبدال قبل الشراء.']], 'office': [['المقاس على المكتب؟', 'قيس المساحة الفاضية عندك بالسنتيمتر، وشوف الأبعاد في الوصف. الحاجة اللي بتتفتح أو بتتمدد محتاجة مساحة زيادة.'], ['الكرسي المكتبي أختاره إزاي؟', 'بارتفاع قابل للتعديل ومسند ظهر يظبط، مش بالشكل. التقييمات عن ظهر المستخدم بعد شهور استخدام هي المفيدة.'], ['المستلزمات اللي بتخلص بسرعة؟', 'قارن سعر الوحدة في العبوة الكبيرة، وخد بالك من الصلاحية للحاجات اللي فيها ورق أو لاصق.']], 'tools': [['شغل منزلي ولا احترافي؟', 'الأداة المكتوب عليها استخدام منزلي مش مصممة لشغل متواصل. لو هتستخدمها كل يوم في شغل، اختار الفئة الاحترافية.'], ['إيه اللي جوه العلبة فعلًا؟', 'اقرا قايمة المحتويات كاملة: بطارية، شاحن، ريش، شنطة. كتير من الأدوات بتيجي بدون الملحقات اللي في الصورة.'], ['الضمان على الأدوات؟', 'شوف مدة الضمان ومين الوكيل في مصر. الأداة اللي بتتكسر بسرعة بتكلف أكتر على المدى الطويل حتى لو سعرها أقل.']], 'arts': [['الأداة تناسب الخامة اللي بشتغل عليها؟', 'كل خامة ليها أدواتها: الورق غير الجلد غير الخشب. اتأكد من الاستخدام المكتوب في الوصف قبل الشراء.'], ['مبتدئ ولا محترف؟', 'ابدأ بطقم أساسي بملحقاته بدل أدوات فردية غالية. التقييمات من ناس بيشتغلوا كل يوم بتقولك إن كانت بتستحمل.'], ['الاستهلاك مع الوقت؟', 'الملحقات اللي بتخلص (ريش، ألوان، شفرات) احسب تكلفتها مع الوقت، مش سعر الأداة بس.']], 'health': [['الجهاز دقيق؟', 'شوف المواصفات والضمان وتقييمات دقة القياس. الأجهزة دي محتاجة معايرة، والنتيجة مش بديل عن رأي دكتور.'], ['مستلزم طبي ولا جهاز؟', 'المستلزمات ليها صلاحية وبلد منشأ، والأجهزة ليها ضمان ومراكز خدمة. الاتنين محتاجين تتأكد من البائع.'], ['ينفع أرجعه؟', 'المستلزمات الطبية المفتوحة غالبًا مش بترجع لأسباب صحية. اتأكد من سياسة الإرجاع قبل الطلب.']], 'pets': [['المقاس لحيواني إزاي؟', 'بالوزن ومقاس الجسم بالسنتيمتر، مش بالسن. قيس طول الظهر ومحيط الصدر لو الحاجة لبس أو حزام.'], ['الأكل والصلاحية؟', 'شوف تاريخ الصلاحية وحجم العبوة وتكلفة الشحن لو الوزن تقيل. العبوة الكبيرة أوفر في الكيلو بس لازم تخلص في المدة.'], ['الحيوان رفض المنتج؟', 'ده بيحصل كتير في الأكل والأدوات. اقرا تجارب المشترين مع نفس النوع، وابدأ بكمية صغيرة.']], 'toys': [['اللعبة آمنة للسن ده؟', 'شوف السن على العلبة وحجم القطع الصغيرة. الألعاب اللي فيها بطاريات أو مغناطيس محتاجة متابعة من الكبير.'], ['بتتكسر بسرعة؟', 'التقييمات بعد فترة استخدام هي اللي بتوضح، مش انطباع أول يوم.'], ['البطاريات والملحقات؟', 'احسب تكلفة البطاريات والملحقات مع الوقت. كتير من الألعاب بتيجي بدونها.']], 'garden': [['بلكونة ولا حديقة؟', 'قيس المساحة والوزن اللي الأرضية بتتحمله. الأحواض الكبيرة على بلكونة محتاجة تثبيت.'], ['الشمس والمطر؟', 'الخامات اللي مش مقاومة للشمس بتتقصف بعد صيف. اقرا تعليقات المشترين بعد شهور استخدام.'], ['الاستخدام موسمي؟', 'لو الحاجة بتتستخدم موسم واحد في السنة، اختار الأبسط والأخف عشان التخزين.']], 'care': [['الحجم والاستخدام المتكرر؟', 'قارن سعر الوحدة وحجم العبوة. الاستخدام اليومي بيخلي العبوة الكبيرة أوفر لو هتخلص في الصلاحية.'], ['النتيجة بتبان إمتى؟', 'منتج العناية نتيجته بتختلف من شخص للتاني. التقييمات من ناس استخدموه فترة أصدق من أول انطباع.'], ['ينفع أرجعه؟', 'المنتجات المفتوحة غالبًا مش بترجع لأسباب صحية. اتأكد من سياسة الإرجاع قبل الطلب.']], 'other': [['المنتج مالوش تقييمات كتير؟', 'شوف البائع والضمان وسياسة الإرجاع، وقارن أكتر من منتج في نفس الفئة قبل ما تختار.'], ['السعر أقل بكتير من السوق؟', 'اقرا التقييمات السلبية ووصف المنتج بالكامل، وتأكد إنه نفس الموديل مش نسخة قريبة منه.'], ['أشتري من بائع خارجي على أمازون؟', 'شوف تقييمات البائع وسياسة الإرجاع، لأن الشحن والضمان ممكن يكونوا مختلفين عن أمازون نفسها.']]}
 
+
 STRIP_START = '<!--CATSTRIP:START-->'
 STRIP_END = '<!--CATSTRIP:END-->'
+
+
 
 
 def shorten(text, n):
@@ -195,8 +211,12 @@ def shorten(text, n):
     return text[:n].rsplit(' ', 1)[0].rstrip(' ،,.') + '.'
 
 
+
+
 def cat_url(slug):
     return '%s/c/%s' % (SITE_BASE, slug)
+
+
 
 
 def card(d):
@@ -214,13 +234,17 @@ def card(d):
 </article>'''
 
 
+
+
 def available(deals):
     """Category slugs that actually have at least one valid product."""
-    seen = set()
+    seen = set(EVERGREEN)
     for d in deals:
         if re.fullmatch(r'[A-Z0-9]{10}', (d.get('asin') or '').strip().upper()):
             seen.add(effective_cat(d))
     return [s for s in CAT_ORDER if s in seen]
+
+
 
 
 def build(site, deals, header, footer):
@@ -232,59 +256,90 @@ def build(site, deals, header, footer):
             continue
         by.setdefault(effective_cat(d), []).append(d)
 
+
     os.makedirs(os.path.join(site, 'c'), exist_ok=True)
     written = []
+    cat_dir = os.path.join(site, 'c')
     avail = set(available(deals))
     for slug in CAT_ORDER:
         label, h1, paras, arts = CATS[slug]
         items = by.get(slug) or []
+        total = max(1, (len(items) + PAGE_SIZE - 1) // PAGE_SIZE)
+        for name in os.listdir(cat_dir):
+            m = re.fullmatch(re.escape(slug) + r'-page-([0-9]+)\.html', name)
+            if m and (slug not in avail or not 2 <= int(m[1]) <= total):
+                os.remove(os.path.join(cat_dir, name))
         if slug not in avail:
-            # empty category: no page at all (no thin pages in the sitemap), drop any stale copy
-            stale = os.path.join(site, 'c', slug + '.html')
+            stale = os.path.join(cat_dir, slug + '.html')
             if os.path.exists(stale):
                 os.remove(stale)
             continue
-        cards = '\n'.join(card(d) for d in items[:60])
-        more = ''
-        if len(items) > 60:
-            more = ('<p style="margin-top:20px"><a class="btn btn-primary" '
-                    'href="/deals?cat=%s">شوف كل عروض %s (%d)</a></p>'
-                    % (slug, html.escape(label), len(items)))
-        intro = ''.join('<p>%s</p>' % p for p in paras)
-        art_links = ''.join(
-            '<li><a href="/articles/%s">%s</a></li>' % (a, html.escape(article_title(site, a)))
-            for a in arts if os.path.exists(os.path.join(site, 'articles', a + '.html'))
-        )
-        others = ''.join(
-            '<a class="chip" style="text-decoration:none" href="/c/%s">%s</a>' % (s, CATS[s][0])
-            for s in CAT_ORDER if s != slug and s in avail
-        )
-        faqs = FAQS.get(slug) or FAQS['other']
-        faq_html = ''.join(
-            '<h3 style="font-size:16px;font-weight:800;margin:16px 0 4px">%s</h3><p style="margin:0 0 6px">%s</p>'
-            % (html.escape(q), html.escape(a)) for q, a in faqs)
-        ld_faq = json.dumps({
-            '@context': 'https://schema.org', '@type': 'FAQPage',
-            'inLanguage': 'ar-EG',
-            'mainEntity': [{'@type': 'Question', 'name': q,
-                            'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faqs],
-        }, ensure_ascii=False)
-        url = cat_url(slug)
-        ld = ('{"@context":"https://schema.org","@type":"CollectionPage","name":"%s","url":"%s",'
-              '"inLanguage":"ar-EG","isPartOf":{"@id":"https://takhfidaty.pages.dev/#site"}}'
-              % (html.escape(h1), url))
-        ld_list = ('{"@context":"https://schema.org","@type":"ItemList","name":"%s","numberOfItems":%d,'
-                   '"itemListElement":[%s]}' % (
-                       html.escape(h1), len(items[:60]),
-                       ','.join('{"@type":"ListItem","position":%d,"url":"%s/p/%s","name":"%s"}'
-                                % (i + 1, SITE_BASE, (d.get('asin') or '').upper(),
-                                   html.escape((d.get('title') or '')[:120]))
-                                for i, d in enumerate(items[:60]))))
-        ld_crumb = ('{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":['
-                    '{"@type":"ListItem","position":1,"name":"الرئيسية","item":"%s/"},'
-                    '{"@type":"ListItem","position":2,"name":"%s","item":"%s"}]}'
-                    % (SITE_BASE, html.escape(label), url))
-        page = f'''<!doctype html>
+        root_h1 = h1
+        def path_for(n):
+            return '/c/' + (slug if n == 1 else f'{slug}-page-{n}')
+        for number in range(1, total + 1):
+            rows = items[(number - 1) * PAGE_SIZE:number * PAGE_SIZE]
+            h1 = root_h1 if number == 1 else f'{root_h1}، صفحة {number}'
+            cards = '\n'.join(card(d) for d in rows)
+            count_html = (f'{len(items)} عرض في القسم ده دلوقتي، وبيتحدّثوا تلقائيًا.' if items else
+                          'مفيش عروض حية في القسم ده دلوقتي. <a href="/">شوف العروض الحالية</a>.')
+            prev_link = path_for(number - 1) if number > 1 else ''
+            next_link = path_for(number + 1) if number < total else ''
+            head_nav = ''.join(f'<link rel="{rel}" href="{SITE_BASE}{p}">\n'
+                               for rel, p in [('prev', prev_link), ('next', next_link)] if p)
+            chip_style = 'display:inline-flex;min-width:44px;min-height:44px;align-items:center;justify-content:center;text-decoration:none;font-size:13px'
+            digits = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
+            nav = []
+            if prev_link:
+                nav.append(f'<a class="chip" style="{chip_style}" rel="prev" href="{prev_link}">السابق</a>')
+            nums = sorted({1, total, *range(max(1, number - 1), min(total, number + 1) + 1)})
+            last = 0
+            for n in nums:
+                if n > last + 1:
+                    nav.append('<span aria-hidden="true" style="align-self:center">…</span>')
+                show = str(n).translate(digits)
+                nav.append(f'<span class="chip" style="{chip_style};background:#0a0a0e;color:#fff" aria-current="page">{show}</span>' if n == number else
+                           f'<a class="chip" style="{chip_style}" aria-label="صفحة {show}" href="{path_for(n)}">{show}</a>')
+                last = n
+            if next_link:
+                nav.append(f'<a class="chip" style="{chip_style}" rel="next" href="{next_link}">التالي</a>')
+            more = ('<nav aria-label="صفحات العروض" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:20px">'
+                    + ''.join(nav) + '</nav>') if total > 1 else ''
+            intro = ''.join('<p>%s</p>' % p for p in paras)
+            art_links = ''.join(
+                '<li><a href="/articles/%s">%s</a></li>' % (a, html.escape(article_title(site, a)))
+                for a in arts if os.path.exists(os.path.join(site, 'articles', a + '.html'))
+            )
+            others = ''.join(
+                '<a class="chip" style="text-decoration:none" href="/c/%s">%s</a>' % (s, CATS[s][0])
+                for s in CAT_ORDER if s != slug and s in avail
+            )
+            faqs = FAQS.get(slug) or FAQS['other']
+            faq_html = ''.join(
+                '<h3 style="font-size:16px;font-weight:800;margin:16px 0 4px">%s</h3><p style="margin:0 0 6px">%s</p>'
+                % (html.escape(q), html.escape(a)) for q, a in faqs)
+            ld_faq = json.dumps({
+                '@context': 'https://schema.org', '@type': 'FAQPage',
+                'inLanguage': 'ar-EG',
+                'mainEntity': [{'@type': 'Question', 'name': q,
+                                'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faqs],
+            }, ensure_ascii=False)
+            url = SITE_BASE + path_for(number)
+            ld = ('{"@context":"https://schema.org","@type":"CollectionPage","name":"%s","url":"%s",'
+                  '"inLanguage":"ar-EG","isPartOf":{"@id":"https://takhfidaty.pages.dev/#site"}}'
+                  % (html.escape(h1), url))
+            ld_list = ('{"@context":"https://schema.org","@type":"ItemList","name":"%s","numberOfItems":%d,'
+                       '"itemListElement":[%s]}' % (
+                           html.escape(h1), len(rows),
+                           ','.join('{"@type":"ListItem","position":%d,"url":"%s/p/%s","name":"%s"}'
+                                    % (i + 1, SITE_BASE, (d.get('asin') or '').upper(),
+                                       html.escape((d.get('title') or '')[:120]))
+                                    for i, d in enumerate(rows))))
+            ld_crumb = ('{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":['
+                        '{"@type":"ListItem","position":1,"name":"الرئيسية","item":"%s/"},'
+                        '{"@type":"ListItem","position":2,"name":"%s","item":"%s"}]}'
+                        % (SITE_BASE, html.escape(label), url))
+            page = f'''<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -294,6 +349,7 @@ def build(site, deals, header, footer):
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0a0a0e">
 <link rel="canonical" href="{url}">
+{head_nav}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="تخفيضاتي">
 <meta property="og:title" content="{html.escape(h1)} — تخفيضاتي">
@@ -329,7 +385,7 @@ def build(site, deals, header, footer):
       </div>
     </div>
     <div class="prose" style="max-width:760px">{intro}</div>
-    <p style="margin:18px 0 6px;color:#6b655c;font-size:14px">{len(items)} عرض في القسم ده دلوقتي، وبيتحدّثوا تلقائيًا.</p>
+    <p style="margin:18px 0 6px;color:#6b655c;font-size:14px">{count_html}</p>
     <div class="deals-grid" style="margin-top:14px">
 {cards}
     </div>
@@ -354,9 +410,11 @@ def build(site, deals, header, footer):
 </section>
 </main>
 {footer}'''
-        open(os.path.join(site, 'c', slug + '.html'), 'w', encoding='utf-8').write(page)
-        written.append(slug)
+            open(os.path.join(site, 'c', path_for(number).rsplit('/', 1)[-1] + '.html'), 'w', encoding='utf-8').write(page)
+            written.append(path_for(number).rsplit('/', 1)[-1])
     return written
+
+
 
 
 def article_title(site, slug):
@@ -368,6 +426,8 @@ def article_title(site, slug):
     return (m.group(1).split(' — ')[0] if m else slug).strip()
 
 
+
+
 def footer_strip(slugs):
     links = ''.join('<a href="/c/%s">%s</a>' % (s, CATS[s][0]) for s in slugs)
     return (STRIP_START +
@@ -375,6 +435,8 @@ def footer_strip(slugs):
             '<div style="display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;line-height:1.9">'
             '<span style="font-weight:800">الأقسام:</span>' + links +
             '</div></div>\n    ' + STRIP_END)
+
+
 
 
 def inject_footer_strip(site, slugs):
