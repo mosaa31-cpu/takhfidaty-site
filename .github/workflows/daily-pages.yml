@@ -26,6 +26,9 @@ jobs:
       - name: Regenerate /p/ pages, sitemap and internal links
         run: python scripts/update.py site
 
+      - name: Polish the sitemap (honest lastmod, drop dead locs)
+        run: python scripts/sitemap_polish.py site
+
       - name: Commit the regenerated files
         run: |
           git config user.name "takhfidaty-bot"
