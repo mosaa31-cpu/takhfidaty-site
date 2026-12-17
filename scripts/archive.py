@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """أرشيف العروض — بيتولّد من الفيد ومن ملف تاريخ محلي، مش مكتوب بإيد.
 
+
 - كل عرض بيترصد بيتسجل في data/archive.json بأول وآخر يوم اتشاف فيه.
 - الصفحة بتتقسم بأسابيع (ISO)، والأسبوع الحالي في الأول.
 - العرض اللي خرج من الفيد بيتعلّم "انتهى". لينكات المنتجات بتتحط بس لو صفحة
@@ -8,14 +9,18 @@
 - مفيش أسعار ولا نسب خصم، زي باقي الموقع.
 """
 
+
 import datetime
 import html
 import json
 import os
 import re
+from zoneinfo import ZoneInfo
+
 
 SITE_BASE = 'https://takhfidaty.pages.dev'
-TZ = datetime.timezone(datetime.timedelta(hours=2))  # القاهرة
+TZ = ZoneInfo("Africa/Cairo")
+
 
 CAT_LABEL = {
     'electronics': 'إلكترونيات', 'home': 'المنزل', 'fashion': 'أزياء', 'grocery': 'بقالة',
@@ -28,12 +33,18 @@ AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو',
 AR_DIGITS = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
 
 
+
+
 def ar(v):
     return str(v).translate(AR_DIGITS)
 
 
+
+
 def day(ts):
     return datetime.datetime.fromtimestamp(int(ts), TZ)
+
+
 
 
 def merge(history, deals, now=None):
@@ -59,9 +70,13 @@ def merge(history, deals, now=None):
     return history
 
 
+
+
 def save(path, history):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     json.dump(history, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+
+
 
 
 def load(path):
@@ -69,6 +84,8 @@ def load(path):
         return json.load(open(path, encoding='utf-8'))
     except Exception:
         return {}
+
+
 
 
 def _row(e, live, pages=None):
@@ -87,6 +104,8 @@ def _row(e, live, pages=None):
             '      </li>\n' % (html.escape(cat), name, badge))
 
 
+
+
 def build(site, history, header, footer, pages=None):
     """Write /archive.html. Returns (number of distinct weeks, rows written)."""
     now = datetime.datetime.now(TZ)
@@ -97,26 +116,30 @@ def build(site, history, header, footer, pages=None):
         key = d.isocalendar()
         weeks.setdefault((key[0], key[1]), []).append(e)
 
+
     def week_label(k):
-        start = datetime.date.fromisocalendar(k[0], k[1], 6)
+        start = datetime.date.fromisocalendar(k[0], k[1], 1)
         end = start + datetime.timedelta(days=6)
         if (start.year, start.month) == (end.year, end.month):
             return '%s – %s %s %s' % (ar(start.day), ar(end.day), AR_MONTHS[end.month - 1], ar(end.year))
         return '%s %s – %s %s %s' % (ar(start.day), AR_MONTHS[start.month - 1], ar(end.day),
                                      AR_MONTHS[end.month - 1], ar(end.year))
 
+
     keys = sorted(weeks, reverse=True)
     cur_key = (cur[0], cur[1])
     live_rows, old_rows, ended = [], [], []
 
+
     if cur_key in weeks:
         live_rows = sorted(weeks[cur_key], key=lambda e: -(e.get('last') or 0))
     for k in keys:
-        if k == cur_key:
+        if k >= cur_key:
             continue
         old_rows.append((k, sorted(weeks[k], key=lambda e: -(e.get('last') or 0))))
     ended = sorted([e for e in history.values() if not e.get('live')],
                    key=lambda e: -(e.get('last') or 0))[:40]
+
 
     parts = []
     if live_rows:
@@ -127,6 +150,7 @@ def build(site, history, header, footer, pages=None):
         parts.append('<h2>الأسبوع الحالي — %s</h2>\n  <p class="arch-empty">مفيش عروض جديدة الأسبوع ده لحد دلوقتي. '
                      'شوف <a href="/">العروض الحية</a>.</p>' % week_label(cur_key))
 
+
     if old_rows:
         parts.append('<h2>أسابيع سابقة</h2>')
         for k, rows in old_rows:
@@ -136,9 +160,11 @@ def build(site, history, header, footer, pages=None):
         parts.append('<h2>أسابيع سابقة</h2>\n  <p class="arch-empty">لسه مفيش أسابيع سابقة. أول ما يعدّي أسبوع، '
                      'عروضه هتتنقل هنا من غير أسعار.</p>')
 
+
     if ended:
         parts.append('<h2>عروض وقفت</h2>\n  <ul class="arch-list">\n%s  </ul>'
                      % ''.join(_row(e, False, pages) for e in ended))
+
 
     body = '\n  '.join(parts)
     total = len(history)
@@ -168,9 +194,11 @@ def build(site, history, header, footer, pages=None):
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0a0e'/%3E%3Ctext x='32' y='45' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3E%D9%AA%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
+<style>@media(max-width:600px){{.arch-main .chip{{white-space:nowrap;flex-shrink:0}}.arch-main{{flex-wrap:wrap}}}}</style>
 </head>
 <body>
 {header}<main id="main">
+
 
 <section class="page wrap">
   <h1>أرشيف العروض</h1>
