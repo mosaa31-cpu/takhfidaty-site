@@ -144,7 +144,6 @@
 
 
   function banner() {
-    if (document.getElementById('tk-modal')) return;
     var slot = document.getElementById('tk-notify-slot');
     if (!slot) return;
     slot.innerHTML = '';
@@ -253,79 +252,6 @@
 
 
 
-  // ---------- أول زيارة: مودال التفعيل ----------
-  var MODAL_KEY = 'tk_push_modal_v1';
-  var MODAL_DAYS = 7;
-
-
-  function modalSeen() {
-    try { return +(localStorage.getItem(MODAL_KEY) || 0); } catch (e) { return 0; }
-  }
-  function markModal() {
-    try { localStorage.setItem(MODAL_KEY, String(Date.now())); } catch (e) {}
-  }
-
-
-  function hideModal() {
-    var m = document.getElementById('tk-modal');
-    if (m && m.parentNode) m.parentNode.removeChild(m);
-    document.documentElement.classList.remove('tk-modal-open');
-  }
-
-
-  function maybeModal() {
-    if (!state.supported && !state.iosGuide) return;
-    if (state.sub || state.all) return;
-    if (state.permission !== 'default') return;
-    if (document.getElementById('tk-modal')) return;
-    if (Date.now() - modalSeen() < MODAL_DAYS * 86400000) return;
-
-
-    var wrap = el('div', 'tk-modal');
-    wrap.id = 'tk-modal';
-    wrap.setAttribute('role', 'dialog');
-    wrap.setAttribute('aria-modal', 'true');
-    wrap.setAttribute('aria-labelledby', 'tk-modal-title');
-    wrap.innerHTML =
-      '<div class="tk-modal-backdrop" data-tk-close></div>' +
-      '<div class="tk-modal-card">' +
-        '<button type="button" class="tk-modal-x" aria-label="إغلاق">×</button>' +
-        '<div class="tk-modal-icon">' + ICO_BELL + '</div>' +
-        '<h2 id="tk-modal-title">عايز تعرف أول ما ينزل عرض؟</h2>' +
-        '<p>فعّل الإشعارات وهنبعتلك أول ما نرصد عرض جديد على أمازون مصر. من غير تسجيل ومن غير إيميل، وتقدر تقفلها في أي وقت.</p>' +
-        (state.iosGuide
-          ? '<p class="tk-modal-ios">على الآيفون الإشعارات بتشتغل من الأيقونة على الشاشة الرئيسية، مش من سفاري. دقيقة واحدة وخلاص.</p>'
-          : '') +
-        '<button type="button" class="tk-modal-on">' + (state.iosGuide ? 'إزاي أضيفه للشاشة الرئيسية؟' : 'فعّل الإشعارات') + '</button>' +
-      '</div>';
-
-
-    var slotEl = document.getElementById('tk-notify-slot');
-    if (slotEl) slotEl.classList.add('tk-slot-hidden');   // البانر يختفي ورا المودال من غير ما الصفحة تنط لفوق
-    document.body.appendChild(wrap);
-    document.documentElement.classList.add('tk-modal-open');
-
-
-    function close() { markModal(); hideModal(); render(); }
-
-
-    wrap.querySelector('.tk-modal-on').addEventListener('click', function () {
-      markModal();
-      hideModal();
-      if (state.iosGuide) { showIOSSheet(); return; }
-      enable().catch(function () {});
-    });
-    wrap.querySelector('.tk-modal-x').addEventListener('click', close);
-    wrap.querySelector('[data-tk-close]').addEventListener('click', close);
-    document.addEventListener('keydown', function onEsc(e) {
-      if (e.key === 'Escape') { document.removeEventListener('keydown', onEsc); close(); }
-    });
-    wrap.setAttribute('tabindex', '-1');
-    wrap.style.outline = 'none';
-    if (wrap.focus) wrap.focus({ preventScroll: true });
-  }
-
-
   function iosSheet() {
     var s = document.getElementById('tk-ios-sheet');
     if (s) return s;
@@ -354,9 +280,6 @@
     s.querySelector('.tk-sheet-x').addEventListener('click', hideIOSSheet);
     s.querySelector('.tk-sheet-ok').addEventListener('click', hideIOSSheet);
     s.addEventListener('click', function (e) { if (e.target === s) hideIOSSheet(); });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && s.classList.contains('is-open')) hideIOSSheet();
-    });
     return s;
   }
   function showIOSSheet() {
@@ -364,11 +287,13 @@
     s.classList.add('is-open');
     document.documentElement.classList.add('tk-modal-open');
     var card = s.querySelector('.tk-sheet-card');
-    if (card && card.focus) card.focus({ preventScroll: true });
+    if (card && window.tkModalFocus) window.tkModalFocus.open(s, card, hideIOSSheet);
+    else if (card) card.focus({ preventScroll: true });
   }
   function hideIOSSheet() {
     var s = document.getElementById('tk-ios-sheet');
     if (!s) return;
+    if (window.tkModalFocus) window.tkModalFocus.close(s);
     s.classList.remove('is-open');
     document.documentElement.classList.remove('tk-modal-open');
   }
