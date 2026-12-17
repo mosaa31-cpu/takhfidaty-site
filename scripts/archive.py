@@ -106,83 +106,58 @@ def _row(e, live, pages=None):
 
 
 
-def build(site, history, header, footer, pages=None):
-    """Write /archive.html. Returns (number of distinct weeks, rows written)."""
-    now = datetime.datetime.now(TZ)
-    cur = now.isocalendar()
-    weeks = {}
-    for e in history.values():
-        d = day(e.get('first') or e.get('last') or 0)
-        key = d.isocalendar()
-        weeks.setdefault((key[0], key[1]), []).append(e)
+PAGE_SIZE = 48
 
 
-    def week_label(k):
-        start = datetime.date.fromisocalendar(k[0], k[1], 1)
-        end = start + datetime.timedelta(days=6)
-        if (start.year, start.month) == (end.year, end.month):
-            return '%s – %s %s %s' % (ar(start.day), ar(end.day), AR_MONTHS[end.month - 1], ar(end.year))
-        return '%s %s – %s %s %s' % (ar(start.day), AR_MONTHS[start.month - 1], ar(end.day),
-                                     AR_MONTHS[end.month - 1], ar(end.year))
+def week_label(k):
+    start = datetime.date.fromisocalendar(k[0], k[1], 1)
+    end = start + datetime.timedelta(days=6)
+    if (start.year, start.month) == (end.year, end.month):
+        return '%s – %s %s %s' % (ar(start.day), ar(end.day), AR_MONTHS[end.month - 1], ar(end.year))
+    return '%s %s %s – %s %s %s' % (ar(start.day), AR_MONTHS[start.month - 1], ar(start.year),
+                                     ar(end.day), AR_MONTHS[end.month - 1], ar(end.year))
 
 
-    keys = sorted(weeks, reverse=True)
-    cur_key = (cur[0], cur[1])
-    live_rows, old_rows, ended = [], [], []
+def week_path(k, page=1):
+    return '/archive-%04d-w%02d%s' % (k[0], k[1], '' if page == 1 else '-page-' + str(page))
 
 
-    if cur_key in weeks:
-        live_rows = sorted(weeks[cur_key], key=lambda e: -(e.get('last') or 0))
-    for k in keys:
-        if k >= cur_key:
-            continue
-        old_rows.append((k, sorted(weeks[k], key=lambda e: -(e.get('last') or 0))))
-    ended = sorted([e for e in history.values() if not e.get('live')],
-                   key=lambda e: -(e.get('last') or 0))[:40]
+def week_nav(k, number, count):
+    chip = 'display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;text-decoration:none'
+    prev = week_path(k, number - 1) if number > 1 else ''
+    next_ = week_path(k, number + 1) if number < count else ''
+    nav = []
+    if prev:
+        nav.append(f'<a class="chip" style="{chip}" href="{prev}" rel="prev">السابق</a>')
+    nav.append(f'<span style="{chip}" aria-current="page">صفحة {ar(number)} من {ar(count)}</span>')
+    if next_:
+        nav.append(f'<a class="chip" style="{chip}" href="{next_}" rel="next">التالي</a>')
+    links = ''.join(f'<link rel="{r}" href="{SITE_BASE}{l}">\n' for r,l in [('prev',prev),('next',next_)] if l)
+    return '<nav aria-label="صفحات الأسبوع" style="display:flex;gap:8px;margin:16px 0">' + ''.join(nav) + '</nav>', links
 
 
-    parts = []
-    if live_rows:
-        parts.append('<h2>الأسبوع الحالي — %s</h2>\n  <ul class="arch-list">\n%s  </ul>'
-                     % (week_label(cur_key),
-                        ''.join(_row(e, True, pages) for e in live_rows)))
-    else:
-        parts.append('<h2>الأسبوع الحالي — %s</h2>\n  <p class="arch-empty">مفيش عروض جديدة الأسبوع ده لحد دلوقتي. '
-                     'شوف <a href="/">العروض الحية</a>.</p>' % week_label(cur_key))
-
-
-    if old_rows:
-        parts.append('<h2>أسابيع سابقة</h2>')
-        for k, rows in old_rows:
-            parts.append('<h3 style="font-size:17px;margin:22px 0 6px">أسبوع %s</h3>\n  <ul class="arch-list">\n%s  </ul>'
-                         % (week_label(k), ''.join(_row(e, e.get('live'), pages) for e in rows)))
-    else:
-        parts.append('<h2>أسابيع سابقة</h2>\n  <p class="arch-empty">لسه مفيش أسابيع سابقة. أول ما يعدّي أسبوع، '
-                     'عروضه هتتنقل هنا من غير أسعار.</p>')
-
-
-    if ended:
-        parts.append('<h2>عروض وقفت</h2>\n  <ul class="arch-list">\n%s  </ul>'
-                     % ''.join(_row(e, False, pages) for e in ended))
-
-
-    body = '\n  '.join(parts)
-    total = len(history)
+def _write(site, path, heading, body, rows, header, footer, pages, total, head_nav=''):
+    known = [e for e in rows if pages is None or e['asin'] in pages]
+    itemlist = json.dumps({'@context':'https://schema.org', '@type':'ItemList',
+        'name':heading, 'numberOfItems':len(known), 'itemListElement':[
+            {'@type':'ListItem','position':i, 'name':(e.get('title') or '').strip(),
+             'url':f"{SITE_BASE}/p/{e['asin']}"} for i,e in enumerate(known,1)]}, ensure_ascii=False).replace('<', '\\u003c')
     page = f'''<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>أرشيف العروض اللي نزلت قبل كده — تخفيضاتي</title>
+<title>{html.escape(heading)} | تخفيضاتي</title>
 <meta name="description" content="كل عرض اتنشر على الموقع محفوظ هنا بأسابيعه، من غير أسعار ولا نسب خصم، ولينك كل عرض بيفتح صفحته على أمازون.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0a0a0e">
-<link rel="canonical" href="{SITE_BASE}/archive">
+<link rel="canonical" href="{SITE_BASE}{path}">
+{head_nav}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="تخفيضاتي">
 <meta property="og:title" content="أرشيف العروض — تخفيضاتي">
 <meta property="og:description" content="كل عرض اتنشر على الموقع محفوظ هنا بأسابيعه، من غير أسعار.">
-<meta property="og:url" content="{SITE_BASE}/archive">
+<meta property="og:url" content="{SITE_BASE}{path}">
 <meta property="og:image" content="{SITE_BASE}/assets/img/og/og-site.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -195,20 +170,68 @@ def build(site, history, header, footer, pages=None):
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 <style>@media(max-width:600px){{.arch-main .chip{{white-space:nowrap;flex-shrink:0}}.arch-main{{flex-wrap:wrap}}}}</style>
+<script type="application/ld+json">{itemlist}</script>
 </head>
 <body>
 {header}<main id="main">
 
 
 <section class="page wrap">
-  <h1>أرشيف العروض</h1>
-  <p>بنحفظ هنا كل عرض اتنشر، من غير أسعار. السعر القديم مش دليل على حاجة، واللينك بيفتح صفحة المنتج على أمازون بس.
-  الأرشيف بيتحدّث لوحده كل يوم، وفيه {ar(total)} عرض اترصدوا لحد دلوقتي.</p>
+  <h1>{html.escape(heading)}</h1>
+  <p>بنحفظ هنا كل عرض اتنشر، من غير أسعار. السعر القديم مش دليل على حاجة، واللينكات بتفتح صفحات المنتجات اللي لسه موجودة على تخفيضاتي.
+  الأرشيف بيتحدّث لوحده كل يوم.</p>
+  <p><strong>إجمالي العروض المرصودة من بداية الأرشيف:</strong> {ar(f'{total:,}').replace(',', '٬')} عرض.</p>
   {body}
 </section>
 </main>
 {footer}</body>
 </html>
 '''
-    open(os.path.join(site, 'archive.html'), 'w', encoding='utf-8').write(page)
-    return len(keys), total
+    with open(os.path.join(site, path.lstrip('/') + '.html'), 'w', encoding='utf-8') as out:
+        out.write(page)
+
+
+def _list(rows, pages):
+    return '<ul class="arch-list">\n' + ''.join(_row(e, e.get('live'), pages) for e in rows) + '</ul>'
+
+
+def build(site, history, header, footer, pages=None):
+    """Write a short archive index and permanent weekly pages with 48 rows each."""
+    now = datetime.datetime.now(TZ).isocalendar()
+    cur = (now.year, now.week)
+    weeks = {}
+    for e in history.values():
+        if not re.fullmatch(r'[A-Z0-9]{10}', e.get('asin') or ''):
+            continue
+        try:
+            key = day(e.get('first') or e.get('last')).isocalendar() if e.get('first') or e.get('last') else None
+        except (ValueError, TypeError, OSError, OverflowError):
+            continue
+        if key and (key.year, key.week) <= cur:
+            weeks.setdefault((key.year, key.week), []).append(e)
+    total = sum(map(len, weeks.values()))
+    expected = set()
+    for k, rows in weeks.items():
+        rows.sort(key=lambda e: (-(e.get('last') or 0), e['asin']))
+        count = (len(rows) + PAGE_SIZE - 1) // PAGE_SIZE
+        for n in range(1, count + 1):
+            path = week_path(k, n)
+            expected.add(path.lstrip('/') + '.html')
+            page_rows = rows[(n-1)*PAGE_SIZE:n*PAGE_SIZE]
+            nav, head_nav = week_nav(k, n, count)
+            heading = f'أرشيف أسبوع {week_label(k)}' + (f'، صفحة {ar(n)}' if n > 1 else '')
+            body = f'<p><a href="/archive">كل أسابيع الأرشيف</a> · {ar(len(rows))} عرض في الأسبوع ده</p>'
+            body += _list(page_rows, pages) + nav
+            _write(site, path, heading, body, page_rows, header, footer, pages, total, head_nav)
+    for name in os.listdir(site):
+        if re.fullmatch(r'archive-[0-9]{4}-w[0-9]{2}(?:-page-[0-9]+)?\.html', name) and name not in expected:
+            os.remove(os.path.join(site,name))
+    current = weeks.get(cur, [])
+    sample = current[:24]
+    current_cta = (f'<p><a class="btn btn-primary" href="{week_path(cur)}">كل عروض الأسبوع الحالي ({ar(len(current))})</a></p>' if current else '')
+    body = f'<h2>الأسبوع الحالي — {week_label(cur)}</h2>' + current_cta
+    body += _list(sample, pages) if sample else '<p>مفيش عروض جديدة الأسبوع ده لحد دلوقتي.</p>'
+    older = ''.join(f'<li><a class="btn btn-ghost" style="min-height:44px" href="{week_path(k)}">أسبوع {week_label(k)} ({ar(len(weeks[k]))})</a></li>' for k in sorted(weeks, reverse=True) if k < cur)
+    body += '<h2>أسابيع سابقة</h2>' + (f'<ul class="arch-weeks" style="display:grid;gap:8px;list-style:none;padding:0">{older}</ul>' if older else '<p>لسه مفيش أسابيع سابقة.</p>')
+    _write(site, '/archive', 'أرشيف العروض', body, sample, header, footer, pages, total)
+    return len(weeks), total
