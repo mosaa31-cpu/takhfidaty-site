@@ -19,9 +19,23 @@
 // visible on the site. Adding it here covers every page, including the ones the
 // Functions render, without touching the 400+ generated HTML files.
 
-const RETIRED = new Set(["/admin", "/admin.html", "/admin/"]);
+
+const RETIRED = new Set([
+  "/admin",
+  "/admin.html",
+  "/admin/",
+  "/admin/index.html",
+  "/admin-old",
+  "/admin-old.html",
+  "/dashboard",
+  "/dashboard.html",
+  "/wp-admin",
+  "/wp-login.php",
+]);
+
 
 const DISCLOSURE = '<span>As an Amazon Associate I earn from qualifying purchases.</span>';
+
 
 const CSP = [
   "default-src 'self'",
@@ -29,18 +43,53 @@ const CSP = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' https://m.media-amazon.com https://takhfidaty-go.mosaa31.workers.dev data:",
   "connect-src 'self' https://takhfidaty-go.mosaa31.workers.dev https://takhfidaty-notify.mosaa31.workers.dev https://takhfidaty-deals-api.mosaa31.workers.dev",
-  "frame-ancestors 'self'",
+  "font-src 'self'",
+  "manifest-src 'self'",
+  "worker-src 'self'",
+  "media-src 'self'",
+  "object-src 'none'",
+  "frame-src 'none'",
+  "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
+  "upgrade-insecure-requests",
 ].join("; ");
+
+
+const PERMISSIONS = [
+  "accelerometer=()",
+  "autoplay=()",
+  "browsing-topics=()",
+  "camera=()",
+  "display-capture=()",
+  "encrypted-media=()",
+  "geolocation=()",
+  "gyroscope=()",
+  "hid=()",
+  "idle-detection=()",
+  "magnetometer=()",
+  "microphone=()",
+  "midi=()",
+  "payment=()",
+  "picture-in-picture=()",
+  "publickey-credentials-get=()",
+  "screen-wake-lock=()",
+  "serial=()",
+  "usb=()",
+  "xr-spatial-tracking=()",
+].join(", ");
+
 
 const SECURITY = {
   "content-security-policy": CSP,
-  "x-frame-options": "SAMEORIGIN",
+  "x-frame-options": "DENY",
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
   "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "permissions-policy": PERMISSIONS,
+  "cross-origin-opener-policy": "same-origin",
 };
+
 
 // Put the English disclosure in the FOOTER, next to the Arabic commission line
 // when the page has one there, otherwise at the end of the footer. Pages that
@@ -54,6 +103,7 @@ function withDisclosure(html) {
   const inFooter = html.slice(scope, footerEnd);
   if (inFooter.indexOf("As an Amazon Associate") >= 0) return html;
 
+
   const ar = inFooter.lastIndexOf("بناخد عمولة");
   if (ar >= 0) {
     const close = html.indexOf("</span>", scope + ar);
@@ -66,15 +116,19 @@ function withDisclosure(html) {
 }
 
 
+
+
 // ── Live-deal fallback for /p/<ASIN> ───────────────────────────────────────────
 // The daily job writes a static page per deal at 02:17 UTC, so a deal that goes
 // live at 17:00 had no page until the next run and the channel/Reels links 404'd.
 // functions/p/[asin].js covers ASINs the tracker API knows; this covers the rest
 // by reading the same deals feed the homepage uses (edge-cached 5 minutes).
 
+
 const FEED = "https://takhfidaty-deals-api.mosaa31.workers.dev/deals.json";
 const AFF_TAG = "takhfidaty00-21";
 const ASIN_RE = /^\/p\/([A-Z0-9]{10})\/?$/;
+
 
 const CAT_AR = {
   electronics: "إلكترونيات",
@@ -95,11 +149,13 @@ const CAT_AR = {
   other: "عروض",
 };
 
+
 function esc(v) {
   return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
   });
 }
+
 
 async function feedDeal(asin) {
   try {
@@ -115,6 +171,7 @@ async function feedDeal(asin) {
   }
   return null;
 }
+
 
 function endedBlock(catLabel, cat) {
   const idx = feedCache;
@@ -136,6 +193,7 @@ function endedBlock(catLabel, cat) {
     ".tk-ended-alt h2{font-size:16px;margin:0 0 10px}.tk-ended-alt ul{margin:0;padding-inline-start:18px;line-height:2}</style>"
   );
 }
+
 
 function dealPage(deal, ended) {
   const asin = String(deal.asin).toUpperCase();
@@ -182,6 +240,7 @@ function dealPage(deal, ended) {
     "<span>© 2026 تخفيضاتي. مفيش أسعار محفوظة على الموقع. السعر المعتمد هو اللي في صفحة المنتج على أمازون.</span>" +
     "<span>" + DISCLOSURE + "</span></div></div></footer>";
 
+
   return (
     '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
@@ -211,6 +270,8 @@ function dealPage(deal, ended) {
 }
 
 
+
+
 // ── "Deal ended" pages ─────────────────────────────────────────────────────────
 // A /p/ page can outlive the deal (channel posts, Reels links, search results).
 // When the ASIN is no longer in the live feed the page must say so instead of
@@ -218,9 +279,12 @@ function dealPage(deal, ended) {
 // alternative path for the visitor. Nothing here changes a page whose deal is
 // still live.
 
+
 const TRACKER_API = "https://amazon-eg-price-tracker.mosaa31.workers.dev/api/product?asin=";
 
+
 let feedCache = { at: 0, asins: new Set(), byCat: {} };
+
 
 async function feedIndex() {
   const now = Date.now();
@@ -249,8 +313,10 @@ async function feedIndex() {
   return feedCache;
 }
 
+
 const INDEX_URL = "https://takhfidaty.pages.dev/data/deals-index.json";
 let indexCache = { at: 0, deals: {} };
+
 
 async function indexLookup(asin) {
   const now = Date.now();
@@ -270,6 +336,7 @@ async function indexLookup(asin) {
   return { asin: asin, title: row[0], cat: row[1] || "other", img: "" };
 }
 
+
 async function trackerCategory(asin) {
   try {
     const res = await fetch(TRACKER_API + encodeURIComponent(asin), {
@@ -282,6 +349,7 @@ async function trackerCategory(asin) {
     return "other";
   }
 }
+
 
 function endedBanner(cat, alternatives) {
   const label = CAT_AR[cat] || CAT_AR.other;
@@ -306,6 +374,7 @@ function endedBanner(cat, alternatives) {
   );
 }
 
+
 function markEnded(html, banner) {
   if (html.indexOf('data-ended="1"') >= 0) return html;
   let out = html.replace('<meta name="robots" content="noindex,follow">', '<meta name="robots" content="index,follow">');
@@ -320,16 +389,20 @@ function markEnded(html, banner) {
 }
 
 
+
+
 // ── Internal links: articles -> question pages ────────────────────────────────
 // The question pages are the ones assistants quote; the 20 buying guides should
 // point at them. Injected server-side so the links are in the HTML a crawler
 // gets, without touching 20 hand-written files.
+
 
 const Q_LINKS = [
   ["/q/amazon-eg-real-deals", "فين ألاقي عروض أمازون مصر الحقيقية؟"],
   ["/q/real-discount-check", "إزاي تعرف إن الخصم على أمازون حقيقي؟"],
   ["/seasons", "مواسم تخفيضات أمازون مصر"],
 ];
+
 
 function withQuestionLinks(html, path) {
   if (path.indexOf("/articles/") !== 0) return html;
@@ -349,6 +422,8 @@ function withQuestionLinks(html, path) {
 }
 
 
+
+
 // The generated pages style .btn-deal inside their own <style>; the hand-written
 // question pages inherit site.css only, where the label came out dark on dark.
 // One rule here keeps every call-to-action readable.
@@ -363,7 +438,9 @@ function withLinkFix(html) {
     .replace(/\/c\/other(?=["'#?\s])/g, "/");
 }
 
+
 const CTA_CSS = "<style>.btn.btn-deal{color:#fff;background:#0a0a0e;border-color:#0a0a0e}</style>";
+
 
 function withCtaFix(html) {
   if (html.indexOf("tk-cta-fix") >= 0 || html.indexOf("btn-deal") < 0) return html;
@@ -371,9 +448,118 @@ function withCtaFix(html) {
   if (i < 0) return html;
   return html.slice(0, i) + CTA_CSS.replace("<style>", '<style data-tk="tk-cta-fix">') + html.slice(i);
 }
+// ── Hardening: dotfiles, a generic error page, burst limiting ──────────────────
+// 1) Nothing in the deploy should ever answer for a dotfile, a VCS directory or a
+//    backup/config path (.env, .git/config, wp-config.php, *.sql...). None of them
+//    are in the build, so this can only ever catch a file that got in by accident.
+const BLOCKED_RE =
+  /(^|\/)\.(?!well-known(\/|$))|^\/wp-(admin|login|config)|(^|\/)(backup|backups|private)(\/|$)|(^|\/)[^/]*\.(sql|bak|old|orig|swp|zip|tar|gz|env)$/i;
+
+
+function blockedPath(path) {
+  return BLOCKED_RE.test(path);
+}
+
+
+// 2) One generic error page for anything that throws. No stack, no path, no
+//    version, no upstream host: a reader gets "حصلت مشكلة" and a way back.
+const ERROR_PAGE =
+  '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">' +
+  '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+  '<meta name="robots" content="noindex,nofollow">' +
+  "<title>حصلت مشكلة — تخفيضاتي</title>" +
+  '<body style="font-family:system-ui;padding:40px;text-align:center;background:#fdf5e7;color:#14181f">' +
+  '<h1 style="font-size:22px">حصلت مشكلة</h1>' +
+  "<p>جرّب تحديث الصفحة بعد شوية.</p>" +
+  '<p><a href="/">أحدث العروض</a> · <a href="/articles">المقالات</a></p>' +
+  "</body></html>";
+
+
+function serverError() {
+  return new Response(ERROR_PAGE, {
+    status: 500,
+    headers: Object.assign({}, SECURITY, {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+      "x-robots-tag": "noindex, nofollow",
+    }),
+  });
+}
+
+
+// Same answer for a blocked path as for a page that does not exist: a plain 404.
+function notFoundPlain() {
+  return new Response(
+    '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">' +
+      '<meta name="robots" content="noindex,nofollow">' +
+      "<title>الصفحة مش موجودة — تخفيضاتي</title>" +
+      '<body style="font-family:system-ui;padding:40px;text-align:center">' +
+      '<h1 style="font-size:22px">الصفحة مش موجودة</h1>' +
+      '<p><a href="/">أحدث العروض</a> · <a href="/articles">المقالات</a></p></body></html>',
+    {
+      status: 404,
+      headers: Object.assign({}, SECURITY, {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+        "x-robots-tag": "noindex, nofollow",
+      }),
+    }
+  );
+}
+
+
+function tooMany() {
+  return new Response(
+    '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">' +
+      '<meta name="robots" content="noindex,nofollow">' +
+      "<title>استنى شوية — تخفيضاتي</title>" +
+      '<body style="font-family:system-ui;padding:40px;text-align:center">' +
+      '<h1 style="font-size:22px">استنى شوية</h1>' +
+      "<p>الطلبات كتير من نفس الاتصال. جرّب تاني بعد دقيقة.</p>" +
+      '<p><a href="/">أحدث العروض</a></p></body></html>',
+    {
+      status: 429,
+      headers: Object.assign({}, SECURITY, {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+        "retry-after": "60",
+        "x-robots-tag": "noindex, nofollow",
+      }),
+    }
+  );
+}
+
+
+// 3) Burst limit for the one path that does real work per request: a /p/ page
+//    that is not cached and has to be built from the feed. 120 requests a minute
+//    per client, counted inside the isolate. It fails open on purpose: a cold
+//    isolate or any error can only let a request through, never block a reader.
+const LIMIT_PER_MIN = 120;
+const hits = new Map();
+
+
+function overLimit(request) {
+  try {
+    const ip = request.headers.get("cf-connecting-ip") || "";
+    if (!ip) return false;
+    const key = Math.floor(Date.now() / 60000) + "|" + ip;
+    const n = (hits.get(key) || 0) + 1;
+    hits.set(key, n);
+    if (hits.size > 5000) hits.clear();
+    return n > LIMIT_PER_MIN;
+  } catch (e) {
+    return false;
+  }
+}
+
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
+
+
+  if (blockedPath(path)) return notFoundPlain();
+
 
   if (RETIRED.has(path) || RETIRED.has(path + "/")) {
     return new Response(
@@ -395,15 +581,24 @@ export async function onRequest(context) {
     );
   }
 
-  const res = await context.next();
+
+  let res;
+  try {
+    res = await context.next();
+  } catch (e) {
+    return serverError();
+  }
+
 
   const m = ASIN_RE.exec(path);
   if (m) {
     const asin = m[1];
     const idx = await feedIndex();
 
+
     // A live deal with no static page yet: build it from the feed instead of 404.
     if (res.status === 404) {
+      if (overLimit(context.request)) return tooMany();
       let deal = await feedDeal(asin);
       let ended = false;
       if (!deal || !deal.title) {
@@ -422,6 +617,7 @@ export async function onRequest(context) {
       }
     }
 
+
     // A page for a deal that is no longer in the live feed: keep it, say so.
     if (res.status === 200 && idx.asins.size && !idx.asins.has(asin)) {
       const cat = await trackerCategory(asin);
@@ -435,18 +631,26 @@ export async function onRequest(context) {
     }
   }
 
+
   try {
     const type = String(res.headers.get("content-type") || "").toLowerCase();
     if (!type.includes("text/html")) return res;
+
 
     const headers = new Headers(res.headers);
     for (const name of Object.keys(SECURITY)) {
       if (!headers.has(name)) headers.set(name, SECURITY[name]);
     }
+    // The Pages CDN stamps `access-control-allow-origin: *` on every static
+    // file. Nothing on this site needs to read its own HTML from another origin,
+    // so the HTML responses drop it.
+    headers.delete("access-control-allow-origin");
+
 
     const html = await res.text();
     const out = withCtaFix(withQuestionLinks(withLinkFix(withDisclosure(html)), path));
     if (out.length !== html.length) headers.delete("content-length");
+
 
     return new Response(out, {
       status: res.status,
