@@ -170,3 +170,38 @@
   .home-page .live-facts .fact span{font-size:13px;line-height:1.35}
   .home-page .home-deals .live-searchbar{margin-bottom:7px}
 }
+
+/* Accessible sizes for labels and the audit's interactive controls. */
+body .aff-disclosure, body .live-facts .fact span, body .live-status,
+body .pdp-meta span, body .price-on-amazon span, body .brand-tag,
+body .site-footer .footer-bottom, body .tk-banner-copy span, body .tk-sheet-note,
+body .amz-search-note { font-size: 13px; }
+body button:not([hidden]), body .btn, body a[rel="next"], body a[rel="prev"],
+body .tk-share-opt, body .nav a { min-height: 44px; }
+body .tk-x, body .live-searchbar-clear, body .tk-share-close { min-width: 44px; }
+body .nav a, body .live-pager button, body .live-pager a, body .tk-share-opt {
+  display:inline-flex; align-items:center; justify-content:center;
+}
+body .nav a { font-size: max(13px, .84rem); }
+body .page button, body .page input, body .page textarea { font: inherit; }
+.contact-compose { display:grid; gap:10px; max-width:560px; margin: 15px 0 22px; }
+.contact-compose[hidden] { display:none; }
+.contact-compose input, .contact-compose textarea {
+  width:100%; min-height:44px; padding:10px 12px; border:1px solid #938574;
+  border-radius:10px; background:#fff; color:#14181f;
+}
+.contact-compose label {font-weight:700;}
+.contact-compose textarea {min-height:130px;resize:vertical;}
+.contact-compose button {justify-self:start;}
+:where(button, a, input, textarea):focus-visible { outline: 2px solid #875b07; outline-offset: 3px; }
+body .header-cta .btn, body .live-lucky, body .chip,
+body .deal .live-note, body .deal .btn-deal, body .deal .deal-guide,
+body .tk-watch span, body .tk-banner-copy b, body .tk-banner-actions .btn,
+body .kicker, body .arch-badge {font-size:13px;}
+body .tk-watch, body .filter, body .live-lucky, body .live-share,
+body .header-cta .btn, body .live-pager button, body .live-pager a {
+  min-height:44px; min-width:44px;
+}
+body #live-grid .deal-body .btn-deal, body #live-grid .deal-guide,
+body .section-head .kicker {font-size:13px;}
+body #live-grid .deal-body .btn-deal {white-space:normal;}
