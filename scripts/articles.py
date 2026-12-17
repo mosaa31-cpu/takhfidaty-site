@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
 """ربط المقالات بصفحات المنتجات + schema + عناوين تستهدف استعلامات شراء.
 
+
 بيتنفذ من scripts/update.py بعد توليد صفحات المنتجات، فبلوك المنتجات في كل مقال
 بيفضل متزامن مع العروض الحية.
 """
+
 
 import html
 import os
 import re
 
+
 SITE_BASE = 'https://takhfidaty.pages.dev'
 N_PRODUCTS = 10
+
 
 # مقال -> قسم
 ART_CAT = {
@@ -36,6 +40,7 @@ ART_CAT = {
     'water-heater': 'home',
 }
 
+
 # عناوين وأوصاف تستهدف اللي بيتكتب في جوجل فعلًا قبل الشراء
 ART_SEO = {
     'airfryer-guide': ('قلاية هوائية: مقاس كام لتر يناسبك؟ دليل الشراء',
@@ -46,15 +51,15 @@ ART_SEO = {
                           'التقطيع مش دايمًا عيب في السماعة. أسباب من الموبايل ومن السماعة نفسها، وإزاي تعرف إيه السبب في دقيقتين.'),
     'charger-guide': ('شاحن سريع للموبايل: إزاي تختار الشاحن المناسب',
                       'القدرة والمنفذ والكابل اللي بيفرقوا في سرعة الشحن، وإزاي تتأكد إن الشاحن متوافق مع موبايلك قبل الشراء.'),
-    'clothing-size-guide': ('مقاسات اللبس أونلاين: إزاي تختار المقاس من غير إرجاع',
+    'clothing-size-guide': ('مقاسات اللبس أونلاين: إزاي تختار المقاس',
                             'إزاي تختار مقاس اللبس أونلاين صح: تقيس إيه، تقرا إيه في جدول المقاسات، وفرق القصات والخامات بين الماركات قبل ما تدفع.'),
     'cookware-granite': ('حلل الجرانيت: إيه اللي بيعيش وإيه اللي بيتقشر',
                          'الفرق بين الطقم اللي بيعيش سنين واللي بيتقشر بعد شهور، وإيه اللي تراجعه في الطبقة والقاعدة قبل ما تشتري.'),
     'dough-kneading-guide': ('محضرة طعام للعجين: إيه اللي تحتاجه فعلًا؟',
                              'قوة الموتور وحجم الوعاء والملحقات اللي بتفرق في العجين، وإمتى الكبة تكفي بدل محضرة كاملة.'),
-    'earbuds-guide': ('سماعات بلوتوث اقتصادية: إزاي تختار من غير ما تدفع زيادة',
+    'earbuds-guide': ('سماعات بلوتوث اقتصادية: إزاي تختار',
                       'عزل الضوضاء الحقيقي والتأخير وعمر البطارية هي الفرق في الفئة الاقتصادية، وإزاي تفرق بينهم قبل الشراء.'),
-    'energy-label': ('بطاقة كفاءة الطاقة: إزاي تقراها قبل ما تشتري ثلاجة',
+    'energy-label': ('بطاقة كفاءة الطاقة: اقراها قبل ما تشتري',
                      'الاستهلاك السنوي ومعنى الحروف على البطاقة، وإزاي تحسب فرق الكهرباء بين جهازين قبل ما تختار.'),
     'fake-reviews': ('تقييمات المنتجات: إزاي تعرف المزيف من الحقيقي',
                      'علامات التقييمات المفبركة والتقييمات المدفوعة، وإزاي تقرا التقييمات السلبية عشان تعرف العيب الحقيقي.'),
@@ -80,10 +85,13 @@ ART_SEO = {
                      'السعة والقدرة وتكلفة التشغيل ومتطلبات التركيب، وإزاي تختار سخان بعدد أفراد البيت صح.'),
 }
 
+
 BLOCK_START = '<!--ARTPRODUCTS:START-->'
 BLOCK_END = '<!--ARTPRODUCTS:END-->'
 LIST_START = '<!--ARTLIST:START-->'
 LIST_END = '<!--ARTLIST:END-->'
+
+
 
 
 def _card(d):
@@ -98,6 +106,8 @@ def _card(d):
     <a class="btn btn-deal" href="/p/{asin}">شوف التفاصيل</a>
   </div>
 </article>'''
+
+
 
 
 def _block(cat_label, cat_slug, items):
@@ -123,12 +133,16 @@ def _block(cat_label, cat_slug, items):
 ''' + BLOCK_END)
 
 
+
+
 def _itemlist(items):
     ld = ('{"@context":"https://schema.org","@type":"ItemList","itemListElement":[%s]}' % ','.join(
         '{"@type":"ListItem","position":%d,"url":"%s/p/%s","name":"%s"}'
         % (i + 1, SITE_BASE, (d.get('asin') or '').upper(), html.escape((d.get('title') or '')[:120]))
         for i, d in enumerate(items)))
     return LIST_START + '<script type="application/ld+json">' + ld + '</script>' + LIST_END
+
+
 
 
 def apply(site, deals, cats, avail=None):
@@ -138,6 +152,7 @@ def apply(site, deals, cats, avail=None):
         a = (d.get('asin') or '').strip().upper()
         if re.fullmatch(r'[A-Z0-9]{10}', a):
             by.setdefault(d.get('cat') or 'other', []).append(d)
+
 
     changed = 0
     for slug, cat in ART_CAT.items():
@@ -153,6 +168,7 @@ def apply(site, deals, cats, avail=None):
         block = _block(label, cat if cat in cats.CATS and cat != 'other' else None, items[:N_PRODUCTS])
         listing = _itemlist(items[:N_PRODUCTS])
 
+
         # 1. product block (before the related-articles closing div)
         if BLOCK_START in h:
             h = re.sub(re.escape(BLOCK_START) + '.*?' + re.escape(BLOCK_END), lambda m: block, h, flags=re.S)
@@ -160,16 +176,19 @@ def apply(site, deals, cats, avail=None):
             h = h.replace('    </div>\n  </div>\n</section>\n</main>',
                           '    </div>\n' + block + '\n  </div>\n</section>\n</main>', 1)
 
+
         # 2. ItemList schema in <head>
         if LIST_START in h:
             h = re.sub(re.escape(LIST_START) + '.*?' + re.escape(LIST_END), lambda m: listing, h, flags=re.S)
         else:
             h = h.replace('</head>', listing + '\n</head>', 1)
 
+
         # 3. deals.css (cards + grid live there)
         if '/assets/deals.css' not in h:
             h = h.replace('<link rel="stylesheet" href="/assets/site.css">',
                           '<link rel="stylesheet" href="/assets/site.css">\n<link rel="stylesheet" href="/assets/deals.css">', 1)
+
 
         # 4. title / description / og / twitter
         if slug in ART_SEO:
@@ -187,11 +206,13 @@ def apply(site, deals, cats, avail=None):
             h = re.sub(r'("@type":\s*"BlogPosting",\s*"headline":\s*")[^"]*(")',
                        lambda m: m.group(1) + html.escape(title) + m.group(2), h, count=1)
 
+
         # 5. internal links: /articles/<slug>.html is a 308 hop to the canonical
         #    path, so every hand-written related-post link gets rewritten here.
         h = re.sub(r'(href=")/articles/([a-z0-9-]+)\.html(")', r'\1/articles/\2\3', h)
         h = re.sub(r'(href="https://takhfidaty\.pages\.dev)/articles/([a-z0-9-]+)\.html(")',
                    r'\1/articles/\2\3', h)
+
 
         if h != orig:
             open(p, 'w', encoding='utf-8').write(h)
