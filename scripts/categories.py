@@ -402,7 +402,7 @@ def build(site, deals, header, footer):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(h1)} — تخفيضاتي</title>
-<meta name="description" content="{html.escape(meta_text((h1 if number == 1 else h1 + ' — صفحة ' + str(number).translate(digits)) + ': ' + paras[0]))}">
+<meta name="description" content="{html.escape(meta_text(h1 + ': ' + paras[0]))}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0a0a0e">
 <link rel="canonical" href="{url}">
