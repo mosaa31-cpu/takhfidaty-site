@@ -164,8 +164,11 @@ def rebuild_sitemap(pages, archive_ok=True, lastmod_for=None):
     keep = [u for u in re.findall(r'<url>(.*?)</url>', old, re.S)
             if '/p/' not in u and '/c/' not in u and '/archive' not in u]
     if archive_ok:
-        keep.append('<loc>https://takhfidaty.pages.dev/archive</loc><lastmod>%s</lastmod>'
-                    '<changefreq>daily</changefreq><priority>0.5</priority>' % TODAY)
+        names = ['archive'] + sorted(f[:-5] for f in os.listdir(SITE)
+            if re.fullmatch(r'archive-[0-9]{4}-w[0-9]{2}(?:-page-[0-9]+)?\.html', f))
+        for name in names:
+            keep.append('<loc>https://takhfidaty.pages.dev/%s</loc><lastmod>%s</lastmod>'
+                        '<changefreq>daily</changefreq><priority>0.5</priority>' % (name, TODAY))
     body = ''.join('<url>%s</url>\n' % u for u in keep)
     catdir = os.path.join(SITE, 'c')
     cats = sorted(f[:-5] for f in os.listdir(catdir) if f.endswith('.html')) if os.path.isdir(catdir) else []
@@ -450,7 +453,7 @@ def main():
         return TODAY
 
 
-    total_urls = rebuild_sitemap(pages, archive_ok=(arch_weeks >= 2), lastmod_for=_lastmod)
+    total_urls = rebuild_sitemap(pages, archive_ok=True, lastmod_for=_lastmod)
     save_hashes(new_hashes)
     feed_changed = rss.build(SITE, deals, pages)
     notify_changed = notify.inject(SITE)
@@ -468,8 +471,7 @@ def main():
     log('notify tags injected: %d pages' % notify_changed)
     log('structured data cleaned on %d pages' % entity_changed)
     log('feed.xml changed: %s' % feed_changed)
-    log('archive: %d weeks, %d deals%s' % (arch_weeks, arch_total,
-        '' if arch_weeks >= 2 else ' (not in sitemap yet)'))
+    log('archive: %d weeks, %d deals' % (arch_weeks, arch_total))
     log('sitemap: %d urls (%d static + %d /c/ + %d /p/)'
         % (total_urls, total_urls - len(pages) - len(cat_pages), len(cat_pages), len(pages)))
     log('deals.html link block changed: %s' % block_changed)
