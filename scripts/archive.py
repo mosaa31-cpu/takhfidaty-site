@@ -180,7 +180,7 @@ def _write(site, path, heading, body, rows, header, footer, pages, total, head_n
   <h1>{html.escape(heading)}</h1>
   <p>بنحفظ هنا كل عرض اتنشر، من غير أسعار. السعر القديم مش دليل على حاجة، واللينكات بتفتح صفحات المنتجات اللي لسه موجودة على تخفيضاتي.
   الأرشيف بيتحدّث لوحده كل يوم.</p>
-  <p><strong>إجمالي العروض المرصودة من بداية الأرشيف:</strong> {ar(f'{total:,}').replace(',', '٬')} عرض.</p>
+  <p><strong>إجمالي العروض المرصودة من بداية الأرشيف:</strong> <bdi dir="ltr" style="font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums">{total:,}</bdi> عرض.</p>
   {body}
 </section>
 </main>
