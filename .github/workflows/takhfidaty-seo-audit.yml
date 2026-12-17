@@ -1,0 +1,221 @@
+name: Temporary Takhfidaty SEO audit
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: takhfidaty-public-seo-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 158
+    env:
+      SITE: https://takhfidaty.pages.dev
+      PUPPETEER_SKIP_DOWNLOAD: 'true'
+    steps:
+      - name: Set up public audit tools and freeze the URL list
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit/work audit/reports
+          CHROME=$(command -v google-chrome || command -v chromium)
+          echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"
+          echo "PUPPETEER_EXECUTABLE_PATH=$CHROME" >> "$GITHUB_ENV"
+          python3 -m venv audit/venv
+          audit/venv/bin/pip --quiet install advertools==0.18.0 beautifulsoup4
+          cd audit/work
+          echo '{}' > package.json
+          npm install --no-audit --no-fund --silent @unlighthouse/cli@0.20.0 crawler-snapshot@0.1.1
+          ../venv/bin/python - <<'PY'
+          import os, re, json
+          import advertools as adv
+          import pandas as pd
+          from urllib.parse import urlsplit
+          base=os.environ['SITE']
+          robots=adv.robotstxt_to_df(base+'/robots.txt')
+          robots.to_csv('../reports/robots.csv',index=False)
+          declared=robots.loc[robots.directive.str.lower()=='sitemap','content'].tolist()
+          declared=[x for x in declared if urlsplit(x).hostname==urlsplit(base).hostname]
+          assert declared, 'No same-origin sitemap declared'
+          sitemap=pd.concat([adv.sitemap_to_df(x,max_workers=2) for x in declared],ignore_index=True)
+          assert not sitemap.empty
+          sitemap.to_csv('../reports/sitemaps.csv',index=False)
+          urls=sorted(set(sitemap.loc.dropna()))
+          assert all(urlsplit(x).hostname==urlsplit(base).hostname and re.fullmatch(r'/[A-Za-z0-9_/-]*',urlsplit(x).path or '/') for x in urls)
+          paths=[urlsplit(x).path or '/' for x in urls]
+          json.dump(paths,open('routes.json','w'))
+          json.dump(urls,open('urls.json','w'))
+          json.dump({'declared':declared,'sitemap_rows':len(sitemap),'unique_urls':len(urls)},open('../reports/universe.json','w'))
+          print('Frozen URL count:',len(urls))
+          PY
+      - name: Unlighthouse mobile audits for every frozen URL
+        continue-on-error: true
+        timeout-minutes: 101
+        shell: bash
+        run: |
+          set -uo pipefail
+          cd audit/work
+          cat > unlighthouse.config.ts <<'TS'
+          import { readFileSync } from 'node:fs'
+          export default {
+            site: 'https://takhfidaty.pages.dev',
+            urls: JSON.parse(readFileSync('routes.json','utf8')),
+            scanner: { samples: 1, dynamicSampling: false, throttle: true, device: 'mobile' },
+            puppeteerOptions: { executablePath: process.env.CHROME_PATH, headless: true, args: ['--no-sandbox','--disable-dev-shm-usage'] },
+            puppeteerClusterOptions: { maxConcurrency: 2 },
+            ci: { reporter: 'jsonExpanded', buildStatic: false },
+          }
+          TS
+          timeout 96m node_modules/.bin/unlighthouse-ci --config-file unlighthouse.config.ts --mobile --output-path unlighthouse --reporter jsonExpanded 2>&1 | tee ../reports/unlighthouse-run.log
+          echo "Unlighthouse exit: ${PIPESTATUS[0]}"
+      - name: Render a saved snapshot for every sitemap URL
+        continue-on-error: true
+        timeout-minutes: 20
+        shell: bash
+        run: |
+          set -uo pipefail
+          cd audit/work
+          timeout 18m node_modules/.bin/crawler-snapshot snapshot "$SITE" --routes routes.json --out ../reports/snapshots --concurrency 2 --delay 350 2>&1 | tee ../reports/crawler-snapshot.log
+          echo "crawler-snapshot exit: ${PIPESTATUS[0]}"
+      - name: Advertools crawl and public internal link checks
+        continue-on-error: true
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd audit/work
+          ../venv/bin/python - <<'PY' 2>&1 | tee ../reports/advertools-crawl.log
+          import json, advertools as adv
+          urls=json.load(open('urls.json'))
+          adv.crawl(urls, '../reports/advertools-crawl.jl', follow_links=False,
+                    custom_settings={'CONCURRENT_REQUESTS':2,'CONCURRENT_REQUESTS_PER_DOMAIN':2,
+                      'DOWNLOAD_DELAY':0.35,'ROBOTSTXT_OBEY':True,'DOWNLOAD_TIMEOUT':20,'RETRY_TIMES':1,'LOG_LEVEL':'WARNING'})
+          PY
+          ../venv/bin/python - <<'PY'
+          from collections import Counter
+          from pathlib import Path
+          from urllib.parse import urljoin,urlsplit
+          import json,csv,re
+          expected=set(json.load(open('urls.json'))); base='https://takhfidaty.pages.dev'
+          rows=[json.loads(x) for x in Path('../reports/advertools-crawl.jl').read_text().splitlines() if x.strip()]
+          incoming=Counter(); statuses=Counter(); metas=[]; edges=set(); noindex=[]
+          for d in rows:
+            url=d.get('url',''); status=d.get('status','unknown'); statuses[str(status)]+=1
+            meta=' '.join(str(v or '') for k,v in d.items() if k in ('meta_robots','resp_headers_x-robots-tag'))
+            if 'noindex' in meta.lower(): noindex.append(url)
+            for x in str(d.get('links_url') or '').split('@@'):
+              if not x: continue
+              target=urljoin(url,x).split('#',1)[0].split('?',1)[0]
+              if urlsplit(target).hostname!=urlsplit(base).hostname or target==url: continue
+              edges.add((url,target));incoming[target]+=1
+            metas.append((url,status,d.get('title'),d.get('meta_description'),d.get('canonical'),meta))
+          for path,header,data in [('internal-edges.csv',['source','target'],sorted(edges)),('indexability.csv',['url','status','title','description','canonical','robots'],metas)]:
+            with open('../reports/'+path,'w') as f:
+              w=csv.writer(f);w.writerow(header);w.writerows(data)
+          print('Crawled:',len(rows),'status',dict(statuses),'internal edges',len(edges),'noindex',len(noindex))
+          json.dump({'rows':len(rows),'status':dict(statuses),'edges':len(edges),'noindex':noindex,'no_inbound':sorted(expected-set(incoming)-{base+'/'})},open('../reports/adver-summary.json','w'),indent=2)
+          PY
+      - name: MEER SEO toolbox no-key technical tools
+        continue-on-error: true
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -u
+          cd audit/work
+          ../venv/bin/pip --quiet install 'git+https://github.com/marketing-MEER/seo-workhorse.git@86671a1e821436e388e6d0e10dbd552cdf258433' 'git+https://github.com/marketing-MEER/robots-sitemap-validator.git@44e37a357ca19ecc6217323578ea535eea8605f4' 'git+https://github.com/marketing-MEER/internal-link-analyzer.git@2fbc94586aeabed743bffc3677445bff1f796b52' || exit 1
+          for command in seo-workhorse robots-sitemap-validator internal-link-analyzer; do
+            mkdir -p "../reports/$command"
+            ( cd "../reports/$command"; BIN='../../venv/bin'; case "$command" in
+              seo-workhorse) timeout 90s "$BIN/$command" audit "$SITE" --max-pages 80 -o audit.xlsx ;;
+              robots-sitemap-validator) timeout 110s "$BIN/$command" "$SITE" ;;
+              internal-link-analyzer) timeout 110s "$BIN/$command" "$SITE" ;;
+            esac ) > "../reports/$command/run.log" 2>&1
+            echo "$command exit: $?"
+          done
+      - name: SEOnaut with disposable local MySQL
+        continue-on-error: true
+        timeout-minutes: 13
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --quiet --no-checkout https://github.com/StJudeWasHere/seonaut.git audit/work/seonaut
+          git -C audit/work/seonaut checkout --quiet a67387fe63a291be2ba49dd02399f20e453eb8b5
+          export SEONAUT_PORT=9000 SEONAUT_SERVER_URL=http://127.0.0.1:9000
+          trap 'docker compose -f audit/work/seonaut/docker-compose.yml down --volumes' EXIT
+          docker compose -f audit/work/seonaut/docker-compose.yml up --build -d > audit/reports/seonaut-compose.log 2>&1
+          audit/venv/bin/python - <<'PY' 2>&1 | tee audit/reports/seonaut-run.log
+          import time, os, re, secrets
+          import requests
+          from bs4 import BeautifulSoup
+          u='http://127.0.0.1:9000'; s=requests.Session(); deadline=time.monotonic()+120
+          while time.monotonic()<deadline:
+            try:
+              if s.get(u+'/signup',timeout=5).ok: break
+            except requests.RequestException: pass
+            time.sleep(4)
+          else: raise RuntimeError('local app did not become ready')
+          def post(path,data):
+            d=BeautifulSoup(s.get(u+path,timeout=10).text,'html.parser'); f=d.select_one('form'); assert f,path
+            hidden={x['name']:x.get('value','') for x in f.select('input[type=hidden][name]')}
+            return s.post(u+path,data={**hidden,**data},timeout=15)
+          login={'email':'audit@example.invalid','password':secrets.token_urlsafe(24)}
+          post('/signup',login); post('/signin',login)
+          p=post('/project/add',{'url':os.environ['SITE'],'crawl_sitemap':'true'})
+          soup=BeautifulSoup(p.text,'html.parser')
+          refs=[x.get('href','') for x in soup.find_all('a') if 'pid=' in x.get('href','')]
+          ids=[m.group(1) for x in refs if (m:=re.search(r'[?&]pid=(\d+)',x))]
+          assert ids,'SEOnaut project creation not confirmed'
+          pid=ids[0]; c=s.get(u+'/crawl/start?pid='+pid,timeout=15);print('SEOnaut crawl requested, status',c.status_code)
+          end=time.monotonic()+180
+          while time.monotonic()<end:
+            time.sleep(15)
+            d=s.get(u+'/export/csv?pid='+pid,timeout=20)
+            if d.ok and 'attachment' in d.headers.get('content-disposition','') and len(d.content)>200:
+              open('audit/reports/seonaut.csv','wb').write(d.content)
+              print('SEOnaut exported',len(d.content),'bytes')
+              break
+          else: raise RuntimeError('SEOnaut CSV export not ready within bounded run')
+          PY
+      - name: Save page scores and print measured coverage
+        if: always()
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit/reports
+          python3 - <<'PY'
+          from pathlib import Path
+          import json,csv,shutil
+          base=Path('audit'); loc=base/'reports'; run=base/'work/unlighthouse'
+          if (run/'ci-result.json').exists(): shutil.copy(run/'ci-result.json',loc/'unlighthouse-ci.json')
+          rows=[]
+          for f in sorted(run.glob('**/lighthouse.json')):
+            try: d=json.loads(f.read_text())
+            except ValueError: continue
+            a=d.get('audits',{});cat=d.get('categories',{}); row={'url':d.get('finalDisplayedUrl') or d.get('requestedUrl'),'error':d.get('runtimeError')}
+            row.update({k:v.get('score') for k,v in cat.items()})
+            row['metrics']={k:a[k].get('numericValue') for k in ('largest-contentful-paint','cumulative-layout-shift','total-blocking-time','server-response-time') if k in a}
+            row['findings']={k:x.get('displayValue') or x.get('description') for k,x in a.items() if isinstance(x.get('score'),(int,float)) and x['score']<0.9}
+            rows.append(row)
+          (loc/'lighthouse-routes.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2))
+          expected=json.loads((loc/'universe.json').read_text()) if (loc/'universe.json').exists() else {}
+          print('Sitemap:',expected,'valid Lighthouse results:',sum(1 for r in rows if not r.get('error') and r.get('performance') is not None))
+          print('Weakest measured pages:',[{'url':i.get('url'),'performance':i.get('performance'),'accessibility':i.get('accessibility'),'seo':i.get('seo')} for i in sorted(rows,key=lambda r:r.get('performance') if r.get('performance') is not None else 1)[:12]])
+          print('Snapshot HTML files:',len(list((loc/'snapshots').glob('**/index.html'))),'SEOnaut CSV:',(loc/'seonaut.csv').exists())
+          PY
+          tar -czf takhfidaty-seo-report.tar.gz -C audit reports
+          bytes=$(stat -c %s takhfidaty-seo-report.tar.gz)
+          test "$bytes" -le 104857600 || { echo 'Archive over the 100 MiB safety ceiling; uploading structured summaries separately.'; rm takhfidaty-seo-report.tar.gz; }
+      - name: Upload private repository audit artifacts for one day
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: takhfidaty-seo-audit
+          path: |
+            takhfidaty-seo-report.tar.gz
+            audit/reports/universe.json
+            audit/reports/lighthouse-routes.json
+            audit/reports/adver-summary.json
+          retention-days: 1
+          if-no-files-found: error
