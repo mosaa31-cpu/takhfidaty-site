@@ -27,7 +27,7 @@ TAIL_WORDS = {'من', 'في', 'على', 'مع', 'و', 'أو', 'إلى', 'عن', 
 
 
 
-def serp_title(title, limit=72, extra=''):
+def serp_title(title, limit=55, extra=''):
     """A clean <title>: no mid-word cuts, no trailing ellipsis.
 
 
@@ -261,7 +261,7 @@ def brand_of(title):
     return None
 
 
-SPEC_RE = re.compile(r'(\d[\d,\.]*)\s*(واط|وات|لتر|مل|مللي|ساعة|ساعات|بوصة|إنش|كجم|كيلو|قطعة|قطع|W\b|L\b|ml\b|mAh)', re.I)
+SPEC_RE = re.compile(r'(\d[\d,\.]*)\s*(جيجابايت|غيغابايت|ميجابايت|مللي أمبير|سنتيمتر|ملليمتر|ملليلتر|مللي|واط|وات|لتر|ساعة|ساعات|بوصة|إنش|كجم|كيلو|جرام|قطعة|قطع|مل|GB\b|TB\b|MB\b|mAh\b|kg\b|gm\b|g\b|cm\b|mm\b|W\b|L\b|ml\b)', re.I)
 
 
 def specs_of(title):
@@ -270,6 +270,18 @@ def specs_of(title):
         out.append((num.strip(' ,.'), unit))
         if len(out) >= 2: break
     return out
+
+
+def product_summary(title, label, measured, asin=None):
+    """Describe the listing, not invented editorial claims or product tests."""
+    detail = ('المذكور في اسم المنتج: ' + '، '.join(f'{n} {u}' for n, u in measured[:2]) + '.') if measured else ''
+    id_tail = f' ASIN: {asin}.' if asin else ''
+    suffix = f'. القسم: {label}.' + id_tail
+    budget = max(1, 158 - len(detail) - bool(detail) - len(suffix))
+    name = ' '.join(title.split())
+    if len(name) > budget:
+        name = (name[:budget].rsplit(' ', 1)[0] or name[:budget]).rstrip(' ،,.')
+    return (detail + ' ' if detail else '') + name + suffix
 
 
 def esc(s): return html.escape(s, quote=True)
@@ -314,43 +326,25 @@ STYLE = """<style>
 .pdp-related h2{font-size:16px;font-weight:800;margin:0 0 8px}
 .pdp-related ul{margin:0;padding:0;list-style:none;display:flex;gap:10px;flex-wrap:wrap}
 .pdp-related a{font-size:13px;color:#0a0a0e;background:#fdf5e7;border:1px solid #e8e0d1;border-radius:999px;padding:6px 12px;text-decoration:none}
-@media(max-width:720px){.pdp{grid-template-columns:1fr;gap:18px}.pdp-media{min-height:0}.pdp-media img{max-height:300px}}
+@media(max-width:720px){.pdp{grid-template-columns:1fr;gap:14px}.pdp-media{min-height:0}.pdp-media img{max-height:205px}.pdp-body>.btn-deal{min-height:44px;margin:4px 0 14px}.pdp-meta span{font-size:13px}}
 </style>"""
 
 
-def page(d, rel=None, specs=None, dup=False):
+def page(d, rel=None, specs=None, dup=False, dup_meta=False):
     cat = effective_cat(d)
     label, noun, suits, check, flaw, guide = CAT.get(cat, CAT['other'])
     title = d['title'].strip()
     SPEC_KEYS = ('khulasa', 'specs', 'lemin', 'rageh', 'eib', 'badeel')
     use_specs = bool(specs) and all((specs.get(k) or '').strip() for k in SPEC_KEYS)
     asin = d['asin']
-    extra = f" (موديل {asin[-4:].upper()})" if dup else ""
-    brand = brand_of(title)
+    extra = f" · {asin[-6:]}" if dup else ""
+    brand = d.get('brand') if isinstance(d.get('brand'), str) else None
     sp = specs_of(title)
-    h = int(hashlib.sha256(asin.encode()).hexdigest(), 16)
-    s1 = suits[h % len(suits)]
-    if brand and sp:
-        s2 = f"المواصفات اللي في اسم المنتج ({brand} · {sp[0][0]} {sp[0][1]}) بتقول إنه مناسب للاستخدام اليومي، والباقي بيتأكد من تقييمات المشترين."
-    elif brand:
-        s2 = f"الاسم واضح ({brand})، والمهم تتأكد إن الموديل ده هو اللي محتاجه مش موديل قريب منه."
-    elif sp:
-        s2 = f"المقاسات المكتوبة ({sp[0][0]} {sp[0][1]}) هي أول حاجة تراجعها قبل ما تطلب."
-    else:
-        s2 = "الوصف على صفحة أمازون هو اللي بيحدد التفاصيل، فاقراه كامل قبل ما تطلب."
     used = d.get('src') == 'resale'
     kind = 'مستعمل · أمازون ريسيل' if used else 'جديد'
-    if used:
-        s2 = "ده عرض من أمازون ريسيل (مستعمل)، فالحالة بتبقى مكتوبة على صفحة المنتج. " + s2
-    if use_specs:
-        desc = f"{specs['khulasa'].strip()} {specs['specs'].strip()}"
-    else:
-        tail = DESC_TAILS[(h >> 7) % len(DESC_TAILS)]
-        desc = f"{clip(title, 60)} — {s1} {tail} القسم: {label}."
-    if use_specs:
-        meta_desc = serp_desc([specs['khulasa'], specs['specs']])
-    else:
-        meta_desc = serp_desc([f"{clip(title, 52)} — {noun} في قسم {label}.", s1, tail])
+    product_fact = '، '.join(f'{n} {u}' for n, u in sp)
+    meta_desc = product_summary(title, label, sp, asin if dup_meta else None)
+    desc = (f"{specs['khulasa'].strip()} {specs['specs'].strip()}" if use_specs else meta_desc)
     img_src = d.get('img') or 'https://takhfidaty.pages.dev/assets/img/earbuds.jpg'
     og_card = 'https://takhfidaty.pages.dev/assets/img/og/cat-%s.png' % (cat if cat in CAT_SLUGS else 'other')
     url = f"https://takhfidaty.pages.dev/p/{asin}"
@@ -379,12 +373,13 @@ def page(d, rel=None, specs=None, dup=False):
             '<li><b>بديل لو:</b> %s</li>' % esc(specs['badeel'].strip()),
         ]
     else:
-        lis = ['<li><b>لمين:</b> %s</li>' % s1,
-               '<li><b>لمين كمان:</b> %s</li>' % esc(s2)]
+        lis = []
+        if product_fact:
+            lis.append('<li><b>مواصفات مذكورة في اسم العرض:</b> %s</li>' % esc(product_fact))
+        else:
+            lis.append('<li><b>تمييز نفس المنتج على أمازون:</b> <bdi>%s</bdi></li>' % esc(asin))
         if check:
-            lis.append('<li><b>راجعه قبل ما تشتري:</b> %s</li>' % check)
-        if flaw:
-            lis.append('<li><b>عيب محتمل:</b> %s</li>' % flaw)
+            lis.append('<li><b>قبل ما تشتري:</b> %s</li>' % check)
     LIS = '\n          '.join(lis)
     crumb_cat = ('<a href="/c/%s">%s</a><span>›</span>' % (cat_slug, label)) if cat_slug else ''
     chip_html = ('<a class="chip" style="text-decoration:none" href="/c/%s">%s</a>' % (cat_slug, label)) if cat_slug else '<span class="chip">%s</span>' % label
@@ -440,13 +435,13 @@ def page(d, rel=None, specs=None, dup=False):
       <div class="pdp-body">
         {chip_html}
         <h1>{esc(title)}</h1>
+        <a class="btn btn-deal" href="https://www.amazon.eg/dp/{asin}{TAGQ}" target="_blank" rel="nofollow sponsored noopener">شوف السعر على أمازون</a>
         <ul class="deal-points">
           {LIS}
         </ul>
         <div class="price-block">
           <div class="price-on-amazon"><b>السعر على أمازون</b><span>السعر والحالة بيتغيروا على أمازون، فالسعر المعتمد هو اللي بتشوفه في صفحة المنتج. الموقع مش بيحفظ أسعار.</span></div>
         </div>
-        <a class="btn btn-deal" href="https://www.amazon.eg/dp/{asin}{TAGQ}" target="_blank" rel="nofollow sponsored noopener">شوف السعر على أمازون</a>
         <div class="pdp-links">
           <a href="{guide}">اقرا الدليل اللي يساعدك تقرر</a>
           {allcat_html}
@@ -496,9 +491,9 @@ def render_all(deals, outdir, specs_map=None):
 
 
     from collections import Counter
-    tc = Counter(' '.join((d.get('title') or '').lower().split()) for d in deals)
-
-
+    tc = Counter(serp_title(d.get('title') or '') for d in deals)
+    mc = Counter(product_summary((d.get('title') or ''), CAT.get(effective_cat(d), CAT['other'])[0],
+                                  specs_of(d.get('title') or '')) for d in deals)
     os.makedirs(outdir + '/p', exist_ok=True)
     urls, seen = [], set()
     for d in deals:
@@ -510,6 +505,7 @@ def render_all(deals, outdir, specs_map=None):
         d['asin'] = asin
         open('%s/p/%s.html' % (outdir, asin), 'w', encoding='utf-8').write(
             page(d, related(asin, effective_cat(d)), (specs_map or {}).get(asin),
-                 dup=tc[' '.join((d.get('title') or '').lower().split())] > 1))
+                 dup=tc[serp_title(d['title'])] > 1,
+                 dup_meta=mc[product_summary(d['title'], CAT.get(effective_cat(d), CAT['other'])[0], specs_of(d['title']))] > 1))
         urls.append(asin)
     return urls
