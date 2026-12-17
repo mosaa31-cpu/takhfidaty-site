@@ -662,6 +662,15 @@ export async function onRequest(context) {
 
 
 
+  // Preserve the fixed short links in _redirects. This rule is only for an ASIN.
+  const go = /^\/go\/([A-Z0-9]{10})$/i.exec(path);
+  if (go && (context.request.method === "GET" || context.request.method === "HEAD")) {
+    return new Response(null, { status: 302, headers: {
+      location: "https://www.amazon.eg/dp/" + go[1].toUpperCase() + "?tag=" + AFF_TAG,
+      "cache-control": "no-store", "referrer-policy": "strict-origin-when-cross-origin",
+    }});
+  }
+
   if (blockedPath(path)) return notFoundPlain();
 
 
