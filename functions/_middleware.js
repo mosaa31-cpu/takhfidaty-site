@@ -655,6 +655,34 @@ function overLimit(request) {
 
 
 
+// Small, bounded set of hashes for style elements actually rendered by the page.
+// Attr styles are still allowed; they are used by the static templates and UI.
+async function documentResponse(html, init) {
+  const headers = new Headers(init.headers);
+  if (/https:\/\/m\.media-amazon\.com\//i.test(html)) {
+    html = html.replace(/<img\b([^>]*\bsrc="https:\/\/m\.media-amazon\.com\/[^"<>]*"[^>]*)>/gi,
+      (tag, attrs) => /\bcrossorigin\s*=/i.test(attrs) ? tag : `<img crossorigin="anonymous"${attrs}>`);
+    if (!/rel="preconnect" href="https:\/\/m\.media-amazon\.com"/i.test(html)) {
+      html = html.replace(/<\/head>/i, '<link rel="preconnect" href="https://m.media-amazon.com" crossorigin>\n</head>');
+    }
+  }
+  const css = [...new Set(Array.from(html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi),
+    m => m[1].replace(/\r\n?/g, '\n')))];
+  if (css.length <= 40) {
+    const hashes = await Promise.all(css.map(async text => {
+      const raw = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+      return "'sha256-" + btoa(String.fromCharCode(...raw)) + "'";
+    }));
+    const allow = ["'self'", ...hashes].join(' ');
+    headers.set('content-security-policy', CSP.replace(/style-src [^;]+/,
+      "style-src " + allow + "; style-src-elem " + allow + "; style-src-attr 'unsafe-inline'"));
+  }
+  headers.set('cross-origin-resource-policy', 'same-origin');
+  headers.set('cross-origin-embedder-policy', 'require-corp');
+  headers.delete('content-length');
+  return new Response(html, { ...init, headers });
+}
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
@@ -729,7 +757,7 @@ export async function onRequest(context) {
         ended = true;
       }
       if (deal && deal.title) {
-        return new Response(dealPage(deal, ended), {
+        return documentResponse(dealPage(deal, ended), {
           status: 200,
           headers: Object.assign({}, SECURITY, {
             "content-type": "text/html; charset=utf-8",
@@ -751,8 +779,8 @@ export async function onRequest(context) {
       for (const name of Object.keys(SECURITY)) if (!headers.has(name)) headers.set(name, SECURITY[name]);
       headers.set("x-takhfidaty-ended", "1");
       headers.delete("content-length");
-      const html = await res.text();
-      return new Response(markEnded(html, banner), { status: 200, headers });
+      const html = await res.clone().text();
+      return documentResponse(markEnded(html, banner), { status: 200, headers });
     }
   }
 
@@ -778,7 +806,7 @@ export async function onRequest(context) {
 
 
 
-    const html = await res.text();
+    const html = await res.clone().text();
     const dated = latestSeen ? withLastSeen(html, latestSeen) : html;
     const out = withCtaFix(withQuestionLinks(withLinkFix(withDisclosure(dated)), path));
     if (out.length !== html.length) headers.delete("content-length");
@@ -786,7 +814,7 @@ export async function onRequest(context) {
 
 
 
-    return new Response(out, {
+    return await documentResponse(out, {
       status: res.status,
       statusText: res.statusText,
       headers,
