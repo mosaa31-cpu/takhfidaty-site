@@ -2,8 +2,10 @@
 (function () {
   'use strict';
 
+
   var API = window.TK_API || 'https://takhfidaty-notify.mosaa31.workers.dev';
   var LS = 'tk_push_v1';
+
 
   var state = {
     supported: false,
@@ -16,9 +18,11 @@
     iosOld: false
   };
 
+
   // أيقونات SVG مدمجة: الإيموجي بيطلع مربع فاضي على أجهزة مفيهاش خط إيموجي
   var ICO_BELL = '<svg class="tk-ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.2a6.2 6.2 0 0 0-6.2 6.2v3.4L4.2 14.9c-.6 1 .1 2.2 1.2 2.2h13.2c1.1 0 1.8-1.2 1.2-2.2l-1.6-3.1V8.4A6.2 6.2 0 0 0 12 2.2Zm0 19.6a3.1 3.1 0 0 0 2.9-2.1H9.1A3.1 3.1 0 0 0 12 21.8Z"/></svg>';
   var ICO_CHECK = '<svg class="tk-ico" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.6l5 5 10-11"/></svg>';
+
 
   function isPhone() {
     try { return window.matchMedia('(max-width: 720px)').matches; } catch (e) { return false; }
@@ -57,6 +61,7 @@
     } catch (e) {}
   }
 
+
   function post(path, body) {
     return fetch(API + path, {
       method: 'POST',
@@ -65,10 +70,12 @@
     }).then(function (r) { return r.json().catch(function () { return {}; }); });
   }
 
+
   function ensureSW() {
     return navigator.serviceWorker.register('/sw.js', { scope: '/' })
       .then(function () { return navigator.serviceWorker.ready; });
   }
+
 
   function enable() {
     if (!state.supported) return Promise.reject(new Error('unsupported'));
@@ -95,6 +102,7 @@
     });
   }
 
+
   function disable() {
     return (state.sub ? state.sub.unsubscribe() : Promise.resolve())
       .then(function () {
@@ -104,6 +112,7 @@
         state.sub = null; state.all = false; state.watches = []; save(); render();
       });
   }
+
 
   function toggleWatch(asin, btn) {
     var has = state.watches.indexOf(asin) !== -1;
@@ -124,6 +133,7 @@
     return apply();
   }
 
+
   /* ---------- UI ---------- */
   function el(tag, cls, html) {
     var n = document.createElement(tag);
@@ -131,6 +141,7 @@
     if (html != null) n.innerHTML = html;
     return n;
   }
+
 
   function banner() {
     if (document.getElementById('tk-modal')) return;
@@ -140,7 +151,9 @@
     if (!state.supported && !state.iosGuide && !state.iosOld) return;
     if (state.dismissed && !state.sub) return;
 
+
     var box = el('div', 'tk-banner' + (state.sub ? ' is-on' : ''));
+
 
     var icon = el('div', 'tk-banner-icon', state.sub ? ICO_CHECK : ICO_BELL);
     var copy = el('div', 'tk-banner-copy');
@@ -160,6 +173,7 @@
       copy.appendChild(el('b', null, isPhone() ? 'عايز تعرف أول ما ينزل عرض؟' : 'عايز تعرف أول ما ينزل عرض؟'));
       copy.appendChild(el('span', null, 'فعّل الإشعارات — من غير تسجيل ومن غير إيميل. تقدر تقفلها في أي وقت.'));
     }
+
 
     var actions = el('div', 'tk-banner-actions');
     if (state.iosGuide && !state.sub) {
@@ -191,12 +205,14 @@
       actions.appendChild(x);
     }
 
+
     box.appendChild(icon);
     box.appendChild(copy);
     box.appendChild(actions);
     slot.classList.remove('tk-slot-hidden');
     slot.appendChild(box);
   }
+
 
   function asinOf(card) {
     var a = card.getAttribute ? card.getAttribute('data-asin') : null;
@@ -209,6 +225,7 @@
     }
     return null;
   }
+
 
   function watchButtons() {
     var cards = document.querySelectorAll('[data-asin], .deal');
@@ -234,9 +251,12 @@
   }
 
 
+
+
   // ---------- أول زيارة: مودال التفعيل ----------
   var MODAL_KEY = 'tk_push_modal_v1';
   var MODAL_DAYS = 7;
+
 
   function modalSeen() {
     try { return +(localStorage.getItem(MODAL_KEY) || 0); } catch (e) { return 0; }
@@ -245,11 +265,13 @@
     try { localStorage.setItem(MODAL_KEY, String(Date.now())); } catch (e) {}
   }
 
+
   function hideModal() {
     var m = document.getElementById('tk-modal');
     if (m && m.parentNode) m.parentNode.removeChild(m);
     document.documentElement.classList.remove('tk-modal-open');
   }
+
 
   function maybeModal() {
     if (!state.supported && !state.iosGuide) return;
@@ -257,6 +279,7 @@
     if (state.permission !== 'default') return;
     if (document.getElementById('tk-modal')) return;
     if (Date.now() - modalSeen() < MODAL_DAYS * 86400000) return;
+
 
     var wrap = el('div', 'tk-modal');
     wrap.id = 'tk-modal';
@@ -276,12 +299,15 @@
         '<button type="button" class="tk-modal-on">' + (state.iosGuide ? 'إزاي أضيفه للشاشة الرئيسية؟' : 'فعّل الإشعارات') + '</button>' +
       '</div>';
 
+
     var slotEl = document.getElementById('tk-notify-slot');
     if (slotEl) slotEl.classList.add('tk-slot-hidden');   // البانر يختفي ورا المودال من غير ما الصفحة تنط لفوق
     document.body.appendChild(wrap);
     document.documentElement.classList.add('tk-modal-open');
 
+
     function close() { markModal(); hideModal(); render(); }
+
 
     wrap.querySelector('.tk-modal-on').addEventListener('click', function () {
       markModal();
@@ -298,6 +324,7 @@
     wrap.style.outline = 'none';
     if (wrap.focus) wrap.focus({ preventScroll: true });
   }
+
 
   function iosSheet() {
     var s = document.getElementById('tk-ios-sheet');
@@ -346,6 +373,7 @@
     document.documentElement.classList.remove('tk-modal-open');
   }
 
+
   function highlight() {
     var m = /[?&]p=([A-Z0-9]{10})/.exec(location.search);
     if (!m) return;
@@ -364,10 +392,12 @@
     }
   }
 
+
   function render() {
     banner();
     watchButtons();
   }
+
 
   function init() {
     load();
@@ -375,7 +405,7 @@
     state.iosGuide = isIOS() && !isStandalone();
     state.iosOld = isIOS() && isStandalone() && !state.supported;
     if (!state.supported) {
-      if (state.iosGuide || state.iosOld) { render(); setTimeout(maybeModal, 1200); }
+      if (state.iosGuide || state.iosOld) { render();  }
       return;
     }
     state.permission = (typeof Notification !== 'undefined' && Notification.permission) || 'default';
@@ -385,9 +415,10 @@
       state.sub = sub || null;
       render();
       highlight();
-      setTimeout(maybeModal, 1200);
-    }).catch(function () { render(); setTimeout(maybeModal, 1200); });
+      
+    }).catch(function () { render();  });
   }
+
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
