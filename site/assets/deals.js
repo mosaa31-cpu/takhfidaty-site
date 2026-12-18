@@ -21,6 +21,13 @@
       .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
   }
   var AMZ = 'https://www.amazon.eg/dp/';
+  /* Price verification, from the tracker Worker (the only public read on it).
+     The site never shows a price; this only tells the UI whether a deal's price
+     was actually checked recently, so a card is never treated as confirmed
+     when it isn't. age is seconds since the tracker last verified the price. */
+  var VERIFIED_API = 'https://amazon-eg-price-tracker.mosaa31.workers.dev/api/deals/verified?limit=100';
+  var FRESH_SEC = 6 * 3600;
+  var VERIFIED = {};
   var PAGE = 48;
   var REFRESH_MS = 60000;
 
@@ -114,6 +121,53 @@
       return new Date(sec * 1000).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
     } catch (e) {
       return '';
+    }
+  }
+
+
+  function loadVerified() {
+    return fetch(VERIFIED_API, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      if (j && Number(j.fresh_sec) > 0) FRESH_SEC = Number(j.fresh_sec);
+      var list = (j && j.deals) || [];
+      for (var i = 0; i < list.length; i++) {
+        var v = list[i];
+        if (!v || !v.asin) continue;
+        VERIFIED[String(v.asin).toUpperCase()] = {
+          age: Number(v.verified_age_sec) || 0,
+          at: Number(v.price_verified_at) || 0,
+          source: v.price_source || ''
+        };
+      }
+      window.TK_VERIFIED = VERIFIED;
+      annotate();
+      return VERIFIED;
+    }).catch(function () {
+      window.TK_VERIFIED = VERIFIED;
+      return VERIFIED;
+    });
+  }
+
+
+  function isVerifiedFresh(asin, maxAgeSec) {
+    var v = VERIFIED[String(asin || '').toUpperCase()];
+    if (!v) return false;
+    return v.age <= (maxAgeSec || FRESH_SEC);
+  }
+  window.TK_isVerified = isVerifiedFresh;
+
+
+  function annotate() {
+    var cards = document.querySelectorAll('#live-grid .deal[data-asin]');
+    for (var i = 0; i < cards.length; i++) {
+      var a = cards[i].getAttribute('data-asin');
+      var v = VERIFIED[String(a || '').toUpperCase()];
+      if (!v) { cards[i].setAttribute('data-verified', 'unverified'); continue; }
+      cards[i].setAttribute('data-verified', v.age <= FRESH_SEC ? 'fresh' : 'stale');
+      cards[i].setAttribute('data-verified-age', String(v.age));
+      if (v.source) cards[i].setAttribute('data-price-source', v.source);
     }
   }
 
@@ -615,5 +669,6 @@
 
   readUrl();
   load(true);
+  loadVerified();
   setInterval(function () { if (!document.hidden) load(false); }, REFRESH_MS);
 })();
