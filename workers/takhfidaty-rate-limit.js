@@ -1,6 +1,18 @@
 import { DurableObject } from "cloudflare:workers";
 
-const PER_MINUTE = 120;
+// One Durable Object instance holds every counter the site's security controls
+// keep: a per-client minute counter for the /p/ page builder (the only route
+// that does real work per request) and a per-day tally of the probes the
+// middleware blocks. Because it is a single object, the count is shared by every
+// isolate and every colo, which a Map inside a Pages Function can never be.
+//
+// The client is identified only by a SHA-256 the Pages Function computes from the
+// connecting address. No address, path or identifier is stored.
+
+const PER_MINUTE = 120;         // /g/ — page builds per client per minute
+const EVENTS_PER_MINUTE = 30;   // /e/ — events one client may report per minute
+const KINDS = new Set(["admin", "dotfile", "rate", "error"]);
+const HEX64 = /^[a-f0-9]{64}$/;
 
 export class RequestGate extends DurableObject {
   constructor(ctx, env) {
@@ -11,30 +23,86 @@ export class RequestGate extends DurableObject {
       client TEXT PRIMARY KEY, minute INTEGER NOT NULL, hits INTEGER NOT NULL
     )`);
     this.sql.exec("CREATE INDEX IF NOT EXISTS counts_minute ON counts(minute)");
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS events (
+      day TEXT NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, kind)
+    )`);
     this.lastSweep = -1;
   }
 
   async fetch(request) {
-    if (request.method !== "POST") return new Response(null, { status: 405 });
-    const digest = new URL(request.url).pathname.slice(1);
-    if (!/^[a-f0-9]{64}$/.test(digest)) return new Response(null, { status: 400 });
+    const path = new URL(request.url).pathname;
+
+    // POST /g/<sha256>  ->  204 allowed, 429 over the per-minute limit
+    if (request.method === "POST" && path.startsWith("/g/")) {
+      const digest = path.slice(3);
+      if (!HEX64.test(digest)) return new Response(null, { status: 400 });
+      return new Response(null, { status: this.count(digest, "g", PER_MINUTE) ? 204 : 429 });
+    }
+
+    // POST /e/<kind>/<sha256>  ->  204 recorded, 429 too chatty, 400 bad input
+    if (request.method === "POST" && path.startsWith("/e/")) {
+      const parts = path.slice(3).split("/");
+      if (parts.length !== 2 || !KINDS.has(parts[0]) || !HEX64.test(parts[1])) {
+        return new Response(null, { status: 400 });
+      }
+      if (!this.count(parts[1], "e", EVENTS_PER_MINUTE)) return new Response(null, { status: 429 });
+      const day = new Date().toISOString().slice(0, 10);
+      this.sql.exec(
+        "INSERT INTO events(day, kind, n) VALUES (?, ?, 1) ON CONFLICT(day, kind) DO UPDATE SET n = n + 1",
+        day, parts[0]
+      );
+      return new Response(null, { status: 204 });
+    }
+
+    // GET /r  ->  the tally, aggregate only
+    if (request.method === "GET" && path === "/r") return this.report();
+
+    return new Response(null, { status: 404 });
+  }
+
+  count(digest, scope, limit) {
     const minute = Math.floor(Date.now() / 60000);
+    const key = scope + ":" + digest;
     const sweep = this.lastSweep < minute;
     const allowed = this.storage.transactionSync(() => {
       if (sweep) this.sql.exec("DELETE FROM counts WHERE minute < ?", minute - 1);
-      const row = [...this.sql.exec("SELECT minute, hits FROM counts WHERE client = ?", digest)][0];
-      if (row && row.minute === minute && row.hits >= PER_MINUTE) return false;
-      const hits = row?.minute === minute ? row.hits + 1 : 1;
-      this.sql.exec(`INSERT INTO counts(client, minute, hits) VALUES (?, ?, ?)
-        ON CONFLICT(client) DO UPDATE SET minute = excluded.minute, hits = excluded.hits`, digest, minute, hits);
+      const row = [...this.sql.exec("SELECT minute, hits FROM counts WHERE client = ?", key)][0];
+      if (row && row.minute === minute && row.hits >= limit) return false;
+      const hits = row && row.minute === minute ? row.hits + 1 : 1;
+      this.sql.exec(
+        `INSERT INTO counts(client, minute, hits) VALUES (?, ?, ?)
+         ON CONFLICT(client) DO UPDATE SET minute = excluded.minute, hits = excluded.hits`,
+        key, minute, hits
+      );
       return true;
     });
     if (sweep) this.lastSweep = minute;
-    return new Response(null, { status: allowed ? 204 : 429 });
+    return allowed;
+  }
+
+  report() {
+    const rows = [...this.sql.exec("SELECT day, kind, n FROM events ORDER BY day DESC, kind LIMIT 200")];
+    const events = rows.map((r) => ({ day: r.day, kind: r.kind, n: r.n }));
+    return new Response(JSON.stringify({
+      generated: new Date().toISOString(),
+      note: "Counts of requests the site blocked: admin paths, dotfiles, rate-limited builds, server errors. No addresses, paths or identifiers.",
+      events,
+    }), {
+      headers: {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "public, max-age=60",
+      },
+    });
   }
 }
 
-// No public HTTP service. Only the Pages namespace binding uses RequestGate.
 export default {
-  fetch() { return new Response(null, { status: 404 }); }
+  async fetch(request, env) {
+    const path = new URL(request.url).pathname;
+    if (!(path.startsWith("/g/") || path.startsWith("/e/") || path === "/r")) {
+      return new Response(null, { status: 404 });
+    }
+    const id = env.REQUEST_GATE.idFromName("takhfidaty");
+    return env.REQUEST_GATE.get(id).fetch(request);
+  },
 };
