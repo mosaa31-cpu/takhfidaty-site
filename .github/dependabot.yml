@@ -1,0 +1,18 @@
+version: 2
+# Keeps the pinned GitHub Actions current. Every `uses:` in
+# .github/workflows is pinned to a commit SHA; this file is what moves those
+# pins forward, so a pin never has to be updated by hand.
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "05:00"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "ci"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
