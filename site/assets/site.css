@@ -205,3 +205,72 @@ body .header-cta .btn, body .live-pager button, body .live-pager a {
 body #live-grid .deal-body .btn-deal, body #live-grid .deal-guide,
 body .section-head .kicker {font-size:13px;}
 body #live-grid .deal-body .btn-deal {white-space:normal;}
+
+
+/* ============================================================
+   Design fixes — Impeccable audit, 18 December 2026.
+   Identity unchanged: black header, yellow actions, cream, navy.
+   Appended to site.css on purpose: every page already links it,
+   including the /p/<ASIN> pages the middleware renders.
+   Selectors are body-prefixed so they win over deals.css, which
+   loads after this file.
+   ============================================================ */
+
+/* F1 · Search placeholder was #8c857a on white = 3.65:1 (AA needs 4.5:1). Now 5.77:1. */
+body #live-q::placeholder,
+body .home-search input::placeholder,
+body .live-search input::placeholder { color: #6b655c; }
+
+/* F2 · Positive letter-spacing breaks Arabic cursive joins. Zero it on Arabic labels. */
+body .section-head .kicker,
+body .footer-col h3,
+body .footer-col h4,
+body .arch-badge { letter-spacing: 0; }
+
+/* F3 · Skip link: 44px in both states, no size change on focus (no layout jump). */
+body .skip {
+  position: fixed; inset-inline-start: 16px; top: 8px;
+  width: auto; height: 44px; padding: 0 18px;
+  display: inline-flex; align-items: center;
+  clip: auto; clip-path: none;
+  transform: translateY(-200%); opacity: 0;
+  background: var(--ink); color: #fff; font-weight: 700;
+  border-radius: 12px; z-index: 100;
+}
+body .skip:focus-visible { transform: none; opacity: 1; }
+
+/* F4 · One focus ring that is visible on cream AND on the black header.
+   The old #875b07 ring disappeared on the header. */
+body :focus-visible {
+  outline: 3px solid #ffc72c;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgba(10, 10, 14, .55);
+}
+
+/* F5 · Reading measure. Lines ran 95–155 characters on desktop; cap at 62ch. */
+body .page p, body .page li, body .prose p, body .prose li,
+body .section-head p, body .lead, body .band p { max-width: 62ch; }
+
+/* F6 · Tap targets. AA 2.5.8 needs 24x24; card actions get 44 on phones. */
+body .deal-guide { display: inline-flex; align-items: center; min-height: 26px; }
+body .chip { display: inline-flex; align-items: center; min-height: 28px; }
+body .crumbs a, body .aff-link, body .arch-main a { display: inline-flex; align-items: center; min-height: 26px; }
+body .footer-col a { padding: 6px 0; }
+@media (max-width: 720px) {
+  body .deal .btn-deal, body .deal .btn-outline, body .nav a, body .filter,
+  body .header-cta .btn, body .more-link, body .deal-guide, body .footer-col a { min-height: 44px; }
+  body .crumbs a, body .aff-link { min-height: 28px; }
+}
+
+/* F7 · 12.5px Arabic metadata is hard to read on a phone. 13.5px. */
+body .deal-meta, body .post-meta, body .footer-bottom, body .disclosure-note,
+body .article-meta, body .rev-count, body .seller-line, body .deal-guide,
+body .arch-why, body .price-nolist, body .aff-disclosure { font-size: 13.5px; }
+body .chip { font-size: 12.5px; }
+
+/* F8 · Even heading lines, no one-word last lines in paragraphs. */
+body h1, body h2, body h3, body h4 { text-wrap: balance; }
+body p, body li { text-wrap: pretty; }
+
+/* F9 · Card titles are h2 in markup (heading level was skipping h1 -> h3). */
+body .post h2 { font-size: 19px; font-weight: 800; line-height: 1.5; }

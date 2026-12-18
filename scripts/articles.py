@@ -102,7 +102,7 @@ def _card(d):
     return f'''<article class="deal" data-asin="{asin}">
   <div class="deal-media"><img src="{img}" alt="{title}" width="300" height="300" loading="lazy" decoding="async"></div>
   <div class="deal-body">
-    <h3 class="deal-title live-title">{short}</h3>
+    <h2 class="deal-title live-title">{short}</h2>
     <a class="btn btn-deal" href="/p/{asin}">شوف التفاصيل</a>
   </div>
 </article>'''
