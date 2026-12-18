@@ -108,7 +108,7 @@ def card(d, known, eager):
             '<div class="deal-media"><img src="%s" alt="%s" width="300" height="300" '
             'decoding="async" class="is-loaded"%s></div>'
             '<div class="deal-body"><span class="chip">%s</span>'
-            '<h3 class="deal-title live-title">%s</h3>'
+            '<h2 class="deal-title live-title">%s</h2>'
             '<p class="live-note">السعر والحالة على أمازون، وبيتغيروا في أي وقت.</p>'
             '%s<a class="deal-guide" href="%s">اقرأ قبل ما تشتري</a></div></article>'
             % (a, img, title, load, chip, title, btn, guide))

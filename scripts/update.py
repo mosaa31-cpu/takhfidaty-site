@@ -322,7 +322,7 @@ def prune_dead_cards(site, pages):
         pairs = []
         for m in re.finditer(r'<article class="deal"[^>]*>.*?</article>', new, flags=re.S):
             blk = m.group(0)
-            h3 = re.search(r'<h3 class="deal-title[^"]*">(.*?)</h3>', blk, flags=re.S)
+            h3 = re.search(r'<h[23] class="deal-title[^"]*">(.*?)</h[23]>', blk, flags=re.S)
             ln = re.search(r'href="/p/([A-Z0-9]{10})"', blk)
             if h3 and ln:
                 pairs.append((ln.group(1), h3.group(1).strip()))
