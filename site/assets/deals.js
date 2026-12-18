@@ -415,6 +415,7 @@
     grid.removeAttribute('aria-busy');
     grid.textContent = '';
     for (var i = start; i < end; i++) grid.appendChild(card(view[i]));
+    annotate();
     moreBtn.hidden = true;
     updateStatus(start, end);
     updateAmazonCard();
