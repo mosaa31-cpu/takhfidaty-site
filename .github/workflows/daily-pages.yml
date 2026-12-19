@@ -29,10 +29,6 @@ jobs:
           python-version: '3.12'
 
 
-      - name: تصحيحات النص الثابت
-        run: python3 scripts/text_pass.py
-
-
       - name: Regenerate /p/ pages, sitemap and internal links
         run: python scripts/update.py site
 
