@@ -19,7 +19,7 @@ N_PRODUCTS = 10
 # مقال -> قسم
 ART_CAT = {
     'airfryer-guide': 'home',
-    'best-time-to-buy': 'other',
+    'best-time-to-buy': 'electronics',
     'bluetooth-cutting': 'electronics',
     'charger-guide': 'electronics',
     'clothing-size-guide': 'fashion',
@@ -27,16 +27,16 @@ ART_CAT = {
     'dough-kneading-guide': 'home',
     'earbuds-guide': 'electronics',
     'energy-label': 'home',
-    'fake-reviews': 'other',
+    'fake-reviews': 'electronics',
     'food-processor-guide': 'home',
     'grocery-online': 'grocery',
-    'online-returns': 'other',
+    'online-returns': 'fashion',
     'phone-online-buying': 'electronics',
     'powerbank-flight': 'electronics',
     'powerbank-guide': 'electronics',
-    'real-discount': 'other',
+    'real-discount': 'home',
     'vacuum-guide': 'home',
-    'warranty-guide': 'other',
+    'warranty-guide': 'electronics',
     'water-heater': 'home',
 }
 
@@ -120,7 +120,7 @@ def _block(cat_label, cat_slug, items):
         more = '<p style="margin-top:14px"><a href="/c/%s">شوف كل عروض قسم %s</a></p>' % (cat_slug, html.escape(cat_label))
     else:
         lede = 'عروض حية رصدناها على أمازون. السعر والحالة على أمازون وبيتغيروا في أي وقت.'
-        more = '<p style="margin-top:14px"><a href="/deals">شوف كل العروض الحية</a></p>'
+        more = '<p style="margin-top:14px"><a href="/">شوف كل العروض الحية</a></p>'
     return (BLOCK_START + f'''
 <div class="art-products" style="margin-top:30px">
   <h2 style="font-size:20px;margin-bottom:6px">عروض من القسم ده على أمازون</h2>
