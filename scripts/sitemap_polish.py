@@ -93,10 +93,25 @@ def page_exists(url):
 
 
 def content_hash(data):
-    """Ignore the display-only clock and version suffixes, keep real changes."""
+    """Ignore the display-only clock and version suffixes, keep real changes.
+
+    Three things change on every build without the page itself changing, so
+    they are dropped before hashing:
+
+      * the ?v= asset stamp, rewritten whenever any CSS or JS byte changes;
+      * the "آخر رصد" clock, which moves every time the feed is re-read;
+      * the "عروض تانية في نفس القسم" block, which is navigation drawn from
+        whatever else is in the category at that moment.
+
+    What stays is the page's own content: title, image, category, the advice
+    block, the buy box and the meta line. lastmod moves only when one of those
+    does, so Google sees a date it can trust.
+    """
     text = data.decode('utf-8', 'replace')
     text = re.sub(r'(/assets/[\w./-]+\.(?:css|js))\?v=[0-9A-Za-z]+', r'\1', text)
+    text = re.sub(r'<div class="pdp-related">.*?</div>', '', text, flags=re.S)
     text = re.sub(r'<span data-last-seen="\d+">آخر رصد:[^<]*</span>', '', text)
+    text = re.sub(r'data-last-seen="\d+"', 'data-last-seen=""', text)
     text = re.sub(r'(<b id="stat-updated">)[^<]*(</b>)', r'\1\2', text)
     return hashlib.sha256(text.encode('utf-8')).hexdigest()
 
@@ -171,8 +186,16 @@ def main():
 
     head, _, tail = xml.partition('<urlset')
     open_tag = '<urlset' + tail.split('>', 1)[0] + '>'
-    with open(SITEMAP, 'w', encoding='utf-8') as fh:
-        fh.write(head + open_tag + '\n' + '\n'.join(out) + '\n</urlset>\n')
+    rebuilt = head + open_tag + '\n' + '\n'.join(out) + '\n</urlset>\n'
+    # Leave the file alone when nothing changed: same bytes means the same
+    # ETag, so the edge keeps serving the copy it already has instead of
+    # revalidating a file that only looks new.
+    if rebuilt != xml:
+        with open(SITEMAP, 'w', encoding='utf-8') as fh:
+            fh.write(rebuilt)
+        print('sitemap-polish: rewrote %s' % SITEMAP)
+    else:
+        print('sitemap-polish: no change, left %s untouched' % SITEMAP)
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
     with open(STATE + '.tmp', 'w', encoding='utf-8') as fh:
         json.dump(new_state, fh, ensure_ascii=False, indent=2, sort_keys=True)
