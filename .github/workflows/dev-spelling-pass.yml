@@ -1,0 +1,33 @@
+name: dev-spelling-pass
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dev-spelling-pass
+  cancel-in-progress: false
+
+jobs:
+  pass:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - name: طبّق تصحيحات النص
+        run: python3 scripts/text_pass.py
+      - name: سجّل التغيير
+        run: |
+          git config user.name "dev-agent"
+          git config user.email "dev-agent@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "مفيش تغيير"
+          else
+            git commit -m "text: complete the truncated descriptions, fix the airfryer typo, stop mid-sentence cuts in the generators"
+            git push
+          fi
