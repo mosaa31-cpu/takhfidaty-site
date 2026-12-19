@@ -12,20 +12,17 @@ const API = "https://amazon-eg-price-tracker.mosaa31.workers.dev/api/product";
 const SITE = "https://takhfidaty.pages.dev";
 const CHANNEL = "https://t.me/takhfidaty_eg";
 
-// الأسعار على الصفحة متوقفة افتراضيًا: قرار أحمد ٩ ديسمبر ٢٠٢٦ إن الموقع يفضل بدون أسعار
-// (شروط أمازون أسوشيتس). التشغيل بيتطلب موافقته الصريحة: غيّر القيمة لـ true.
-const SHOW_PRICES = false;
+// No price is rendered on this page, and there is no flag to turn one on.
+// Amazon Associates: a price may only be shown when it comes from Amazon's own
+// link or the PA-API. The tracker's price is our own scan, so it never reaches
+// the page, the meta tags or the JSON-LD. The page says "السعر على أمازون" and
+// links there instead.
 // No valid Amazon.eg Associates tag exists yet (the account is on amazon.ae), so
 // links stay clean rather than carrying a tag that earns nothing.
 const AFF_TAG = "takhfidaty00-21";
 
 const esc = (v) =>
   String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-const num = (v) => {
-  const n = Number(v);
-  return Number.isFinite(n) && n > 0 ? new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Math.round(n)) : null;
-};
 
 const CATS = {
   electronics: "إلكترونيات",
@@ -45,14 +42,8 @@ const CATS = {
 function page(p) {
   const title = esc(String(p.title || "").slice(0, 140));
   const cat = CATS[p.category] || (p.category ? esc(p.category) : "عروض");
-  const price = SHOW_PRICES ? num(p.price) : null;
-  const list = SHOW_PRICES ? num(p.listPrice) : null;
-  const pct = Number(p.pct);
-  const hasPct = Number.isFinite(pct) && pct > 0 && list && price && Number(p.price) < Number(p.listPrice);
   const img = p.image ? esc(p.image) : "";
-  const advice = SHOW_PRICES && p.advice ? esc(p.advice) : "";
-  const unit = SHOW_PRICES && num(p.unitPrice) && p.unitLabel ? num(p.unitPrice) + " جنيه / " + esc(p.unitLabel) : "";
-  const desc = title + " — عرض من قسم " + cat + " رصدناه على أمازون مصر. الصفحة بتوريك السعر اللي رصدناه وإيه اللي تراجعه قبل ما تشتري.";
+  const desc = title + " — عرض من قسم " + cat + " رصدناه على أمازون مصر. السعر والحالة على أمازون، وإيه اللي تراجعه قبل ما تشتري.";
   const product = {
     "@type": "Product",
     name: String(p.title || ""),
@@ -60,9 +51,6 @@ function page(p) {
     description: desc,
     sku: p.asin,
     ...(p.brand ? { brand: { "@type": "Brand", name: String(p.brand) } } : {}),
-    ...(price
-      ? { offers: { "@type": "Offer", priceCurrency: "EGP", price: Number(p.price), availability: "https://schema.org/InStock", url: SITE + "/p/" + p.asin } }
-      : {}),
   };
   const jsonld = JSON.stringify({
     "@context": "https://schema.org",
@@ -152,19 +140,14 @@ ${img ? `<meta property="og:image" content="${img}">` : ""}
       <span class="badge">${cat}</span>
       <h1>${title}</h1>
       <div class="pricebox">
-        ${price
-          ? `<p class="price">${price} جنيه</p>
-             ${hasPct ? `<p class="was">كان ${list} جنيه · <span class="off">خصم ${Math.round(pct)}%</span></p>` : ""}`
-          : `<p class="price">السعر بيتشوف على أمازون</p>`}
-        <p class="unit">${unit || ""}</p>
+        <p class="price">السعر بيتشوف على أمازون</p>
       </div>
-      ${advice ? `<div class="advice">${advice}</div>` : ""}
       <div class="btns">
         <a class="btn" href="https://www.amazon.eg/dp/${esc(p.asin)}${AFF_TAG ? `?tag=${AFF_TAG}` : ""}" rel="nofollow sponsored noopener" target="_blank">شوف السعر على أمازون</a>
         <a class="btn ghost" href="/deals">شوف كل العروض</a>
         <a class="btn ghost" href="${CHANNEL}">تابعنا على تليجرام</a>
       </div>
-      <p class="note">${price ? "السعر اللي فوق هو آخر سعر رصدناه، وممكن يتغير في أي وقت." : "السعر والحالة بيتشوفوا على أمازون وقت ما تفتح الرابط."} الصفحة دي بتتحدث تلقائيًا.</p>
+      <p class="note">السعر والحالة بيتشوفوا على أمازون وقت ما تفتح الرابط. الصفحة دي بتتحدث تلقائيًا.</p>
     </div>
     <div class="shot">${img ? `<img src="${img}" alt="${title}" loading="lazy">` : ""}</div>
   </div>
@@ -236,3 +219,4 @@ export async function onRequestHead(context) {
   const res = await onRequestGet(context);
   return new Response(null, { status: res.status, headers: res.headers });
 }
+
