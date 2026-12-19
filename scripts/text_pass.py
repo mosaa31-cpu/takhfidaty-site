@@ -13,6 +13,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 def edit(path, pairs, required=True):
     p = ROOT / path
+    if not p.exists():
+        print("missing", path)
+        return
     s = p.read_text(encoding='utf-8')
     before = s
     for old, new in pairs:
