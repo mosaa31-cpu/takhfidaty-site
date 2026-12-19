@@ -48,7 +48,7 @@ const CSP = [
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' https://m.media-amazon.com https://takhfidaty-go.mosaa31.workers.dev data:",
-  "connect-src 'self' https://takhfidaty-go.mosaa31.workers.dev https://takhfidaty-notify.mosaa31.workers.dev https://takhfidaty-deals-api.mosaa31.workers.dev https://amazon-eg-price-tracker.mosaa31.workers.dev",
+  "connect-src 'self' https://takhfidaty-go.mosaa31.workers.dev https://takhfidaty-notify.mosaa31.workers.dev https://takhfidaty-deals-api.mosaa31.workers.dev",
   "font-src 'self'",
   "manifest-src 'self'",
   "worker-src 'self'",
@@ -683,6 +683,52 @@ async function documentResponse(html, init) {
   return new Response(html, { ...init, headers });
 }
 
+// ---------------------------------------------------------------------------
+// Price verification, server-side only.
+// The tracker's /api/deals/verified payload carries prices. It is read here and
+// reduced to {ASIN: age} so the browser never receives a price from it: the only
+// thing a card gets is data-verified="fresh|stale" and data-verified-age.
+// A price may only reach the page from Amazon's own link (Associates terms), and
+// this site shows no price at all.
+// ---------------------------------------------------------------------------
+const VERIFIED_URL = "https://amazon-eg-price-tracker.mosaa31.workers.dev/api/deals/verified?limit=100";
+let verifiedCache = { at: 0, map: new Map(), fresh: 900 };
+
+async function verifiedMap() {
+  const now = Date.now();
+  if (verifiedCache.map.size && now - verifiedCache.at < 60000) return verifiedCache;
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 2000);
+    const r = await fetch(VERIFIED_URL, { signal: ctl.signal });
+    clearTimeout(timer);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json();
+    const map = new Map();
+    const list = (j && j.deals) || [];
+    for (const v of list) {
+      if (!v || !v.asin) continue;
+      map.set(String(v.asin).toUpperCase(), Number(v.verified_age_sec) || 0);
+    }
+    verifiedCache = { at: now, map: map, fresh: Number(j && j.fresh_sec) || 900 };
+  } catch (e) {
+    verifiedCache = { at: now, map: verifiedCache.map, fresh: verifiedCache.fresh };
+  }
+  return verifiedCache;
+}
+
+async function withVerification(html) {
+  if (html.indexOf('class="deal"') === -1) return html;
+  const v = await verifiedMap();
+  if (!v.map.size) return html;
+  return html.replace(/<article class="deal" data-asin="([A-Z0-9]{10})"/g, function (m, asin) {
+    const age = v.map.get(asin);
+    if (age == null) return m;
+    const state = age <= v.fresh ? "fresh" : "stale";
+    return '<article class="deal" data-asin="' + asin + '" data-verified="' + state + '" data-verified-age="' + age + '"';
+  });
+}
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
@@ -808,7 +854,8 @@ export async function onRequest(context) {
 
     const html = await res.clone().text();
     const dated = latestSeen ? withLastSeen(html, latestSeen) : html;
-    const out = withCtaFix(withQuestionLinks(withLinkFix(withDisclosure(dated)), path));
+    const verified = await withVerification(dated);
+    const out = withCtaFix(withQuestionLinks(withLinkFix(withDisclosure(verified)), path));
     if (out.length !== html.length) headers.delete("content-length");
 
 
@@ -824,3 +871,4 @@ export async function onRequest(context) {
     return res;
   }
 }
+
