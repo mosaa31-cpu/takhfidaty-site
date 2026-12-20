@@ -103,6 +103,55 @@ const SECURITY = {
 
 
 
+// ── The shared request gate and the probe tally ──────────────────────────────
+// The burst limiter below is a Map inside one isolate, and Cloudflare runs many
+// isolates, so its 120/min is per isolate rather than per site. The Worker below
+// is one Durable Object: its counters are shared by every isolate and every
+// colo, which is what makes the site-wide limit global. The same object keeps
+// the per-day tally of what the site blocked, and that tally is the login-attempt
+// counter: this site has no login, so an attempt is a request for a login or
+// admin path (kind "login"), a dotfile probe, a rate-limited build or a server
+// error. Nothing identifying is stored: the key is a SHA-256 of the connecting
+// address and the report is counts per day per kind.
+//
+// Both calls fail open. If the Worker is slow or down the page is served exactly
+// as it is today; a control that can take the site down is worse than none.
+const GATE = "https://takhfidaty-site-rate-limit.mosaa31.workers.dev";
+const GATE_TIMEOUT = 800;
+
+async function clientDigest(request) {
+  const ip = request.headers.get("cf-connecting-ip") || "no-ip";
+  const raw = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip)));
+  let hex = "";
+  for (const b of raw) hex += b.toString(16).padStart(2, "0");
+  return hex;
+}
+
+function recordProbe(context, kind) {
+  try {
+    context.waitUntil((async function () {
+      const digest = await clientDigest(context.request);
+      await fetch(GATE + "/e/" + kind + "/" + digest, { method: "POST" });
+    })().catch(function () {}));
+  } catch (e) {}
+}
+
+async function gateAllows(context) {
+  try {
+    const digest = await clientDigest(context.request);
+    const ctl = new AbortController();
+    const timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, GATE_TIMEOUT);
+    const r = await fetch(GATE + "/g/" + digest, { method: "POST", signal: ctl.signal });
+    clearTimeout(timer);
+    return r.status !== 429;
+  } catch (e) {
+    return true;
+  }
+}
+
+
+
+
 // Put the English disclosure in the FOOTER, next to the Arabic commission line
 // when the page has one there, otherwise at the end of the footer. Pages that
 // already carry the line in their footer are left alone; a page that mentions it
@@ -775,12 +824,16 @@ export async function onRequest(context) {
     }});
   }
 
-  if (blockedPath(path)) return notFoundPlain();
+  if (blockedPath(path)) {
+    recordProbe(context, "dotfile");
+    return notFoundPlain();
+  }
 
 
 
 
   if (RETIRED.has(path) || RETIRED.has(path + "/")) {
+    recordProbe(context, "login");
     return new Response(
       "<!doctype html><html lang=\"ar\" dir=\"rtl\"><meta charset=\"utf-8\">" +
         "<meta name=\"robots\" content=\"noindex,nofollow\">" +
@@ -807,6 +860,7 @@ export async function onRequest(context) {
   try {
     res = await context.next();
   } catch (e) {
+    recordProbe(context, "error");
     return serverError();
   }
 
@@ -825,7 +879,11 @@ export async function onRequest(context) {
 
     // A live deal with no static page yet: build it from the feed instead of 404.
     if (res.status === 404) {
-      if (overLimit(context.request)) return tooMany();
+      // Local burst limiter first (cheap), then the shared site-wide gate.
+      if (overLimit(context.request) || !(await gateAllows(context))) {
+        recordProbe(context, "rate");
+        return tooMany();
+      }
       let deal = await feedDeal(asin);
       let ended = false;
       if (!deal || !deal.title) {

@@ -1,0 +1,56 @@
+name: Daily D1 export
+
+# Off-site copy of the click database (D1 `takhfidaty-clicks`): the one piece of
+# the site's state that lives only inside Cloudflare. One gzipped SQL dump a day
+# in backups/<UTC day>/, pruned to the last 14 days by scripts/d1_export.py.
+#
+# Deliberately independent: its own workflow, its own concurrency group, and its
+# own token secret (CLOUDFLARE_D1_TOKEN), so a D1 problem can never block the
+# site deploy (daily-pages.yml) or the feed snapshot (backup.yml), and the
+# Pages-scoped CLOUDFLARE_API_TOKEN keeps exactly the permissions it has.
+
+on:
+  schedule:
+    # 03:25 UTC = 05:25 Cairo, after the daily build (02:17) and the backup (03:10).
+    - cron: '25 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-d1-export
+  cancel-in-progress: false
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+
+      - name: Export the click database
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python scripts/d1_export.py .
+
+      - name: Commit the dump
+        run: |
+          git config user.name "takhfidaty-bot"
+          git config user.email "takhfidaty-bot@users.noreply.github.com"
+          git add -A backups
+          if git diff --cached --quiet; then
+            echo "nothing changed today"
+          else
+            git commit -m "backup: D1 export $(date -u +%F)"
+            for attempt in 1 2 3; do
+              if git push origin HEAD:main; then exit 0; fi
+              git pull --rebase origin main || exit 1
+            done
+            exit 1
+          fi

@@ -13,18 +13,24 @@ Covered:
   A04  http:// redirects to https:// and HSTS is present for a year
   A05  a malformed product id is rejected and nothing is reflected back
   A07  the retired admin surface answers 404/410 (no login exists)
-  A09  this check itself is the record-and-alert path
+  A09  this check itself is the record-and-alert path; the request tally the
+       Worker keeps answers, and a day of login attempts over the threshold
+       turns the run red
   A10  error pages carry no stack trace, path or host detail
 
 Usage: python3 scripts/security_check.py [base-url]
 """
 
+import json
 import re
 import sys
 import urllib.error
 import urllib.request
+from datetime import datetime, timezone
 
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://takhfidaty.pages.dev").rstrip("/")
+GATE = "https://takhfidaty-site-rate-limit.mosaa31.workers.dev"
+LOGIN_ALERT_PER_DAY = 200
 TIMEOUT = 25
 UA = "takhfidaty-security-check/1"
 
@@ -162,6 +168,35 @@ check(
     headers.get("location", "") == location,
     headers.get("location", "absent")[:70],
 )
+
+# --- A09: the shared gate and its tally are live ---------------------------
+# Read-only: one GET, no writes, so a run never inflates the counters it checks.
+# The tally is aggregate only (day, kind, count), so a failure here means the
+# record-and-alert path itself broke, not that anything was attacked.
+status, _, body = fetch(GATE + "/r")
+check("request tally answers", status == 200, "status %s" % status)
+tally = None
+try:
+    tally = json.loads(body)
+except Exception:
+    tally = None
+check(
+    "tally is aggregate only",
+    bool(tally) and isinstance(tally.get("events"), list) and "generated" in tally,
+)
+events = tally.get("events") if isinstance(tally, dict) else None
+if isinstance(events, list):
+    today = datetime.now(timezone.utc).date().isoformat()
+    logins = sum(
+        int(e.get("n") or 0)
+        for e in events
+        if e.get("day") == today and e.get("kind") == "login"
+    )
+    check(
+        "login attempts under %d today" % LOGIN_ALERT_PER_DAY,
+        logins < LOGIN_ALERT_PER_DAY,
+        "%d today" % logins,
+    )
 
 # --- summary ----------------------------------------------------------------
 print("\n%d checks, %d failed" % (checks, len(failures)))
