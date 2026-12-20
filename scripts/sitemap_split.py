@@ -216,7 +216,7 @@ def build_html_map():
     head = re.sub(r'<meta name="robots" content="[^"]*">',
                   '<meta name="robots" content="index,follow">', head)
     head = re.sub(r'<link rel="canonical" href="[^"]*">',
-                  '<link rel="canonical" href="%s/sitemap.html">' % BASE, head)
+                  '<link rel="canonical" href="%s/sitemap">' % BASE, head)
     head = re.sub(r'<meta property="og:type" content="[^"]*">',
                   '<meta property="og:type" content="website">', head)
     head = re.sub(r'<meta property="og:title" content="[^"]*">',
@@ -224,7 +224,7 @@ def build_html_map():
     head = re.sub(r'<meta property="og:description" content="[^"]*">',
                   '<meta property="og:description" content="%s">' % MAP_DESC, head)
     head = re.sub(r'<meta property="og:url" content="[^"]*">',
-                  '<meta property="og:url" content="%s/sitemap.html">' % BASE, head)
+                  '<meta property="og:url" content="%s/sitemap">' % BASE, head)
 
     fixed = []
     for href, label in (
@@ -276,7 +276,7 @@ def main():
     core += products[:TOP_PRODUCTS]
     rest = products[TOP_PRODUCTS:]
 
-    map_url = BASE + '/sitemap.html'
+    map_url = BASE + '/sitemap'
     if build_html_map() and not any(u == map_url for u, _ in core):
         newest = max((d for _, d in core), default='')
         core.append((map_url, newest))
