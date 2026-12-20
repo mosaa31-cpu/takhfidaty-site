@@ -488,6 +488,24 @@ const Q_LINKS = [
 const BRAND_OLD = 'aria-label="تخفيضاتي — الصفحة الرئيسية"';
 const BRAND_NEW = 'aria-label="تخفيضاتي عروض ومقالات — الصفحة الرئيسية"';
 
+// Amazon only serves a larger rendition for some image IDs, so the upgrade is
+// paired with /assets/pdpimg.js, which drops back to the 320px URL on error.
+// Product pages only: cards elsewhere keep their exact current markup.
+const PDP_IMG_OLD = "_AC_UL320_";
+const PDP_IMG_NEW = "_AC_SL500_";
+const PDP_IMG_SCRIPT = '<script src="/assets/pdpimg.js" defer></script>';
+
+function withPdpImage(html, path) {
+  if (!/^\/p\//.test(path || "")) return html;
+  let out = html;
+  if (out.indexOf(PDP_IMG_OLD) >= 0) out = out.split(PDP_IMG_OLD).join(PDP_IMG_NEW);
+  if (out.indexOf(PDP_IMG_SCRIPT) < 0 && out.indexOf("</body>") >= 0) {
+    out = out.replace("</body>", PDP_IMG_SCRIPT + "</body>");
+  }
+  return out;
+}
+
+
 function withBrandLabel(html) {
   if (html.indexOf(BRAND_OLD) < 0) return html;
   return html.split(BRAND_OLD).join(BRAND_NEW);
@@ -867,7 +885,7 @@ export async function onRequest(context) {
     const html = await res.clone().text();
     const dated = latestSeen ? withLastSeen(html, latestSeen) : html;
     const verified = await withVerification(dated);
-    const out = withBrandLabel(withCtaFix(withQuestionLinks(withLinkFix(withDisclosure(verified)), path)));
+    const out = withPdpImage(withBrandLabel(withCtaFix(withQuestionLinks(withLinkFix(withDisclosure(verified)), path))), path);
     if (out.length !== html.length) headers.delete("content-length");
 
 
