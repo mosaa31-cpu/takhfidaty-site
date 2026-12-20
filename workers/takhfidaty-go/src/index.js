@@ -2,7 +2,11 @@
 // Stores no personal data: no IP, no cookies, no user id, no user agent string.
 // Only: second-resolution timestamp, Cairo day, ASIN/slug, source tag, coarse device class, bot flag.
 
-const TAG = 'takhfidaty-21';
+// The tag has one source in the repo: data/affiliate.json. Wrangler bundles this
+// import at deploy time, so there is no copy of the value to drift.
+import AFFILIATE from '../../../data/affiliate.json';
+
+const TAG = String(AFFILIATE.tag || '').trim();
 const AMZ = 'https://www.amazon.eg/dp/';
 const ASIN_RE = /^[A-Z0-9]{10}$/;
 
@@ -299,7 +303,7 @@ export default {
       );
       return new Response(null, {
         status: 302,
-        headers: { location: AMZ + asin + '?tag=' + TAG, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' },
+        headers: { location: AMZ + asin + (TAG ? '?tag=' + TAG : ''), 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' },
       });
     }
 
