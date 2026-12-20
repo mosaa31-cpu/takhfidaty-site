@@ -577,7 +577,15 @@
         }
       })
       .catch(function () {
-        if (first) {
+        // نداء واحد كمان قبل ما نعلن الفشل: أغلب الفشل بيبقى شبكة لسه صاحية
+        if (first && !load.retried) {
+          load.retried = true;
+          setTimeout(function () { load(false); }, 1500);
+          return;
+        }
+        // الصفحة فيها كروت مبعوتة من السيرفر: منقولش للزائر «مش قادرين» وفيه عروض قدامه
+        var rendered = document.querySelectorAll('article.deal').length;
+        if (first && !rendered) {
           statusEl.textContent = 'مش قادرين نجيب العروض دلوقتي. ';
           var ch = el('a', 'btn btn-primary btn-sm', 'القناة على تليجرام');
           ch.href = 'https://t.me/takhfidaty_eg';
