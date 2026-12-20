@@ -3,7 +3,7 @@
 Worker مستقل بيشتغل على `https://takhfidaty-go.mosaa31.workers.dev` ومربوط بقاعدة D1 اسمها `takhfidaty-clicks`.
 
 ## إيه اللي بيعمله
-- `GET /go/<ASIN أو slug>?src=<المصدر>` — بيسجل الكليك (الوقت، اليوم بتوقيت القاهرة، ASIN، المصدر، إن التحويل اتنفذ) وبعدها بيعمل 302 على أمازون بتاج `takhfidaty-21`. لو الـslug مش معروف بيرجع لـ`https://takhfidaty.pages.dev/go/<slug>` (قواعد `_redirects`).
+- `GET /go/<ASIN أو slug>?src=<المصدر>` — بيسجل الكليك (الوقت، اليوم بتوقيت القاهرة، ASIN، المصدر، إن التحويل اتنفذ) وبعدها بيعمل 302 على أمازون بالتاج اللي في `data/affiliate.json` (مصدر واحد للتاج في الريبو، بيتقرا وقت الـdeploy). لو الـslug مش معروف بيرجع لـ`https://takhfidaty.pages.dev/go/<slug>` (قواعد `_redirects`).
 - `GET /v?p=/path&s=<المصدر>` — بيكسل 1×1 لتسجيل زيارة الصفحة.
 - `GET /stats?k=<KEY>&days=7` — نفس بيانات التقرير JSON.
 - `GET /report?k=<KEY>&days=7` — صفحة التقرير العربي.
