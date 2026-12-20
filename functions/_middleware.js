@@ -482,6 +482,18 @@ const Q_LINKS = [
 
 
 
+// WCAG 2.5.3 (label in name): the brand link's aria-label must contain the words
+// that are visible inside it ("تخفيضاتي" + "عروض ومقالات"). One transform here covers
+// every page, including the 400+ generated ones.
+const BRAND_OLD = 'aria-label="تخفيضاتي — الصفحة الرئيسية"';
+const BRAND_NEW = 'aria-label="تخفيضاتي عروض ومقالات — الصفحة الرئيسية"';
+
+function withBrandLabel(html) {
+  if (html.indexOf(BRAND_OLD) < 0) return html;
+  return html.split(BRAND_OLD).join(BRAND_NEW);
+}
+
+
 function withQuestionLinks(html, path) {
   if (path.indexOf("/articles/") !== 0) return html;
   if (html.indexOf("tk-qlinks") >= 0) return html;
@@ -855,7 +867,7 @@ export async function onRequest(context) {
     const html = await res.clone().text();
     const dated = latestSeen ? withLastSeen(html, latestSeen) : html;
     const verified = await withVerification(dated);
-    const out = withCtaFix(withQuestionLinks(withLinkFix(withDisclosure(verified)), path));
+    const out = withBrandLabel(withCtaFix(withQuestionLinks(withLinkFix(withDisclosure(verified)), path)));
     if (out.length !== html.length) headers.delete("content-length");
 
 
@@ -871,4 +883,3 @@ export async function onRequest(context) {
     return res;
   }
 }
-
