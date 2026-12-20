@@ -6,7 +6,7 @@ Runs after scripts/sitemap_polish.py, which owns the honest lastmod values.
 What it writes on every run:
 
   site/sitemap.xml           the strong pages: home, the fixed pages, /c/, /articles,
-                             /q/, /seasons, plus the 50 most recently updated products
+                             /q/, /seasons, plus the 50 products with the richest pages
   site/sitemap-products.xml  every other /p/ page
   site/sitemap-questions.xml the question pages, cleaned the same way
   site/robots.txt            lists the three files above
@@ -18,7 +18,8 @@ Rules it enforces:
   * no <changefreq> and no <priority> - Google ignores both, and a file that says
     "everything changed today, everything is important" teaches it to ignore the
     file.
-  * no archive-* pagination pages - thin listings that only spend crawl budget.
+  * no archive-* or /c/<cat>-page-N pagination pages - thin listings that only
+    spend crawl budget.
   * lastmod follows the page's own content. The site-wide chrome (header, footer,
     asset stamps, the "آخر رصد" clock, the related-products block) changes on every
     daily build, so hashing the whole file would date every page today, every day.
@@ -51,6 +52,7 @@ TODAY = datetime.datetime.now(ZoneInfo('Africa/Cairo')).date().isoformat()
 
 TOP_PRODUCTS = 50
 ARCHIVE_RE = re.compile(r'/archive')
+PAGER_RE = re.compile(r'/c/[A-Za-z0-9-]+-page-[0-9]+$')
 URL_RE = re.compile(r'<url>\s*<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>.*?</url>', re.S)
 
 MAP_TITLE = 'خريطة موقع تخفيضاتي — كل الأقسام والمقالات'
@@ -67,7 +69,7 @@ def read_urls(path):
     out = []
     for match in URL_RE.finditer(xml):
         url, lastmod = match.group(1).strip(), match.group(2).strip()
-        if ARCHIVE_RE.search(url):
+        if ARCHIVE_RE.search(url) or PAGER_RE.search(url):
             continue
         out.append((url, lastmod))
     return out
@@ -173,6 +175,20 @@ def save_state(state):
     os.replace(STATE + '.tmp', STATE)
 
 
+def content_size(url):
+    """How much content of its own a page carries, in bytes of <main>."""
+    path = local_file(url)
+    if not path:
+        return 0
+    try:
+        with open(path, encoding='utf-8') as fh:
+            text = fh.read()
+    except OSError:
+        return 0
+    main = re.search(r'<main[^>]*>.*?</main>', text, re.S)
+    return len(main.group(0)) if main else 0
+
+
 def dated(rows, state):
     """Give every URL a lastmod that only moves when its own content moves."""
     out = []
@@ -269,10 +285,11 @@ def main():
     products = [(u, d) for u, d in urls if '/p/' in u]
     core = [(u, d) for u, d in urls if '/p/' not in u]
 
-    # The 50 products most recently touched go in the core file: on this site the
-    # freshest product pages are the live deals. Ties break on the URL so the
-    # choice is stable from run to run.
-    products.sort(key=lambda row: (row[1], row[0]), reverse=True)
+    # The 50 products with the richest pages of their own go in the core file:
+    # longest <main> first, ties broken on the URL so the choice is stable from
+    # run to run. Freshness is not a quality signal - every deal is refreshed
+    # daily whether or not its page says anything new.
+    products.sort(key=lambda row: (-content_size(row[0]), row[0]))
     core += products[:TOP_PRODUCTS]
     rest = products[TOP_PRODUCTS:]
 
