@@ -190,7 +190,16 @@ def meta_text(text, limit=155, floor=120):
     if len(text) < floor:
         text = text + META_TAIL
         if len(text) > limit:
-            text = text[:limit].rsplit(' ', 1)[0].rstrip(' ،,.') + '.'
+            chunk = text[:limit]
+            ends = list(re.finditer(r'[.؟!]\s', chunk))
+            if ends:
+                text = chunk[:ends[-1].end()].strip()
+            else:
+                cut = chunk.rsplit(' ', 1)[0].rstrip(' ،,.')
+                words = cut.split()
+                while len(words) > 2 and words[-1] in ('من', 'في', 'على', 'مع', 'و', 'أو', 'إلى', 'عن', 'اللي', 'لأن', 'وإن'):
+                    words.pop()
+                text = ' '.join(words).rstrip(' ،,.') + '…'
     return text
 
 

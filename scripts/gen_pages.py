@@ -23,6 +23,8 @@ def clip(text, n):
 
 SUFFIX = ' | تخفيضاتي'
 TAIL_WORDS = {'من', 'في', 'على', 'مع', 'و', 'أو', 'إلى', 'عن', 'لل', 'ال', 'بـ', 'كـ', 'ذات'}
+# words that leave a sentence hanging when the cut lands on them
+DANGLING = {'لأن', 'وإن', 'إن', 'لو', 'اللي', 'شوف', 'قارن', 'اتأكد', 'افتح', 'راجع', 'ومحتاج', 'ولا'}
 
 
 
@@ -68,12 +70,21 @@ def serp_desc(parts, limit=158):
             continue
         room = limit - len(out) - 1
         if room >= 40:
-            cut = part[:room].rsplit(' ', 1)[0].rstrip(' ،,.')
+            chunk = part[:room]
+            ends = list(re.finditer(r'[.؟!]\s', chunk))
+            if ends:
+                cut = chunk[:ends[-1].end()].strip()
+            else:
+                cut = chunk.rsplit(' ', 1)[0].rstrip(' ،,.')
+                words = cut.split()
+                while len(words) > 2 and words[-1] in (TAIL_WORDS | DANGLING):
+                    words.pop()
+                cut = ' '.join(words).rstrip(' ،,.') + '…'
             if cut:
                 out = (out + ' ' + cut).rstrip(' ،,.')
         break
     out = out.strip()
-    if out and out[-1] not in '.!؟':
+    if out and out[-1] not in '.!؟…':
         out += '.'
     return out
 
