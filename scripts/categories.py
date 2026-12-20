@@ -242,12 +242,23 @@ def meta_text(text, limit=155, floor=120):
     return text
 
 
+DANGLING = {'لأن', 'وإن', 'إن', 'لو', 'اللي', 'شوف', 'قارن', 'اتأكد', 'افتح', 'راجع', 'ومحتاج', 'ولا'}
+
+
 def shorten(text, n):
-    """Cut at a word boundary and close the sentence."""
+    """Cut at a full sentence when one fits, else at a word boundary with an ellipsis."""
     text = ' '.join((text or '').split())
     if len(text) <= n:
         return text
-    return text[:n].rsplit(' ', 1)[0].rstrip(' ،,.') + '.'
+    chunk = text[:n]
+    ends = list(re.finditer(r'[.؟!]\s', chunk))
+    if ends:
+        return chunk[:ends[-1].end()].strip()
+    cut = chunk.rsplit(' ', 1)[0].rstrip(' ،,.')
+    words = cut.split()
+    while len(words) > 2 and words[-1] in DANGLING:
+        words.pop()
+    return ' '.join(words).rstrip(' ،,.') + '…'
 
 
 
