@@ -2,8 +2,9 @@ name: dev-spelling-pass
 
 on:
   workflow_dispatch: {}
-  schedule:
-    - cron: '*/5 * * * *'
+  push:
+    paths:
+      - scripts/text_pass.py
 
 permissions:
   contents: write
