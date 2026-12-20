@@ -274,3 +274,15 @@ body p, body li { text-wrap: pretty; }
 
 /* F9 · Card titles are h2 in markup (heading level was skipping h1 -> h3). */
 body .post h2 { font-size: 19px; font-weight: 800; line-height: 1.5; }
+
+/* 320px phones: the 5-pill nav grid gave "عروض الأسبوع" 87px for 91px of text,
+   so the label touched the pill edge. Nothing changes above 340px. */
+@media (max-width:340px){
+  .nav{gap:4px}
+  .nav a{padding-left:2px;padding-right:2px}
+}
+/* Desktop: the product CTA stretched to the full 850px text column and read as a
+   section bar instead of a button. Phones keep the full-width tap target. */
+@media (min-width:760px){
+  .pdp-body .btn-deal{max-width:420px}
+}
