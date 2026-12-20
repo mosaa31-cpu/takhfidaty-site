@@ -152,6 +152,25 @@ async function gateAllows(context) {
 
 
 
+// One crawl path that does not depend on the XML sitemaps: every HTML page links
+// to the HTML sitemap, and that page lists every category, article and question
+// page. Injected here so the generated pages and the hand-written articles all
+// get the link without editing a single file.
+const MAP_LINK = '<a href="/sitemap.html">خريطة الموقع</a>';
+function withSitemapLink(html) {
+  if (html.indexOf('href="/sitemap.html"') >= 0) return html;
+  const footerEnd = html.lastIndexOf("</footer>");
+  if (footerEnd < 0) return html;
+  const col = html.lastIndexOf('<div class="footer-col">', footerEnd);
+  if (col >= 0) {
+    const close = html.indexOf("</div>", col);
+    if (close > 0 && close < footerEnd) {
+      return html.slice(0, close) + MAP_LINK + html.slice(close);
+    }
+  }
+  return html.slice(0, footerEnd) + MAP_LINK + html.slice(footerEnd);
+}
+
 // Put the English disclosure in the FOOTER, next to the Arabic commission line
 // when the page has one there, otherwise at the end of the footer. Pages that
 // already carry the line in their footer are left alone; a page that mentions it
@@ -955,7 +974,7 @@ export async function onRequest(context) {
     const html = await res.clone().text();
     const dated = latestSeen ? withLastSeen(html, latestSeen) : html;
     const verified = await withVerification(dated);
-    const out = withPdpImage(withBrandLabel(withCtaFix(withQuestionLinks(withLinkFix(withDisclosure(verified)), path))), path);
+    const out = withPdpImage(withBrandLabel(withCtaFix(withQuestionLinks(withLinkFix(withSitemapLink(withDisclosure(verified))), path))), path);
     if (out.length !== html.length) headers.delete("content-length");
 
 
@@ -971,3 +990,4 @@ export async function onRequest(context) {
     return res;
   }
 }
+
