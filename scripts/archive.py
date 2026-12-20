@@ -295,7 +295,7 @@ def build(site, history, header, footer, pages=None):
             heading = f'أرشيف أسبوع {week_label(k)}' + (f'، صفحة {ar(n)}' if n > 1 else '')
             page_part = f'، صفحة {ar(n)}' if n > 1 else ''
             page_title = f'أرشيف {week_label(k)}{page_part}'
-            page_desc = meta_text(f'أرشيف عروض أسبوع {week_label(k)}{page_part}: كل العروض اللي رصدناها في الأسبوع ده')
+            page_desc = meta_text(f'أرشيف عروض أسبوع {week_label(k)}{page_part}: كل العروض اللي رصدناها في الأسبوع ده، بروابط لصفحات المنتجات اللي لسه موجودة.')
             body = f'<p><a href="/archive">كل أسابيع الأرشيف</a> · {ar(len(rows))} عرض في الأسبوع ده</p>'
             body += _list(page_rows, pages) + nav
             _write(site, path, heading, body, page_rows, header, footer, pages, total, head_nav,
@@ -310,7 +310,7 @@ def build(site, history, header, footer, pages=None):
     body += _list(sample, pages) if sample else '<p>مفيش عروض جديدة الأسبوع ده لحد دلوقتي.</p>'
     older = ''.join(f'<li><a class="btn btn-ghost" style="min-height:44px" href="{week_path(k)}">أسبوع {week_label(k)} ({ar(len(weeks[k]))})</a></li>' for k in sorted(weeks, reverse=True) if k < cur)
     body += '<h2>أسابيع سابقة</h2>' + (f'<ul class="arch-weeks" style="display:grid;gap:8px;list-style:none;padding:0">{older}</ul>' if older else '<p>لسه مفيش أسابيع سابقة.</p>')
-    index_desc = meta_text('أرشيف تخفيضاتي: كل عرض اتنشر على الموقع محفوظ بأسبوعه، وبروابط لصفحات المنتجات اللي لسه موجودة')
+    index_desc = meta_text('أرشيف تخفيضاتي: كل عرض اتنشر على الموقع محفوظ بأسبوعه، وبروابط لصفحات المنتجات اللي لسه موجودة. الأرشيف بيتحدّث لوحده كل يوم، ومن غير أسعار محفوظة.')
     _write(site, '/archive', 'أرشيف العروض', body, sample, header, footer, pages, total,
            desc=index_desc, title='أرشيف العروض')
     return len(weeks), total
