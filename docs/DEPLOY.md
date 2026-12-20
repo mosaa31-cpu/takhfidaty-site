@@ -12,6 +12,7 @@
 | بيانات المنتج لصفحة `/p/<ASIN>` الديناميكية | https://amazon-eg-price-tracker.mosaa31.workers.dev/api/product?asin= | وركر البوت |
 | عدّاد الزيارات والكليكات | وركر `takhfidaty-go` (D1: `takhfidaty-clicks`) | كوده في `workers/takhfidaty-go/` |
 | إشعارات المتصفح | وركر `takhfidaty-notify` (KV: `takhfidaty-notify-subs`) | خارج الريبو |
+| بوّابة الطلبات وعدّاد المحاولات | وركر `takhfidaty-site-rate-limit` | `workers/takhfidaty-rate-limit.js` |
 
 ## ٢. خريطة الريبو
 
@@ -52,6 +53,7 @@ workers/takhfidaty-go/  وركر العدّاد (src/index.js + schema.sql + wra
 
 - `CLOUDFLARE_API_TOKEN` — توكن بصلاحية النشر على Pages (Deploy) للمشروع `takhfidaty`.
 - `CLOUDFLARE_ACCOUNT_ID` — حساب Cloudflare بتاع صاحب المشروع.
+- `CLOUDFLARE_D1_TOKEN` — توكن بصلاحية D1:Read بس، بيستخدمه `d1-backup.yml` لتصدير قاعدة الكليكات يوميًا. منفصل عن توكن النشر عشان كل توكن يفضل بأقل صلاحية ممكنة.
 
 مفيش أي سر في الكود ولا في `site/`. الوركرات التانية (`takhfidaty-go`, `takhfidaty-notify`, `takhfidaty-deals-api`, `amazon-eg-price-tracker`) ليها أسرارها في Cloudflare نفسها (D1 bindings وKV وTelegram token) ومش جزء من نشر الموقع.
 

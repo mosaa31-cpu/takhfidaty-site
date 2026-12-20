@@ -1,17 +1,21 @@
 import { DurableObject } from "cloudflare:workers";
 
 // One Durable Object instance holds every counter the site's security controls
-// keep: a per-client minute counter for the /p/ page builder (the only route
-// that does real work per request) and a per-day tally of the probes the
-// middleware blocks. Because it is a single object, the count is shared by every
-// isolate and every colo, which a Map inside a Pages Function can never be.
+// keep: a per-client minute counter and a site-wide minute counter for the /p/
+// page builder (the only route that does real work per request), and a per-day
+// tally of the probes the middleware blocks. Because it is a single object, the
+// counts are shared by every isolate and every colo, which a Map inside a Pages
+// Function can never be. The site-wide counter is the global request limit: one
+// client cannot spend the whole budget, and no crowd of clients can spend more
+// than GLOBAL_PER_MINUTE page builds a minute of the tracker's quota.
 //
 // The client is identified only by a SHA-256 the Pages Function computes from the
 // connecting address. No address, path or identifier is stored.
 
 const PER_MINUTE = 120;         // /g/ — page builds per client per minute
+const GLOBAL_PER_MINUTE = 600;  // /g/ — page builds per minute across every client
 const EVENTS_PER_MINUTE = 30;   // /e/ — events one client may report per minute
-const KINDS = new Set(["admin", "dotfile", "rate", "error"]);
+const KINDS = new Set(["login", "admin", "dotfile", "rate", "error"]);
 const HEX64 = /^[a-f0-9]{64}$/;
 
 export class RequestGate extends DurableObject {
@@ -32,11 +36,14 @@ export class RequestGate extends DurableObject {
   async fetch(request) {
     const path = new URL(request.url).pathname;
 
-    // POST /g/<sha256>  ->  204 allowed, 429 over the per-minute limit
+    // POST /g/<sha256>  ->  204 allowed, 429 over the per-client or the site-wide
+    // minute limit. The site-wide limit is the last one: it is what a distributed
+    // burst hits, and it is why the counter lives in one object rather than in
+    // each isolate.
     if (request.method === "POST" && path.startsWith("/g/")) {
       const digest = path.slice(3);
       if (!HEX64.test(digest)) return new Response(null, { status: 400 });
-      return new Response(null, { status: this.count(digest, "g", PER_MINUTE) ? 204 : 429 });
+      return new Response(null, { status: this.gate(digest) ? 204 : 429 });
     }
 
     // POST /e/<kind>/<sha256>  ->  204 recorded, 429 too chatty, 400 bad input
@@ -60,21 +67,40 @@ export class RequestGate extends DurableObject {
     return new Response(null, { status: 404 });
   }
 
+  // Per-client and site-wide in one transaction, so the two counters can never
+  // disagree about the same request.
+  gate(digest) {
+    const minute = Math.floor(Date.now() / 60000);
+    const sweep = this.lastSweep < minute;
+    const allowed = this.storage.transactionSync(() => {
+      if (sweep) this.sql.exec("DELETE FROM counts WHERE minute < ?", minute - 1);
+      if (this.bump("g:" + digest, minute) > PER_MINUTE) return false;
+      if (this.bump("all", minute) > GLOBAL_PER_MINUTE) return false;
+      return true;
+    });
+    if (sweep) this.lastSweep = minute;
+    return allowed;
+  }
+
+  // One minute counter: returns the hit count for this key in this minute.
+  bump(key, minute) {
+    const row = [...this.sql.exec("SELECT minute, hits FROM counts WHERE client = ?", key)][0];
+    const hits = row && row.minute === minute ? row.hits + 1 : 1;
+    this.sql.exec(
+      `INSERT INTO counts(client, minute, hits) VALUES (?, ?, ?)
+       ON CONFLICT(client) DO UPDATE SET minute = excluded.minute, hits = excluded.hits`,
+      key, minute, hits
+    );
+    return hits;
+  }
+
   count(digest, scope, limit) {
     const minute = Math.floor(Date.now() / 60000);
     const key = scope + ":" + digest;
     const sweep = this.lastSweep < minute;
     const allowed = this.storage.transactionSync(() => {
       if (sweep) this.sql.exec("DELETE FROM counts WHERE minute < ?", minute - 1);
-      const row = [...this.sql.exec("SELECT minute, hits FROM counts WHERE client = ?", key)][0];
-      if (row && row.minute === minute && row.hits >= limit) return false;
-      const hits = row && row.minute === minute ? row.hits + 1 : 1;
-      this.sql.exec(
-        `INSERT INTO counts(client, minute, hits) VALUES (?, ?, ?)
-         ON CONFLICT(client) DO UPDATE SET minute = excluded.minute, hits = excluded.hits`,
-        key, minute, hits
-      );
-      return true;
+      return this.bump(key, minute) <= limit;
     });
     if (sweep) this.lastSweep = minute;
     return allowed;
@@ -85,7 +111,7 @@ export class RequestGate extends DurableObject {
     const events = rows.map((r) => ({ day: r.day, kind: r.kind, n: r.n }));
     return new Response(JSON.stringify({
       generated: new Date().toISOString(),
-      note: "Counts of requests the site blocked: admin paths, dotfiles, rate-limited builds, server errors. No addresses, paths or identifiers.",
+      note: "Counts of requests the site blocked: login/admin attempts, dotfile probes, rate-limited builds, server errors. No addresses, paths or identifiers.",
       events,
     }), {
       headers: {
