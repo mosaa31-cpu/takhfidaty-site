@@ -630,6 +630,18 @@ function blockedPath(path) {
 
 
 
+// A blocked path is recorded under the kind that makes the tally readable: a
+// request for a login or admin surface is a login attempt (the counter this site
+// keeps in place of a login), anything else is a dotfile probe.
+const LOGIN_ISH = /wp-(admin|login)|(^|\/)(login|signin|sign-in|admin|dashboard|auth)/i;
+
+function probeKind(path) {
+  return LOGIN_ISH.test(path) ? "login" : "dotfile";
+}
+
+
+
+
 // 2) One generic error page for anything that throws. No stack, no path, no
 //    version, no upstream host: a reader gets "حصلت مشكلة" and a way back.
 const ERROR_PAGE =
@@ -825,7 +837,7 @@ export async function onRequest(context) {
   }
 
   if (blockedPath(path)) {
-    recordProbe(context, "dotfile");
+    recordProbe(context, probeKind(path));
     return notFoundPlain();
   }
 
