@@ -156,9 +156,9 @@ async function gateAllows(context) {
 // to the HTML sitemap, and that page lists every category, article and question
 // page. Injected here so the generated pages and the hand-written articles all
 // get the link without editing a single file.
-const MAP_LINK = '<a href="/sitemap.html">خريطة الموقع</a>';
+const MAP_LINK = '<a href="/sitemap">خريطة الموقع</a>';
 function withSitemapLink(html) {
-  if (html.indexOf('href="/sitemap.html"') >= 0) return html;
+  if (html.indexOf('href="/sitemap"') >= 0) return html;
   const footerEnd = html.lastIndexOf("</footer>");
   if (footerEnd < 0) return html;
   const col = html.lastIndexOf('<div class="footer-col">', footerEnd);
@@ -990,4 +990,3 @@ export async function onRequest(context) {
     return res;
   }
 }
-
