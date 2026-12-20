@@ -37,6 +37,10 @@ jobs:
         run: python scripts/sitemap_polish.py site
 
 
+      - name: Split the sitemap and build the HTML sitemap
+        run: python scripts/sitemap_split.py site
+
+
       - name: Commit the regenerated files
         run: |
           git config user.name "takhfidaty-bot"
@@ -57,3 +61,4 @@ jobs:
           wranglerVersion: '4.176.0'
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy site --project-name=takhfidaty --branch=main --commit-dirty=true
+
