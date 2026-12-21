@@ -457,7 +457,7 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
       <div class="pdp-body">
         {chip_html}
         <h1>{esc(bidi(title))}</h1>
-        <a class="btn btn-deal" href="https://www.amazon.eg/dp/{asin}{TAGQ}" target="_blank" rel="nofollow sponsored noopener">شوف السعر على أمازون</a>
+        <a class="btn btn-deal" href="/go/{asin}" target="_blank" rel="nofollow sponsored noopener">شوف السعر على أمازون</a>
         <ul class="deal-points">
           {LIS}
         </ul>
