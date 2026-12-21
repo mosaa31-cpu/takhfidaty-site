@@ -963,14 +963,22 @@ export async function onRequest(context) {
 
     // A page for a deal that is no longer in the live feed: keep it, say so.
     if (res.status === 200 && idx.asins.size && !idx.asins.has(asin)) {
-      const cat = await trackerCategory(asin);
-      const banner = await endedBanner(cat, (idx.byCat[cat] || []).filter(function (x) { return x.asin !== asin; }).slice(0, 6));
-      const headers = new Headers(res.headers);
-      for (const name of Object.keys(SECURITY)) if (!headers.has(name)) headers.set(name, SECURITY[name]);
-      headers.set("x-takhfidaty-ended", "1");
-      headers.delete("content-length");
-      const html = await res.clone().text();
-      return documentResponse(markEnded(html, banner), { status: 200, headers });
+      // The feed rotates deals out after a while. That is not the same as the
+      // deal being over: if the tracker still confirms a fresh price for this
+      // ASIN, the page stays live and we never show the ended notice.
+      const v = await verifiedMap();
+      const vAge = v.map.get(asin);
+      const confirmedFresh = vAge != null && vAge <= v.fresh;
+      if (!confirmedFresh) {
+        const cat = await trackerCategory(asin);
+        const banner = await endedBanner(cat, (idx.byCat[cat] || []).filter(function (x) { return x.asin !== asin; }).slice(0, 6));
+        const headers = new Headers(res.headers);
+        for (const name of Object.keys(SECURITY)) if (!headers.has(name)) headers.set(name, SECURITY[name]);
+        headers.set("x-takhfidaty-ended", "1");
+        headers.delete("content-length");
+        const html = await res.clone().text();
+        return documentResponse(markEnded(html, banner), { status: 200, headers });
+      }
     }
   }
 
