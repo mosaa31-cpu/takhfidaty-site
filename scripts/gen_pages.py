@@ -1,4 +1,5 @@
 import json, re, html, os, hashlib, datetime
+import urllib.request
 from zoneinfo import ZoneInfo
 
 
@@ -341,10 +342,43 @@ STYLE = """<style>
 </style>"""
 
 
+TRACKER = "https://amazon-eg-price-tracker.mosaa31.workers.dev/api/product?asin="
+_AR_CACHE = {}
+_AR_FAILS = [0]
+_LATIN = re.compile(r"[A-Za-z]{3,}")
+
+
+def ar_name(asin, title):
+    """Arabic product name from the bot API; keep the original on any failure."""
+    title = (title or "").strip()
+    if not _LATIN.search(title):
+        return title
+    key = (asin or "").strip().upper()
+    if not key:
+        return title
+    if key in _AR_CACHE:
+        return _AR_CACHE[key] or title
+    if _AR_FAILS[0] >= 8:
+        return title
+    try:
+        req = urllib.request.Request(TRACKER + key, headers={"user-agent": "takhfidaty-build"})
+        with urllib.request.urlopen(req, timeout=8) as r2:
+            j = json.loads(r2.read().decode("utf-8"))
+        got = (j.get("title") or "").strip()
+        if got:
+            _AR_CACHE[key] = got
+            _AR_FAILS[0] = 0
+            return got
+    except Exception:
+        _AR_FAILS[0] += 1
+    _AR_CACHE[key] = ""
+    return title
+
+
 def page(d, rel=None, specs=None, dup=False, dup_meta=False):
     cat = effective_cat(d)
     label, noun, suits, check, flaw, guide = CAT.get(cat, CAT['other'])
-    title = d['title'].strip()
+    title = ar_name(d.get('asin'), d['title']).strip()
     SPEC_KEYS = ('khulasa', 'specs', 'lemin', 'rageh', 'eib', 'badeel')
     use_specs = bool(specs) and all((specs.get(k) or '').strip() for k in SPEC_KEYS)
     asin = d['asin']
