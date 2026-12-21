@@ -269,12 +269,37 @@ async function feedDeal(asin) {
 
 
 
-function endedBlock(catLabel, cat) {
+var AR_TITLES = new Map();
+async function arTitle(asin, fallback) {
+  var fb = String(fallback || "").replace(/\s+/g, " ").trim();
+  var key = String(asin || "").toUpperCase();
+  if (!key) return fb;
+  if (AR_TITLES.has(key)) return AR_TITLES.get(key) || fb;
+  try {
+    const res = await fetch(TRACKER_API + encodeURIComponent(key), { cf: { cacheTtl: 900, cacheEverything: true } });
+    if (res.ok) {
+      const j = await res.json();
+      const x = String((j && j.title) || "").replace(/\s+/g, " ").trim();
+      if (x) { AR_TITLES.set(key, x); return x; }
+    }
+  } catch (e) {}
+  AR_TITLES.set(key, "");
+  return fb;
+}
+function clip(s, n) {
+  s = String(s || "").replace(/\s+/g, " ").trim();
+  if (s.length <= n) return s;
+  var cut = s.slice(0, n);
+  var sp = cut.lastIndexOf(" ");
+  if (sp > n * 0.5) cut = cut.slice(0, sp);
+  return cut.replace(/[\s،,.;:!\-]+$/, "") + "…";
+}
+async function endedBlock(catLabel, cat) {
   const idx = feedCache;
   const rows = (idx.byCat && idx.byCat[cat]) || [];
   let links = "";
   for (let i = 0; i < rows.length && i < 6; i++) {
-    links += '<li><a href="/p/' + esc(rows[i].asin) + '">' + esc(String(rows[i].title).slice(0, 90)) + "</a></li>";
+    links += '<li><a href="/p/' + esc(rows[i].asin) + '">' + esc(clip(await arTitle(rows[i].asin, rows[i].title), 70)) + "</a></li>";
   }
   return (
     '<div class="tk-ended" data-ended="1" role="status">' +
@@ -293,9 +318,9 @@ function endedBlock(catLabel, cat) {
 
 
 
-function dealPage(deal, ended) {
+async function dealPage(deal, ended) {
   const asin = String(deal.asin).toUpperCase();
-  const title = esc(String(deal.title || "").slice(0, 140));
+  const title = esc(clip(await arTitle(asin, deal.title), 140));
   const cat = deal.cat || "other";
   const catLabel = CAT_AR[cat] || CAT_AR.other;
   const img = deal.img ? esc(deal.img) : "";
@@ -355,7 +380,7 @@ function dealPage(deal, ended) {
     (img ? '<div class="tkp-card">' : '<div class="tkp-card tkp-noimg">') + "<div>" +
     '<span class="tkp-chip">' + esc(catLabel) + "</span>" +
     "<h1>" + title + "</h1>" +
-    (ended ? endedBlock(catLabel, cat) : "") +
+    (ended ? await endedBlock(catLabel, cat) : "") +
     '<div class="tkp-box"><p style="margin:0;font-weight:700">السعر والحالة على أمازون</p>' +
     '<p class="tkp-note" style="margin:6px 0 0">السعر المعتمد هو اللي في صفحة المنتج على أمازون، وممكن يتغير في أي وقت.</p></div>' +
     '<div class="tkp-btns">' +
@@ -487,13 +512,13 @@ async function trackerCategory(asin) {
 
 
 
-function endedBanner(cat, alternatives) {
+async function endedBanner(cat, alternatives) {
   const label = CAT_AR[cat] || CAT_AR.other;
   let links = "";
   for (let i = 0; i < alternatives.length; i++) {
     const it = alternatives[i];
     if (!it || !it.asin) continue;
-    links += '<li><a href="/p/' + esc(it.asin) + '">' + esc(String(it.title).slice(0, 90)) + "</a></li>";
+    links += '<li><a href="/p/' + esc(it.asin) + '">' + esc(clip(await arTitle(it.asin, it.title), 70)) + "</a></li>";
   }
   return (
     '<div class="tk-ended" data-ended="1" role="status">' +
@@ -922,7 +947,7 @@ export async function onRequest(context) {
         ended = true;
       }
       if (deal && deal.title) {
-        return documentResponse(dealPage(deal, ended), {
+        return documentResponse(await dealPage(deal, ended), {
           status: 200,
           headers: Object.assign({}, SECURITY, {
             "content-type": "text/html; charset=utf-8",
@@ -939,7 +964,7 @@ export async function onRequest(context) {
     // A page for a deal that is no longer in the live feed: keep it, say so.
     if (res.status === 200 && idx.asins.size && !idx.asins.has(asin)) {
       const cat = await trackerCategory(asin);
-      const banner = endedBanner(cat, (idx.byCat[cat] || []).filter(function (x) { return x.asin !== asin; }).slice(0, 6));
+      const banner = await endedBanner(cat, (idx.byCat[cat] || []).filter(function (x) { return x.asin !== asin; }).slice(0, 6));
       const headers = new Headers(res.headers);
       for (const name of Object.keys(SECURITY)) if (!headers.has(name)) headers.set(name, SECURITY[name]);
       headers.set("x-takhfidaty-ended", "1");
