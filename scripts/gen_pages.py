@@ -343,10 +343,13 @@ STYLE = """<style>
 
 
 try:                                  # scripts/title_ar.py: bot API, then the repo cache, then a keyless translator
-    from title_ar import title_ar as ar_name
+    from title_ar import title_ar as ar_name, bidi
 except Exception:                     # a product name must never stop the build
     def ar_name(asin, title):
         return title
+
+    def bidi(text):
+        return text
 
 
 def page(d, rel=None, specs=None, dup=False, dup_meta=False):
@@ -453,7 +456,7 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
       </div>
       <div class="pdp-body">
         {chip_html}
-        <h1>{esc(title)}</h1>
+        <h1>{esc(bidi(title))}</h1>
         <a class="btn btn-deal" href="https://www.amazon.eg/dp/{asin}{TAGQ}" target="_blank" rel="nofollow sponsored noopener">شوف السعر على أمازون</a>
         <ul class="deal-points">
           {LIS}
