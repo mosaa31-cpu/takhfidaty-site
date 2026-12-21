@@ -6,6 +6,11 @@ on:
     # 02:17 UTC = 04:17 Cairo. Off the hour so we don't queue behind everyone else.
     - cron: '17 2 * * *'
   workflow_dispatch:
+    inputs:
+      guard_test:
+        description: 'Force the backup guard to fail (tests the Telegram alert)'
+        type: boolean
+        default: false
 
 
 permissions:
@@ -61,4 +66,16 @@ jobs:
           wranglerVersion: '4.176.0'
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy site --project-name=takhfidaty --branch=main --commit-dirty=true
+
+
+      # Runs after the deploy on purpose: a stale backup must never block the
+      # site from going out, but it must be impossible to miss.
+      - name: Backup freshness guard
+        if: always()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          OWNER_CHAT_ID: ${{ secrets.OWNER_CHAT_ID }}
+          GUARD_TEST: ${{ inputs.guard_test }}
+        run: python scripts/backup_guard.py .
+
 
