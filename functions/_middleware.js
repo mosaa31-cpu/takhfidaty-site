@@ -325,7 +325,7 @@ async function dealPage(deal, ended) {
   const catLabel = CAT_AR[cat] || CAT_AR.other;
   const img = deal.img ? esc(deal.img) : "";
   const url = "https://takhfidaty.pages.dev/p/" + asin;
-  const amazon = "https://www.amazon.eg/dp/" + asin + "?tag=" + AFF_TAG;
+  const amazon = "/go/" + asin;   // counted by the go worker, which adds the tag
   const catHref = "/c/" + esc(cat);
   const CSS =
     ".tkp{max-width:1000px;margin:0 auto;padding:26px 18px 50px}" +
