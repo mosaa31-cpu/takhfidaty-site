@@ -7,6 +7,8 @@ on:
   schedule:
     # 03:10 UTC = 05:10 Cairo, after the daily build (02:17) and the sitemap check (02:45).
     - cron: '10 3 * * *'
+    # second slot: the scheduler here has skipped whole days before
+    - cron: '0 9 * * *'
   workflow_dispatch:
 
 permissions:
