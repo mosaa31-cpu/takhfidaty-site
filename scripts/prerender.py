@@ -64,6 +64,36 @@ def esc(s):
     return _html.escape(str(s), quote=True)
 
 
+TRACKER = "https://amazon-eg-price-tracker.mosaa31.workers.dev/api/product?asin="
+_AR_CACHE = {}
+_AR_FAILS = [0]
+_LATIN = re.compile(r"[A-Za-z]{3,}")
+
+
+def ar_name(asin, title):
+    """Arabic product name from the bot API; keep the original on any failure."""
+    title = (title or "").strip()
+    if not _LATIN.search(title):
+        return title
+    if asin in _AR_CACHE:
+        return _AR_CACHE[asin] or title
+    if _AR_FAILS[0] >= 8:
+        return title
+    try:
+        req = urllib.request.Request(TRACKER + asin, headers={"user-agent": "takhfidaty-prerender"})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            j = json.loads(r.read().decode("utf-8"))
+        got = (j.get("title") or "").strip()
+        if got:
+            _AR_CACHE[asin] = got
+            _AR_FAILS[0] = 0
+            return got
+    except Exception:
+        _AR_FAILS[0] += 1
+    _AR_CACHE[asin] = ""
+    return title
+
+
 def clean(deals):
     """Same rules as deals.js load(): dedupe, drop thin titles, no cat, no image."""
     seen = set()
@@ -85,7 +115,7 @@ def clean(deals):
             continue
         d = dict(d)
         d['asin'] = a
-        d['title'] = t
+        d['title'] = ar_name(a, t)
         out.append(d)
     # newest detected first, then most recently seen, then a stable tiebreak
     out.sort(key=lambda d: (-(d.get('first') or 0), -(d.get('seen') or 0), d['asin']))
