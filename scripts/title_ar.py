@@ -137,8 +137,8 @@ def title_ar(asin, title):
         return ''
     if title in MANUAL:
         return MANUAL[title]
-    if not LATIN.search(title):
-        return title                       # already Arabic, leave it alone
+    if AR.search(title):
+        return title                       # already Arabic (brand words aside), leave it alone
     hit = _load().get(title)
     if hit and hit.get('ar'):
         return hit['ar']
