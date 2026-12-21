@@ -44,6 +44,9 @@ MANUAL = {
         'ديجافو بوت بطول الكاحل للنساء',
 }
 
+JUNK = re.compile(r'[\u0400-\u04FF\u0590-\u05FF\u3000-\u9FFF\uAC00-\uD7AF\uFFFD]')
+
+
 _cache = None
 _budget = MAX_PER_BUILD
 _fails = 0
@@ -57,7 +60,10 @@ def _load():
     try:
         with open(CACHE, encoding='utf-8') as f:
             data = json.load(f)
-        _cache = data if isinstance(data, dict) else {}
+        data = data if isinstance(data, dict) else {}
+        # a character from another script means corruption, not a name
+        _cache = dict((k, v) for k, v in data.items()
+                      if isinstance(v, dict) and not JUNK.search(str(v.get('ar') or '')))
     except Exception:
         _cache = {}
     return _cache
@@ -92,7 +98,7 @@ def _clip(text, limit=MAX_LEN):
 def _good(out):
     """A translation worth shipping: real Arabic, not a half-translated line."""
     out = TAGS.sub(' ', str(out or '')).strip()
-    if not out or not AR.search(out):
+    if not out or not AR.search(out) or JUNK.search(out):
         return ''
     letters = [c for c in out if c.isalpha()]
     if not letters:
