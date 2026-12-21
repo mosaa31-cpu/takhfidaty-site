@@ -461,6 +461,11 @@ def main():
     known_changed = rebuild_known(pages)
     dead_cards = prune_dead_cards(SITE, pages)
     clean_changed = clean_links(SITE)
+    try:                                   # أسماء عربية لكل العروض، في حدود ميزانية البيلد
+        from title_ar import warm as warm_names
+        warm_names(deals)
+    except Exception:
+        pass
     prerendered = prerender.inject(SITE, deals, pages, feed.get('generated_at'))
     stamped = stamp_assets(SITE)
 
