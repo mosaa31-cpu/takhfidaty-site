@@ -139,6 +139,20 @@ def title_ar(asin, title):
     return title
 
 
+def warm(deals):
+    """Translate every Latin title in the feed, inside this build's budget.
+
+    Without this only the titles a template happens to touch get translated,
+    so a name deeper in the grid would wait for the day someone scrolls to it.
+    """
+    for d in deals or []:
+        if isinstance(d, dict):
+            try:
+                title_ar(d.get('asin'), d.get('title'))
+            except Exception:
+                pass
+
+
 def save():
     """Write the repo cache, plus the flat map the deals grid reads."""
     if not _dirty:
