@@ -277,11 +277,30 @@ def cat_url(slug):
 
 
 
+try:                                  # scripts/title_ar.py: same Arabic names the grid and /p/ pages use
+    from title_ar import title_ar as _ar_name
+except Exception:                     # a product name must never stop the build
+    def _ar_name(asin, title):
+        return title
+
+
+def shorten_title(text, n=90):
+    """Cut at the last whole word; never leave half a word behind."""
+    text = ' '.join((text or '').split())
+    if len(text) <= n:
+        return text
+    cut = text[:n]
+    if ' ' in cut:
+        cut = cut[:cut.rfind(' ')]
+    return cut.rstrip(' -،,.;:') + '…'
+
+
 def card(d):
-    title = html.escape((d.get('title') or '').strip())
-    img = html.escape(d.get('img') or '')
     asin = (d.get('asin') or '').strip().upper()
-    short = title if len(title) <= 90 else title[:88].rstrip() + '…'
+    full = _ar_name(asin, (d.get('title') or '').strip())
+    title = html.escape(full)
+    img = html.escape(d.get('img') or '')
+    short = html.escape(shorten_title(full))
     return f'''<article class="deal" data-asin="{asin}">
   <div class="deal-media"><img src="{img}" alt="{title}" width="300" height="300" loading="lazy" decoding="async"></div>
   <div class="deal-body">
