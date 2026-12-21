@@ -79,6 +79,15 @@ def main():
                 sources.append((name, fh.read()))
             os.remove(os.path.join(out, name))
 
+    # d1_export.py writes its dump already gzipped. Keep the file as it is, but
+    # record it in the manifest: a manifest that skips the one file holding the
+    # click database is not a manifest of this day's backup.
+    already_gz = []
+    for name in sorted(os.listdir(out)):
+        if name.endswith(".sql.gz"):
+            with open(os.path.join(out, name), "rb") as fh:
+                already_gz.append((name, fh.read()))
+
     if not sources:
         print("nothing to back up - refusing to write an empty snapshot")
         return 1
@@ -98,6 +107,20 @@ def main():
             "gz_bytes": os.path.getsize(gz_path),
         }
         print("ok %-28s %8d bytes -> %s" % (name, len(blob), gz_name))
+
+    for name, gz_blob in already_gz:
+        try:
+            raw = gzip.decompress(gz_blob)
+        except Exception as exc:
+            print("WARN could not read %s: %s" % (name, exc))
+            continue
+        manifest["files"][name] = {
+            "source": name[:-3],
+            "bytes": len(raw),
+            "sha256": sha256(raw),
+            "gz_bytes": len(gz_blob),
+        }
+        print("ok %-28s %8d bytes (already gzipped)" % (name, len(raw)))
 
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, ensure_ascii=False, indent=2, sort_keys=True)
