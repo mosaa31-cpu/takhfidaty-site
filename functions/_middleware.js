@@ -278,7 +278,7 @@ function endedBlock(catLabel, cat) {
   }
   return (
     '<div class="tk-ended" data-ended="1" role="status">' +
-    "<strong>العرض ده خلص على أمازون.</strong> الصفحة سايبينها عشان اللينكات القديمة تشتغل، " +
+    "<strong>الموقع وقف تأكيد العرض ده.</strong> الصفحة سايبينها عشان اللينكات القديمة تشتغل، " +
     "بس السعر والتوافر مش زي ما كانوا." +
     "</div>" +
     '<div class="tk-ended-alt"><h2>عروض شغالة دلوقتي في ' + esc(catLabel) + "</h2>" +
@@ -362,7 +362,7 @@ function dealPage(deal, ended) {
     '<a class="tkp-btn" href="' + amazon + '" rel="nofollow sponsored noopener" target="_blank">' + (ended ? "شوف المنتج على أمازون" : "شوف السعر على أمازون") + "</a>" +
     '<a class="tkp-btn tkp-ghost" href="' + catHref + '">كل عروض ' + esc(catLabel) + "</a>" +
     '<a class="tkp-btn tkp-ghost" href="/">أحدث العروض</a></div>' +
-    '<p class="tkp-note">الصفحة دي بتتحدث تلقائيًا. لو العرض خلص على أمازون، هتلاقي في قسم ' + esc(catLabel) + " عروض تانية شغالة.</p>" +
+    '<p class="tkp-note">الصفحة دي بتتحدث تلقائيًا. العرض ده مش مؤكد عندنا دلوقتي، وهتلاقي في قسم ' + esc(catLabel) + " عروض تانية شغالة.</p>" +
     '</div>' + (img ? '<div class="tkp-shot"><img src="' + img + '" alt="' + title + '" loading="lazy"></div>' : "") + "</div></main>" +
     footer +
     "</body></html>"
@@ -497,7 +497,7 @@ function endedBanner(cat, alternatives) {
   }
   return (
     '<div class="tk-ended" data-ended="1" role="status">' +
-    "<strong>العرض ده خلص على أمازون.</strong> الصفحة سايبينها عشان اللينكات القديمة تشتغل، " +
+    "<strong>الموقع وقف تأكيد العرض ده.</strong> الصفحة سايبينها عشان اللينكات القديمة تشتغل، " +
     "بس السعر والتوافر مش زي ما كانوا. العروض الشغالة دلوقتي في نفس القسم تحت." +
     "</div>" +
     '<div class="tk-ended-alt"><h2>عروض شغالة دلوقتي في ' + esc(label) + "</h2>" +
