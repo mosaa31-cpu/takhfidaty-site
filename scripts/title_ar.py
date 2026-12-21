@@ -111,6 +111,18 @@ def _store(title, ar, src):
     return ar
 
 
+_LATIN_RUN = re.compile(r"[A-Za-z0-9][A-Za-z0-9&+./'\u2019-]*(?:[ ][A-Za-z0-9][A-Za-z0-9&+./'\u2019-]*)*")
+
+
+def bidi(text):
+    """Isolate every Latin/number run so an Arabic name keeps its word order.
+
+    Without the isolates a brand inside an Arabic name gets reordered by the
+    browser's bidi algorithm and the words come out scrambled.
+    """
+    return _LATIN_RUN.sub(lambda m: '\u2066' + m.group(0) + '\u2069', str(text or ''))
+
+
 def title_ar(asin, title):
     """Short Arabic name for a product title, or the title itself."""
     global _budget, _fails
