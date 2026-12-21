@@ -20,6 +20,27 @@
       .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&apos;/g, "'")
       .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
   }
+  /* أسماء عربية للعروض اللي عنوانها لاتيني. الخريطة بتتولد في البيلد
+     (data/title_ar.json -> site/assets/title_ar.json)، فكل اسم بيترجم مرة واحدة بس.
+     لو الخريطة مش موجودة أو الطلب فشل، بنعرض العنوان زي ما هو. */
+  var AR_URL = '/assets/title_ar.json';
+  var TK_AR = {};
+  function titleOf(t) {
+    var raw = String(t == null ? '' : t);
+    var dec = decodeEnt(raw);
+    return TK_AR[raw] || TK_AR[dec] || dec;
+  }
+  function loadAr() {
+    try {
+      return fetch(AR_URL).then(function (r) {
+        return r.ok ? r.json() : {};
+      }).then(function (m) {
+        if (m && typeof m === 'object') TK_AR = m;
+      }).catch(function () {});
+    } catch (e) { return Promise.resolve(); }
+  }
+
+
   var AMZ = 'https://www.amazon.eg/dp/';
   var PAGE = 48;
   var REFRESH_MS = 60000;
@@ -148,7 +169,7 @@
     var img = document.createElement('img');
     if (/^https:\/\/m\.media-amazon\.com\//i.test(d.img)) img.crossOrigin = 'anonymous';
     img.src = d.img;
-    img.alt = decodeEnt(d.title);
+    img.alt = titleOf(d.title);
     img.loading = 'lazy';
     img.decoding = 'async';
     img.width = 300;
@@ -163,7 +184,7 @@
 
     var body = el('div', 'deal-body');
     body.appendChild(el('span', 'chip', CAT_LABEL[d.cat] || CAT_LABEL.other));
-    body.appendChild(el('h2', 'deal-title live-title', decodeEnt(d.title)));
+    body.appendChild(el('h2', 'deal-title live-title', titleOf(d.title)));
     body.appendChild(el('p', 'live-note', 'السعر والحالة على أمازون، وبيتغيروا في أي وقت.'));
 
 
@@ -231,7 +252,7 @@
 
 
   function haystack(d) {
-    return norm((d.title || '') + ' ' + (CAT_LABEL[d.cat] || '') + ' ' + (d.asin || ''));
+    return norm(titleOf(d.title) + ' ' + (d.title || '') + ' ' + (CAT_LABEL[d.cat] || '') + ' ' + (d.asin || ''));
   }
 
 
@@ -647,6 +668,6 @@
 
 
   readUrl();
-  load(true);
+  loadAr().then(function () { load(true); });
   setInterval(function () { if (!document.hidden) load(false); }, REFRESH_MS);
 })();
