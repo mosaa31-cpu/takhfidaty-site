@@ -17,9 +17,10 @@ jobs:
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           mkdir -p workers/amazon-eg-price-tracker
-          curl -sS -f -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/workers/services/amazon-eg-price-tracker/environments/production/content" -o workers/amazon-eg-price-tracker/index.js
-          wc -c workers/amazon-eg-price-tracker/index.js
-          sha256sum workers/amazon-eg-price-tracker/index.js
+          code=$(curl -sS -o /tmp/w.js -w "%{http_code}" -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/workers/services/amazon-eg-price-tracker/environments/production/content")
+          echo "http=$code size=$(wc -c < /tmp/w.js)"
+          if [ "$code" != "200" ]; then echo "--- response:"; head -c 400 /tmp/w.js; exit 1; fi
+          cp /tmp/w.js workers/amazon-eg-price-tracker/index.js
       - name: Commit if changed
         run: |
           git config user.name "takhfidaty-bot"
