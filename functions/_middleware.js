@@ -966,7 +966,7 @@ export async function onRequest(context) {
           status: 200,
           headers: Object.assign({}, SECURITY, {
             "content-type": "text/html; charset=utf-8",
-            "cache-control": "public, max-age=300",
+            "cache-control": ended ? "no-store, max-age=0, must-revalidate" : "public, max-age=300",
             "x-takhfidaty-feed-page": "1",
           }),
         });
@@ -994,6 +994,11 @@ export async function onRequest(context) {
         const headers = new Headers(res.headers);
         for (const name of Object.keys(SECURITY)) if (!headers.has(name)) headers.set(name, SECURITY[name]);
         headers.set("x-takhfidaty-ended", "1");
+        // an ended copy must never outlive the fact: if the offer comes
+        // back, the very next request has to see the live page
+        headers.set("cache-control", "no-store, max-age=0, must-revalidate");
+        headers.delete("etag");
+        headers.delete("cdn-cache-control");
         headers.delete("content-length");
         const html = await res.clone().text();
         return documentResponse(markEnded(html, banner), { status: 200, headers });
