@@ -65,10 +65,13 @@ def esc(s):
 
 
 try:                                  # scripts/title_ar.py: bot API, then the repo cache, then a keyless translator
-    from title_ar import title_ar as ar_name
+    from title_ar import title_ar as ar_name, bidi
 except Exception:                     # a product name must never stop the build
     def ar_name(asin, title):
         return title
+
+    def bidi(text):
+        return text
 
 
 def clean(deals):
@@ -101,7 +104,7 @@ def clean(deals):
 
 def card(d, known, eager):
     a = d['asin']
-    title = esc(d['title'])
+    title = esc(bidi(d['title']))
     img = esc(d.get('img') or '')
     chip = esc(CAT_LABEL.get(d.get('cat'), CAT_LABEL['other']))
     load = ' loading="eager"' if eager else ' loading="lazy"'
