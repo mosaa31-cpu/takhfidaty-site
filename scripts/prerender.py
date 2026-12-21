@@ -111,8 +111,8 @@ def card(d, known, eager):
     if a in known:
         btn = ('<a class="btn btn-deal" href="/p/%s">شوف السعر على أمازون</a>' % a)
     else:
-        btn = ('<a class="btn btn-deal" href="%s%s%s" target="_blank" '
-               'rel="nofollow sponsored noopener">شوف السعر على أمازون</a>' % (AMZ, a, TAGQ))
+        btn = ('<a class="btn btn-deal" href="/go/%s" target="_blank" '
+               'rel="nofollow sponsored noopener">شوف السعر على أمازون</a>' % a)
     guide = GUIDE.get(d.get('cat')) or GUIDE['other']
     return ('<article class="deal" data-asin="%s">'
             '<div class="deal-media"><img src="%s" alt="%s" width="300" height="300" '
