@@ -35,6 +35,15 @@ AR = re.compile(r'[\u0600-\u06FF]')
 LATIN = re.compile(r'[A-Za-z]{3,}')
 TAGS = re.compile(r'<[^>]+>')
 
+MANUAL = {
+    # Amazon titles that carry a stray token after the Arabic name; the shopper
+    # does not need "5SHOES" or a warehouse code. Brand and model names stay.
+    'حذاء الجري جالكسي 8 للنساء من اديداس، أبيض، 5SHOES':
+        'حذاء الجري جالكسي 8 للنساء من اديداس، أبيض',
+    'ديجافو بوت بطول الكاحل للنساء GER-DVTS-015':
+        'ديجافو بوت بطول الكاحل للنساء',
+}
+
 _cache = None
 _budget = MAX_PER_BUILD
 _fails = 0
@@ -108,6 +117,8 @@ def title_ar(asin, title):
     title = ' '.join(TAGS.sub(' ', str(title or '')).split())
     if not title:
         return ''
+    if title in MANUAL:
+        return MANUAL[title]
     if not LATIN.search(title):
         return title                       # already Arabic, leave it alone
     hit = _load().get(title)
