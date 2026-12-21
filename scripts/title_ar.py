@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""تخفيضاتي — أسماء المنتجات بالعربي.
+
+Three sources, in order, and every one of them is fail-safe:
+  1. the bot API (real Arabic for products that went through Telegram),
+  2. the repo cache in data/title_ar.json, so a title is translated once,
+  3. a keyless machine translation (Google gtx, MyMemory as a backup),
+     capped at MAX_PER_BUILD requests per build.
+
+Nothing in here may stop a build: any failure returns the original title.
+"""
+
+import atexit
+import datetime
+import json
+import os
+import re
+import urllib.parse
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+CACHE = os.path.join(ROOT, 'data', 'title_ar.json')
+SITE_MAP = os.path.join(ROOT, os.environ.get('TK_SITE', 'site'), 'assets', 'title_ar.json')
+
+TRACKER = 'https://amazon-eg-price-tracker.mosaa31.workers.dev/api/product?asin='
+GTX = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ar&dt=t&q='
+MYMEMORY = 'https://api.mymemory.translated.net/get?langpair=en%7Car&q='
+UA = {'user-agent': 'takhfidaty-build'}
+
+MAX_PER_BUILD = 60          # the free services must never see a flood
+MAX_FAILS = 6               # consecutive misses and we stop calling out this build
+MAX_LEN = 110               # machine output is clipped at a whole word, never mid-word
+AR = re.compile(r'[\u0600-\u06FF]')
+LATIN = re.compile(r'[A-Za-z]{3,}')
+TAGS = re.compile(r'<[^>]+>')
+
+_cache = None
+_budget = MAX_PER_BUILD
+_fails = 0
+_dirty = False
+
+
+def _load():
+    global _cache
+    if _cache is not None:
+        return _cache
+    try:
+        with open(CACHE, encoding='utf-8') as f:
+            data = json.load(f)
+        _cache = data if isinstance(data, dict) else {}
+    except Exception:
+        _cache = {}
+    return _cache
+
+
+def _get(url, timeout=8):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode('utf-8', 'replace'))
+
+
+def _gtx(text):
+    j = _get(GTX + urllib.parse.quote(text))
+    return ''.join(p[0] for p in (j[0] or []) if p and p[0]).strip()
+
+
+def _mymemory(text):
+    j = _get(MYMEMORY + urllib.parse.quote(text))
+    return str((j.get('responseData') or {}).get('translatedText') or '').strip()
+
+
+def _clip(text, limit=MAX_LEN):
+    text = ' '.join(text.split())
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    if ' ' in cut:
+        cut = cut[:cut.rfind(' ')]
+    return cut.rstrip(' -،,.;:') + '…'
+
+
+def _good(out):
+    """A translation worth shipping: real Arabic, not a half-translated line."""
+    out = TAGS.sub(' ', str(out or '')).strip()
+    if not out or not AR.search(out):
+        return ''
+    letters = [c for c in out if c.isalpha()]
+    if not letters:
+        return ''
+    share = sum(1 for c in letters if AR.match(c)) / float(len(letters))
+    if share < 0.6:            # brand names in Latin are fine; an English line is not
+        return ''
+    return _clip(out)
+
+
+def _store(title, ar, src):
+    global _dirty
+    _load()[title] = {'ar': ar, 'en': title, 'src': src,
+                      'at': datetime.date.today().isoformat()}
+    _dirty = True
+    return ar
+
+
+def title_ar(asin, title):
+    """Short Arabic name for a product title, or the title itself."""
+    global _budget, _fails
+    title = ' '.join(TAGS.sub(' ', str(title or '')).split())
+    if not title:
+        return ''
+    if not LATIN.search(title):
+        return title                       # already Arabic, leave it alone
+    hit = _load().get(title)
+    if hit and hit.get('ar'):
+        return hit['ar']
+    if _fails >= MAX_FAILS:
+        return title
+    key = str(asin or '').strip().upper()
+    if key:
+        try:
+            j = _get(TRACKER + key)
+            got = ' '.join(TAGS.sub(' ', str(j.get('title') or '')).split())
+            if got and AR.search(got) and not LATIN.search(got):
+                return _store(title, _clip(got), 'bot')
+        except Exception:
+            pass
+    for fn, name in ((_gtx, 'gtx'), (_mymemory, 'mymemory')):
+        if _budget <= 0:
+            break
+        _budget -= 1
+        try:
+            out = _good(fn(title))
+        except Exception:
+            out = ''
+        if out:
+            _fails = 0
+            return _store(title, out, name)
+        _fails += 1
+    return title
+
+
+def save():
+    """Write the repo cache, plus the flat map the deals grid reads."""
+    if not _dirty:
+        return
+    c = _load()
+    try:
+        os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+        with open(CACHE, 'w', encoding='utf-8') as f:
+            json.dump(c, f, ensure_ascii=False, indent=1, sort_keys=True)
+            f.write('\n')
+    except Exception:
+        pass
+    try:
+        os.makedirs(os.path.dirname(SITE_MAP), exist_ok=True)
+        flat = dict((k, v['ar']) for k, v in c.items() if v.get('ar'))
+        with open(SITE_MAP, 'w', encoding='utf-8') as f:
+            json.dump(flat, f, ensure_ascii=False, separators=(',', ':'))
+            f.write('\n')
+    except Exception:
+        pass
+
+
+atexit.register(save)
