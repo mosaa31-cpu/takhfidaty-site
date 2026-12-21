@@ -140,17 +140,36 @@ def title_ar(asin, title):
 
 
 def warm(deals):
-    """Translate every Latin title in the feed, inside this build's budget.
+    """Translate the Latin titles that still need it, starting somewhere new each build.
 
-    Without this only the titles a template happens to touch get translated,
-    so a name deeper in the grid would wait for the day someone scrolls to it.
+    Only uncached titles are queued, so a build spends its budget on real work.
+    The start point rotates with the date: if a free service runs out of quota
+    halfway, the next build begins where this one stopped instead of retrying
+    the same names forever.
     """
+    todo = []
+    seen = set()
     for d in deals or []:
-        if isinstance(d, dict):
-            try:
-                title_ar(d.get('asin'), d.get('title'))
-            except Exception:
-                pass
+        if not isinstance(d, dict):
+            continue
+        t = ' '.join(TAGS.sub(' ', str(d.get('title') or '')).split())
+        if not t or t in seen or not LATIN.search(t):
+            continue
+        if _load().get(t, {}).get('ar'):
+            continue
+        seen.add(t)
+        todo.append((d.get('asin'), t))
+    if not todo:
+        return
+    start = datetime.date.today().toordinal() % len(todo)
+    todo = todo[start:] + todo[:start]
+    for asin, t in todo:
+        try:
+            title_ar(asin, t)
+        except Exception:
+            pass
+        if _fails >= MAX_FAILS or _budget <= 0:
+            break
 
 
 def save():
