@@ -278,10 +278,13 @@ def cat_url(slug):
 
 
 try:                                  # scripts/title_ar.py: same Arabic names the grid and /p/ pages use
-    from title_ar import title_ar as _ar_name
+    from title_ar import title_ar as _ar_name, bidi as _bidi
 except Exception:                     # a product name must never stop the build
     def _ar_name(asin, title):
         return title
+
+    def _bidi(text):
+        return text
 
 
 def shorten_title(text, n=90):
@@ -298,9 +301,9 @@ def shorten_title(text, n=90):
 def card(d):
     asin = (d.get('asin') or '').strip().upper()
     full = _ar_name(asin, (d.get('title') or '').strip())
-    title = html.escape(full)
+    title = html.escape(_bidi(full))
     img = html.escape(d.get('img') or '')
-    short = html.escape(shorten_title(full))
+    short = html.escape(_bidi(shorten_title(full)))
     return f'''<article class="deal" data-asin="{asin}">
   <div class="deal-media"><img src="{img}" alt="{title}" width="300" height="300" loading="lazy" decoding="async"></div>
   <div class="deal-body">
