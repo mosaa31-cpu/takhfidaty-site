@@ -269,6 +269,21 @@ async function feedDeal(asin) {
 
 
 
+async function trackerDeal(asin) {
+  try {
+    const res = await fetch(TRACKER_API + encodeURIComponent(asin), { cf: { cacheTtl: 120 } });
+    if (!res.ok) return null;
+    const j = await res.json();
+    if (!j || !j.asin) return null;
+    return { asin: String(j.asin).toUpperCase(), title: String(j.title || ""), cat: j.category || "other", img: j.image || "" };
+  } catch (e) {
+    return null;
+  }
+}
+
+
+
+
 var AR_TITLES = new Map();
 async function arTitle(asin, fallback) {
   var fb = String(fallback || "").replace(/\s+/g, " ").trim();
@@ -966,13 +981,14 @@ export async function onRequest(context) {
       // The feed rotates deals out after a while. That is not the same as the
       // deal being over: if the tracker still confirms a fresh price for this
       // ASIN, the page stays live and we never show the ended notice.
-      // Live means the offer still exists, not that a price landed in the last
-      // few minutes: the tracker's verified list is a 15-minute window and the
-      // feed rotates deals out. So the page stays live while the ASIN is in the
-      // live-deals record (rebuilt daily) or the tracker has ever confirmed it.
-      const v = await verifiedMap();
-      const known = v.map.has(asin) || !!(await indexLookup(asin));
-      if (!known) {
+      // The tracker's deals_cache is the only authority on whether an offer is
+      // over: /api/product answers 404 once ended_at is set and keeps answering
+      // while the deal is open. The feed rotates deals out on its own and price
+      // confirmation is not recorded for every deal, so neither closes a page.
+      // Both the prerendered and the dynamic path end up here, so both decide
+      // the same way.
+      const trackerLive = !!(await trackerDeal(asin));
+      if (!trackerLive) {
         const cat = await trackerCategory(asin);
         const banner = await endedBanner(cat, (idx.byCat[cat] || []).filter(function (x) { return x.asin !== asin; }).slice(0, 6));
         const headers = new Headers(res.headers);
