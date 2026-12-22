@@ -45,6 +45,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITEMAP = os.path.join(SITE, 'sitemap.xml')
 PRODUCTS = os.path.join(SITE, 'sitemap-products.xml')
 QUESTIONS = os.path.join(SITE, 'sitemap-questions.xml')
+CORE = os.path.join(SITE, 'sitemap-core.xml')
+HEADERS = os.path.join(SITE, '_headers')
 ROBOTS = os.path.join(SITE, 'robots.txt')
 HTMLMAP = os.path.join(SITE, 'sitemap.html')
 STATE = os.path.join(ROOT, 'data', 'lastmod-state.json')
@@ -303,7 +305,7 @@ def main():
     core = dated(core, state)
     rest = dated(rest, state)
     save_state(state)
-    write(SITEMAP, urlset(core))
+    write(CORE, urlset(core))
     write(PRODUCTS, urlset(rest))
 
     questions = read_urls(QUESTIONS)
@@ -316,7 +318,29 @@ def main():
                   '\n'
                   'Sitemap: %s/sitemap.xml\n'
                   'Sitemap: %s/sitemap-products.xml\n'
-                  'Sitemap: %s/sitemap-questions.xml\n' % (BASE, BASE, BASE))
+                  'Sitemap: %s/sitemap-questions.xml\n'
+                  'Sitemap: %s/sitemap-core.xml\n' % (BASE, BASE, BASE, BASE))
+
+    # /sitemap.xml is now an index over the three files, so a crawler that
+    # reads only that one URL still reaches every part. robots.txt keeps
+    # naming each part as well.
+    newest = max((d for _, d in core), default=TODAY)
+    parts = ('sitemap-core.xml', 'sitemap-products.xml', 'sitemap-questions.xml')
+    write(SITEMAP, '<?xml version="1.0" encoding="UTF-8"?>\n'
+                    '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                    + ''.join('<sitemap><loc>%s/%s</loc><lastmod>%s</lastmod></sitemap>\n' % (BASE, name, newest)
+                              for name in parts)
+                    + '</sitemapindex>\n')
+
+    # Cloudflare Pages reads _headers next to the deploy root: keep the sitemap
+    # files and robots.txt short-lived in the CDN, so a crawler never reads a
+    # copy from an older build.
+    write(HEADERS, '/sitemap.xml\n  Cache-Control: public, max-age=600\n\n'
+                   '/sitemap-core.xml\n  Cache-Control: public, max-age=600\n\n'
+                   '/sitemap-products.xml\n  Cache-Control: public, max-age=600\n\n'
+                   '/sitemap-questions.xml\n  Cache-Control: public, max-age=600\n\n'
+                   '/robots.txt\n  Cache-Control: public, max-age=600\n')
+    print('sitemap-split: index over %d parts, _headers written' % len(parts))
 
     print('sitemap-split: core %d urls (%d products), products %d urls, questions %d urls'
           % (len(core), TOP_PRODUCTS, len(rest), len(questions)))
