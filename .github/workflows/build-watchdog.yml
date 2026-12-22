@@ -1,10 +1,11 @@
-name: Build watchdog
+name: Build and backup watchdog
 
 # GitHub's scheduler in this repo skips whole days, and the backup freshness
 # guard lives inside the Daily product pages build: a day the build never runs
-# is a day nothing is checked. This workflow runs outside the build, checks
-# that today's build exists, and dispatches one when it is missing.
-# It never edits content or publishes anything by itself.
+# is a day nothing is checked. The backup workflows sit on the same scheduler
+# and skip the same days. This workflow runs outside the build, checks that
+# today's build and today's backup exist, and runs whichever is missing.
+# It never edits content itself: what it dispatches is the same daily work.
 
 on:
   schedule:
@@ -44,7 +45,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
-      - name: Check today's build and dispatch it when missing
+      - name: Check today's build and backup, run whatever is missing
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
