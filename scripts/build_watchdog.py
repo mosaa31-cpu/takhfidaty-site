@@ -30,8 +30,23 @@ DRY = (os.environ.get("DRY_RUN") or "").strip().lower() in ("1", "true", "yes")
 CHECK_DATE = (os.environ.get("CHECK_DATE") or "").strip()
 
 
+LINES: list = []
+
+
 def log(msg: str) -> None:
     print(msg, flush=True)
+    LINES.append(msg)
+
+
+def write_summary() -> None:
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    try:
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write("### Build watchdog\n\n```\n%s\n```\n" % "\n".join(LINES))
+    except OSError:
+        pass
 
 
 def token() -> str:
@@ -206,4 +221,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        code = main()
+    finally:
+        write_summary()
+    sys.exit(code)
