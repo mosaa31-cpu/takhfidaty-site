@@ -1,5 +1,5 @@
 {
-  "created_at": "2026-12-22T04:13:42+00:00",
+  "created_at": "2026-12-22T10:02:07+00:00",
   "day": "2026-12-22",
   "files": {
     "affiliate.json.gz": {
@@ -9,9 +9,9 @@
       "source": "affiliate.json"
     },
     "archive.json.gz": {
-      "bytes": 501087,
-      "gz_bytes": 99381,
-      "sha256": "965c9a06ebb51e774554c689dc2d638d36911aff2b261360fe8cb10586b5e664",
+      "bytes": 510035,
+      "gz_bytes": 101086,
+      "sha256": "ba17bc4fc28819187ea6b615b0e7c329eeaf0ce31083cebe9b4aa69f64bc7c7a",
       "source": "archive.json"
     },
     "d1-takhfidaty-clicks.sql.gz": {
@@ -21,33 +21,33 @@
       "source": "d1-takhfidaty-clicks.sql"
     },
     "deals-index.json.gz": {
-      "bytes": 267675,
-      "gz_bytes": 65934,
-      "sha256": "36c67ab88b07f348daebac7023620fc9997bce4d540544df9b18001055c68851",
+      "bytes": 288131,
+      "gz_bytes": 70945,
+      "sha256": "d075c38089a50c0b1be2b4ac5fbffb858b0b2f70f634b18d658957d64c1e4ef6",
       "source": "deals-index.json"
     },
     "deals.json.gz": {
-      "bytes": 150412,
-      "gz_bytes": 28738,
-      "sha256": "1ea87bf89ba01dc0cd5246b35750f090b5f5c247a3bddadd80eb78d812135900",
+      "bytes": 157998,
+      "gz_bytes": 30222,
+      "sha256": "a94b22fa23c8c86a9cc41b51fcc705ce8c11f7c206896cb19a17fe71ec9543e1",
       "source": "deals.json"
     },
     "images.json.gz": {
-      "bytes": 262680,
-      "gz_bytes": 32574,
-      "sha256": "2bbee44e4afac154877d0c0a0a426f6c5846415d968cb42fcb6d348a3d2f5e80",
+      "bytes": 267360,
+      "gz_bytes": 33188,
+      "sha256": "54e880a1a16ae48cab1b3ee18b0b07b0d681bbd00732d75f0ce21f1f8f06d2a3",
       "source": "images.json"
     },
     "page-hashes.json.gz": {
-      "bytes": 29870,
-      "gz_bytes": 16872,
-      "sha256": "eb687d4a689a91df4ab78bdf4ff5c8a696f40168ea793d51a0ff505b5b2db126",
+      "bytes": 31030,
+      "gz_bytes": 17516,
+      "sha256": "1096d96072c69ac241e2a007adc5b20ecafaf9e46c13e456b4223e89e28b7e04",
       "source": "page-hashes.json"
     },
     "sitemap.xml.gz": {
       "bytes": 8627,
-      "gz_bytes": 928,
-      "sha256": "ff9b7eca9b14237eba29212bc567d48c0e0394979f8e6145caf8a2cfb75dafab",
+      "gz_bytes": 925,
+      "sha256": "371b0b9916b378fb2963f49e0ef1abf54da2a44273c17f36873604af106d0279",
       "source": "sitemap.xml"
     }
   }
