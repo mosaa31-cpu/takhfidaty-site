@@ -652,10 +652,19 @@ function withQuestionLinks(html, path) {
 // resolves to "other" link to /c/other, which has no page (404). Normalise both at
 // serve time until the generator itself emits canonical hrefs.
 function withLinkFix(html) {
-  if (html.indexOf(".html") < 0 && html.indexOf("/c/other") < 0) return html;
-  return html
+  // Product links must go through /go/<ASIN>: that is the only place a click is
+  // counted, and the worker adds the affiliate tag there. Hand-written article
+  // pages and any template that missed the generator still carry raw amazon.eg
+  // links, so normalise them at serve time.
+  const hasAmazon = html.indexOf("amazon.eg/dp/") >= 0;
+  if (!hasAmazon && html.indexOf(".html") < 0 && html.indexOf("/c/other") < 0) return html;
+  let out = html
     .replace(/\/articles\/([a-z0-9-]+)\.html(?=["'#?])/g, "/articles/$1")
     .replace(/\/c\/other(?=["'#?\s])/g, "/");
+  if (hasAmazon) {
+    out = out.replace(/href="https?:\/\/(?:www\.)?amazon\.eg\/dp\/([A-Za-z0-9]{10})[^"]*"/g, 'href="/go/$1"');
+  }
+  return out;
 }
 
 
