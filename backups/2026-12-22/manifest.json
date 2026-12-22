@@ -1,0 +1,54 @@
+{
+  "created_at": "2026-12-22T03:50:38+00:00",
+  "day": "2026-12-22",
+  "files": {
+    "affiliate.json.gz": {
+      "bytes": 31,
+      "gz_bytes": 48,
+      "sha256": "41bafd8331b832e420204d57f8df4cac7bf0de2437821a7a22831c094245dd39",
+      "source": "affiliate.json"
+    },
+    "archive.json.gz": {
+      "bytes": 477364,
+      "gz_bytes": 94573,
+      "sha256": "56bf23793f4e8794c8d8a4393d039b82559ca445d9764209131603c48104b8e8",
+      "source": "archive.json"
+    },
+    "d1-takhfidaty-clicks.sql.gz": {
+      "bytes": 378570,
+      "gz_bytes": 29546,
+      "sha256": "dae3538b8577f2d116819ca502b040542c3c0bbfe49c9a05237f39231da72699",
+      "source": "d1-takhfidaty-clicks.sql"
+    },
+    "deals-index.json.gz": {
+      "bytes": 267675,
+      "gz_bytes": 65934,
+      "sha256": "36c67ab88b07f348daebac7023620fc9997bce4d540544df9b18001055c68851",
+      "source": "deals-index.json"
+    },
+    "deals.json.gz": {
+      "bytes": 149741,
+      "gz_bytes": 28508,
+      "sha256": "5c0fa8b9f391674deb6f633e9d285805ec25601766bae58c6fa0931c3f6f479e",
+      "source": "deals.json"
+    },
+    "images.json.gz": {
+      "bytes": 250080,
+      "gz_bytes": 30936,
+      "sha256": "1bea463b8bb73c9a9e80b54d4bf6bd405cdb8ee6a2578e82824e26d729074b1b",
+      "source": "images.json"
+    },
+    "page-hashes.json.gz": {
+      "bytes": 26506,
+      "gz_bytes": 14972,
+      "sha256": "6dc1fb868bfbe257addc90e8087b893ef010446f911ee320b547d8e1c43fdc0e",
+      "source": "page-hashes.json"
+    },
+    "sitemap.xml.gz": {
+      "bytes": 8714,
+      "gz_bytes": 904,
+      "sha256": "160443c944f613acbbb407e188210239e40de76848b1dc3687641658439128f3",
+      "source": "sitemap.xml"
+    }
+  }
+}
