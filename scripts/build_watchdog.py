@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Build watchdog: make sure today's Daily product pages build actually ran.
+"""Watchdog: make sure today's build and today's backup actually happened.
 
 GitHub's scheduler in this repo skips whole days. The backup freshness guard
-lives inside the build, so a day the build never runs is a day nothing is
-checked. This script runs in its own workflow, looks for today's build, and
-dispatches one when it is missing. It reports through a GitHub issue, which
-notifies the repo owner by email.
+lives inside the Daily product pages build, so a day the build never runs is a
+day nothing is checked, and a day the backup workflows never run is a day with
+no snapshot. This script runs in its own workflow, checks both, and does the
+missing work itself. It reports through a GitHub issue, which notifies the repo
+owner by email.
 
 Exit codes: 0 = done (whatever it found), 1 = could not do the job.
 """
@@ -21,14 +22,15 @@ import urllib.request
 from datetime import datetime, timezone
 
 API = "https://api.github.com"
-WORKFLOW = (os.environ.get("TARGET_WORKFLOW") or "").strip() or "daily-pages.yml"
+BUILD_WORKFLOW = (os.environ.get("TARGET_WORKFLOW") or "").strip() or "daily-pages.yml"
+D1_WORKFLOW = "d1-backup.yml"
+BACKUP_WORKFLOW = "backup.yml"
 LABEL = "watchdog"
 ACTIVE = ("queued", "in_progress", "requested", "waiting", "pending")
 
 REPO = os.environ.get("REPO") or os.environ.get("GITHUB_REPOSITORY") or ""
 DRY = (os.environ.get("DRY_RUN") or "").strip().lower() in ("1", "true", "yes")
 CHECK_DATE = (os.environ.get("CHECK_DATE") or "").strip()
-
 
 LINES: list = []
 
@@ -44,7 +46,7 @@ def write_summary() -> None:
         return
     try:
         with open(path, "a", encoding="utf-8") as fh:
-            fh.write("### Build watchdog\n\n```\n%s\n```\n" % "\n".join(LINES))
+            fh.write("### Watchdog\n\n```\n%s\n```\n" % "\n".join(LINES))
     except OSError:
         pass
 
@@ -57,7 +59,7 @@ def token() -> str:
     return t
 
 
-def call(method: str, path: str, body=None):
+def call(method: str, path: str, body=None, allow_404: bool = False):
     url = path if path.startswith("http") else API + path
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method=method)
@@ -71,105 +73,31 @@ def call(method: str, path: str, body=None):
         with urllib.request.urlopen(req, timeout=40) as resp:
             raw = resp.read()
     except urllib.error.HTTPError as exc:
+        if exc.code == 404 and allow_404:
+            return None
         detail = exc.read().decode("utf-8", "replace")[:400]
         raise SystemExit("GitHub API %s %s -> %s %s" % (method, path, exc.code, detail))
     return json.loads(raw) if raw else {}
 
 
-def today_utc() -> str:
+def day_utc() -> str:
     if CHECK_DATE:
         datetime.strptime(CHECK_DATE, "%Y-%m-%d")
         return CHECK_DATE
     return datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 
-def runs_today(day: str):
+def runs_of(workflow: str, day: str):
     data = call(
         "GET",
-        "/repos/%s/actions/workflows/%s/runs?created=%s&per_page=100" % (REPO, WORKFLOW, day),
+        "/repos/%s/actions/workflows/%s/runs?created=%s&per_page=100" % (REPO, workflow, day),
     )
-    runs = []
-    for run in data.get("workflow_runs", []):
-        if (run.get("created_at") or "")[:10] == day:
-            runs.append(run)
+    runs = [r for r in data.get("workflow_runs", []) if (r.get("created_at") or "")[:10] == day]
     runs.sort(key=lambda r: r.get("created_at") or "", reverse=True)
     return runs
 
 
-def failed_step(run_id: int) -> str:
-    try:
-        jobs = call("GET", "/repos/%s/actions/runs/%d/jobs" % (REPO, run_id)).get("jobs", [])
-    except SystemExit:
-        return ""
-    for job in jobs:
-        for step in job.get("steps", []):
-            if step.get("conclusion") == "failure":
-                return step.get("name") or ""
-    return ""
-
-
-def find_issue(day: str):
-    issues = call("GET", "/repos/%s/issues?state=open&labels=%s&per_page=50" % (REPO, LABEL))
-    for issue in issues:
-        if issue.get("title") == "Watchdog: build %s" % day:
-            return issue
-    return None
-
-
-def report(day: str, body: str) -> None:
-    if DRY:
-        log("DRY RUN, would report on issue 'Watchdog: build %s':" % day)
-        log(body)
-        return
-    existing = find_issue(day)
-    if existing:
-        call("POST", "/repos/%s/issues/%d/comments" % (REPO, existing["number"]), {"body": body})
-        log("commented on issue #%d" % existing["number"])
-        return
-    issue = call(
-        "POST",
-        "/repos/%s/issues" % REPO,
-        {"title": "Watchdog: build %s" % day, "body": body, "labels": [LABEL]},
-    )
-    log("opened issue #%s" % issue.get("number"))
-
-
-def dispatch() -> None:
-    if DRY:
-        log("DRY RUN, would dispatch %s on main" % WORKFLOW)
-        return
-    call(
-        "POST",
-        "/repos/%s/actions/workflows/%s/dispatches" % (REPO, WORKFLOW),
-        {"ref": "main"},
-    )
-    log("dispatched %s on main" % WORKFLOW)
-
-
-def newest_new_run(before_ids):
-    """Poll the workflow's latest runs for one we have not seen before."""
-    for _ in range(12):
-        time.sleep(10)
-        data = call(
-            "GET",
-            "/repos/%s/actions/workflows/%s/runs?per_page=20" % (REPO, WORKFLOW),
-        )
-        for run in data.get("workflow_runs", []):
-            if run.get("id") not in before_ids:
-                return run
-    return None
-
-
-def main() -> int:
-    if not REPO:
-        log("REPO is not set")
-        return 1
-
-    day = today_utc()
-    log("checking %s builds for %s (UTC)" % (WORKFLOW, day))
-
-    runs = runs_today(day)
-    log("found %d run(s) for %s" % (len(runs), day))
+def describe(runs) -> None:
     for run in runs[:5]:
         log(
             "  #%s %s %s %s"
@@ -181,47 +109,182 @@ def main() -> int:
             )
         )
 
-    active = [r for r in runs if (r.get("status") or "") in ACTIVE]
-    if active:
-        log("a build is already running or queued today, nothing to do")
-        return 0
 
-    good = [r for r in runs if r.get("conclusion") == "success"]
-    if good:
-        log("today's build succeeded (#%s), nothing to do" % good[0].get("run_number"))
-        return 0
+def failed_step(run_id: int) -> str:
+    jobs = call("GET", "/repos/%s/actions/runs/%d/jobs" % (REPO, run_id)).get("jobs", [])
+    for job in jobs:
+        for step in job.get("steps", []):
+            if step.get("conclusion") == "failure":
+                return step.get("name") or ""
+    return ""
 
+
+def newest_new_run(workflow: str, before_ids):
+    """Poll the workflow's latest runs for one we have not seen before."""
+    for _ in range(12):
+        time.sleep(10)
+        data = call(
+            "GET",
+            "/repos/%s/actions/workflows/%s/runs?per_page=20" % (REPO, workflow),
+        )
+        for run in data.get("workflow_runs", []):
+            if run.get("id") not in before_ids:
+                return run
+    return None
+
+
+def wait_for_run(run_id: int, tries: int = 30):
+    for _ in range(tries):
+        time.sleep(10)
+        run = call("GET", "/repos/%s/actions/runs/%d" % (REPO, run_id))
+        if (run.get("status") or "") == "completed":
+            return run
+    return None
+
+
+def run_and_wait(workflow: str):
+    """Dispatch a workflow, wait for it. Returns (report_line, succeeded)."""
+    before = {r.get("id") for r in runs_of(workflow, day_utc())}
+    call(
+        "POST",
+        "/repos/%s/actions/workflows/%s/dispatches" % (REPO, workflow),
+        {"ref": "main"},
+    )
+    log("dispatched %s on main" % workflow)
+    run = newest_new_run(workflow, before)
+    if not run:
+        log("%s: run not visible yet" % workflow)
+        return ("%s: اتشغّل بس مش ظاهر في القائمة لسه" % workflow, False)
+    done = wait_for_run(run["id"])
+    conclusion = (done or {}).get("conclusion") or "still running"
+    log("%s: %s — %s" % (workflow, run.get("html_url"), conclusion))
+    return ("%s: %s — %s" % (workflow, run.get("html_url"), conclusion), conclusion == "success")
+
+
+def build_state(day: str) -> str:
+    """Return 'ok', 'active', 'failed' or 'missing' for the daily build."""
+    runs = runs_of(BUILD_WORKFLOW, day)
+    log("%s: %d run(s) for %s" % (BUILD_WORKFLOW, len(runs), day))
+    describe(runs)
+    if any((r.get("status") or "") in ACTIVE for r in runs):
+        return "active"
+    if any(r.get("conclusion") == "success" for r in runs):
+        return "ok"
     if runs:
-        run = runs[0]
+        return "failed"
+    return "missing"
+
+
+def backup_present(day: str) -> bool:
+    manifest = call(
+        "GET", "/repos/%s/contents/backups/%s/manifest.json" % (REPO, day), allow_404=True
+    )
+    if manifest:
+        return True
+    folder = call("GET", "/repos/%s/contents/backups/%s" % (REPO, day), allow_404=True)
+    return bool(folder)
+
+
+def ensure_backup(day: str):
+    """Make sure backups/<day>/ exists. Returns (present, report_lines)."""
+    if backup_present(day):
+        log("backup for %s is present, nothing to do" % day)
+        return True, []
+    log("backup for %s is missing" % day)
+    for workflow in (D1_WORKFLOW, BACKUP_WORKFLOW):
+        if any((r.get("status") or "") in ACTIVE for r in runs_of(workflow, day)):
+            log("%s is already running today, leaving it alone" % workflow)
+            return True, []
+    if DRY:
+        log("DRY RUN, would dispatch %s then %s" % (D1_WORKFLOW, BACKUP_WORKFLOW))
+        return False, ["%s ثم %s (تجربة، مفيش تشغيل)" % (D1_WORKFLOW, BACKUP_WORKFLOW)]
+
+    lines = []
+    line, ok = run_and_wait(D1_WORKFLOW)
+    lines.append(line)
+    if not ok:
+        log("the D1 export did not succeed, so the backup was not started")
+        return backup_present(day), lines
+    line, _ = run_and_wait(BACKUP_WORKFLOW)
+    lines.append(line)
+    present = backup_present(day)
+    log("backup for %s after the run: %s" % (day, "present" if present else "still missing"))
+    return present, lines
+
+
+def find_issue(day: str):
+    issues = call("GET", "/repos/%s/issues?state=open&labels=%s&per_page=50" % (REPO, LABEL))
+    for issue in issues:
+        if issue.get("title") == "Watchdog: %s" % day:
+            return issue
+    return None
+
+
+def report(day: str, body: str) -> None:
+    if DRY:
+        log("DRY RUN, would report on issue 'Watchdog: %s':" % day)
+        log(body)
+        return
+    existing = find_issue(day)
+    if existing:
+        call("POST", "/repos/%s/issues/%d/comments" % (REPO, existing["number"]), {"body": body})
+        log("commented on issue #%d" % existing["number"])
+        return
+    issue = call(
+        "POST",
+        "/repos/%s/issues" % REPO,
+        {"title": "Watchdog: %s" % day, "body": body, "labels": [LABEL]},
+    )
+    log("opened issue #%s" % issue.get("number"))
+
+
+def main() -> int:
+    if not REPO:
+        log("REPO is not set")
+        return 1
+
+    day = day_utc()
+    log("watchdog for %s (UTC)" % day)
+    notes = []
+
+    state = build_state(day)
+    if state == "ok":
+        log("build: today's build succeeded, nothing to do")
+    elif state == "active":
+        log("build: already running or queued, nothing to do")
+    elif state == "failed":
+        run = runs_of(BUILD_WORKFLOW, day)[0]
         step = failed_step(run["id"])
-        link = run.get("html_url") or ""
-        log("today's build failed at step: %s" % (step or "unknown"))
+        log("build: failed at step %s" % (step or "unknown"))
+        notes.append(
+            "**البيلد:** اتنفذ وفشل، ومفيش تشغيل تاني اتطلب.\n- التشغيل: %s\n- الخطوة اللي فشلت: %s"
+            % (run.get("html_url") or "", step or "مش معروف")
+        )
+    else:
+        log("build: no run today, dispatching one")
+        if DRY:
+            log("DRY RUN, would dispatch %s" % BUILD_WORKFLOW)
+            notes.append("**البيلد:** مفيش أي تشغيل النهارده (تجربة، مفيش تشغيل).")
+        else:
+            line, _ = run_and_wait(BUILD_WORKFLOW)
+            notes.append("**البيلد:** مفيش أي تشغيل النهارده، فشغّلته.\n- " + line)
+
+    present, backup_lines = ensure_backup(day)
+    if backup_lines:
+        notes.append(
+            "**النسخة الاحتياطية:** مجلد `backups/%s` كان ناقص.\n%s\n- بعد التشغيل: %s"
+            % (day, "\n".join("- " + l for l in backup_lines), "موجود" if present else "لسه ناقص")
+        )
+
+    if notes:
         body = (
-            "بناء النهارده (%s) اتنفذ وفشل، فمفيش تشغيل تاني اتطلب.\n\n"
-            "- التشغيل: %s\n"
-            "- الخطوة اللي فشلت: %s\n\n"
-            "لو السبب الحارس (نسخة احتياطية ناقصة): شغّل Daily D1 export ثم "
-            "Daily backup، وبعدهم البيلد.\n"
-            % (day, link, step or "مش معروف")
+            "الواتش دوج شاف مشكلة في %s وتصرف.\n\n%s\n\n"
+            "السبب المعتاد: جدولة GitHub في الريبو ده بتسقط أيام كاملة.\n"
+            % (day, "\n\n".join(notes))
         )
         report(day, body)
-        return 0
-
-    log("no build today, dispatching one")
-    before = {r.get("id") for r in runs}
-    dispatch()
-    new_run = None if DRY else newest_new_run(before)
-    link = (new_run or {}).get("html_url") or ""
-    log("dispatched run: %s" % (link or "not visible yet"))
-    body = (
-        "مفيش أي تشغيل لـDaily product pages يوم %s. الحارس جوه البيلد، فلو "
-        "البيلد ما اشتغلش الحارس ما اشتغلش. الواتش دوج شغّل البيلد دلوقتي.\n\n"
-        "- التشغيل: %s\n"
-        "- الوقت: %s UTC\n\n"
-        "السبب المعتاد: جدولة GitHub في الريبو ده بتسقط أيام كاملة.\n"
-        % (day, link or "(لسه مش ظاهر في القائمة)", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"))
-    )
-    report(day, body)
+    else:
+        log("everything is in place, nothing reported")
     return 0
 
 
