@@ -21,7 +21,7 @@ import urllib.request
 from datetime import datetime, timezone
 
 API = "https://api.github.com"
-WORKFLOW = "daily-pages.yml"
+WORKFLOW = (os.environ.get("TARGET_WORKFLOW") or "").strip() or "daily-pages.yml"
 LABEL = "watchdog"
 ACTIVE = ("queued", "in_progress", "requested", "waiting", "pending")
 
