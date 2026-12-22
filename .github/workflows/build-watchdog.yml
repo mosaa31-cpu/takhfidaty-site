@@ -1,0 +1,46 @@
+name: Build watchdog
+
+# GitHub's scheduler in this repo skips whole days, and the backup freshness
+# guard lives inside the Daily product pages build: a day the build never runs
+# is a day nothing is checked. This workflow runs outside the build, checks
+# that today's build exists, and dispatches one when it is missing.
+# It never edits content or publishes anything by itself.
+
+on:
+  schedule:
+    - cron: '40 4 * * *'    # 06:40 Cairo, after the 02:17 UTC build
+    - cron: '40 10 * * *'   # 12:40 Cairo
+    - cron: '40 16 * * *'   # 18:40 Cairo
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'UTC date to check (YYYY-MM-DD). Empty means today.'
+        required: false
+        default: ''
+      dry_run:
+        description: 'Only print what it would do'
+        type: boolean
+        default: false
+
+permissions:
+  actions: write
+  contents: read
+  issues: write
+
+concurrency:
+  group: build-watchdog
+  cancel-in-progress: false
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check today's build and dispatch it when missing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          CHECK_DATE: ${{ inputs.date }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: python3 scripts/build_watchdog.py
