@@ -146,10 +146,15 @@ def dispatch() -> None:
     log("dispatched %s on main" % WORKFLOW)
 
 
-def newest_new_run(day: str, before_ids):
+def newest_new_run(before_ids):
+    """Poll the workflow's latest runs for one we have not seen before."""
     for _ in range(12):
         time.sleep(10)
-        for run in runs_today(day):
+        data = call(
+            "GET",
+            "/repos/%s/actions/workflows/%s/runs?per_page=20" % (REPO, WORKFLOW),
+        )
+        for run in data.get("workflow_runs", []):
             if run.get("id") not in before_ids:
                 return run
     return None
@@ -205,7 +210,7 @@ def main() -> int:
     log("no build today, dispatching one")
     before = {r.get("id") for r in runs}
     dispatch()
-    new_run = None if DRY else newest_new_run(day, before)
+    new_run = None if DRY else newest_new_run(before)
     link = (new_run or {}).get("html_url") or ""
     log("dispatched run: %s" % (link or "not visible yet"))
     body = (
