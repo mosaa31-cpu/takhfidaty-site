@@ -382,11 +382,15 @@ def main():
     # Cloudflare Pages reads _headers next to the deploy root: keep the sitemap
     # files and robots.txt short-lived in the CDN, so a crawler never reads a
     # copy from an older build.
-    write(HEADERS, '/sitemap.xml\n  Cache-Control: public, max-age=600\n\n'
-                   '/sitemap-core.xml\n  Cache-Control: public, max-age=600\n\n'
-                   '/sitemap-products.xml\n  Cache-Control: public, max-age=600\n\n'
-                   '/sitemap-questions.xml\n  Cache-Control: public, max-age=600\n\n'
-                   '/robots.txt\n  Cache-Control: public, max-age=600\n')
+    # no-transform: Cloudflare compresses .xml at the edge (br/gzip) and the
+    # response carries no Vary, so a crawler that mishandles brotli can end up
+    # with a body it cannot parse. A sitemap is a few kilobytes: send it as it
+    # is, every time, to every client.
+    write(HEADERS, '/sitemap.xml\n  Cache-Control: public, max-age=600, no-transform\n\n'
+                   '/sitemap-core.xml\n  Cache-Control: public, max-age=600, no-transform\n\n'
+                   '/sitemap-products.xml\n  Cache-Control: public, max-age=600, no-transform\n\n'
+                   '/sitemap-questions.xml\n  Cache-Control: public, max-age=600, no-transform\n\n'
+                   '/robots.txt\n  Cache-Control: public, max-age=600, no-transform\n')
     print('sitemap-split: index over %d parts, _headers written' % len(parts))
 
     print('sitemap-split: core %d urls (%d products), products %d urls, questions %d urls'
