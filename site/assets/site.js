@@ -230,13 +230,6 @@ window.tkModalFocus = (function () {
     if (!href) return '';
     try { href = new URL(href, location.href).toString(); } catch (e) {}
     var m = href.match(AMZ_ASIN);
-    /* /go/<ASIN> is the same click: the internal redirect hides the amazon URL */
-    if (!m) {
-      try {
-        var u = new URL(href);
-        if (u.origin === location.origin) m = u.pathname.match(/^\/go\/([A-Z0-9]{10})$/i);
-      } catch (e) {}
-    }
     return m ? m[1].toUpperCase() : '';
   }
 
