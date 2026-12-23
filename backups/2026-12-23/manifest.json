@@ -1,5 +1,5 @@
 {
-  "created_at": "2026-12-23T09:50:47+00:00",
+  "created_at": "2026-12-23T16:27:02+00:00",
   "day": "2026-12-23",
   "files": {
     "affiliate.json.gz": {
@@ -15,9 +15,9 @@
       "source": "archive.json"
     },
     "d1-takhfidaty-clicks.sql.gz": {
-      "bytes": 390357,
-      "gz_bytes": 30892,
-      "sha256": "3c2d81246dbe7b4b282946b1080f66831acc3cbf3aa7396f9c92d31911e9a6b7",
+      "bytes": 392195,
+      "gz_bytes": 31168,
+      "sha256": "4374aad47ca8267fd2723b02a75e105233cae896618646938fb582dbf9f6dcca",
       "source": "d1-takhfidaty-clicks.sql"
     },
     "deals-index.json.gz": {
@@ -27,9 +27,9 @@
       "source": "deals-index.json"
     },
     "deals.json.gz": {
-      "bytes": 184872,
-      "gz_bytes": 36382,
-      "sha256": "fad6f618cb72a9865a3172aca5d99aea145ab32ca199bee8e2fbb7c921f03268",
+      "bytes": 189280,
+      "gz_bytes": 36803,
+      "sha256": "284ce7bc972f199eaf6ccb1ad6839c49961b98f4c3da3cc7b81246ac9f5160d9",
       "source": "deals.json"
     },
     "images.json.gz": {
