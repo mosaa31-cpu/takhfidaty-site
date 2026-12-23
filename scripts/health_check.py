@@ -54,7 +54,18 @@ for path, marker in (("/", "live-grid"), ("/best", "best-grid"), ("/about", "Ama
 
 try:
     status, body = get(SITE + "/sitemap.xml")
-    locs = re.findall(r"<loc>([^<]+)</loc>", body)
+    if "<sitemapindex" in body:
+        # The sitemap is an index of child sitemaps now: count the URLs inside
+        # the children, not the number of child files.
+        locs = []
+        for child in re.findall(r"<loc>([^<]+)</loc>", body):
+            try:
+                _, child_body = get(child)
+                locs.extend(re.findall(r"<loc>([^<]+)</loc>", child_body))
+            except Exception as exc:  # noqa: BLE001
+                problems.append("sitemap child %s: %s" % (child, exc))
+    else:
+        locs = re.findall(r"<loc>([^<]+)</loc>", body)
     if len(locs) < MIN_SITEMAP:
         problems.append("sitemap: %d urls (expected >= %d)" % (len(locs), MIN_SITEMAP))
     off_host = [u for u in locs if not u.startswith(SITE)]
