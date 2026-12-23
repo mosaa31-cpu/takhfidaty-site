@@ -594,6 +594,8 @@
         var sig = data.generated_at + ':' + deals.length + ':' + (deals[0] ? deals[0].asin : '');
         all = deals;
         statCount.textContent = ar(deals.length);
+        // الرقم لازم يبقى واحد في كل مكان: لو عدد العروض اتغيّر، نعيد الرسم عشان سطر الحالة يتزامن مع الكارت
+        if (view.length !== deals.length) signature = '';
         statUpdated.textContent = clock(data.generated_at) || 'الآن';
         if (sig !== signature || first) {
           signature = sig;
