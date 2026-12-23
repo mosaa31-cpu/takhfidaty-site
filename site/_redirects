@@ -11,3 +11,14 @@
 /go/anker45  https://www.amazon.eg/dp/B0DSZKKJTK?tag=takhfidaty00-21  302
 /go/bosch  https://www.amazon.eg/dp/B0BBD5F8QX?tag=takhfidaty00-21  302
 /go/heater  https://www.amazon.eg/dp/B0DWT49H2Z?tag=takhfidaty00-21  302
+
+# Old sitemap filenames: Google may still hold these from before the 22 Dec
+# split. Keep them resolving to the current index instead of 404.
+/sitemap-index.xml      /sitemap.xml  301
+/sitemap-1.xml          /sitemap.xml  301
+/sitemap-products-1.xml /sitemap.xml  301
+/sitemap-categories.xml /sitemap.xml  301
+/sitemap-articles.xml   /sitemap.xml  301
+/sitemap-deals.xml      /sitemap.xml  301
+/sitemap-pages.xml      /sitemap.xml  301
+/sitemap-en.xml         /sitemap.xml  301
