@@ -6,10 +6,16 @@ on:
     # hourly, off the hour so we don't queue behind everyone else
     - cron: '23 * * * *'
   workflow_dispatch:
+    inputs:
+      heal_test:
+        description: 'Run the heal steps even when today already has runs (tests the dispatch)'
+        type: boolean
+        default: false
 
 
 permissions:
   contents: read
+  actions: write
 
 
 jobs:
@@ -24,3 +30,42 @@ jobs:
         run: python3 scripts/health_check.py
       - name: Security invariants (headers, retired paths, dotfiles, redirects)
         run: python3 scripts/security_check.py
+
+      # GitHub's scheduler here has skipped whole days before. If a daily job
+      # never ran today, this puts it back on the queue with the default
+      # GITHUB_TOKEN - no extra secret, no outside runner.
+      - name: Heal a missed daily build
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FORCE: ${{ inputs.heal_test }}
+        run: |
+          set -euo pipefail
+          today=$(date -u +%F)
+          count=$(gh run list --workflow=daily-pages.yml --created "$today" --limit 50 --json databaseId --jq 'length')
+          if [ "$count" -ge 1 ] && [ "$FORCE" != "true" ]; then
+            echo "daily-pages: $count run(s) today - nothing to heal"
+            exit 0
+          fi
+          echo "daily-pages: no run today - dispatching now"
+          gh workflow run daily-pages.yml --ref main
+          sleep 20
+          gh run list --workflow=daily-pages.yml --limit 3 --json databaseId,event,status --jq '.[] | "\(.databaseId) \(.event) \(.status)"'
+
+      - name: Heal a missed daily backup
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FORCE: ${{ inputs.heal_test }}
+        run: |
+          set -euo pipefail
+          today=$(date -u +%F)
+          count=$(gh run list --workflow=backup.yml --created "$today" --limit 50 --json databaseId --jq 'length')
+          if [ "$count" -ge 1 ] && [ "$FORCE" != "true" ]; then
+            echo "backup: $count run(s) today - nothing to heal"
+            exit 0
+          fi
+          echo "backup: no run today - dispatching now"
+          gh workflow run backup.yml --ref main
+          sleep 20
+          gh run list --workflow=backup.yml --limit 3 --json databaseId,event,status --jq '.[] | "\(.databaseId) \(.event) \(.status)"'
