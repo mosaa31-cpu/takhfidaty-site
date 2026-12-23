@@ -1,14 +1,14 @@
 /sitemap.xml
-  Cache-Control: public, max-age=600
+  Cache-Control: public, max-age=600, no-transform
 
 /sitemap-core.xml
-  Cache-Control: public, max-age=600
+  Cache-Control: public, max-age=600, no-transform
 
 /sitemap-products.xml
-  Cache-Control: public, max-age=600
+  Cache-Control: public, max-age=600, no-transform
 
 /sitemap-questions.xml
-  Cache-Control: public, max-age=600
+  Cache-Control: public, max-age=600, no-transform
 
 /robots.txt
-  Cache-Control: public, max-age=600
+  Cache-Control: public, max-age=600, no-transform
