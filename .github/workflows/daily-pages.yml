@@ -5,6 +5,9 @@ on:
   schedule:
     # 02:17 UTC = 04:17 Cairo. Off the hour so we don't queue behind everyone else.
     - cron: '17 2 * * *'
+    # second slot: this scheduler has skipped whole days here before, and a
+    # missed build means the site keeps selling yesterday's pages
+    - cron: '17 9 * * *'
   workflow_dispatch:
     inputs:
       guard_test:
