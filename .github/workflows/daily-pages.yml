@@ -62,6 +62,9 @@ jobs:
           fi
 
 
+      # بوابة التباين: تفشل البيلد قبل النشر لو أي زوج ألوان وقع تحت WCAG AA
+      - name: replica contrast gate (WCAG AA)
+        run: python3 scripts/replica/contrast.py scripts/replica/tokens.json
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4
         with:
