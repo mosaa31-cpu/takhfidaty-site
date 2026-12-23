@@ -1,5 +1,5 @@
 {
-  "created_at": "2026-12-23T04:40:19+00:00",
+  "created_at": "2026-12-23T09:50:47+00:00",
   "day": "2026-12-23",
   "files": {
     "affiliate.json.gz": {
@@ -9,9 +9,9 @@
       "source": "affiliate.json"
     },
     "archive.json.gz": {
-      "bytes": 540783,
-      "gz_bytes": 107640,
-      "sha256": "681263b25c3a07884fea56898b8cdf007e2ef75550a15be5455b40e52f14acea",
+      "bytes": 549153,
+      "gz_bytes": 109358,
+      "sha256": "5c30f02336079c6fea83f0baae8c4d04e9ebc51255e8065d6477c886d6d22aac",
       "source": "archive.json"
     },
     "d1-takhfidaty-clicks.sql.gz": {
@@ -21,27 +21,27 @@
       "source": "d1-takhfidaty-clicks.sql"
     },
     "deals-index.json.gz": {
-      "bytes": 288131,
-      "gz_bytes": 70945,
-      "sha256": "d075c38089a50c0b1be2b4ac5fbffb858b0b2f70f634b18d658957d64c1e4ef6",
+      "bytes": 310372,
+      "gz_bytes": 76640,
+      "sha256": "7c63d05ea32b3e99879e93078aaf78836f9dbc1dfd154907257882dddc568516",
       "source": "deals-index.json"
     },
     "deals.json.gz": {
-      "bytes": 179097,
-      "gz_bytes": 35041,
-      "sha256": "f162c71062744bb42cdfe717b4daf01175fe0141d97ac842d072c612333c236c",
+      "bytes": 184872,
+      "gz_bytes": 36382,
+      "sha256": "fad6f618cb72a9865a3172aca5d99aea145ab32ca199bee8e2fbb7c921f03268",
       "source": "deals.json"
     },
     "images.json.gz": {
-      "bytes": 283440,
-      "gz_bytes": 35339,
-      "sha256": "b2a7aa980e87ffca22e86079007cef3510380d1d6c524d6dc8ab852b08ffb4ed",
+      "bytes": 287880,
+      "gz_bytes": 35981,
+      "sha256": "e3f4ce7bda5f1644c3c360b0a6a160a91cebf4bb0c6b7facc9f77063d4758919",
       "source": "images.json"
     },
     "page-hashes.json.gz": {
-      "bytes": 35670,
-      "gz_bytes": 20137,
-      "sha256": "fa65fff15d7bae85810b9c842fb1ad93e032587bc75b8f3ba20cfa92ccfabc1c",
+      "bytes": 36366,
+      "gz_bytes": 20524,
+      "sha256": "8515dc228364dba32ad2b23706b5b510f127e7d012cea7e3345cddba7a9998be",
       "source": "page-hashes.json"
     },
     "sitemap.xml.gz": {
