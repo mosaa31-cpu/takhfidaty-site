@@ -32,9 +32,14 @@ def check_json(blob):
 
 def check_xml(blob):
     text = blob.decode("utf-8", "replace")
-    if "<urlset" not in text and "<rss" not in text:
+    if "<urlset" not in text and "<rss" not in text and "<sitemapindex" not in text:
         raise ValueError("not a sitemap or feed")
-    return "%d <loc> entries" % text.count("<loc>")
+    count = text.count("<loc>")
+    if "<sitemapindex" in text:
+        # The site sitemap is an index of child sitemaps; its <loc> entries are
+        # the children, so say so instead of calling it a broken sitemap.
+        return "%d child sitemaps" % count
+    return "%d <loc> entries" % count
 
 
 def check_sql(blob):
