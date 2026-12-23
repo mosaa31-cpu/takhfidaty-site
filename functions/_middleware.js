@@ -898,8 +898,28 @@ export async function onRequest(context) {
   // Preserve the fixed short links in _redirects. This rule is only for an ASIN.
   const go = /^\/go\/([A-Z0-9]{10})$/i.exec(path);
   if (go && (context.request.method === "GET" || context.request.method === "HEAD")) {
+    const asin = go[1].toUpperCase();
+    // Count the click at the edge, so it still counts with JavaScript off.
+    if (context.request.method === "GET") {
+      try {
+        let src = "direct";
+        let page = "";
+        const ref = context.request.headers.get("referer") || "";
+        if (ref) {
+          try {
+            const r = new URL(ref);
+            page = r.pathname;
+            src = (r.searchParams.get("src") || r.searchParams.get("utm_source") || "direct").toLowerCase();
+          } catch (e) {}
+        }
+        const logUrl = "https://takhfidaty-go.mosaa31.workers.dev/c?asin=" + encodeURIComponent(asin) +
+          "&src=" + encodeURIComponent(src) + "&p=" + encodeURIComponent(page);
+        const ua = context.request.headers.get("user-agent") || "";
+        context.waitUntil(fetch(logUrl, { headers: { "user-agent": ua } }).catch(function () {}));
+      } catch (e) {}
+    }
     return new Response(null, { status: 302, headers: {
-      location: "https://www.amazon.eg/dp/" + go[1].toUpperCase() + "?tag=" + AFF_TAG,
+      location: "https://www.amazon.eg/dp/" + asin + "?tag=" + AFF_TAG,
       "cache-control": "no-store", "referrer-policy": "strict-origin-when-cross-origin",
     }});
   }
