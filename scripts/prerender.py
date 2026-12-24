@@ -149,7 +149,7 @@ def itemlist_html(deals, known):
     data = {
         '@context': 'https://schema.org',
         '@type': 'ItemList',
-        'name': 'عروض أمازون مصر المرصودة',
+        'name': 'عروض امازون مصر المرصودة',
         'numberOfItems': len(items),
         'itemListOrder': 'https://schema.org/ItemListOrderDescending',
         'itemListElement': items,
