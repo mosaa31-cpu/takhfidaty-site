@@ -590,6 +590,106 @@ const Q_LINKS = [
 
 
 
+// ── Internal links: the 20 buying guides ─────────────────────────────────────
+// Google has not read a single XML sitemap on this host, and the URL inspection
+// for an article reports "no referring sitemap, no referring page": a page that
+// nothing links to stays unknown. Every HTML page therefore carries a compact
+// "دليل الشراء" list of the guides in the footer, and the homepage carries a short
+// block above it. Injected server-side so the links are in the HTML a crawler
+// receives, without editing 500+ generated files.
+const GUIDES = [
+  ["/articles/real-discount", "السعر قبل الخصم: إزاي تعرف إنه حقيقي؟"],
+  ["/articles/fake-reviews", "تقييمات المنتجات: إزاي تقراها من غير ما تنضحك عليك"],
+  ["/articles/warranty-guide", "الضمان: إزاي تتأكد قبل ما تشتري"],
+  ["/articles/online-returns", "إرجاع أو استبدال منتج أونلاين في مصر"],
+  ["/articles/best-time-to-buy", "إمتى تشتري: مواسم العروض في مصر"],
+  ["/articles/energy-label", "بطاقة كفاءة الطاقة: الثلاجة والغسالة والتكييف"],
+  ["/articles/grocery-online", "توصيل بقالة أونلاين: إمتى يوفر فعلًا"],
+  ["/articles/phone-online-buying", "شراء موبايل أونلاين: ٧ حاجات تتأكد منها"],
+  ["/articles/charger-guide", "إزاي تختار شاحن سريع مناسب لموبايلك"],
+  ["/articles/powerbank-guide", "الباور بانك: إزاي تحسب السعة الحقيقية"],
+  ["/articles/powerbank-flight", "الباور بانك في الطيارة: المسموح والممنوع"],
+  ["/articles/earbuds-guide", "سماعات بلوتوث اقتصادية: اللي يستاهل فلوسه"],
+  ["/articles/bluetooth-cutting", "سماعة بلوتوث بتقطع؟ الأسباب والحل"],
+  ["/articles/airfryer-guide", "قلاية هوائية: ٤ ولا ٦ ولا ٨ لتر؟"],
+  ["/articles/food-processor-guide", "محضرة طعام: إمتى تحتاجها فعلًا؟"],
+  ["/articles/dough-kneading-guide", "العجين في البيت: إيه اللي محتاجه من المحضرة"],
+  ["/articles/cookware-granite", "حلل الجرانيت: إيه اللي بيعيش وإيه اللي بيتقشر"],
+  ["/articles/vacuum-guide", "مكنسة كهربائية: الواط ولا الستيك؟"],
+  ["/articles/water-heater", "سخان غاز ولا كهرباء: إمتى تختار كل واحد"],
+  ["/articles/clothing-size-guide", "مقاسات اللبس أونلاين: إزاي تختار المقاس صح"],
+];
+
+// Six of the twenty: the ones that answer what a deals visitor asks before
+// paying. The homepage block is a pointer, not a second article index.
+const GUIDES_HOME = [
+  "/articles/real-discount",
+  "/articles/fake-reviews",
+  "/articles/warranty-guide",
+  "/articles/online-returns",
+  "/articles/best-time-to-buy",
+  "/articles/clothing-size-guide",
+];
+
+// Eight in the footer of every page, not twenty: on a phone the full list was
+// twenty lines of footer on every page. The rest are one click away on
+// /articles, which the homepage block and the footer heading both link to.
+const GUIDES_FOOTER = [
+  "/articles/real-discount",
+  "/articles/fake-reviews",
+  "/articles/warranty-guide",
+  "/articles/online-returns",
+  "/articles/best-time-to-buy",
+  "/articles/clothing-size-guide",
+  "/articles/powerbank-guide",
+  "/articles/charger-guide",
+];
+
+function guidesStrip() {
+  let items = "";
+  for (let i = 0; i < GUIDES.length; i++) {
+    if (GUIDES_FOOTER.indexOf(GUIDES[i][0]) < 0) continue;
+    // The colour is explicit: site.css sets a dark colour on every <li>, and the
+    // links inherit it, which made this list unreadable on the black footer.
+    items += '<li style="margin:0"><a href="' + GUIDES[i][0] + '" style="color:#cbd2dc;text-decoration:none;font-weight:700;font-size:13px;line-height:1.9">' + GUIDES[i][1] + "</a></li>";
+  }
+  items += '<li style="margin:0"><a href="/articles" style="color:#ffc72c;text-decoration:none;font-weight:800;font-size:13px;line-height:1.9">كل المقالات ←</a></li>';
+  return '<div class="tk-guides wrap" style="padding-top:18px">' +
+    '<h3 style="font-size:13px;font-weight:800;margin:0 0 6px;color:#fff">دليل الشراء قبل ما تدفع</h3>' +
+    '<ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:2px 18px">' +
+    items + "</ul></div>";
+}
+
+function homeGuidesBlock() {
+  let cards = "";
+  for (let i = 0; i < GUIDES.length; i++) {
+    if (GUIDES_HOME.indexOf(GUIDES[i][0]) < 0) continue;
+    cards += '<a href="' + GUIDES[i][0] + '" style="display:block;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--navy);font-weight:700;font-size:14px;line-height:1.7;text-decoration:none">' + GUIDES[i][1] + "</a>";
+  }
+  return '<section class="tk-guides-home wrap" style="padding-top:34px">' +
+    '<h2 style="font-size:20px;margin:0 0 6px;color:var(--navy)">قبل ما تشتري: دليل سريع</h2>' +
+    '<p style="margin:0 0 14px;font-size:14px;color:#5b6470;line-height:1.8">ست مقالات مختصرة بتفرق في الفلوس: إزاي تعرف الخصم الحقيقي، تقرا التقييمات، وتتأكد من الضمان والإرجاع.</p>' +
+    '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px">' + cards + "</div>" +
+    '<p style="margin:14px 0 0"><a href="/articles" style="font-weight:800;color:var(--navy)">كل المقالات ←</a></p>' +
+    "</section>";
+}
+
+function withArticleLinks(html, path) {
+  if (html.indexOf('class="tk-guides') >= 0) return html;
+  let out = html;
+  if (path === "/") {
+    const fStart = out.lastIndexOf("<footer");
+    if (fStart > 0) out = out.slice(0, fStart) + homeGuidesBlock() + out.slice(fStart);
+  }
+  const footerEnd = out.lastIndexOf("</footer>");
+  if (footerEnd < 0) return out;
+  // Above the legal line at the bottom of the footer, not under it.
+  const bottom = out.lastIndexOf('<div class="footer-bottom">', footerEnd);
+  const at = bottom > 0 ? bottom : footerEnd;
+  return out.slice(0, at) + guidesStrip() + out.slice(at);
+}
+
+
 // WCAG 2.5.3 (label in name): the brand link's aria-label must contain the words
 // that are visible inside it ("تخفيضاتي" + "عروض ومقالات"). One transform here covers
 // every page, including the 400+ generated ones.
@@ -1040,7 +1140,8 @@ export async function onRequest(context) {
     const html = await res.clone().text();
     const dated = latestSeen ? withLastSeen(html, latestSeen) : html;
     const verified = await withVerification(dated);
-    const out = withPdpImage(withBrandLabel(withCtaFix(withQuestionLinks(withLinkFix(withSitemapLink(withDisclosure(verified))), path))), path);
+    let out = withPdpImage(withBrandLabel(withCtaFix(withQuestionLinks(withLinkFix(withSitemapLink(withDisclosure(verified))), path))), path);
+    out = withArticleLinks(out, path);
     if (out.length !== html.length) headers.delete("content-length");
 
 
