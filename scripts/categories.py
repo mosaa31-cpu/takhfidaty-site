@@ -323,6 +323,29 @@ def card(d):
 MIN_LIVE_PRODUCTS = 3  # قاعدة: مفيش صفحة قسم/عائلة من غير ٣ منتجات حية على الأقل
 
 
+# أقرب قسم موضوعيًا لكل قسم بيتشال — لو مفيش، يروح للرئيسية
+REDIRECT_TO = {'kids': 'toys', 'arts': 'toys', 'office': 'home', 'tools': 'home', 'garden': 'home'}
+
+
+def ensure_redirects(site, removed):
+    """قاعدة: أي صفحة قسم حية تتشال، لازم يبقى معاها 301 — مش 404."""
+    if not removed:
+        return 0
+    path = os.path.join(site, '_redirects')
+    cur = open(path, encoding='utf-8').read() if os.path.exists(path) else ''
+    add = []
+    for slug in removed:
+        if '/c/%s*' % slug in cur:
+            continue
+        tgt = REDIRECT_TO.get(slug)
+        dst = '/c/%s' % tgt if tgt in CATS else '/'
+        add.append('/c/%s*  %s  301' % (slug, dst))
+    if add:
+        with open(path, 'a', encoding='utf-8') as f:
+            f.write('\n# auto: أقسام اتشالت — 301 (قاعدة ٣ منتجات حية)\n' + '\n'.join(add) + '\n')
+    return len(add)
+
+
 def available(deals):
     """Category slugs with at least MIN_LIVE_PRODUCTS live products.
 
@@ -357,6 +380,7 @@ def build(site, deals, header, footer):
 
     os.makedirs(os.path.join(site, 'c'), exist_ok=True)
     written = []
+    removed = []
     cat_dir = os.path.join(site, 'c')
     avail = set(available(deals))
     for slug in CAT_ORDER:
@@ -371,6 +395,7 @@ def build(site, deals, header, footer):
             stale = os.path.join(cat_dir, slug + '.html')
             if os.path.exists(stale):
                 os.remove(stale)
+                removed.append(slug)
             continue
         root_h1 = h1
         def path_for(n):
@@ -510,6 +535,7 @@ def build(site, deals, header, footer):
 {footer}'''
             open(os.path.join(site, 'c', path_for(number).rsplit('/', 1)[-1] + '.html'), 'w', encoding='utf-8').write(page)
             written.append(path_for(number).rsplit('/', 1)[-1])
+    ensure_redirects(site, removed)
     return written
 
 
