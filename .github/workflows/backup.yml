@@ -10,6 +10,11 @@ on:
     # second slot: the scheduler here has skipped whole days before
     - cron: '0 9 * * *'
   workflow_dispatch:
+    inputs:
+      guard_test:
+        description: 'Force the freshness guard to fail (tests the alert path)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -48,4 +53,15 @@ jobs:
               git pull --rebase origin main || exit 1
             done
             exit 1
+
+      # بعد ما النسخة اتكتبت فعلًا: نتأكد إن أحدث نسخة مش قديمة.
+      # لو فشل، السبب بيتكتب ::error:: في اللوج وفي ملخص التشغيل حتى لو تليجرام مش مضبوط.
+      - name: Backup freshness guard
+        if: always()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          OWNER_CHAT_ID: ${{ secrets.OWNER_CHAT_ID }}
+          GUARD_TEST: ${{ inputs.guard_test }}
+        run: python scripts/backup_guard.py .
+
           fi
