@@ -31,6 +31,25 @@ def ok(d):
     return bool(re.fullmatch(r'[A-Z0-9]{10}', (d.get('asin') or '').strip().upper()))
 
 
+def pageable(deals):
+    """كل منتج له ASIN سليم وصورة — بيتولّد له صفحة حتى لو عنوانه قصير أو قسمه "تاني".
+
+    قاعدة العرض (ok) بتفضل للكروت والصفحة الرئيسية. الصفحة نفسها بتتولّد لكل
+    منتج حقيقي عشان أي لينك اتنشر قبل كده ما يديش 404.
+    """
+    out = []
+    seen = set()
+    for d in deals:
+        a = (d.get('asin') or '').strip().upper()
+        if not re.fullmatch(r'[A-Z0-9]{10}', a) or a in seen:
+            continue
+        if not (d.get('img') or '').strip():
+            continue
+        seen.add(a)
+        out.append(d)
+    return out
+
+
 def split(deals):
     """Return (displayable, dropped)."""
     good, bad = [], []
