@@ -322,13 +322,26 @@ function clip(s, n) {
   return cut.replace(/[\s،,.;:!\-]+$/, "") + "…";
 }
 async function endedTarget(asin, idx) {
-  // ١) أقرب منتج حي في نفس القسم — الزائر يلاقي بديل حقيقي
+  // ١) أقرب منتج حي في نفس القسم — الزائر يلاقي بديل حقيقي، والاختيار موزّع بالهاش
+  //    عشان ١٦٣ صفحة ميروحوش كلهم على نفس المنتج (ده بيبني حافة واحدة مركزة)
   // ٢) القسم نفسه لو عنده ٣ منتجات حية على الأقل (نفس قاعدة صفحات الأقسام)
   // الرئيسية مش هدف: 301 ليها بيتقرا soft 404 عند جوجل
+  // ASIN مش موجود في السجل أصلاً = صفحة مالهاش وجود → مفيش 301 خالص (نرجّع الـ404)
   try {
-    const cat = await trackerCategory(asin);
+    const row = await indexLookup(asin);
+    if (!row) return "";
+    var cat = String(row.cat || "").toLowerCase();
+    if (!cat || cat === "other") {
+      const t = await trackerCategory(asin);
+      if (t && t !== "other") cat = String(t).toLowerCase();
+    }
+    if (!cat || cat === "other") return "";
     const rows = (idx.byCat[cat] || []).filter(function (x) { return x.asin !== asin; });
-    if (rows.length) return "/p/" + rows[0].asin;
+    if (rows.length) {
+      var h = 0;
+      for (var i = 0; i < asin.length; i++) h = (h * 31 + asin.charCodeAt(i)) >>> 0;
+      return "/p/" + rows[h % rows.length].asin;
+    }
     if ((idx.byCat[cat] || []).length >= 3) return "/c/" + cat;
   } catch (e) {}
   return "";
@@ -1113,10 +1126,8 @@ export async function onRequest(context) {
           }),
         });
       }
-      // العرض خلص: 301 لأقرب منتج حي في نفس القسم، وإلا القسم.
-      // الرئيسية ممنوعة كهدف (بتتقرا soft 404) — لو مفيش الاتنين، نرجّع الـ404 زي ما هي.
-      const alt = await endedTarget(asin, idx);
-      if (alt) return redirect301(alt);
+      // ASIN مش في الفيد ومش في السجل (deals-index): الصفحة 404 زي ما هي.
+      // مفيش 301 من صفحة مش موجودة — الـ404 دي بتفضل 404.
       return res;
     }
 
