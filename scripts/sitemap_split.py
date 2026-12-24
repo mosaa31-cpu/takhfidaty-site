@@ -6,8 +6,12 @@ Runs after scripts/sitemap_polish.py, which owns the honest lastmod values.
 What it writes on every run:
 
   site/sitemap.xml           the strong pages: home, the fixed pages, /c/, /articles,
-                             /q/, /seasons, plus the 50 products with the richest pages
-  site/sitemap-products.xml  every other /p/ page
+                             /q/, /seasons. No /p/ pages: 509 product pages of ~150
+                             words each are near-duplicates of one another, and putting
+                             them in front of Google spends crawl budget on pages it
+                             will not index. They stay linked from the site and listed
+                             in the products file, so nothing is hidden.
+  site/sitemap-products.xml  every /p/ page
   site/sitemap-questions.xml the question pages, cleaned the same way
   site/robots.txt            lists the three files above
   site/sitemap.html          one HTML page listing every category, article and
@@ -52,7 +56,7 @@ HTMLMAP = os.path.join(SITE, 'sitemap.html')
 STATE = os.path.join(ROOT, 'data', 'lastmod-state.json')
 TODAY = datetime.datetime.now(ZoneInfo('Africa/Cairo')).date().isoformat()
 
-TOP_PRODUCTS = 50
+TOP_PRODUCTS = 0
 ARCHIVE_RE = re.compile(r'/archive')
 PAGER_RE = re.compile(r'/c/[A-Za-z0-9-]+-page-[0-9]+$')
 URL_RE = re.compile(r'<url>\s*<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>.*?</url>', re.S)
@@ -275,6 +279,49 @@ def build_html_map():
     return True
 
 
+FIXED = (
+    ('/', 'index.html'),
+    ('/articles', 'articles.html'),
+    ('/seasons', 'seasons.html'),
+    ('/best', 'best.html'),
+    ('/about', 'about.html'),
+    ('/contact', 'contact.html'),
+    ('/disclosure', 'disclosure.html'),
+    ('/privacy', 'privacy.html'),
+)
+
+
+def extra_pages(seen):
+    """The fixed pages and every article, read from disk instead of the old sitemap.
+
+    update.py builds its static list by keeping the non-/p/ non-/c/ URLs of the
+    previous site/sitemap.xml, and that file is now a <sitemapindex>, so nothing
+    survives the round trip: without this the core file would carry only /c/ and
+    /p/ URLs and the articles would sit in no sitemap at all. dated() still owns
+    the lastmod values, so a page's date only moves when its own content does.
+    """
+    out = []
+    for url, rel in FIXED:
+        full = BASE + url
+        if full in seen:
+            continue
+        if os.path.isfile(os.path.join(SITE, rel)) or os.path.isfile(
+                os.path.join(SITE, rel.replace('.html', ''), 'index.html')):
+            out.append((full, TODAY))
+            seen.add(full)
+    articles = os.path.join(SITE, 'articles')
+    if os.path.isdir(articles):
+        for name in sorted(os.listdir(articles)):
+            if not name.endswith('.html') or name == 'index.html':
+                continue
+            full = '%s/articles/%s' % (BASE, name[:-5])
+            if full in seen:
+                continue
+            out.append((full, TODAY))
+            seen.add(full)
+    return out
+
+
 def main():
     if not os.path.isfile(SITEMAP):
         print('sitemap-split: no sitemap at %s' % SITEMAP)
@@ -286,11 +333,11 @@ def main():
 
     products = [(u, d) for u, d in urls if '/p/' in u]
     core = [(u, d) for u, d in urls if '/p/' not in u]
+    core += extra_pages({u for u, _ in core})
 
-    # The 50 products with the richest pages of their own go in the core file:
-    # longest <main> first, ties broken on the URL so the choice is stable from
-    # run to run. Freshness is not a quality signal - every deal is refreshed
-    # daily whether or not its page says anything new.
+    # No product page goes in the core file (TOP_PRODUCTS = 0). The core file is
+    # the list Google should crawl first, and it now holds only pages with real
+    # content of their own: the fixed pages, the categories and the articles.
     products.sort(key=lambda row: (-content_size(row[0]), row[0]))
     core += products[:TOP_PRODUCTS]
     rest = products[TOP_PRODUCTS:]
