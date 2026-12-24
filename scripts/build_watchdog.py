@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -175,19 +176,41 @@ def build_state(day: str) -> str:
     return "missing"
 
 
-def backup_present(day: str) -> bool:
-    manifest = call(
-        "GET", "/repos/%s/contents/backups/%s/manifest.json" % (REPO, day), allow_404=True
-    )
-    if manifest:
-        return True
-    folder = call("GET", "/repos/%s/contents/backups/%s" % (REPO, day), allow_404=True)
-    return bool(folder)
+BACKUP_MAX_AGE_DAYS = 1
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def backup_days():
+    """أسماء مجلدات النسخ (YYYY-MM-DD) في الريبو، الأحدث الأول."""
+    entries = call("GET", "/repos/%s/contents/backups" % REPO, allow_404=True) or []
+    names = [e.get("name") or "" for e in entries]
+    return sorted([n for n in names if DATE_RE.match(n)], reverse=True)
+
+
+def backup_age(day: str):
+    """(أحدث نسخة عند أو قبل اليوم، عمرها بالأيام). (None, None) لو مفيش نسخ."""
+    days = [d for d in backup_days() if d <= day]
+    if not days:
+        return None, None
+    newest = days[0]
+    age = (datetime.strptime(day, "%Y-%m-%d") - datetime.strptime(newest, "%Y-%m-%d")).days
+    return newest, age
 
 
 def ensure_backup(day: str):
-    """Make sure backups/<day>/ exists. Returns (present, report_lines)."""
-    if backup_present(day):
+    """Make sure there is a snapshot for <day>. Returns (present, report_lines).
+
+    الفحص بالعمر مش بوجود مجلد النهاردة: بنقرا أحدث نسخة في الريبو وبنحسب
+    عمرها بالنسبة لليوم المطلوب، فالنسخة القديمة بتظهر قديمة مش «موجودة».
+    """
+    newest, age = backup_age(day)
+    if newest is None:
+        log("backup: مفيش أي مجلد نسخة في backups/")
+    else:
+        log("backup: آخر نسخة %s — العمر %d يوم (المرجع %s)" % (newest, age, day))
+        if age > BACKUP_MAX_AGE_DAYS:
+            log("::warning::النسخة الاحتياطية قديمة: %s بعمر %d يوم" % (newest, age))
+    if newest == day:
         log("backup for %s is present, nothing to do" % day)
         return True, []
     log("backup for %s is missing" % day)
@@ -204,11 +227,13 @@ def ensure_backup(day: str):
     lines.append(line)
     if not ok:
         log("the D1 export did not succeed, so the backup was not started")
-        return backup_present(day), lines
+        return backup_age(day)[0] == day, lines
     line, _ = run_and_wait(BACKUP_WORKFLOW)
     lines.append(line)
-    present = backup_present(day)
-    log("backup for %s after the run: %s" % (day, "present" if present else "still missing"))
+    newest_after, age_after = backup_age(day)
+    present = newest_after == day
+    log("backup for %s after the run: %s (آخر نسخة %s، العمر %s)" % (
+        day, "present" if present else "still missing", newest_after, age_after))
     return present, lines
 
 
