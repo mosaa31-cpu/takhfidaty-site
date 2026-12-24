@@ -320,13 +320,21 @@ def card(d):
 
 
 
+MIN_LIVE_PRODUCTS = 3  # قاعدة: مفيش صفحة قسم/عائلة من غير ٣ منتجات حية على الأقل
+
+
 def available(deals):
-    """Category slugs that actually have at least one valid product."""
-    seen = set(EVERGREEN)
+    """Category slugs with at least MIN_LIVE_PRODUCTS live products.
+
+    الصفحة الفاضية أضر من مفيش صفحة: القسم/العائلة مش بيتكتب غير لما يبقى فيه
+    ٣ منتجات حية على الأقل.
+    """
+    counts = {}
     for d in deals:
         if re.fullmatch(r'[A-Z0-9]{10}', (d.get('asin') or '').strip().upper()):
-            seen.add(effective_cat(d))
-    return [s for s in CAT_ORDER if s in seen]
+            slug = effective_cat(d)
+            counts[slug] = counts.get(slug, 0) + 1
+    return [s for s in CAT_ORDER if counts.get(s, 0) >= MIN_LIVE_PRODUCTS]
 
 
 
