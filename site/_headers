@@ -1,6 +1,9 @@
 /sitemap.xml
   Cache-Control: public, max-age=600, no-transform
 
+/sitemap2.xml
+  Cache-Control: public, max-age=600, no-transform
+
 /sitemap-core.xml
   Cache-Control: public, max-age=600, no-transform
 
