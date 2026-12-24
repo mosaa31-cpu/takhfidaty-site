@@ -54,6 +54,8 @@ jobs:
             done
             exit 1
 
+          fi
+
       # بعد ما النسخة اتكتبت فعلًا: نتأكد إن أحدث نسخة مش قديمة.
       # لو فشل، السبب بيتكتب ::error:: في اللوج وفي ملخص التشغيل حتى لو تليجرام مش مضبوط.
       - name: Backup freshness guard
@@ -63,5 +65,3 @@ jobs:
           OWNER_CHAT_ID: ${{ secrets.OWNER_CHAT_ID }}
           GUARD_TEST: ${{ inputs.guard_test }}
         run: python scripts/backup_guard.py .
-
-          fi
