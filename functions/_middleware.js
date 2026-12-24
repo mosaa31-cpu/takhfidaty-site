@@ -45,10 +45,10 @@ const DISCLOSURE = '<span>As an Amazon Associate I earn from qualifying purchase
 
 const CSP = [
   "default-src 'self'",
-  "script-src 'self'",
+  "script-src 'self' https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' https://m.media-amazon.com https://takhfidaty-go.mosaa31.workers.dev data:",
-  "connect-src 'self' https://takhfidaty-go.mosaa31.workers.dev https://takhfidaty-notify.mosaa31.workers.dev https://takhfidaty-deals-api.mosaa31.workers.dev",
+  "img-src 'self' https://m.media-amazon.com https://takhfidaty-go.mosaa31.workers.dev https://www.google-analytics.com https://www.googletagmanager.com data:",
+  "connect-src 'self' https://takhfidaty-go.mosaa31.workers.dev https://takhfidaty-notify.mosaa31.workers.dev https://takhfidaty-deals-api.mosaa31.workers.dev https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
   "font-src 'self'",
   "manifest-src 'self'",
   "worker-src 'self'",
@@ -169,6 +169,18 @@ function withSitemapLink(html) {
     }
   }
   return html.slice(0, footerEnd) + MAP_LINK + html.slice(footerEnd);
+}
+
+// Google Analytics 4. The tag is a same-origin file (site/assets/ga.js) so the
+// CSP needs no inline hash and the measurement ID stays in one place. Injected
+// here rather than into 800+ generated pages, and skipped on a page that already
+// carries it.
+const ANALYTICS_TAG = '<script src="/assets/ga.js" defer></script>';
+function withAnalytics(html) {
+  if (html.indexOf("/assets/ga.js") >= 0) return html;
+  const headEnd = html.search(/<\/head>/i);
+  if (headEnd < 0) return html;
+  return html.slice(0, headEnd) + ANALYTICS_TAG + "\n" + html.slice(headEnd);
 }
 
 // Put the English disclosure in the FOOTER, next to the Arabic commission line
@@ -1110,7 +1122,7 @@ export async function onRequest(context) {
         headers.delete("cdn-cache-control");
         headers.delete("content-length");
         const html = await res.clone().text();
-        return documentResponse(markEnded(html, banner), { status: 200, headers });
+        return documentResponse(withAnalytics(markEnded(html, banner)), { status: 200, headers });
       }
     }
   }
@@ -1140,7 +1152,7 @@ export async function onRequest(context) {
     const html = await res.clone().text();
     const dated = latestSeen ? withLastSeen(html, latestSeen) : html;
     const verified = await withVerification(dated);
-    let out = withPdpImage(withBrandLabel(withCtaFix(withQuestionLinks(withLinkFix(withSitemapLink(withDisclosure(verified))), path))), path);
+    let out = withAnalytics(withPdpImage(withBrandLabel(withCtaFix(withQuestionLinks(withLinkFix(withSitemapLink(withDisclosure(verified))), path))), path));
     out = withArticleLinks(out, path);
     if (out.length !== html.length) headers.delete("content-length");
 
