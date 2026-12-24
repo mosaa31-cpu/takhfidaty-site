@@ -30,6 +30,7 @@ ART_CAT = {
     'fake-reviews': 'electronics',
     'food-processor-guide': 'home',
     'grocery-online': 'grocery',
+    'men-sneakers-guide': 'fashion',
     'online-returns': 'fashion',
     'phone-online-buying': 'electronics',
     'powerbank-flight': 'electronics',
@@ -67,6 +68,8 @@ ART_SEO = {
                              'الفرق في الاستخدام والملحقات والقوة، وإزاي تختار اللي يناسب مطبخك بدل ما تدفع في حاجة مش هتستخدمها.'),
     'grocery-online': ('توصيل بقالة أونلاين في مصر: إمتى يوفر فعلًا؟',
                        'مقارنة سعر الوحدة والشحن والصلاحية، وإمتى الطلب أونلاين بيوفر فعلًا بدل ما تنزل السوق.'),
+    'men-sneakers-guide': ('كوتشي رجالي: إزاي تختار حذاء رياضي صح',
+                           'الاستخدام والمقاس والوسادة والخامة: خطوات اختيار كوتشي رجالي من أمازون مصر من غير ما ترجّع الشحنة، وإيه اللي تراجعه قبل الدفع.'),
     'online-returns': ('إرجاع منتج أونلاين في مصر: الخطوات والحقوق',
                        'إزاي ترجع أو تستبدل منتج اشتريته أونلاين، وإيه اللي تتأكد منه قبل الدفع عشان الإرجاع يبقى سهل.'),
     'phone-online-buying': ('شراء موبايل أونلاين: 7 حاجات قبل الدفع',
@@ -218,3 +221,4 @@ def apply(site, deals, cats, avail=None):
             open(p, 'w', encoding='utf-8').write(h)
             changed += 1
     return changed
+
