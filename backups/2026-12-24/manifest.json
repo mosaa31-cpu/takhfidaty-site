@@ -1,5 +1,5 @@
 {
-  "created_at": "2026-12-24T02:21:15+00:00",
+  "created_at": "2026-12-24T02:23:15+00:00",
   "day": "2026-12-24",
   "files": {
     "affiliate.json.gz": {
@@ -22,8 +22,8 @@
     },
     "deals.json.gz": {
       "bytes": 187199,
-      "gz_bytes": 36929,
-      "sha256": "c5bfa439acd6867c3db29f7171d015c5ad5ef55b88d73c96323c9b6f05c45b8e",
+      "gz_bytes": 36930,
+      "sha256": "a7624ee7868291b113cc95cfbd2047b59e4d2cb620982d00c56bba75177878d1",
       "source": "deals.json"
     },
     "images.json.gz": {
