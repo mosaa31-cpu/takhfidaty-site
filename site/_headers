@@ -12,3 +12,10 @@
 
 /robots.txt
   Cache-Control: public, max-age=600, no-transform
+
+# الأصول الثابتة: كاش ١٠ دقايق + تحديث في الخلفية بدل انتظار المتصفح
+/assets/*
+  Cache-Control: public, max-age=600, stale-while-revalidate=86400
+
+/fonts/*
+  Cache-Control: public, max-age=600, stale-while-revalidate=86400
