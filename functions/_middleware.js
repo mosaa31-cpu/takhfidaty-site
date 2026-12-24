@@ -321,6 +321,18 @@ function clip(s, n) {
   if (sp > n * 0.5) cut = cut.slice(0, sp);
   return cut.replace(/[\s،,.;:!\-]+$/, "") + "…";
 }
+function redirect301(target) {
+  return new Response(null, {
+    status: 301,
+    headers: {
+      location: target,
+      "cache-control": "public, max-age=300",
+      "x-content-type-options": "nosniff",
+    },
+  });
+}
+
+
 async function endedBlock(catLabel, cat) {
   const idx = feedCache;
   const rows = (idx.byCat && idx.byCat[cat]) || [];
@@ -1076,22 +1088,21 @@ export async function onRequest(context) {
         recordProbe(context, "rate");
         return tooMany();
       }
-      let deal = await feedDeal(asin);
-      let ended = false;
-      if (!deal || !deal.title) {
-        deal = await indexLookup(asin);
-        ended = true;
-      }
+      const deal = await feedDeal(asin);
       if (deal && deal.title) {
-        return documentResponse(await dealPage(deal, ended), {
+        return documentResponse(await dealPage(deal, false), {
           status: 200,
           headers: Object.assign({}, SECURITY, {
             "content-type": "text/html; charset=utf-8",
-            "cache-control": ended ? "no-store, max-age=0, must-revalidate" : "public, max-age=300",
+            "cache-control": "public, max-age=300",
             "x-takhfidaty-feed-page": "1",
           }),
         });
       }
+      // العرض خلص: 301 لأقرب قسم حي — مش صفحة «العرض خلص» ومش 404
+      const endedCat = await trackerCategory(asin);
+      const endedRows = idx.byCat[endedCat] || [];
+      return redirect301(endedRows.length >= 3 ? "/c/" + endedCat : "/");
     }
 
 
@@ -1110,19 +1121,10 @@ export async function onRequest(context) {
       // the same way.
       const trackerLive = !!(await trackerDeal(asin));
       if (!trackerLive) {
+        // العرض خلص: 301 لأقرب قسم حي فيه ٣ منتجات على الأقل — الصفحة بتتشال من الوجود
         const cat = await trackerCategory(asin);
-        const banner = await endedBanner(cat, (idx.byCat[cat] || []).filter(function (x) { return x.asin !== asin; }).slice(0, 6));
-        const headers = new Headers(res.headers);
-        for (const name of Object.keys(SECURITY)) if (!headers.has(name)) headers.set(name, SECURITY[name]);
-        headers.set("x-takhfidaty-ended", "1");
-        // an ended copy must never outlive the fact: if the offer comes
-        // back, the very next request has to see the live page
-        headers.set("cache-control", "no-store, max-age=0, must-revalidate");
-        headers.delete("etag");
-        headers.delete("cdn-cache-control");
-        headers.delete("content-length");
-        const html = await res.clone().text();
-        return documentResponse(withAnalytics(markEnded(html, banner)), { status: 200, headers });
+        const rows = idx.byCat[cat] || [];
+        return redirect301(rows.length >= 3 ? "/c/" + cat : "/");
       }
     }
   }
