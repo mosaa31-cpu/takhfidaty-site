@@ -915,7 +915,19 @@ export async function onRequest(context) {
         const logUrl = "https://takhfidaty-go.mosaa31.workers.dev/c?asin=" + encodeURIComponent(asin) +
           "&src=" + encodeURIComponent(src) + "&p=" + encodeURIComponent(page);
         const ua = context.request.headers.get("user-agent") || "";
-        context.waitUntil(fetch(logUrl, { headers: { "user-agent": ua } }).catch(function () {}));
+        // One retry 300ms later: the click is fire-and-forget, so a single failed
+        // edge fetch would lose the row with no trace anywhere. A retry can double
+        // count when the first request landed but its response did not; counting
+        // twice is the cheaper mistake than counting zero.
+        context.waitUntil((async function () {
+          for (let attempt = 0; attempt < 2; attempt++) {
+            try {
+              const r = await fetch(logUrl, { headers: { "user-agent": ua } });
+              if (r && r.ok) return;
+            } catch (e) {}
+            if (attempt === 0) await new Promise(function (res) { setTimeout(res, 300); });
+          }
+        })());
       } catch (e) {}
     }
     return new Response(null, { status: 302, headers: {
