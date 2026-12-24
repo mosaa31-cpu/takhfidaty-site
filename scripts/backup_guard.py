@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
-"""Fail the daily build when the off-site backup stops arriving.
+"""Fail the daily backup job when the off-site backup goes stale.
 
 GitHub's scheduler in this repository fires late or skips whole days, and a
 missing backup used to be invisible: the run stayed green and nobody looked at
-backups/. This guard turns that silence into a red build and a Telegram message
-to the bot owner.
+backups/. This guard turns that silence into a red run with a visible reason.
 
 Rules:
-  * backups/<UTC today>/manifest.json must exist
-  * the newest backups/<day>/manifest.json must be younger than MAX_AGE_HOURS
+  * the newest backups/<UTC day>/manifest.json must be younger than MAX_AGE_HOURS
+  * there is no "today must exist" rule: the guard runs right after the backup
+    step and compares against the newest backup that actually exists, so it can
+    never fail just because it ran before the day's snapshot was written
 
-Exit code 1 with a plain reason when either rule is broken.
+Every failure is printed as a GitHub error annotation (::error::) and appended to
+$GITHUB_STEP_SUMMARY, so it is visible in the run even when the Telegram secrets
+are missing. Telegram is used when the secrets exist.
 
 Usage: python scripts/backup_guard.py [repo-root]
 """
@@ -25,7 +28,21 @@ from datetime import datetime, timedelta, timezone
 
 MAX_AGE_HOURS = 36
 DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-UA = "takhfidaty-backup-guard/1"
+UA = "takhfidaty-backup-guard/2"
+
+
+def annotate(level, message):
+    """GitHub annotation + step summary: the failure stays visible without Telegram."""
+    flat = " ".join(str(message).split())
+    print("::%s::%s" % (level, flat))
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    try:
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write("- **%s**: %s\n" % (level, flat))
+    except OSError:
+        pass
 
 
 def telegram(token, chat, text):
@@ -76,7 +93,6 @@ def newest_day(root):
 
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else "."
-    today = datetime.now(timezone.utc).date().isoformat()
     forced = (os.environ.get("GUARD_TEST") or "").lower() in ("1", "true", "yes")
 
     latest_day, latest_created = newest_day(root)
@@ -84,8 +100,6 @@ def main():
 
     if forced:
         problems.append("تجربة متعمدة: الحارس اتشغّل بأمر إجباري للفشل (guard_test)")
-    if not os.path.exists(os.path.join(root, "backups", today, "manifest.json")):
-        problems.append("مفيش نسخة احتياطية لتاريخ %s (backups/%s/manifest.json مش موجود)" % (today, today))
 
     if not latest_day:
         problems.append("مفيش أي نسخة احتياطية في backups/ خالص")
@@ -99,23 +113,32 @@ def main():
         if age is None:
             problems.append("آخر نسخة موجودة هي %s بس مش قادر أقرأ وقت إنشائها" % latest_day)
         elif age > timedelta(hours=MAX_AGE_HOURS):
-            problems.append("آخر نسخة هي %s وعمرها %d ساعة (الحد %d)" % (latest_day, age.total_seconds() // 3600, MAX_AGE_HOURS))
+            problems.append("آخر نسخة هي %s وعمرها %d ساعة (الحد %d)"
+                            % (latest_day, age.total_seconds() // 3600, MAX_AGE_HOURS))
         else:
             print("ok latest backup %s, age %d minutes" % (latest_day, age.total_seconds() // 60))
 
     if not problems:
-        print("backup guard: today's backup is present and fresh")
+        print("backup guard: newest backup is fresh")
+        annotate("notice", "backup guard: newest backup %s is fresh" % latest_day)
         return 0
 
     text = "تحذير: النسخ الاحتياطي اليومي مش سليم\n" + "\n".join("- " + p for p in problems)
     if latest_day:
         text += "\nآخر نسخة موجودة: " + latest_day
     text += "\nالريبو: mosaa31-cpu/takhfidaty-site"
+
     print("GUARD FAILED")
-    for p in problems:
-        print("  - " + p)
-    telegram((os.environ.get("TELEGRAM_BOT_TOKEN") or "").strip(),
-             (os.environ.get("OWNER_CHAT_ID") or "").strip(), text)
+    for problem in problems:
+        print("  - " + problem)
+        annotate("error", "backup guard: " + problem)
+
+    token = (os.environ.get("TELEGRAM_BOT_TOKEN") or "").strip()
+    chat = (os.environ.get("OWNER_CHAT_ID") or "").strip()
+    if not token or not chat:
+        annotate("error", "التنبيه مش هيوصل: TELEGRAM_BOT_TOKEN/OWNER_CHAT_ID مش مضبوطين — الفشل متسجل هنا في اللوج")
+    elif not telegram(token, chat, text):
+        annotate("error", "التنبيه ما وصلش لتليجرام — الفشل متسجل هنا في اللوج")
     return 1
 
 
