@@ -13,7 +13,8 @@ What it writes on every run:
                              in the products file, so nothing is hidden.
   site/sitemap-products.xml  every /p/ page
   site/sitemap-questions.xml the question pages, cleaned the same way
-  site/robots.txt            lists the three files above
+  site/sitemap2.xml          the same index under a second name (see SITEMAP2)
+  site/robots.txt            lists the three files above, plus both index names
   site/sitemap.html          one HTML page listing every category, article and
                              question page, so discovery does not depend on XML alone
 
@@ -47,6 +48,12 @@ SITE = next((a for a in sys.argv[1:] if not a.startswith('-')), 'site')
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 SITEMAP = os.path.join(SITE, 'sitemap.xml')
+# A second name for the same index. Google has failed to fetch /sitemap.xml on
+# this host since the site opened ("couldn't read sitemap", 0 URLs discovered)
+# while every other client gets a clean 200 with valid XML, so the next test is
+# whether a fresh path is fetched where the old one never was. Identical bytes,
+# identical parts: only the name differs.
+SITEMAP2 = os.path.join(SITE, 'sitemap2.xml')
 PRODUCTS = os.path.join(SITE, 'sitemap-products.xml')
 QUESTIONS = os.path.join(SITE, 'sitemap-questions.xml')
 CORE = os.path.join(SITE, 'sitemap-core.xml')
@@ -366,18 +373,21 @@ def main():
                   'Sitemap: %s/sitemap.xml\n'
                   'Sitemap: %s/sitemap-products.xml\n'
                   'Sitemap: %s/sitemap-questions.xml\n'
-                  'Sitemap: %s/sitemap-core.xml\n' % (BASE, BASE, BASE, BASE))
+                  'Sitemap: %s/sitemap-core.xml\n'
+                  'Sitemap: %s/sitemap2.xml\n' % (BASE, BASE, BASE, BASE, BASE))
 
     # /sitemap.xml is now an index over the three files, so a crawler that
     # reads only that one URL still reaches every part. robots.txt keeps
     # naming each part as well.
     newest = max((d for _, d in core), default=TODAY)
     parts = ('sitemap-core.xml', 'sitemap-products.xml', 'sitemap-questions.xml')
-    write(SITEMAP, '<?xml version="1.0" encoding="UTF-8"?>\n'
-                    '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                    + ''.join('<sitemap><loc>%s/%s</loc><lastmod>%s</lastmod></sitemap>\n' % (BASE, name, newest)
-                              for name in parts)
-                    + '</sitemapindex>\n')
+    index_xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+                 '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                 + ''.join('<sitemap><loc>%s/%s</loc><lastmod>%s</lastmod></sitemap>\n' % (BASE, name, newest)
+                           for name in parts)
+                 + '</sitemapindex>\n')
+    write(SITEMAP, index_xml)
+    write(SITEMAP2, index_xml)
 
     # Cloudflare Pages reads _headers next to the deploy root: keep the sitemap
     # files and robots.txt short-lived in the CDN, so a crawler never reads a
@@ -387,6 +397,7 @@ def main():
     # with a body it cannot parse. A sitemap is a few kilobytes: send it as it
     # is, every time, to every client.
     write(HEADERS, '/sitemap.xml\n  Cache-Control: public, max-age=600, no-transform\n\n'
+                   '/sitemap2.xml\n  Cache-Control: public, max-age=600, no-transform\n\n'
                    '/sitemap-core.xml\n  Cache-Control: public, max-age=600, no-transform\n\n'
                    '/sitemap-products.xml\n  Cache-Control: public, max-age=600, no-transform\n\n'
                    '/sitemap-questions.xml\n  Cache-Control: public, max-age=600, no-transform\n\n'
