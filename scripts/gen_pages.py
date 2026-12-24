@@ -284,16 +284,49 @@ def specs_of(title):
     return out
 
 
-def product_summary(title, label, measured, asin=None):
-    """Describe the listing, not invented editorial claims or product tests."""
-    detail = ('المذكور في اسم المنتج: ' + '، '.join(f'{n} {u}' for n, u in measured[:2]) + '.') if measured else ''
-    id_tail = f' ASIN: {asin}.' if asin else ''
-    suffix = f'. القسم: {label}.' + id_tail
-    budget = max(1, 158 - len(detail) - bool(detail) - len(suffix))
+META_TAIL = ' بنرصد عروض أمازون مصر كل يوم، والسعر والشحن بتشوفهم على أمازون.'
+META_TAIL_LONG = (' بنرصد عروض أمازون مصر كل يوم، وبنكتب ملخص ومواصفات لكل منتج، '
+                  'والسعر والشحن بتشوفهم على أمازون.')
+META_TAIL_SHORT = ' السعر والشحن والمرتجع بتشوفهم على أمازون.'
+META_LIMIT = 160
+
+
+def product_summary(title, label, measured, asin=None, suits=''):
+    """وصف ميتا بصيغة المسوق: اسم + ميزتين من عنوان أمازون + الاستخدام + سطر الرصد.
+
+    مفيش سعر ولا نسبة خصم ولا كلمات «أرخص/الأفضل»: كل البيانات من عنوان
+    أمازون نفسه أو من القسم. بنجرّب الصيغ من الأغنى للأبسط وناخد أول صيغة
+    بتوصل ١٦٠ حرف أو أقل، وبكده الاسم بيفضل كامل ومفيش قص في نص جملة.
+    """
     name = ' '.join(title.split())
-    if len(name) > budget:
-        name = (name[:budget].rsplit(' ', 1)[0] or name[:budget]).rstrip(' ،,.')
-    return (detail + ' ' if detail else '') + name + suffix
+    feats = [f'{n} {u}' for n, u in measured[:2]]
+    if isinstance(suits, (list, tuple)):
+        suits = suits[0] if suits else ''
+    use = (suits or '').strip().rstrip('.، ')
+
+    heads = []
+    if len(feats) >= 2 and use:
+        heads.append('%s — %s و%s. مناسب لـ%s.' % (name, feats[0], feats[1], use))
+    if feats and use:
+        heads.append('%s — %s. مناسب لـ%s.' % (name, feats[0], use))
+    if len(feats) >= 2:
+        heads.append('%s — %s و%s.' % (name, feats[0], feats[1]))
+    if feats:
+        heads.append('%s — %s.' % (name, feats[0]))
+    heads.append('%s — رصدناه في قسم %s. الصفحة فيها صور ومواصفات وملخص، '
+                 'والسعر والشحن والمرتجع بتشوفهم على أمازون.' % (name, label))
+
+    for head in heads:
+        fits = [head + t for t in (META_TAIL_LONG, META_TAIL, META_TAIL_SHORT)
+                if len(head + t) <= META_LIMIT]
+        if fits:
+            return max(fits, key=len)
+        if len(head) <= META_LIMIT:
+            return head
+    last = heads[-1]
+    keep = max(20, len(name) - (len(last) - META_LIMIT) - 2)
+    short = (name[:keep].rsplit(' ', 1)[0] or name[:keep]).rstrip(' ،,.') + '…'
+    return (last.replace(name, short, 1))[:META_LIMIT]
 
 
 def esc(s): return html.escape(s, quote=True)
@@ -365,13 +398,19 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
     used = d.get('src') == 'resale'
     kind = 'مستعمل · أمازون ريسيل' if used else 'جديد'
     product_fact = '، '.join(f'{n} {u}' for n, u in sp)
-    meta_desc = product_summary(title, label, sp, asin if dup_meta else None)
+    meta_desc = product_summary(title, label, sp, asin if dup_meta else None, suits)
     desc = (f"{specs['khulasa'].strip()} {specs['specs'].strip()}" if use_specs else meta_desc)
     img_src = d.get('img') or 'https://takhfidaty.pages.dev/assets/img/earbuds.jpg'
     og_card = 'https://takhfidaty.pages.dev/assets/img/og/cat-%s.png' % (cat if cat in CAT_SLUGS else 'other')
     url = f"https://takhfidaty.pages.dev/p/{asin}"
+    amz_url = 'https://www.amazon.eg/dp/%s%s' % (asin, TAGQ)
     product = {"@type":"Product","name":title,"image":[img_src],"sku":asin,"url":url,
-               "description":desc[:300],"category":label,"inLanguage":"ar-EG"}
+               "description":desc[:300],"category":label,"inLanguage":"ar-EG",
+               "sameAs":[amz_url],
+               "offers":{"@type":"Offer","url":amz_url,
+                         "availability":"https://schema.org/InStock",
+                         "itemCondition":"https://schema.org/NewCondition",
+                         "seller":{"@type":"Organization","name":"Amazon.eg"}}}
     if brand: product["brand"] = {"@type":"Brand","name":brand}
     ld1 = {"@context":"https://schema.org","@type":"ItemPage","name":title,"url":url,
            "inLanguage":"ar-EG",
