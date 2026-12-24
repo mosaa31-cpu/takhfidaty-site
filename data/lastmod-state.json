@@ -1,6 +1,6 @@
 {
  "https://takhfidaty.pages.dev/": [
-  "3bc441fda09a47ecc1db4d8407218bad606432a9dff213742fc5eee2ba136ca8",
+  "edbfd6f8044e0e1f296f281c6aac564550763977fa82065e967f7f054ab269b7",
   "2026-12-24"
  ],
  "https://takhfidaty.pages.dev/about": [
@@ -8,8 +8,8 @@
   "2026-12-20"
  ],
  "https://takhfidaty.pages.dev/articles": [
-  "053165a170209f7a1adc3b2f455b715e36da72bae2bf2c3706ec88efaf6d3842",
-  "2026-12-20"
+  "3f6e8f1067f8d288c7e12b00baed3308b8c0016d77f48e2bfbbc0739b983b513",
+  "2026-12-24"
  ],
  "https://takhfidaty.pages.dev/articles/airfryer-guide": [
   "535c5abb7d89c627621e499410ff83457bbc453eab530e5342a689db171e0aae",
@@ -59,6 +59,10 @@
   "37ea04cd23613d6aca626dca585fe8965910c0f733f8838f5a72ec5e4dfac516",
   "2026-12-24"
  ],
+ "https://takhfidaty.pages.dev/articles/men-sneakers-guide": [
+  "61c477374d502b95fd118e34e80c50a1646d2f84992954a01d92c95095e800cf",
+  "2026-12-24"
+ ],
  "https://takhfidaty.pages.dev/articles/online-returns": [
   "b85bba0ee436fce91b006490791e6a1c961eb64e0216152824e637b221b5cfe4",
   "2026-12-24"
@@ -100,7 +104,7 @@
   "2026-12-24"
  ],
  "https://takhfidaty.pages.dev/c/beauty": [
-  "250a9eb3e86926381d397670d8d751c46e27775671597228e6d2d81947f914f0",
+  "20a2d1a0f32ecfdf40dedcca40ed74ae17a78ac096e277de52e6d647f4974ede",
   "2026-12-24"
  ],
  "https://takhfidaty.pages.dev/c/beauty-page-2": [
@@ -770,6 +774,10 @@
  "https://takhfidaty.pages.dev/p/B08WLBLMQL": [
   "0ed4f678c2c2cf40922f14674d55a56afa81ac6b61c6959168e3cc8cb48bb49c",
   "2026-12-21"
+ ],
+ "https://takhfidaty.pages.dev/p/B08WT39GCF": [
+  "325747f9461faed3d1b31047e785c7da4ed9502a4feabbc85ec1ba34930ca7f6",
+  "2026-12-24"
  ],
  "https://takhfidaty.pages.dev/p/B08X67T1VH": [
   "ecd01c69d78817d4c3c754885d1a0edc2e1d924a824901772b53090443391de4",
@@ -5812,7 +5820,7 @@
   "2026-12-24"
  ],
  "https://takhfidaty.pages.dev/sitemap": [
-  "f095cbe6b1b5a228daa091d76cbaf447e34e7c5f88ff93634dee41411d9cc337",
+  "1a64886190c505532eb276211b0da3fe12a989a568193e5e819f25ca4907f8aa",
   "2026-12-24"
  ]
 }
