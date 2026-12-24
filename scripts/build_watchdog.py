@@ -352,7 +352,8 @@ def main() -> int:
         )
 
 
-    existing = find_issue(day)
+    if notes:
+        body = (
             "الواتش دوج شاف مشكلة في %s وتصرف.\n\n%s\n\n"
             "السبب المعتاد: جدولة GitHub في الريبو ده بتسقط أيام كاملة.\n"
             % (day, "\n\n".join(notes))
