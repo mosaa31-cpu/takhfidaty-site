@@ -32,6 +32,71 @@ REPO = os.environ.get("REPO") or os.environ.get("GITHUB_REPOSITORY") or ""
 DRY = (os.environ.get("DRY_RUN") or "").strip().lower() in ("1", "true", "yes")
 CHECK_DATE = (os.environ.get("CHECK_DATE") or "").strip()
 
+# The click/pageview counter lives in its own D1 database, written by the
+# takhfidaty-go worker. It is only read here, and a failed read never fails the
+# run: the point is to notice a silently dead counter, not to break the watchdog.
+CLICKS_DB = "bcce0238-3a31-4c5d-92c5-3e37b96e30f5"
+CLICKS_MIN_VIEWS = 20
+
+
+def d1_rows(sql: str):
+    """One read-only query on the clicks database. None when it cannot run."""
+    acct = os.environ.get("CLOUDFLARE_ACCOUNT_ID") or ""
+    tok = os.environ.get("CLOUDFLARE_API_TOKEN") or ""
+    if not acct or not tok:
+        log("clicks check skipped: no CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN")
+        return None
+    url = "https://api.cloudflare.com/client/v4/accounts/%s/d1/database/%s/query" % (acct, CLICKS_DB)
+    body = json.dumps({"sql": sql}).encode()
+    req = urllib.request.Request(url, data=body, method="POST")
+    req.add_header("Authorization", "Bearer " + tok)
+    req.add_header("Content-Type", "application/json")
+    req.add_header("User-Agent", "takhfidaty-build-watchdog")
+    try:
+        with urllib.request.urlopen(req, timeout=40) as resp:
+            data = json.loads(resp.read() or b"{}")
+    except Exception as exc:  # a failed check must never fail the run
+        log("clicks check failed: %s" % exc)
+        return None
+    first = (data.get("result") or [{}])[0]
+    return first.get("results") or []
+
+
+def click_health(day: str) -> str:
+    """ok, silent when there were views but no clicks, or unknown."""
+    rows = d1_rows(
+        "SELECT (SELECT count(*) FROM pv WHERE day='%s' AND bot=0) AS views,"
+        " (SELECT count(*) FROM clicks WHERE day='%s' AND bot=0) AS clicks" % (day, day)
+    )
+    if not rows:
+        return "unknown"
+    views = int(rows[0].get("views") or 0)
+    clicks = int(rows[0].get("clicks") or 0)
+    log("clicks: %d view(s), %d click(s) on %s" % (views, clicks, day))
+    if views >= CLICKS_MIN_VIEWS and clicks == 0:
+        log("::warning::%d views and zero clicks on %s — the counter may be blocked" % (views, day))
+        return "silent"
+    return "ok"
+
+
+def telegram(text: str) -> None:
+    """Send one message to the owner. No-op until both secrets exist."""
+    tok = os.environ.get("TELEGRAM_BOT_TOKEN") or ""
+    chat = os.environ.get("OWNER_CHAT_ID") or ""
+    if not tok or not chat:
+        log("telegram skipped: no TELEGRAM_BOT_TOKEN / OWNER_CHAT_ID")
+        return
+    body = json.dumps({"chat_id": chat, "text": text, "disable_web_page_preview": True}).encode()
+    req = urllib.request.Request(
+        "https://api.telegram.org/bot%s/sendMessage" % tok, data=body, method="POST"
+    )
+    req.add_header("Content-Type", "application/json")
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            log("telegram: %s" % resp.status)
+    except Exception as exc:
+        log("telegram failed: %s" % exc)
+
 LINES: list = []
 
 
@@ -225,6 +290,8 @@ def report(day: str, body: str) -> None:
         log("DRY RUN, would report on issue 'Watchdog: %s':" % day)
         log(body)
         return
+    telegram(("تخفيضاتي — الواتش دوج %s\n\n" % day) + body[:600])
+
     existing = find_issue(day)
     if existing:
         call("POST", "/repos/%s/issues/%d/comments" % (REPO, existing["number"]), {"body": body})
@@ -276,8 +343,16 @@ def main() -> int:
             % (day, "\n".join("- " + l for l in backup_lines), "موجود" if present else "لسه ناقص")
         )
 
-    if notes:
-        body = (
+    clicks = click_health(day)
+    if clicks == "silent":
+        notes.append(
+            "**عدّاد الكليكات:** %s فيها مشاهدات بشرية وصفر صف في جدول `clicks`. "
+            "الكتابة بتحصل من المتصفح (sendBeacon) وأي خطأ بيتبلع، فده يا حجب من "
+            "إضافة أو متصفح، يا عطل في المسار. مش عطل مؤكد — يستاهل نظرة." % day
+        )
+
+
+    existing = find_issue(day)
             "الواتش دوج شاف مشكلة في %s وتصرف.\n\n%s\n\n"
             "السبب المعتاد: جدولة GitHub في الريبو ده بتسقط أيام كاملة.\n"
             % (day, "\n\n".join(notes))
