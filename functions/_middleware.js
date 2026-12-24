@@ -321,6 +321,20 @@ function clip(s, n) {
   if (sp > n * 0.5) cut = cut.slice(0, sp);
   return cut.replace(/[\s،,.;:!\-]+$/, "") + "…";
 }
+async function endedTarget(asin, idx) {
+  // ١) أقرب منتج حي في نفس القسم — الزائر يلاقي بديل حقيقي
+  // ٢) القسم نفسه لو عنده ٣ منتجات حية على الأقل (نفس قاعدة صفحات الأقسام)
+  // الرئيسية مش هدف: 301 ليها بيتقرا soft 404 عند جوجل
+  try {
+    const cat = await trackerCategory(asin);
+    const rows = (idx.byCat[cat] || []).filter(function (x) { return x.asin !== asin; });
+    if (rows.length) return "/p/" + rows[0].asin;
+    if ((idx.byCat[cat] || []).length >= 3) return "/c/" + cat;
+  } catch (e) {}
+  return "";
+}
+
+
 function redirect301(target) {
   return new Response(null, {
     status: 301,
@@ -1099,10 +1113,11 @@ export async function onRequest(context) {
           }),
         });
       }
-      // العرض خلص: 301 لأقرب قسم حي — مش صفحة «العرض خلص» ومش 404
-      const endedCat = await trackerCategory(asin);
-      const endedRows = idx.byCat[endedCat] || [];
-      return redirect301(endedRows.length >= 3 ? "/c/" + endedCat : "/");
+      // العرض خلص: 301 لأقرب منتج حي في نفس القسم، وإلا القسم.
+      // الرئيسية ممنوعة كهدف (بتتقرا soft 404) — لو مفيش الاتنين، نرجّع الـ404 زي ما هي.
+      const alt = await endedTarget(asin, idx);
+      if (alt) return redirect301(alt);
+      return res;
     }
 
 
@@ -1121,10 +1136,11 @@ export async function onRequest(context) {
       // the same way.
       const trackerLive = !!(await trackerDeal(asin));
       if (!trackerLive) {
-        // العرض خلص: 301 لأقرب قسم حي فيه ٣ منتجات على الأقل — الصفحة بتتشال من الوجود
-        const cat = await trackerCategory(asin);
-        const rows = idx.byCat[cat] || [];
-        return redirect301(rows.length >= 3 ? "/c/" + cat : "/");
+        // العرض خلص: 301 لأقرب منتج حي في نفس القسم، وإلا القسم.
+        // مفيش 301 للرئيسية (soft 404) — لو مفيش بديل، الصفحة تفضل زي ما هي.
+        const alt = await endedTarget(asin, idx);
+        if (alt) return redirect301(alt);
+        return res;
       }
     }
   }
