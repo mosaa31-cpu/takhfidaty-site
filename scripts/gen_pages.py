@@ -289,14 +289,26 @@ META_TAIL_LONG = (' بنرصد عروض أمازون مصر كل يوم، وبن
                   'والسعر والشحن بتشوفهم على أمازون.')
 META_TAIL_SHORT = ' السعر والشحن والمرتجع بتشوفهم على أمازون.'
 META_LIMIT = 160
+META_FLOOR = 140
+
+
+def _shorten(name, keep):
+    """يقصّر الاسم على آخر كلمة كاملة — مفيش قص في نص كلمة ولا جملة."""
+    if keep >= len(name):
+        return name
+    cut = name[:max(1, keep)]
+    if ' ' in cut:
+        cut = cut.rsplit(' ', 1)[0]
+    return cut.rstrip(' ،,.') + '…'
 
 
 def product_summary(title, label, measured, asin=None, suits=''):
     """وصف ميتا بصيغة المسوق: اسم + ميزتين من عنوان أمازون + الاستخدام + سطر الرصد.
 
     مفيش سعر ولا نسبة خصم ولا كلمات «أرخص/الأفضل»: كل البيانات من عنوان
-    أمازون نفسه أو من القسم. بنجرّب الصيغ من الأغنى للأبسط وناخد أول صيغة
-    بتوصل ١٦٠ حرف أو أقل، وبكده الاسم بيفضل كامل ومفيش قص في نص جملة.
+    أمازون نفسه أو من القسم. بنجرّب الصيغ من الأغنى للأبسط، وناخد أول صيغة
+    بتوصل ١٦٠ حرف أو أقل. لو طلعت أقصر من ١٤٠، بنقصّر الاسم عند آخر كلمة
+    ونضيف سطر الرصد القصير — ومفيش قص في نص جملة ومفيش حشو.
     """
     name = ' '.join(title.split())
     feats = [f'{n} {u}' for n, u in measured[:2]]
@@ -304,29 +316,39 @@ def product_summary(title, label, measured, asin=None, suits=''):
         suits = suits[0] if suits else ''
     use = (suits or '').strip().rstrip('.، ')
 
-    heads = []
+    variants = []
     if len(feats) >= 2 and use:
-        heads.append('%s — %s و%s. مناسب لـ%s.' % (name, feats[0], feats[1], use))
+        variants.append(lambda n: '%s — %s و%s. مناسب لـ%s.' % (n, feats[0], feats[1], use))
     if feats and use:
-        heads.append('%s — %s. مناسب لـ%s.' % (name, feats[0], use))
+        variants.append(lambda n: '%s — %s. مناسب لـ%s.' % (n, feats[0], use))
     if len(feats) >= 2:
-        heads.append('%s — %s و%s.' % (name, feats[0], feats[1]))
+        variants.append(lambda n: '%s — %s و%s.' % (n, feats[0], feats[1]))
     if feats:
-        heads.append('%s — %s.' % (name, feats[0]))
-    heads.append('%s — رصدناه في قسم %s. الصفحة فيها صور ومواصفات وملخص، '
-                 'والسعر والشحن والمرتجع بتشوفهم على أمازون.' % (name, label))
+        variants.append(lambda n: '%s — %s.' % (n, feats[0]))
+    variants.append(lambda n: ('%s — رصدناه في قسم %s. الصفحة فيها صور ومواصفات وملخص، '
+                               'والسعر والشحن والمرتجع بتشوفهم على أمازون.' % (n, label)))
+    has_tail = {len(variants) - 1}
 
-    for head in heads:
-        fits = [head + t for t in (META_TAIL_LONG, META_TAIL, META_TAIL_SHORT)
-                if len(head + t) <= META_LIMIT]
-        if fits:
-            return max(fits, key=len)
-        if len(head) <= META_LIMIT:
+    tails = (META_TAIL_LONG, META_TAIL, META_TAIL_SHORT)
+    for i, v in enumerate(variants):
+        head = v(name)
+        if len(head) > META_LIMIT:
+            continue
+        if i in has_tail:
             return head
-    last = heads[-1]
-    keep = max(20, len(name) - (len(last) - META_LIMIT) - 2)
-    short = (name[:keep].rsplit(' ', 1)[0] or name[:keep]).rstrip(' ،,.') + '…'
-    return (last.replace(name, short, 1))[:META_LIMIT]
+        best = head
+        for t in tails:
+            if len(head + t) <= META_LIMIT and len(head + t) > len(best):
+                best = head + t
+        if len(best) < META_FLOOR:
+            room = len(best) + len(META_TAIL_SHORT) - META_LIMIT
+            cand = v(_shorten(name, len(name) - room - 1)) + META_TAIL_SHORT
+            if META_FLOOR <= len(cand) <= META_LIMIT:
+                best = cand
+        return best
+    last = variants[-1]
+    keep = max(20, len(name) - (len(last(name)) - META_LIMIT) - 2)
+    return last(_shorten(name, keep))[:META_LIMIT]
 
 
 def esc(s): return html.escape(s, quote=True)
