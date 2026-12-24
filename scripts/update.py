@@ -404,13 +404,17 @@ def main():
         raise SystemExit('ABORT: feed returned only %d deals, refusing to touch the site' % len(deals))
 
 
-    deals, dropped = quality.split(deals)
-    broken_img = quality.check_images(deals, os.path.join(os.path.dirname(HERE), 'data', 'images.json'))
+    all_deals = list(deals)                      # كل اللي في الفيد — بيتولّد له صفحة
+    deals, dropped = quality.split(deals)        # قاعدة العرض للكروت/الرئيسية بس
+    broken_img = quality.check_images(all_deals, os.path.join(os.path.dirname(HERE), 'data', 'images.json'))
     if broken_img:
         deals = [d for d in deals if (d.get('asin') or '').strip().upper() not in broken_img]
         log('dropped %d products with a dead image' % len(broken_img))
     if dropped:
         log('skipped %d products with no real title / no category / no image' % len(dropped))
+    page_deals = [d for d in quality.pageable(all_deals)
+                  if (d.get('asin') or '').strip().upper() not in broken_img]
+    log('pages: %d product (منهم %d مش ظاهرين في الكروت)' % (len(page_deals), len(page_deals) - len(deals)))
 
 
     live = live_asins(deals)
@@ -423,7 +427,7 @@ def main():
     gen_pages.init(os.path.join(SITE, 'deals.html'))
     specs_map = fetch_specs()
     log('generated specs available for %d products' % len(specs_map))
-    written = set(gen_pages.render_all(deals, SITE, specs_map))
+    written = set(gen_pages.render_all(page_deals, SITE, specs_map))
 
 
     stale = before - written
