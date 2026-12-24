@@ -445,6 +445,11 @@ def main():
     art_changed = articles.apply(SITE, deals, categories, cats_avail)
     added = len(written - before)
     removed = len(stale)
+    try:
+        import index_articles
+        idx_changed = index_articles.apply(SITE)
+    except Exception:
+        idx_changed = False
     entity_changed = entity.apply(SITE)
     old_hashes, old_lastmods = sitemap_state()
     new_hashes = page_hashes()
@@ -477,6 +482,7 @@ def main():
     log('pages: %d (added %d, removed %d)' % (len(pages), added, removed))
     log('category pages: %d; footer strip updated on %d files' % (len(cat_pages), strip_changed))
     log('articles updated: %d' % art_changed)
+    log('articles index rebuilt: %s' % idx_changed)
     log('notify tags injected: %d pages' % notify_changed)
     log('structured data cleaned on %d pages' % entity_changed)
     log('feed.xml changed: %s' % feed_changed)
@@ -498,3 +504,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+
