@@ -38,7 +38,6 @@ ROOT = os.path.dirname(HERE)
 REG = os.path.join(ROOT, 'data', 'published.json')
 SEED = os.path.join(ROOT, 'data', 'published-seed.json')
 OLD_SEED = os.path.join(ROOT, 'data', 'ended-seed.json')
-NEUTRAL = 'عرض كان منشور على تخفيضاتي'
 POOL = 6
 
 
@@ -88,16 +87,21 @@ def main():
     reg = load_json(REG)
 
     added = 0
+    unusable = []
     for src in (load_json(SEED), load_json(OLD_SEED)):
         for a, e in src.items():
             k = str(a).strip().upper()
             if not update.ASIN_RE.match(k) or k in reg or not isinstance(e, dict):
                 continue
-            if not (e.get('title') or '').strip():
+            if not (e.get('title') or '').strip() and (e.get('cat') or 'other') == 'other':
+                unusable.append(k)
                 continue
             reg[k] = entry(e)
             added += 1
     log('registry: %d known, %d added from seed files' % (len(reg), added))
+    if unusable:
+        log('%d seed ASINs carry neither a title nor a category, so no page can be built for them: %s'
+            % (len(unusable), ', '.join(sorted(unusable)[:12])))
 
     # 1. merge every page the repo already has (self-healing)
     merged = 0
@@ -117,13 +121,19 @@ def main():
     # 2. restore every registered ASIN that has no page on disk
     gen_pages.init(os.path.join(SITE, 'deals.html'))
     restored = 0
+    unnamed = []
     for a in sorted(reg):
         if a in files:
             continue
         e = dict(reg[a])
-        if not (e.get('title') or '').strip():
-            e['title'] = NEUTRAL
         cat = e.get('cat') or 'other'
+        if not (e.get('title') or '').strip():
+            # لا نخترع اسم منتج: لو القسم معروف بنسمّي الصفحة بقسمها، ولو مش معروف
+            # منعملش صفحة بعنوان ملهوش معنى — بنسجّلها وبنبلّغ عنها.
+            if cat == 'other':
+                unnamed.append(a)
+                continue
+            e['title'] = 'منتج من قسم ' + gen_pages.CAT.get(cat, gen_pages.CAT['other'])[0]
         pool = [(x, v['title']) for x, v in sorted(live_pool.items())
                 if x != a and v.get('cat') == cat][:POOL]
         if len(pool) < POOL:
@@ -138,6 +148,10 @@ def main():
         restored += 1
     log('restored %d published pages as "العرض خلص" (%d live pages used as alternatives)'
         % (restored, len(live_pool)))
+    if unnamed:
+        log('skipped %d registered ASINs with no title and no known category '
+            '(a made-up name is worse than a missing page): %s'
+            % (len(unnamed), ', '.join(unnamed[:12])))
 
     save_registry(reg)
     after = len({f[:-5] for f in os.listdir(PAGES) if f.endswith('.html')})
