@@ -632,6 +632,24 @@ def main():
         seeded += 1
     log('seeded ended pages from data/ended-seed.json: %d' % seeded)
     pages = page_files()
+    # نسخة ثابتة من الفيد للزوار: الصفحات بتقراها من حافة Cloudflare بدل استعلام D1 لكل فتحة.
+    # لو الكتابة فشلت البيلد بيلغي نفسه (SystemExit) — مش بننشر نسخة ناقصة.
+    snap_dir = os.path.join(SITE, 'data')
+    os.makedirs(snap_dir, exist_ok=True)
+    snap_path = os.path.join(snap_dir, 'deals.json')
+    payload = dict(feed)
+    payload['deals'] = deals
+    payload['count'] = len(deals)
+    tmp_path = snap_path + '.tmp'
+    try:
+        with open(tmp_path, 'w', encoding='utf-8') as f:
+            json.dump(payload, f, ensure_ascii=False)
+        os.replace(tmp_path, snap_path)
+    except Exception as e:
+        raise SystemExit('ABORT: could not write the static feed snapshot: %s' % e)
+    if not os.path.exists(snap_path) or os.path.getsize(snap_path) < 1000:
+        raise SystemExit('ABORT: static feed snapshot missing or too small')
+    log('static feed snapshot: %d deals, %d bytes' % (len(deals), os.path.getsize(snap_path)))
 
 
     cat_pages = categories.build(SITE, deals, gen_pages.HEADER, gen_pages.FOOTER)
