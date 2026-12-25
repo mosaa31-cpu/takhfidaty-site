@@ -5,7 +5,10 @@
   'use strict';
 
 
-  var API = 'https://takhfidaty-deals-api.mosaa31.workers.dev/deals.json';
+  /* نسخة ثابتة من الفيد بيكتبها البيلد في كل تشغيل — الزائر بيقراها من حافة Cloudflare
+     بدل ما كل فتحة صفحة تعمل استعلام D1. مفيش رجوع للـAPI الحية: لو النسخة الثابتة
+     مش متاحة، بنعرض النسخة المحفوظة في المتصفح أو بلوك فاضي — الزائر مش بيدفع تمن مشكلة عندنا. */
+  var API = '/data/deals.json';
   var TAG = 'takhfidaty00-21';  // no valid Amazon.eg tag yet
   /*KNOWN:START*/
   var KNOWN = {};
@@ -360,7 +363,7 @@
     function keep(data) {
       try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), data: data })); } catch (e) {}
     }
-    function attempt(ms) {
+    function attempt(ms, url) {
       return new Promise(function (resolve, reject) {
         var done = false, ctl = null;
         try { ctl = new AbortController(); } catch (e) {}
@@ -370,9 +373,9 @@
           try { if (ctl) ctl.abort(); } catch (e) {}
           reject(new Error('timeout'));
         }, ms);
-        var opts = { cache: 'no-store' };
+        var opts = { cache: 'default' };
         if (ctl) opts.signal = ctl.signal;
-        fetch(API, opts).then(function (r) {
+        fetch(url || API, opts).then(function (r) {
           if (!r.ok) throw new Error('HTTP ' + r.status);
           return r.json();
         }).then(function (d) {
@@ -384,15 +387,13 @@
         });
       });
     }
-    return attempt(8000).catch(function () {
-      return attempt(5000);
-    }).then(function (d) {
+    return attempt(6000, API).then(function (d) {
       keep(d);
       return d;
     }).catch(function (err) {
       var c = cached();
       if (c) {
-        try { console.warn('feed: upstream failed, serving the cached copy'); } catch (e) {}
+        try { console.warn('feed: static snapshot unavailable, serving the cached copy'); } catch (e) {}
         return c;
       }
       throw err;
