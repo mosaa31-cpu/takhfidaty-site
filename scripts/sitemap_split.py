@@ -54,6 +54,8 @@ HEADERS = os.path.join(SITE, '_headers')
 ROBOTS = os.path.join(SITE, 'robots.txt')
 HTMLMAP = os.path.join(SITE, 'sitemap.html')
 STATE = os.path.join(ROOT, 'data', 'lastmod-state.json')
+# قائمة المنتجات المثبَّتة في الخريطة: تفضل زي ما هي بين البنائين (صفر اهتزاز).
+PINS = os.path.join(ROOT, 'data', 'sitemap-pinned.json')
 TODAY = datetime.datetime.now(ZoneInfo('Africa/Cairo')).date().isoformat()
 
 TOP_PRODUCTS = 150   # 0 = كل صفحات المنتج في الخريطة المقدَّمة (الوضع القديم)
@@ -354,37 +356,74 @@ def _product_signals(site, urls):
     return linked, cats
 
 
-def pick_products(site, products, limit):
-    """اختيار صفحات المنتج اللي تدخل الخريطة المقدَّمة.
+def _load_pins():
+    try:
+        with open(PINS, encoding='utf-8') as f:
+            data = json.load(f)
+        return [u for u in data if isinstance(u, str)]
+    except (OSError, ValueError):
+        return []
 
-    المعيار: ١) مربوط من مقال مفهرس، وبعده الأكبر محتوى. ٢) سقف ٦٠٪ للقسم
-    الواحد، وبعدين استكمال بدون سقف لو النصاب ناقص.
+
+def _save_pins(urls):
+    os.makedirs(os.path.dirname(PINS), exist_ok=True)
+    with open(PINS, 'w', encoding='utf-8') as f:
+        json.dump(urls, f, ensure_ascii=False, indent=1)
+
+
+def pick_products(site, products, limit):
+    """اختيار صفحات المنتج اللي تدخل الخريطة المقدَّمة — مع تثبيت.
+
+    ١) اللي اتقدّم قبل كده بيفضل (تثبيت) إلا لو صفحته اختفت (٤٠٤) — الاهتزاز
+       بين البنائين بيبطّأ الفهرسة بدل ما يسرّعها.
+    ٢) الفراغات تتملي من الجديد بمعيار: مربوط من مقال مفهرس، وبعده الأكبر محتوى،
+       بسقف ٦٠٪ للقسم الواحد.
+    ٣) الإجمالي ما يزيدش عن limit.
     """
     if limit <= 0:
         return []
+    by_url = {u: t for u, t in products}
+    pins = _load_pins()
+    kept = [u for u in pins if u in by_url][:limit]
+    dropped = [u for u in pins if u not in by_url]
+    picked = [(u, by_url[u]) for u in kept]
+    if len(picked) >= limit:
+        _save_pins([u for u, _ in picked])
+        print('sitemap: pinned=%d dropped=%d added=0' % (len(kept), len(dropped)))
+        return picked
+    chosen = set(kept)
     linked, cats = _product_signals(site, [u for u, _ in products])
-    ranked = sorted(products, key=lambda row: (
+    rest = [(u, t) for u, t in products if u not in chosen]
+    ranked = sorted(rest, key=lambda row: (
         0 if row[0].rsplit('/', 1)[-1] in linked else 1,
         -content_size(row[0]),
         row[0]))
     cap = max(1, int(limit * TOP_CAT_SHARE))
-    picked, per_cat = [], {}
+    per_cat = {}
+    for u, _ in picked:
+        c = cats.get(u.rsplit('/', 1)[-1], 'other')
+        per_cat[c] = per_cat.get(c, 0) + 1
+    added = 0
     for row in ranked:
+        if len(picked) >= limit:
+            break
         cat = cats.get(row[0].rsplit('/', 1)[-1], 'other')
         if per_cat.get(cat, 0) >= cap:
             continue
         picked.append(row)
         per_cat[cat] = per_cat.get(cat, 0) + 1
-        if len(picked) >= limit:
-            break
+        added += 1
     if len(picked) < limit:
-        chosen = {u for u, _ in picked}
         for row in ranked:
-            if row[0] in chosen:
-                continue
-            picked.append(row)
             if len(picked) >= limit:
                 break
+            if row in picked:
+                continue
+            picked.append(row)
+            added += 1
+    _save_pins([u for u, _ in picked])
+    print('sitemap: pinned=%d dropped=%d added=%d total=%d'
+          % (len(kept), len(dropped), added, len(picked)))
     return picked
 
 
