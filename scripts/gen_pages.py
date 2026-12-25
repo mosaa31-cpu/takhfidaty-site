@@ -116,6 +116,9 @@ DESC_TAILS = [
 CAT_SLUGS = {'fashion','electronics','home','grocery','beauty','kids','sports','pets','arts','health','tools','office','care','other'}
 # 'other' is a bucket, not a published /c/ page: linking it is a 404 for the crawler.
 LINK_CATS = CAT_SLUGS - {'other'}
+# الأقسام اللي ليها صفحة /c/ فعلية. بتتقرا من site/c في render_all: قسم مفيش له
+# صفحة، لينكه بيرجع 301 — فمنربطوش ونستخدم fallback الصفحة بدل منه.
+PUBLISHED_CATS = None
 
 
 # Upstream files a handful of products under 'other'. These title rules put the
@@ -438,7 +441,7 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
            "inLanguage":"ar-EG",
            "primaryImageOfPage":{"@type":"ImageObject","url":img_src},
            "mainEntity":product}
-    cat_slug = cat if cat in LINK_CATS else None
+    cat_slug = cat if (cat in LINK_CATS and (PUBLISHED_CATS is None or cat in PUBLISHED_CATS)) else None
     cat_url = ("https://takhfidaty.pages.dev/c/%s" % cat_slug) if cat_slug else None
     crumbs = [{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://takhfidaty.pages.dev/"}]
     if cat_slug:
@@ -557,6 +560,12 @@ def render_all(deals, outdir, specs_map=None):
         a = (d.get('asin') or '').strip().upper()
         if re.fullmatch(r'[A-Z0-9]{10}', a):
             bycat[effective_cat(d)].append((a, (d.get('title') or '').strip()))
+
+    global PUBLISHED_CATS
+    _cdir = os.path.join(outdir, 'c')
+    if os.path.isdir(_cdir):
+        PUBLISHED_CATS = {n[:-5] for n in os.listdir(_cdir)
+                          if n.endswith('.html') and n != 'index.html'}
 
 
     def related(asin, cat, n=3):
