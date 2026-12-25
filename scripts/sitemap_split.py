@@ -384,9 +384,19 @@ def pick_products(site, products, limit):
         return []
     by_url = {u: t for u, t in products}
     pins = _load_pins()
-    kept = [u for u in pins if u in by_url][:limit]
-    dropped = [u for u in pins if u not in by_url]
-    picked = [(u, by_url[u]) for u in kept]
+    # المثبّت يفضل طول ما صفحته موجودة على الموقع — مش طول ما هو في قايمة الفيد.
+    # الفيد بيدوّر العروض كل شوية، والصفحة الحية مش لازم تخرج من الخريطة عشان كده.
+    kept, dropped, picked = [], [], []
+    for u in pins:
+        if len(picked) >= limit:
+            break
+        asin = u.rsplit('/', 1)[-1]
+        page_path = os.path.join(site, 'p', asin + '.html')
+        if not os.path.isfile(page_path):
+            dropped.append(u)
+            continue
+        kept.append(u)
+        picked.append((u, by_url.get(u) or page_title(page_path) or asin))
     if len(picked) >= limit:
         _save_pins([u for u, _ in picked])
         print('sitemap: pinned=%d dropped=%d added=0' % (len(kept), len(dropped)))
