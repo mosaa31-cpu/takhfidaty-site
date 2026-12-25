@@ -651,6 +651,56 @@ def main():
         raise SystemExit('ABORT: static feed snapshot missing or too small')
     log('static feed snapshot: %d deals, %d bytes' % (len(deals), os.path.getsize(snap_path)))
 
+    # /best: بلوك «مختارات» مكتوب في الـHTML بيتجدد مع كل بيلد — الصفحة مش جافاسكريبت بس
+    try:
+        best_path = os.path.join(SITE, 'best.html')
+        with open(best_path, encoding='utf-8') as _bf:
+            best_html = _bf.read()
+        if '<!-- PICKS:START -->' in best_html and '<!-- PICKS:END -->' in best_html:
+            picks = []
+            for d in page_deals:
+                a = str(d.get('asin') or '').strip().upper()
+                if not a or not (d.get('title') or '').strip():
+                    continue
+                picks.append((a, (d.get('title') or '').strip(), d.get('img') or '',
+                              gen_pages.effective_cat(d)))
+                if len(picks) >= 18:
+                    break
+            cards = []
+            for a, t, img, cat in picks:
+                label = gen_pages.CAT.get(cat, gen_pages.CAT['other'])[0]
+                if img:
+                    media = ('<img crossorigin="anonymous" src="%s" alt="" width="56" height="56"'
+                             ' loading="lazy" style="width:56px;height:56px;object-fit:contain;'
+                             'border-radius:10px;background:#faf7f0;flex:0 0 56px">' % gen_pages.esc(img))
+                else:
+                    media = ('<span aria-hidden="true" style="width:56px;height:56px;border-radius:10px;'
+                             'background:#f3efe6;flex:0 0 56px;display:block"></span>')
+                cards.append(
+                    '    <a class="pick-card" href="/p/%s" style="display:flex;align-items:center;gap:12px;'
+                    'border:1px solid #e8e0d1;border-radius:14px;padding:10px 12px;text-decoration:none;'
+                    'color:inherit;background:#fff">%s<span style="display:flex;flex-direction:column;'
+                    'gap:2px;min-width:0"><b style="font-size:15px;font-weight:700">%s</b>'
+                    '<span style="font-size:13px;opacity:.65">%s</span></span></a>'
+                    % (a, media, gen_pages.esc(t[:70]), gen_pages.esc(label)))
+            new_block = ('<!-- PICKS:START -->\n  <section class="best-head" style="margin-top:34px">\n'
+                         '    <h2>مختارات من الأقسام</h2>\n'
+                         '    <p>منتجات من الأقسام اللي بنغطيها — كل صفحة فيها المواصفات اللي تفرق'
+                         ' قبل ما تشتري.</p>\n  </section>\n'
+                         '  <div class="picks-grid" style="display:grid;grid-template-columns:'
+                         'repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px">\n'
+                         + '\n'.join(cards) + '\n  </div>\n  <!-- PICKS:END -->')
+            new_best = re.sub(r'<!-- PICKS:START -->.*?<!-- PICKS:END -->',
+                              lambda m: new_block, best_html, flags=re.S)
+            if new_best != best_html:
+                with open(best_path, 'w', encoding='utf-8') as _bf:
+                    _bf.write(new_best)
+            log('best.html picks refreshed: %d products' % len(picks))
+        else:
+            log('best.html picks markers missing - skipped')
+    except Exception as e:
+        log('best.html picks refresh failed: %s' % e)
+
 
     cat_pages = categories.build(SITE, deals, gen_pages.HEADER, gen_pages.FOOTER)
     hist_path = os.path.join(os.path.dirname(HERE), 'data', 'archive.json')
