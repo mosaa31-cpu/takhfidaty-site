@@ -1,3 +1,4 @@
+
 # /deals is the homepage now: one URL for all the deals, one set of signals.
 /deals        /  301
 /deals.html   /  301
@@ -24,9 +25,10 @@
 /sitemap-en.xml         /sitemap.xml  301
 
 # أقسام اتشالت بقاعدة «مفيش صفحة من غير ٣ منتجات حية» (٢٤ ديسمبر)
+# /c/kids: الصفحة موجودة وحية (٥ منتجات) — التحويل القديم كان بيغطي عليها واتشال
 # القاعدة من هنا: أي صفحة حية تتشال، لازم معاها 301 لأقرب قسم موضوعيًا — مش 404.
-/c/kids*    /c/toys  301
 /c/arts*    /c/toys  301
 /c/office*  /c/home  301
 /c/tools*   /c/home  301
 /c/garden*  /c/home  301
+
