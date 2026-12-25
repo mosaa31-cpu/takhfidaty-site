@@ -70,7 +70,19 @@ jobs:
             echo "no changes today"
           else
             git commit -m "daily: product pages + sitemap"
-            git push || echo "push failed - continuing, production deploy still runs"
+            # فشل push مبلوع = صفحات بتتنشر ومبتتسجلش، وأول بيلد بعدها بيمسحها.
+            # بنحاول ٣ مرات (فشل شبكة عابر مش سبب يفشّل بيلد)، ولو التلاتة فشلوا
+            # البيلد يفشل قبل النشر: صفحة مش هتتنشر خالص أحسن من صفحة تتنشر وتختفي.
+            ok=0
+            for i in 1 2 3; do
+              if git push; then ok=1; echo "pushed on attempt $i"; break; fi
+              echo "::warning::push attempt $i failed, retrying in 10s"
+              sleep 10
+            done
+            if [ "$ok" != "1" ]; then
+              echo "::error::push failed 3 times - failing before the deploy so no unrecorded page goes live"
+              exit 1
+            fi
           fi
 
 
