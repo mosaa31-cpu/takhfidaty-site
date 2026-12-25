@@ -108,7 +108,10 @@ def main():
     live_pool = {}
     for a in sorted(files):
         path = os.path.join(PAGES, a + '.html')
-        e = update.existing_product(path)
+        try:
+            e = update.existing_product(path)
+        except Exception:
+            e = None
         if a not in reg or (e and not (reg[a].get('title') or '').strip()):
             reg[a] = entry(e)
             merged += 1
@@ -122,6 +125,7 @@ def main():
     gen_pages.init(os.path.join(SITE, 'deals.html'))
     restored = 0
     unnamed = []
+    failed = []
     for a in sorted(reg):
         if a in files:
             continue
@@ -144,10 +148,16 @@ def main():
                     seen.add(x)
                 if len(pool) >= POOL:
                     break
-        update.write_ended_page(a, e, pool, SITE)
-        restored += 1
+        try:
+            update.write_ended_page(a, e, pool, SITE)
+            restored += 1
+        except Exception as ex:
+            failed.append('%s (%s)' % (a, ex.__class__.__name__))
     log('restored %d published pages as "العرض خلص" (%d live pages used as alternatives)'
         % (restored, len(live_pool)))
+    if failed:
+        log('FAILED to restore %d pages (build continues, the rest is unaffected): %s'
+            % (len(failed), ', '.join(failed[:12])))
     if unnamed:
         log('skipped %d registered ASINs with no title and no known category '
             '(a made-up name is worse than a missing page): %s'
