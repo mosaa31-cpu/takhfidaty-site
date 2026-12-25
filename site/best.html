@@ -66,6 +66,7 @@
   </section>
   <p class="best-empty" id="best-status">بنحمّل العروض…</p>
   <div class="best-grid" id="best-grid"></div>
+  <!-- PICKS:START -->
   <section class="best-head" style="margin-top:34px">
     <h2>مختارات من الأقسام</h2>
     <p>منتجات من الأقسام اللي بنغطيها — كل صفحة فيها المواصفات اللي تفرق قبل ما تشتري.</p>
@@ -85,6 +86,7 @@
     <a class="pick-card" href="/p/B0DRV2BXFG" style="display:flex;align-items:center;gap:12px;border:1px solid #e8e0d1;border-radius:14px;padding:10px 12px;text-decoration:none;color:inherit;background:#fff"><img crossorigin="anonymous" src="https://m.media-amazon.com/images/I/71wGBZogO3L._AC_UL320_.jpg" alt="" width="56" height="56" loading="lazy" style="width:56px;height:56px;object-fit:contain;border-radius:10px;background:#faf7f0;flex:0 0 56px"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><b style="font-size:15px;font-weight:700">أداة ضبط مقاس الخاتم</b><span style="font-size:13px;opacity:.65">سيليكون شفاف</span></span></a>
     <a class="pick-card" href="/p/B0G366KQJF" style="display:flex;align-items:center;gap:12px;border:1px solid #e8e0d1;border-radius:14px;padding:10px 12px;text-decoration:none;color:inherit;background:#fff"><img crossorigin="anonymous" src="https://m.media-amazon.com/images/I/71QLoxcnU1L._AC_UL320_.jpg" alt="" width="56" height="56" loading="lazy" style="width:56px;height:56px;object-fit:contain;border-radius:10px;background:#faf7f0;flex:0 0 56px"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><b style="font-size:15px;font-weight:700">وينزي</b><span style="font-size:13px;opacity:.65">تجميل وعناية</span></span></a>
   </div>
+  <!-- PICKS:END -->
 </main>
 <footer class="site-footer">
   <div class="wrap">
@@ -159,7 +161,16 @@
     return a;
   }
 
-  fetch(API, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+  function pull(url, ms) {
+    return new Promise(function (res, rej) {
+      var t = setTimeout(function () { rej(new Error('timeout')); }, ms);
+      fetch(url, { cache: 'default' }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (j) { clearTimeout(t); res(j); }, function (e) { clearTimeout(t); rej(e); });
+    });
+  }
+  pull(API, 6000).catch(function () { return pull('/data/deals.json', 5000); }).then(function (j) {
     var deals = (j && j.deals) || [];
     deals.sort(function (x, y) {
       if ((y.flash || 0) !== (x.flash || 0)) return (y.flash || 0) - (x.flash || 0);
@@ -170,7 +181,7 @@
     for (var i = 0; i < top.length; i++) grid.appendChild(card(top[i], i));
     status.textContent = top.length ? ('أول ' + ar(top.length) + ' عرض من ' + ar(deals.length) + '.') : 'مفيش عروض دلوقتي — الصفحة بتتحدّث لوحدها أول ما البوت يرصد عروض جديدة.';
   }).catch(function () {
-    status.textContent = 'تعذّر تحميل العروض دلوقتي. جرّب تحديث الصفحة.';
+    status.textContent = 'العروض بتتحدّث دلوقتي — استنى شوية وحدّث الصفحة، أو اختار من «مختارات من الأقسام» تحت.';
   });
 })();
 </script>
