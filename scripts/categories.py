@@ -90,7 +90,7 @@ CATS = {
         ['أدوات المطبخ والأجهزة المنزلية بتتشرى عشان تفضل سنين، فالمقاس والاستهلاك وقطع الغيار أهم من الشكل. '
          'قبل ما تختار، شوف المساحة اللي عندك بالظبط، ومحتاج الحاجة تشتغل بكهربا عادية ولا خط مباشر.',
          'واقرا التقييمات السلبية الأول: هي اللي بتوضح العيوب اللي بتتكرر مع الاستخدام اليومي، زي الصوت أو التنضيف أو قوة الشفط.'],
-        ['cookware-granite', 'airfryer-guide', 'blender-guide', 'vacuum-guide', 'water-heater'],
+        ['cookware-granite', 'airfryer-guide', 'vacuum-guide', 'water-heater'],
     ),
     'fashion': (
         'أزياء',
@@ -114,7 +114,7 @@ CATS = {
         ['القسم ده فيه حاجتين مختلفين: أجهزة (ماكينات حلاقة وسشوار وفرشاة) ومستحضرات. لكل واحدة طريقة اختيار مختلفة، '
          'فابدأ من مواصفات المنتج نفسه: الموديل والاستخدام والحجم.',
          'واقرا التقييمات من مشترين استخدموا المنتج فترة مش مرة واحدة، لأن الانطباع الأول بيفرق عن النتيجة بعد شهر.'],
-        ['skincare-guide', 'online-returns', 'fake-reviews'],
+        ['online-returns', 'fake-reviews'],
     ),
     'sports': (
         'رياضة',
@@ -327,12 +327,23 @@ MIN_LIVE_PRODUCTS = 3  # قاعدة: مفيش صفحة قسم/عائلة من غ
 REDIRECT_TO = {'kids': 'toys', 'arts': 'toys', 'office': 'home', 'tools': 'home', 'garden': 'home'}
 
 
-def ensure_redirects(site, removed):
-    """قاعدة: أي صفحة قسم حية تتشال، لازم يبقى معاها 301 — مش 404."""
-    if not removed:
-        return 0
+def ensure_redirects(site, removed, avail=()):
+    """قاعدة: أي صفحة قسم حية تتشال، لازم يبقى معاها 301 — مش 404.
+
+    والعكس كمان: أي قسم رجع بقى له صفحة حقيقية، بنشيل سطر التحويل القديم بتاعه،
+    عشان التحويل مايفضلش يغطي على صفحة حية (حصل مع kids و tools).
+    """
     path = os.path.join(site, '_redirects')
     cur = open(path, encoding='utf-8').read() if os.path.exists(path) else ''
+    avail = set(avail or ())
+    kept, dropped = [], 0
+    for line in cur.splitlines():
+        m = re.match(r'^/c/([a-z0-9-]+)\*\s+\S+\s+301\s*$', line.strip())
+        if m and m.group(1) in avail:
+            dropped += 1
+            continue
+        kept.append(line)
+    cur = '\n'.join(kept)
     add = []
     for slug in removed:
         if '/c/%s*' % slug in cur:
@@ -340,9 +351,12 @@ def ensure_redirects(site, removed):
         tgt = REDIRECT_TO.get(slug)
         dst = '/c/%s' % tgt if tgt in CATS else '/'
         add.append('/c/%s*  %s  301' % (slug, dst))
-    if add:
-        with open(path, 'a', encoding='utf-8') as f:
-            f.write('\n# auto: أقسام اتشالت — 301 (قاعدة ٣ منتجات حية)\n' + '\n'.join(add) + '\n')
+    if dropped or add:
+        out = cur.rstrip('\n') + '\n'
+        if add:
+            out += '\n# auto: أقسام اتشالت — 301 (قاعدة ٣ منتجات حية)\n' + '\n'.join(add) + '\n'
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(out)
     return len(add)
 
 
@@ -535,7 +549,7 @@ def build(site, deals, header, footer):
 {footer}'''
             open(os.path.join(site, 'c', path_for(number).rsplit('/', 1)[-1] + '.html'), 'w', encoding='utf-8').write(page)
             written.append(path_for(number).rsplit('/', 1)[-1])
-    ensure_redirects(site, removed)
+    ensure_redirects(site, removed, avail)
     return written
 
 
