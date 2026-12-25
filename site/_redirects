@@ -30,3 +30,6 @@
 /c/arts*    /c/toys  301
 /c/office*  /c/home  301
 /c/garden*  /c/home  301
+
+# «other» حاوية مش قسم منشور — أي لينك ليها يروح للرئيسية بدل ٤٠٤.
+/c/other*  /  301
