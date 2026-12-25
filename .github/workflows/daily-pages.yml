@@ -44,6 +44,8 @@ jobs:
       # سجل أسعار داخلي للتحليل والريلز بس: بيتخطى نفسه بأمان لو الفيد مش فيه `price`.
       # مفيش أي طلب زيادة على أمازون، ومفيش سعر بيظهر على الموقع (data/ مش بيتنشر).
       - name: Record today's prices (internal only, never shown)
+        env:
+          DEALS_ADMIN_KEY: ${{ secrets.DEALS_ADMIN_KEY }}
         run: python scripts/price_snapshot.py
 
 
