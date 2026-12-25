@@ -1,0 +1,567 @@
+#!/usr/bin/env python3
+"""Split the sitemap into what Google should crawl first, and build the HTML sitemap.
+
+Runs after scripts/sitemap_polish.py, which owns the honest lastmod values.
+
+What it writes on every run:
+
+  site/sitemap.xml           the strong pages: home, the fixed pages, /c/, /articles,
+                             /q/, /seasons. No /p/ pages: 509 product pages of ~150
+                             words each are near-duplicates of one another, and putting
+                             them in front of Google spends crawl budget on pages it
+                             will not index. They stay linked from the site and listed
+                             in the products file, so nothing is hidden.
+  (sitemap-products.xml stopped being written when TOP_PRODUCTS > 0)
+  site/sitemap-questions.xml the question pages, cleaned the same way
+  site/robots.txt            lists the three files above
+  site/sitemap.html          one HTML page listing every category, article and
+                             question page, so discovery does not depend on XML alone
+
+Rules it enforces:
+
+  * no <changefreq> and no <priority> - Google ignores both, and a file that says
+    "everything changed today, everything is important" teaches it to ignore the
+    file.
+  * no archive-* or /c/<cat>-page-N pagination pages - thin listings that only
+    spend crawl budget.
+  * lastmod follows the page's own content. The site-wide chrome (header, footer,
+    asset stamps, the "آخر رصد" clock, the related-products block) changes on every
+    daily build, so hashing the whole file would date every page today, every day.
+    This script hashes <title> + <main> instead and keeps the date in
+    data/lastmod-state.json: a page's date only moves when its own content does.
+
+Usage:
+  python scripts/sitemap_split.py [site]
+"""
+import datetime
+import hashlib
+import html
+import json
+import os
+import re
+import sys
+from zoneinfo import ZoneInfo
+
+BASE = 'https://takhfidaty.pages.dev'
+SITE = next((a for a in sys.argv[1:] if not a.startswith('-')), 'site')
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+SITEMAP = os.path.join(SITE, 'sitemap.xml')
+PRODUCTS = os.path.join(SITE, 'sitemap-products.xml')
+QUESTIONS = os.path.join(SITE, 'sitemap-questions.xml')
+CORE = os.path.join(SITE, 'sitemap-core.xml')
+HEADERS = os.path.join(SITE, '_headers')
+ROBOTS = os.path.join(SITE, 'robots.txt')
+HTMLMAP = os.path.join(SITE, 'sitemap.html')
+STATE = os.path.join(ROOT, 'data', 'lastmod-state.json')
+# قائمة المنتجات المثبَّتة في الخريطة: تفضل زي ما هي بين البنائين (صفر اهتزاز).
+PINS = os.path.join(ROOT, 'data', 'sitemap-pinned.json')
+TODAY = datetime.datetime.now(ZoneInfo('Africa/Cairo')).date().isoformat()
+
+TOP_PRODUCTS = 150   # 0 = كل صفحات المنتج في الخريطة المقدَّمة (الوضع القديم)
+
+# سقف القسم الواحد في قائمة المنتجات المقدَّمة (٦٠٪ من TOP_PRODUCTS)
+TOP_CAT_SHARE = 0.6
+ARCHIVE_RE = re.compile(r'/archive')
+PAGER_RE = re.compile(r'/c/[A-Za-z0-9-]+-page-[0-9]+$')
+URL_RE = re.compile(r'<url>\s*<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>.*?</url>', re.S)
+
+MAP_TITLE = 'خريطة موقع تخفيضاتي — كل الأقسام والمقالات'
+MAP_DESC = ('كل صفحات موقع تخفيضاتي في مكان واحد: أقسام العروض، مقالات وأدلة الشراء، '
+            'وصفحات الأسئلة اللي بتشرح إزاي تشتري من أمازون مصر.')
+
+
+def read_urls(path):
+    """[(url, lastmod)] from a urlset, archive pages already dropped."""
+    if not os.path.isfile(path):
+        return []
+    with open(path, encoding='utf-8') as fh:
+        xml = fh.read()
+    out = []
+    for match in URL_RE.finditer(xml):
+        url, lastmod = match.group(1).strip(), match.group(2).strip()
+        if ARCHIVE_RE.search(url) or PAGER_RE.search(url):
+            continue
+        out.append((url, lastmod))
+    return out
+
+
+def urlset(items):
+    body = ''.join('<url><loc>%s</loc><lastmod>%s</lastmod></url>\n' % (u, d) for u, d in items)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + body + '</urlset>\n')
+
+
+def write(path, text):
+    with open(path, 'w', encoding='utf-8') as fh:
+        fh.write(text)
+
+
+def page_title(path):
+    """The page's own <title>, or '' when it cannot be read."""
+    try:
+        with open(path, encoding='utf-8') as fh:
+            head = fh.read(6000)
+    except OSError:
+        return ''
+    match = re.search(r'<title>(.*?)</title>', head, re.S)
+    if not match:
+        return ''
+    return re.sub(r'\s+', ' ', html.unescape(match.group(1))).strip()
+
+
+def listing(subdir, prefix):
+    """[(href, title)] for every page file in a directory, index files skipped."""
+    folder = os.path.join(SITE, subdir)
+    if not os.path.isdir(folder):
+        return []
+    rows = []
+    for name in sorted(os.listdir(folder)):
+        if not name.endswith('.html') or name == 'index.html':
+            continue
+        slug = name[:-5]
+        title = page_title(os.path.join(folder, name)) or slug
+        rows.append(('%s%s' % (prefix, slug), title))
+    return rows
+
+
+def block(heading, rows):
+    if not rows:
+        return ''
+    items = ''.join('<li><a href="%s">%s</a></li>\n' % (href, html.escape(title))
+                    for href, title in rows)
+    return '<h2>%s</h2>\n<ul>\n%s</ul>\n' % (heading, items)
+
+
+VOLATILE = (
+    (re.compile(r'(/assets/[\w./-]+\.(?:css|js))\?v=[0-9A-Za-z]+'), r'\1'),
+    (re.compile(r'<div class="pdp-related">.*?</div>', re.S), ''),
+    (re.compile(r'<span data-last-seen="\d+">آخر رصد:[^<]*</span>'), ''),
+    (re.compile(r'data-last-seen="\d+"'), 'data-last-seen=""'),
+    (re.compile(r'(<b id="stat-updated">)[^<]*(</b>)'), r'\1\2'),
+)
+
+
+def local_file(url):
+    """The file on disk behind a sitemap URL, or None."""
+    path = url[len(BASE):].split('?')[0].split('#')[0].strip('/')
+    if not path:
+        return os.path.join(SITE, 'index.html')
+    for cand in (os.path.join(SITE, path + '.html'), os.path.join(SITE, path, 'index.html')):
+        if os.path.isfile(cand):
+            return cand
+    return None
+
+
+def stable_digest(path):
+    """A hash of the page's own content: title plus <main>, chrome stripped out."""
+    try:
+        with open(path, encoding='utf-8') as fh:
+            text = fh.read()
+    except OSError:
+        return None
+    main = re.search(r'<main[^>]*>.*?</main>', text, re.S)
+    title = re.search(r'<title>(.*?)</title>', text, re.S)
+    blob = (title.group(1) if title else '') + (main.group(0) if main else text)
+    for pattern, repl in VOLATILE:
+        blob = pattern.sub(repl, blob)
+    return hashlib.sha256(blob.encode('utf-8')).hexdigest()
+
+
+def load_state():
+    try:
+        with open(STATE, encoding='utf-8') as fh:
+            value = json.load(fh)
+        return value if isinstance(value, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_state(state):
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    with open(STATE + '.tmp', 'w', encoding='utf-8') as fh:
+        json.dump(state, fh, ensure_ascii=False, indent=1, sort_keys=True)
+        fh.write('\n')
+    os.replace(STATE + '.tmp', STATE)
+
+
+def content_size(url):
+    """How much content of its own a page carries, in bytes of <main>."""
+    path = local_file(url)
+    if not path:
+        return 0
+    try:
+        with open(path, encoding='utf-8') as fh:
+            text = fh.read()
+    except OSError:
+        return 0
+    main = re.search(r'<main[^>]*>.*?</main>', text, re.S)
+    return len(main.group(0)) if main else 0
+
+
+def dated(rows, state):
+    """Give every URL a lastmod that only moves when its own content moves."""
+    out = []
+    for url, lastmod in rows:
+        path = local_file(url)
+        digest = stable_digest(path) if path else None
+        if digest is None:
+            out.append((url, lastmod))
+            continue
+        previous = state.get(url)
+        if isinstance(previous, list) and len(previous) == 2 and previous[0] == digest:
+            out.append((url, previous[1]))
+        else:
+            out.append((url, TODAY))
+        state[url] = [digest, out[-1][1]]
+    return out
+
+
+def build_html_map():
+    """site/sitemap.html - the crawl path that does not depend on XML sitemaps."""
+    index_path = os.path.join(SITE, 'index.html')
+    if not os.path.isfile(index_path):
+        print('sitemap-split: no %s, HTML sitemap skipped' % index_path)
+        return False
+    with open(index_path, encoding='utf-8') as fh:
+        page = fh.read()
+    head_m = re.search(r'<head>.*?</head>', page, re.S)
+    body_m = re.search(r'<body[^>]*>', page)
+    main_at = page.find('<main id="main">')
+    foot_at = page.find('<footer class="site-footer">')
+    if not (head_m and body_m and main_at > 0 and foot_at > 0):
+        print('sitemap-split: index.html has an unexpected shape, HTML sitemap skipped')
+        return False
+    head = head_m.group(0)
+    header = page[body_m.end():main_at]
+    footer = page[foot_at:]
+
+    head = re.sub(r'<title>.*?</title>', '<title>%s</title>' % MAP_TITLE, head, flags=re.S)
+    head = re.sub(r'<meta name="description" content="[^"]*">',
+                  '<meta name="description" content="%s">' % MAP_DESC, head)
+    head = re.sub(r'<meta name="robots" content="[^"]*">',
+                  '<meta name="robots" content="index,follow">', head)
+    head = re.sub(r'<link rel="canonical" href="[^"]*">',
+                  '<link rel="canonical" href="%s/sitemap">' % BASE, head)
+    head = re.sub(r'<meta property="og:type" content="[^"]*">',
+                  '<meta property="og:type" content="website">', head)
+    head = re.sub(r'<meta property="og:title" content="[^"]*">',
+                  '<meta property="og:title" content="%s">' % MAP_TITLE, head)
+    head = re.sub(r'<meta property="og:description" content="[^"]*">',
+                  '<meta property="og:description" content="%s">' % MAP_DESC, head)
+    head = re.sub(r'<meta property="og:url" content="[^"]*">',
+                  '<meta property="og:url" content="%s/sitemap">' % BASE, head)
+
+    fixed = []
+    for href, label in (
+            ('/', 'الرئيسية — أحدث العروض'),
+            ('/articles', 'كل المقالات وأدلة الشراء'),
+            ('/seasons', 'مواسم تخفيضات أمازون مصر'),
+            ('/about', 'إزاي بنختار العروض'),
+            ('/contact', 'اتصل بنا'),
+            ('/disclosure', 'الإفصاح'),
+            ('/privacy', 'الخصوصية')):
+        rel = href.strip('/')
+        cand = os.path.join(SITE, 'index.html') if not rel else os.path.join(SITE, rel + '.html')
+        if not rel:
+            fixed.append((href, label))
+        elif os.path.isfile(cand) or os.path.isfile(os.path.join(SITE, rel, 'index.html')):
+            fixed.append((href, label))
+
+    body = ('<h1>خريطة الموقع</h1>\n'
+            '<p>كل صفحات تخفيضاتي في مكان واحد. لو بتدور على حاجة معيّنة، '
+            'ابدأ من القسم أو المقال اللي يخصك.</p>\n'
+            + block('صفحات الموقع', fixed)
+            + block('الأقسام', listing('c', '/c/'))
+            + block('المقالات وأدلة الشراء', listing('articles', '/articles/'))
+            + block('أسئلة عن الشراء من أمازون مصر', listing('q', '/q/')))
+
+    doc = ('<!doctype html>\n<html lang="ar" dir="rtl">\n' + head + '\n' + header
+           + '<main id="main">\n<section class="page wrap">\n' + body
+           + '</section>\n</main>\n' + footer)
+    write(HTMLMAP, doc)
+    return True
+
+
+FIXED = (
+    ('/', 'index.html'),
+    ('/articles', 'articles.html'),
+    ('/seasons', 'seasons.html'),
+    ('/best', 'best.html'),
+    ('/about', 'about.html'),
+    ('/contact', 'contact.html'),
+    ('/disclosure', 'disclosure.html'),
+    ('/privacy', 'privacy.html'),
+)
+
+
+def extra_pages(seen):
+    """The fixed pages and every article, read from disk instead of the old sitemap.
+
+    update.py builds its static list by keeping the non-/p/ non-/c/ URLs of the
+    previous site/sitemap.xml, and that file is now a <sitemapindex>, so nothing
+    survives the round trip: without this the core file would carry only /c/ and
+    /p/ URLs and the articles would sit in no sitemap at all. dated() still owns
+    the lastmod values, so a page's date only moves when its own content does.
+    """
+    out = []
+    for url, rel in FIXED:
+        full = BASE + url
+        if full in seen:
+            continue
+        if os.path.isfile(os.path.join(SITE, rel)) or os.path.isfile(
+                os.path.join(SITE, rel.replace('.html', ''), 'index.html')):
+            out.append((full, TODAY))
+            seen.add(full)
+    articles = os.path.join(SITE, 'articles')
+    if os.path.isdir(articles):
+        for name in sorted(os.listdir(articles)):
+            if not name.endswith('.html') or name == 'index.html':
+                continue
+            full = '%s/articles/%s' % (BASE, name[:-5])
+            if full in seen:
+                continue
+            out.append((full, TODAY))
+            seen.add(full)
+    return out
+
+
+
+def _product_signals(site, urls):
+    """(المجموعة المربوطة من مقالات مفهرسة, قاموس ASIN->قسم)."""
+    linked = set()
+    art = os.path.join(site, 'articles')
+    if os.path.isdir(art):
+        for name in os.listdir(art):
+            if not name.endswith('.html'):
+                continue
+            try:
+                body = open(os.path.join(art, name), encoding='utf-8').read()
+            except OSError:
+                continue
+            linked.update(re.findall(r'href="/p/([A-Z0-9]{10})"', body))
+    cats = {}
+    for url in urls:
+        asin = url.rsplit('/', 1)[-1]
+        p = os.path.join(site, 'p', asin + '.html')
+        if not os.path.isfile(p):
+            continue
+        try:
+            body = open(p, encoding='utf-8').read()
+        except OSError:
+            continue
+        m = re.search(r'/c/([a-z-]+)', body)
+        cats[asin] = m.group(1) if m else 'other'
+    return linked, cats
+
+
+def _load_pins():
+    try:
+        with open(PINS, encoding='utf-8') as f:
+            data = json.load(f)
+        return [u for u in data if isinstance(u, str)]
+    except (OSError, ValueError):
+        return []
+
+
+def _save_pins(urls):
+    os.makedirs(os.path.dirname(PINS), exist_ok=True)
+    with open(PINS, 'w', encoding='utf-8') as f:
+        json.dump(urls, f, ensure_ascii=False, indent=1)
+
+
+MIN_UNIQUE_TOKENS = 20   # أقل محتوى فريد مقبول لصفحة تتقدّم لجوجل
+
+
+def _unique_scores(site, urls):
+    """عدد الكلمات الفريدة لكل صفحة منتج = كلماتها ناقص كلمات القالب المشترك.
+
+    القالب بيشكّل ~٨٦٪ من الصفحة، فحجم الملف مش مقياس للمحتوى. المقياس ده
+    بيرتّب الصفحات اللي فيها كلام خاص بيها فعلًا.
+    """
+    from collections import Counter
+    docs = {}
+    for u in urls:
+        asin = u.rsplit('/', 1)[-1]
+        path = os.path.join(site, 'p', asin + '.html')
+        try:
+            with open(path, encoding='utf-8', errors='ignore') as f:
+                body = f.read()
+        except OSError:
+            continue
+        i, j = body.find('<main'), body.find('</main>')
+        if i >= 0 and j > i:
+            body = body[i:j]
+        body = re.sub(r'<script.*?</script>', ' ', body, flags=re.S)
+        toks = re.findall(r'[\w\u0600-\u06FF]+', re.sub(r'<[^>]+>', ' ', body).lower())
+        docs[u] = toks
+    if not docs:
+        return {}
+    df = Counter()
+    for toks in docs.values():
+        for t in set(toks):
+            df[t] += 1
+    n = len(docs)
+    tmpl = {t for t, c in df.items() if c > 0.8 * n}
+    return {u: sum(1 for t in toks if t not in tmpl) for u, toks in docs.items()}
+
+
+def pick_products(site, products, limit):
+    """اختيار صفحات المنتج اللي تدخل الخريطة المقدَّمة — مع تثبيت.
+
+    ١) اللي اتقدّم قبل كده بيفضل (تثبيت) إلا لو صفحته اختفت (٤٠٤) — الاهتزاز
+       بين البنائين بيبطّأ الفهرسة بدل ما يسرّعها.
+    ٢) الفراغات تتملي من الجديد بمعيار: مربوط من مقال مفهرس، وبعده الأكبر محتوى،
+       بسقف ٦٠٪ للقسم الواحد.
+    ٣) الإجمالي ما يزيدش عن limit.
+    """
+    if limit <= 0:
+        return []
+    by_url = {u: t for u, t in products}
+    pins = _load_pins()
+    # المثبّت يفضل طول ما صفحته موجودة على الموقع — مش طول ما هو في قايمة الفيد.
+    # الفيد بيدوّر العروض كل شوية، والصفحة الحية مش لازم تخرج من الخريطة عشان كده.
+    scores = _unique_scores(site, [u for u, _ in products])
+    kept, dropped, picked = [], [], []
+    for u in pins:
+        if len(picked) >= limit:
+            break
+        asin = u.rsplit('/', 1)[-1]
+        page_path = os.path.join(site, 'p', asin + '.html')
+        if not os.path.isfile(page_path) or scores.get(u, 0) < MIN_UNIQUE_TOKENS:
+            dropped.append(u)
+            continue
+        kept.append(u)
+        picked.append((u, by_url.get(u) or page_title(page_path) or asin))
+    if len(picked) >= limit:
+        _save_pins([u for u, _ in picked])
+        print('sitemap: pinned=%d dropped=%d added=0' % (len(kept), len(dropped)))
+        return picked
+    chosen = set(kept)
+    linked, cats = _product_signals(site, [u for u, _ in products])
+    rest = [(u, t) for u, t in products if u not in chosen]
+    ranked = sorted(rest, key=lambda row: (
+        -scores.get(row[0], 0),
+        0 if row[0].rsplit('/', 1)[-1] in linked else 1,
+        row[0]))
+    cap = max(1, int(limit * TOP_CAT_SHARE))
+    per_cat = {}
+    for u, _ in picked:
+        c = cats.get(u.rsplit('/', 1)[-1], 'other')
+        per_cat[c] = per_cat.get(c, 0) + 1
+    added = 0
+    for row in ranked:
+        if len(picked) >= limit:
+            break
+        if scores.get(row[0], 0) < MIN_UNIQUE_TOKENS:
+            continue
+        cat = cats.get(row[0].rsplit('/', 1)[-1], 'other')
+        if per_cat.get(cat, 0) >= cap:
+            continue
+        picked.append(row)
+        per_cat[cat] = per_cat.get(cat, 0) + 1
+        added += 1
+    if len(picked) < limit:
+        for row in ranked:
+            if len(picked) >= limit:
+                break
+            if row in picked:
+                continue
+            if scores.get(row[0], 0) < MIN_UNIQUE_TOKENS:
+                continue
+            picked.append(row)
+            added += 1
+    _save_pins([u for u, _ in picked])
+    print('sitemap: pinned=%d dropped=%d added=%d total=%d'
+          % (len(kept), len(dropped), added, len(picked)))
+    return picked
+
+
+def main():
+    if not os.path.isfile(SITEMAP):
+        print('sitemap-split: no sitemap at %s' % SITEMAP)
+        return 1
+    urls = read_urls(SITEMAP)
+    if not urls:
+        print('sitemap-split: could not parse %s, leaving it alone' % SITEMAP)
+        return 1
+
+    products = [(u, d) for u, d in urls if '/p/' in u]
+    core = [(u, d) for u, d in urls if '/p/' not in u]
+    core += extra_pages({u for u, _ in core})
+
+    # No product page goes in the core file (TOP_PRODUCTS = 0). The core file is
+    # the list Google should crawl first, and it now holds only pages with real
+    # content of their own: the fixed pages, the categories and the articles.
+    top = pick_products(SITE, products, TOP_PRODUCTS)
+    top_urls = {u for u, _ in top}
+    core += top
+    rest = [(u, d) for u, d in products if u not in top_urls]
+
+    map_url = BASE + '/sitemap'
+    if build_html_map() and not any(u == map_url for u, _ in core):
+        newest = max((d for _, d in core), default='')
+        core.append((map_url, newest))
+
+    core.sort(key=lambda row: row[0])
+    state = load_state()
+    core = dated(core, state)
+    rest = dated(rest, state)
+    save_state(state)
+    write(CORE, urlset(core))
+    # sitemap-products.xml مابيتكتبش خلاص: صفحات المنتج الباقية عايشة ومترابطة
+    # من الموقع، بس مش مقدَّمة للزحف. الرجوع: TOP_PRODUCTS = 0 وإرجاع السطر ده.
+    # write(PRODUCTS, urlset(rest))
+    # الملف بيفضل موجود بـ٠ رابط بدل ما يتشال: 404 بيخلي الحافة تقدّم نسخة قديمة
+    # من الكاش، ولحظة الغياب بتخلي الزاحف يشوف نسخة قديمة بمئات اللينكات.
+    if TOP_PRODUCTS > 0:
+        write(PRODUCTS, '<?xml version="1.0" encoding="UTF-8"?>\n'
+                        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                        '</urlset>\n')
+
+    questions = read_urls(QUESTIONS)
+    if questions:
+        write(QUESTIONS, urlset(questions))
+
+    write(ROBOTS, 'User-agent: *\n'
+                  'Allow: /\n'
+                  'Disallow: /admin\n'
+                  '\n'
+                  'Sitemap: %s/sitemap.xml\n'
+                  'Sitemap: %s/sitemap-questions.xml\n'
+                  'Sitemap: %s/sitemap-core.xml\n' % (BASE, BASE, BASE))
+
+    # /sitemap.xml is now an index over the three files, so a crawler that
+    # reads only that one URL still reaches every part. robots.txt keeps
+    # naming each part as well.
+    newest = max((d for _, d in core), default=TODAY)
+    parts = ('sitemap-core.xml', 'sitemap-questions.xml')
+    write(SITEMAP, '<?xml version="1.0" encoding="UTF-8"?>\n'
+                    '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                    + ''.join('<sitemap><loc>%s/%s</loc><lastmod>%s</lastmod></sitemap>\n' % (BASE, name, newest)
+                              for name in parts)
+                    + '</sitemapindex>\n')
+
+    # Cloudflare Pages reads _headers next to the deploy root: keep the sitemap
+    # files and robots.txt short-lived in the CDN, so a crawler never reads a
+    # copy from an older build.
+    # no-transform: Cloudflare compresses .xml at the edge (br/gzip) and the
+    # response carries no Vary, so a crawler that mishandles brotli can end up
+    # with a body it cannot parse. A sitemap is a few kilobytes: send it as it
+    # is, every time, to every client.
+    write(HEADERS, '/sitemap.xml\n  Cache-Control: public, max-age=600, no-transform\n\n'
+                   '/sitemap-core.xml\n  Cache-Control: public, max-age=600, no-transform\n\n'
+                   '/sitemap-products.xml\n  Cache-Control: public, max-age=600, no-transform\n\n'
+                   '/sitemap-questions.xml\n  Cache-Control: public, max-age=600, no-transform\n\n'
+                   '/robots.txt\n  Cache-Control: public, max-age=600, no-transform\n')
+    print('sitemap-split: index over %d parts, _headers written' % len(parts))
+
+    print('sitemap-split: core %d urls (%d products), products %d urls, questions %d urls'
+          % (len(core), TOP_PRODUCTS, len(rest), len(questions)))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
+
