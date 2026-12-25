@@ -1,3 +1,4 @@
+# split-build v8
 User-agent: *
 Allow: /
 Disallow: /admin
@@ -5,4 +6,3 @@ Disallow: /admin
 Sitemap: https://takhfidaty.pages.dev/sitemap.xml
 Sitemap: https://takhfidaty.pages.dev/sitemap-questions.xml
 Sitemap: https://takhfidaty.pages.dev/sitemap-core.xml
-Sitemap: https://takhfidaty.pages.dev/sitemap-products.xml
