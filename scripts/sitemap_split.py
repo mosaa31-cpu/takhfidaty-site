@@ -372,6 +372,7 @@ def _save_pins(urls):
 
 
 MIN_UNIQUE_TOKENS = 20   # أقل محتوى فريد مقبول لصفحة تتقدّم لجوجل
+QUALIFIED_MIN = 120      # معيار صفحة المنتج اللي بتتعلن في sitemap-products.xml
 
 
 def _unique_scores(site, urls):
@@ -510,33 +511,34 @@ def main():
     rest = dated(rest, state)
     save_state(state)
     write(CORE, urlset(core))
-    # sitemap-products.xml مابيتكتبش خلاص: صفحات المنتج الباقية عايشة ومترابطة
-    # من الموقع، بس مش مقدَّمة للزحف. الرجوع: TOP_PRODUCTS = 0 وإرجاع السطر ده.
-    # write(PRODUCTS, urlset(rest))
-    # الملف بيفضل موجود بـ٠ رابط بدل ما يتشال: 404 بيخلي الحافة تقدّم نسخة قديمة
-    # من الكاش، ولحظة الغياب بتخلي الزاحف يشوف نسخة قديمة بمئات اللينكات.
-    if TOP_PRODUCTS > 0:
-        write(PRODUCTS, '<?xml version="1.0" encoding="UTF-8"?>\n'
-                        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                        '</urlset>\n')
+    # sitemap-products.xml: الصفحات اللي عدّت معيار المحتوى بس (QUALIFIED_MIN كلمة
+    # فريدة). الصفحة مش بتتعلن لجوجل قبل ما يكون ليها محتوى خاص بيها فعلًا.
+    prod_scores = _unique_scores(SITE, [u for u, _ in rest])
+    qualified = [(u, d) for u, d in rest if prod_scores.get(u, 0) >= QUALIFIED_MIN]
+    write(PRODUCTS, urlset(qualified) if qualified else
+          '<?xml version="1.0" encoding="UTF-8"?>\n'
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+          '</urlset>\n')
 
     questions = read_urls(QUESTIONS)
     if questions:
         write(QUESTIONS, urlset(questions))
 
+    products_line = ('Sitemap: %s/sitemap-products.xml\n' % BASE) if qualified else ''
     write(ROBOTS, 'User-agent: *\n'
                   'Allow: /\n'
                   'Disallow: /admin\n'
                   '\n'
                   'Sitemap: %s/sitemap.xml\n'
                   'Sitemap: %s/sitemap-questions.xml\n'
-                  'Sitemap: %s/sitemap-core.xml\n' % (BASE, BASE, BASE))
+                  'Sitemap: %s/sitemap-core.xml\n' % (BASE, BASE, BASE)
+                  + products_line)
 
     # /sitemap.xml is now an index over the three files, so a crawler that
     # reads only that one URL still reaches every part. robots.txt keeps
     # naming each part as well.
     newest = max((d for _, d in core), default=TODAY)
-    parts = ('sitemap-core.xml', 'sitemap-questions.xml')
+    parts = ('sitemap-core.xml', 'sitemap-questions.xml') + (('sitemap-products.xml',) if qualified else ())
     write(SITEMAP, '<?xml version="1.0" encoding="UTF-8"?>\n'
                     '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                     + ''.join('<sitemap><loc>%s/%s</loc><lastmod>%s</lastmod></sitemap>\n' % (BASE, name, newest)
@@ -557,8 +559,8 @@ def main():
                    '/robots.txt\n  Cache-Control: public, max-age=600, no-transform\n')
     print('sitemap-split: index over %d parts, _headers written' % len(parts))
 
-    print('sitemap-split: core %d urls (%d products), products %d urls, questions %d urls'
-          % (len(core), TOP_PRODUCTS, len(rest), len(questions)))
+    print('sitemap-split: core %d urls (%d products), products %d of %d qualified, questions %d urls'
+          % (len(core), TOP_PRODUCTS, len(qualified), len(rest), len(questions)))
     return 0
 
 
