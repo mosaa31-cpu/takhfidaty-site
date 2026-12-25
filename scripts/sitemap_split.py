@@ -373,6 +373,7 @@ def _save_pins(urls):
 
 MIN_UNIQUE_TOKENS = 20   # أقل محتوى فريد مقبول لصفحة تتقدّم لجوجل
 QUALIFIED_MIN = 120      # معيار صفحة المنتج اللي بتتعلن في sitemap-products.xml
+CORE_MIN = 120           # نفس المعيار على الخريطة الأساسية: مفيش صفحة تحته تتعلن
 
 
 def _unique_scores(site, urls):
@@ -495,7 +496,13 @@ def main():
     # No product page goes in the core file (TOP_PRODUCTS = 0). The core file is
     # the list Google should crawl first, and it now holds only pages with real
     # content of their own: the fixed pages, the categories and the articles.
-    top = pick_products(SITE, products, TOP_PRODUCTS)
+    if CORE_MIN > 0:
+        _cs = _unique_scores(SITE, [u for u, _ in products])
+        top = sorted([(u, d) for u, d in products if _cs.get(u, 0) >= CORE_MIN], key=lambda r: r[0])
+        print('sitemap: core threshold %d -> %d of %d product pages declared'
+              % (CORE_MIN, len(top), len(products)))
+    else:
+        top = pick_products(SITE, products, TOP_PRODUCTS)
     top_urls = {u for u, _ in top}
     core += top
     rest = [(u, d) for u, d in products if u not in top_urls]
@@ -525,7 +532,8 @@ def main():
         write(QUESTIONS, urlset(questions))
 
     products_line = ('Sitemap: %s/sitemap-products.xml\n' % BASE) if qualified else ''
-    write(ROBOTS, 'User-agent: *\n'
+    write(ROBOTS, '# split-build v8\n'
+                  'User-agent: *\n'
                   'Allow: /\n'
                   'Disallow: /admin\n'
                   '\n'
