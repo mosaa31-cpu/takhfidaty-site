@@ -38,7 +38,11 @@ jobs:
 
 
       - name: Regenerate /p/ pages, sitemap and internal links
-        run: python scripts/update.py site
+        run: |
+          python scripts/update.py site
+          # مجموعة صفحات المنتجات ثابتة: أي منتج اتنشر قبل كده بيفضل له صفحة 200 («العرض خلص»).
+          # البيلد بيغيّر حالة العرض جوه الصفحة، مش وجود الصفحة نفسها.
+          python scripts/published_union.py site
 
 
       # سجل أسعار داخلي للتحليل والريلز بس: بيتخطى نفسه بأمان لو الفيد مش فيه `price`.
