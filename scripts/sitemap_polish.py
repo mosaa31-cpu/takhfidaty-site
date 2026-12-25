@@ -2,7 +2,11 @@
 """Check and polish site/sitemap.xml after scripts/update.py has rebuilt it.
 
 
+
+
 What this does now (17 Dec 2026):
+
+
 
 
   * lastmod changes only when the page's normalized content changes. The first
@@ -14,6 +18,8 @@ What this does now (17 Dec 2026):
     the crawler, so it is dropped and reported.
   * nothing else is removed. Every real page stays in the sitemap: discovery is
     the point of the file, and trimming healthy pages works against that.
+
+
 
 
 Usage:
@@ -30,6 +36,8 @@ import sys
 from zoneinfo import ZoneInfo
 
 
+
+
 BASE = 'https://takhfidaty.pages.dev'
 SITE = next((a for a in sys.argv[1:] if not a.startswith('-')), 'site')
 CHECK = '--check' in sys.argv
@@ -39,13 +47,21 @@ STATE = os.path.join(ROOT, 'data', 'sitemap-state.json')
 TODAY = datetime.datetime.now(ZoneInfo('Africa/Cairo')).date().isoformat()
 
 
+
+
 URL_RE = re.compile(
     r'<url>\s*<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>(.*?)</url>', re.S)
+
+
 
 
 # Pages that exist only as a Function: there is no file on disk, and the
 # function answers 200 for every live ASIN (and 404 for a dead one).
 DYNAMIC_PREFIXES = ('/p/',)
+
+
+
+
 
 
 
@@ -60,6 +76,10 @@ def local_file(url):
         if os.path.isfile(cand):
             return cand
     return None
+
+
+
+
 
 
 
@@ -80,6 +100,10 @@ def git_date(path):
 
 
 
+
+
+
+
 def page_exists(url):
     """Is there something behind this URL on the deployed site?"""
     if not url.startswith(BASE + '/') and url.rstrip('/') != BASE:
@@ -92,16 +116,23 @@ def page_exists(url):
 
 
 
+
+
+
+
 def content_hash(data):
     """Ignore the display-only clock and version suffixes, keep real changes.
 
+
     Three things change on every build without the page itself changing, so
     they are dropped before hashing:
+
 
       * the ?v= asset stamp, rewritten whenever any CSS or JS byte changes;
       * the "آخر رصد" clock, which moves every time the feed is re-read;
       * the "عروض تانية في نفس القسم" block, which is navigation drawn from
         whatever else is in the category at that moment.
+
 
     What stays is the page's own content: title, image, category, the advice
     block, the buy box and the meta line. lastmod moves only when one of those
@@ -116,6 +147,8 @@ def content_hash(data):
     return hashlib.sha256(text.encode('utf-8')).hexdigest()
 
 
+
+
 def head_hash(path):
     """Bootstrap from Git on the first use of the normalized state file."""
     rel = os.path.relpath(os.path.abspath(path), ROOT)
@@ -127,6 +160,8 @@ def head_hash(path):
     return content_hash(out.stdout) if out.returncode == 0 else None
 
 
+
+
 def load_state():
     try:
         with open(STATE, encoding='utf-8') as f:
@@ -134,6 +169,8 @@ def load_state():
         return val if isinstance(val, dict) else {}
     except (OSError, ValueError):
         return {}
+
+
 
 
 def main():
@@ -144,8 +181,22 @@ def main():
         xml = fh.read()
     blocks = URL_RE.findall(xml)
     if not blocks:
+        # sitemap.xml بقى sitemapindex بعد scripts/sitemap_split.py: مفيش <url>
+        # جوه الفهرس نفسه، فبنتحقق من أجزائه بدل ما نفشل.
+        if '<sitemapindex' in xml:
+            kids = re.findall(r'<loc>\s*([^<\s]+)\s*</loc>', xml)
+            missing = [u for u in kids
+                       if not os.path.isfile(os.path.join(SITE, u.rsplit('/', 1)[-1]))]
+            if missing:
+                print('sitemap-polish: index points at missing files: %s' % ', '.join(missing))
+                return 1
+            print('sitemap-polish: %s is a sitemap index over %d files, nothing to polish'
+                  % (SITEMAP, len(kids)))
+            return 0
         print('sitemap-polish: could not parse %s, leaving it alone' % SITEMAP)
         return 1
+
+
 
 
     out, dropped, moved = [], [], 0
@@ -172,16 +223,24 @@ def main():
         out.append('<url><loc>%s</loc><lastmod>%s</lastmod>%s</url>' % (url, lm, rest))
 
 
+
+
     for url in dropped:
         print('sitemap-polish: dropped %s (no page behind it)' % url)
+
+
 
 
     print('sitemap-polish: %d urls, %d lastmod changed, %d broken dropped'
           % (len(out), moved, len(dropped)))
 
 
+
+
     if CHECK:
         return 1 if dropped else 0
+
+
 
 
     head, _, tail = xml.partition('<urlset')
@@ -202,6 +261,10 @@ def main():
         fh.write('\n')
     os.replace(STATE + '.tmp', STATE)
     return 0
+
+
+
+
 
 
 
