@@ -410,12 +410,30 @@ except Exception:                     # a product name must never stop the build
         return text
 
 
+AUTO_LABELS = (('brand', 'العلامة التجارية'), ('model', 'الموديل'), ('material', 'الخامة'),
+               ('color', 'اللون'), ('size', 'المقاس'), ('weight', 'الوزن'),
+               ('power', 'القدرة'), ('capacity', 'السعة'), ('pieces', 'عدد القطع'))
+
+
+def auto_specs(d):
+    """بلوك مواصفات من أتريبيوت الفيد زي ما هي — صفر تأليف."""
+    attrs = [(lab, str(d[k]).strip()) for k, lab in AUTO_LABELS if d.get(k)]
+    if not attrs:
+        return None
+    title = (d.get('title') or '').strip().rstrip('.,')
+    return {
+        'khulasa': title + ' — ' + '، '.join('%s %s' % (lab, v) for lab, v in attrs) + '.',
+        'specs': ' '.join('%s: %s.' % (lab, v) for lab, v in attrs),
+    }
+
+
 def page(d, rel=None, specs=None, dup=False, dup_meta=False):
     cat = effective_cat(d)
     label, noun, suits, check, flaw, guide = CAT.get(cat, CAT['other'])
     title = ar_name(d.get('asin'), d['title']).strip()
     SPEC_KEYS = ('khulasa', 'specs', 'lemin', 'rageh', 'eib', 'badeel')
     use_specs = bool(specs) and all((specs.get(k) or '').strip() for k in SPEC_KEYS)
+    auto = None if use_specs else auto_specs(d)
     asin = d['asin']
     extra = f" · {asin[-6:]}" if dup else ""
     brand = d.get('brand') if isinstance(d.get('brand'), str) else None
@@ -462,6 +480,11 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
             '<li><b>راجعه قبل ما تشتري:</b> %s</li>' % esc(specs['rageh'].strip()),
             '<li><b>عيب محتمل:</b> %s</li>' % esc(specs['eib'].strip()),
             '<li><b>بديل لو:</b> %s</li>' % esc(specs['badeel'].strip()),
+        ]
+    elif auto:
+        lis = [
+            '<li><b>الخلاصة:</b> %s</li>' % esc(auto['khulasa']),
+            '<li><b>المواصفات المهمة:</b> %s</li>' % esc(auto['specs']),
         ]
     else:
         lis = []
