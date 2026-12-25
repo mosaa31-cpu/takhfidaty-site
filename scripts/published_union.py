@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""تخفيضاتي — keep every product page that was ever published alive.
+
+update.py regenerates a page for every live deal and rewrites pages it can still
+see into «العرض خلص» pages. What it cannot do is keep a page it never saw: the
+feed rotates every day, so a page that only ever existed in one build's output
+is missing from the next build's input and disappears from the deploy.
+
+This script runs right after update.py and makes the page set cumulative:
+
+  1. data/published.json is the registry of every ASIN that ever had a page
+     (asin -> title / img / cat). The workflow commits it, so it survives
+     between runs.
+  2. Every page found in site/p/ is merged into the registry, so the registry
+     heals itself from whatever the repo already has.
+  3. Every registry ASIN with no page on disk gets one: an «العرض خلص» page with
+     live alternatives, exactly like update.py writes for a stale deal.
+
+Result: a URL that was ever published keeps returning 200. What changes between
+builds is the state inside the page (live / ended), never the page set.
+
+Usage: python3 scripts/published_union.py [site_dir]
+"""
+
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import update  # noqa: E402  (also sets update.SITE from the same argv)
+import gen_pages  # noqa: E402
+
+SITE = update.SITE
+PAGES = os.path.join(SITE, 'p')
+ROOT = os.path.dirname(HERE)
+REG = os.path.join(ROOT, 'data', 'published.json')
+SEED = os.path.join(ROOT, 'data', 'published-seed.json')
+OLD_SEED = os.path.join(ROOT, 'data', 'ended-seed.json')
+NEUTRAL = 'عرض كان منشور على تخفيضاتي'
+POOL = 6
+
+
+def log(msg):
+    print(msg, flush=True)
+
+
+def load_json(path):
+    try:
+        with open(path, encoding='utf-8') as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def save_registry(reg):
+    os.makedirs(os.path.dirname(REG), exist_ok=True)
+    tmp = REG + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(reg, f, ensure_ascii=False, indent=0, sort_keys=True)
+        f.write('\n')
+    os.replace(tmp, REG)
+
+
+def is_ended(path):
+    try:
+        with open(path, encoding='utf-8') as f:
+            return 'class="ended-box"' in f.read(20000)
+    except OSError:
+        return False
+
+
+def entry(e):
+    e = e or {}
+    return {'title': (e.get('title') or '').strip(),
+            'img': e.get('img') or '',
+            'cat': e.get('cat') or 'other'}
+
+
+def main():
+    if not os.path.isdir(PAGES):
+        raise SystemExit('ABORT: %s has no /p/ directory' % SITE)
+
+    files = {f[:-5] for f in os.listdir(PAGES) if f.endswith('.html')}
+    before = len(files)
+    reg = load_json(REG)
+
+    added = 0
+    for src in (load_json(SEED), load_json(OLD_SEED)):
+        for a, e in src.items():
+            k = str(a).strip().upper()
+            if not update.ASIN_RE.match(k) or k in reg or not isinstance(e, dict):
+                continue
+            if not (e.get('title') or '').strip():
+                continue
+            reg[k] = entry(e)
+            added += 1
+    log('registry: %d known, %d added from seed files' % (len(reg), added))
+
+    # 1. merge every page the repo already has (self-healing)
+    merged = 0
+    live_pool = {}
+    for a in sorted(files):
+        path = os.path.join(PAGES, a + '.html')
+        e = update.existing_product(path)
+        if a not in reg or (e and not (reg[a].get('title') or '').strip()):
+            reg[a] = entry(e)
+            merged += 1
+        if not is_ended(path):
+            t = (e or {}).get('title') or reg[a].get('title') or ''
+            if t:
+                live_pool[a] = {'title': t, 'cat': (e or {}).get('cat') or reg[a].get('cat')}
+    log('registry: %d after merging %d pages from site/p/' % (len(reg), merged))
+
+    # 2. restore every registered ASIN that has no page on disk
+    gen_pages.init(os.path.join(SITE, 'deals.html'))
+    restored = 0
+    for a in sorted(reg):
+        if a in files:
+            continue
+        e = dict(reg[a])
+        if not (e.get('title') or '').strip():
+            e['title'] = NEUTRAL
+        cat = e.get('cat') or 'other'
+        pool = [(x, v['title']) for x, v in sorted(live_pool.items())
+                if x != a and v.get('cat') == cat][:POOL]
+        if len(pool) < POOL:
+            seen = {x for x, _ in pool}
+            for x, v in sorted(live_pool.items()):
+                if x != a and x not in seen:
+                    pool.append((x, v['title']))
+                    seen.add(x)
+                if len(pool) >= POOL:
+                    break
+        update.write_ended_page(a, e, pool, SITE)
+        restored += 1
+    log('restored %d published pages as "العرض خلص" (%d live pages used as alternatives)'
+        % (restored, len(live_pool)))
+
+    save_registry(reg)
+    after = len({f[:-5] for f in os.listdir(PAGES) if f.endswith('.html')})
+    log('product pages: %d before, %d after; registry: %d ASINs'
+        % (before, after, len(reg)))
+
+
+if __name__ == '__main__':
+    main()
