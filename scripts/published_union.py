@@ -71,11 +71,22 @@ def is_ended(path):
         return False
 
 
+def slug_for(label):
+    """Arabic category label as printed on the site -> category slug."""
+    label = (label or '').strip()
+    if not label:
+        return 'other'
+    for slug, v in gen_pages.CAT.items():
+        if (v[0] or '').strip() == label:
+            return slug
+    return 'other'
+
+
 def entry(e):
     e = e or {}
     return {'title': (e.get('title') or '').strip(),
             'img': e.get('img') or '',
-            'cat': e.get('cat') or 'other'}
+            'cat': e.get('cat') or slug_for(e.get('cat_ar'))}
 
 
 def main():
@@ -93,10 +104,11 @@ def main():
             k = str(a).strip().upper()
             if not update.ASIN_RE.match(k) or k in reg or not isinstance(e, dict):
                 continue
-            if not (e.get('title') or '').strip() and (e.get('cat') or 'other') == 'other':
+            ent = entry(e)
+            if not ent['title'] and ent['cat'] == 'other':
                 unusable.append(k)
                 continue
-            reg[k] = entry(e)
+            reg[k] = ent
             added += 1
     log('registry: %d known, %d added from seed files' % (len(reg), added))
     if unusable:
