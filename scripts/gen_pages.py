@@ -8,6 +8,21 @@ import sys
 HEADER = ''
 FOOTER = ''
 
+# صفحات اتقرر إنها noindex (محتواها الفريد أقل من ٢٠ كلمة) — بتتقري من data/noindex-asins.json
+_NOINDEX_CACHE = None
+
+
+def _noindex_set():
+    global _NOINDEX_CACHE
+    if _NOINDEX_CACHE is None:
+        try:
+            root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            with open(os.path.join(root, 'data', 'noindex-asins.json'), encoding='utf-8') as f:
+                _NOINDEX_CACHE = {str(x).strip().upper() for x in json.load(f)}
+        except (OSError, ValueError):
+            _NOINDEX_CACHE = set()
+    return _NOINDEX_CACHE
+
 
 
 
@@ -245,7 +260,7 @@ CAT = {
    'المكونات وحساسية الجلد، وحجم العبوة.',
    'النتايج بتختلف من شخص للتاني، فاقرا تقييمات نفس نوع البشرة.',
    '/articles/online-returns'),
- 'other': ('عروض', 'منتج',
+ 'other': ('أقسام تانية', 'منتج',
    ['حد بيدور على حاجة عملية في قسم مش من الأقسام الرئيسية.',
     'اللي بيدور على بديل أرخص لحاجة بيستخدمها كل يوم.'],
    'المواصفات المكتوبة، وتقييمات المشترين، وسياسة الاستبدال.',
@@ -469,13 +484,13 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
     LIS = '\n          '.join(lis)
     crumb_cat = ('<a href="/c/%s">%s</a><span>›</span>' % (cat_slug, label)) if cat_slug else ''
     chip_html = ('<a class="chip" style="text-decoration:none" href="/c/%s">%s</a>' % (cat_slug, label)) if cat_slug else '<span class="chip">%s</span>' % label
-    allcat_html = ('<a href="/c/%s">%s</a>' % (cat_slug, ('كل العروض' if label == 'عروض' else 'كل عروض ' + label))) if cat_slug else '<a href="/deals">كل العروض</a>'
+    allcat_html = ('<a href="/c/%s">كل عروض %s</a>' % (cat_slug, label)) if cat_slug else '<a href="/deals">كل العروض</a>'
     title_tag = esc(serp_title(title, extra=extra))
     RELBLOCK = ''
     if rel:
         items = ''.join(f'<li><a href="/p/{a}">{esc(t)}</a></li>' for a,t in rel)
         RELBLOCK = f'<div class="pdp-related"><h2>عروض تانية في نفس القسم</h2><ul>{items}</ul></div>'
-    return f"""<!doctype html>
+    out = f"""<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -546,6 +561,10 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
 </section>
 </main>
 {FOOTER}"""
+    if asin.upper() in _noindex_set():
+        out = out.replace('<meta name="viewport"',
+                          '<meta name="robots" content="noindex,follow">\n<meta name="viewport"', 1)
+    return out
 
 
 
