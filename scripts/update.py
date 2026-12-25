@@ -120,6 +120,120 @@ def live_asins(deals):
 
 
 
+def existing_product(path):
+    """Read title/img/cat straight out of an already-built product page."""
+    try:
+        with open(path, encoding='utf-8') as f:
+            html = f.read()
+    except OSError:
+        return None
+    m = re.search(r'<h1>(.*?)</h1>', html, re.S)
+    if not m:
+        return None
+    title = re.sub(r'\s+', ' ', m.group(1)).strip()
+    if not title:
+        return None
+    mi = re.search(r'<img[^>]*src="([^"]+)"', html)
+    img = mi.group(1) if mi else ''
+    mc = re.findall(r'القسم:\s*([^<]+)</span>', html)
+    cat_ar = re.sub(r'\s+', ' ', mc[-1]).strip() if mc else ''
+    cat = 'other'
+    for slug, v in gen_pages.CAT.items():
+        if re.sub(r'\s+', ' ', v[0]).strip() == cat_ar:
+            cat = slug
+            break
+    return {'title': title, 'img': img, 'cat': cat}
+
+
+def write_ended_page(asin, e, alts, outdir):
+    """Keep a published product page alive with a 'العرض خلص' state + live alternatives."""
+    esc, bidi, clip = gen_pages.esc, gen_pages.bidi, gen_pages.clip
+    title = gen_pages.ar_name(asin, e['title']).strip()
+    cat = e.get('cat') or 'other'
+    label = gen_pages.CAT.get(cat, gen_pages.CAT['other'])[0]
+    img_src = e.get('img') or 'https://takhfidaty.pages.dev/assets/img/earbuds.jpg'
+    url = f"https://takhfidaty.pages.dev/p/{asin}"
+    cat_slug = cat if cat in gen_pages.LINK_CATS else None
+    cat_url = ("https://takhfidaty.pages.dev/c/%s" % cat_slug) if cat_slug else None
+    crumbs = [{"@type": "ListItem", "position": 1, "name": "الرئيسية",
+               "item": "https://takhfidaty.pages.dev/"}]
+    if cat_slug:
+        crumbs.append({"@type": "ListItem", "position": 2, "name": label, "item": cat_url})
+    crumbs.append({"@type": "ListItem", "position": len(crumbs) + 1, "name": title, "item": url})
+    ld = {"@context": "https://schema.org", "@type": "ItemPage", "name": title, "url": url,
+          "inLanguage": "ar-EG",
+          "mainEntity": {"@type": "Product", "name": title, "sku": asin, "url": url,
+                         "image": [img_src], "category": label}}
+    ldb = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": crumbs}
+    alt_html = ''.join(
+        '<a class="card" href="/p/%s"><span class="card-t">%s</span>'
+        '<span class="card-meta">شوف البديل</span></a>' % (a, esc(clip(t, 78)))
+        for a, t in alts)
+    crumb_cat = ('<a href="%s">%s</a><span>›</span>' % (cat_url, esc(label))) if cat_url else ''
+    allcat = ('<a href="%s">كل %s</a>' % (cat_url, esc(label))) if cat_url else ''
+    html = f"""<!DOCTYPE html>
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(clip(title,60))} · العرض خلص | تخفيداتي</title>
+<meta name="description" content="{esc(clip(title,110))} — العرض ده خلص ومبقاش متاح على أمازون. بدائل حية من نفس القسم تحت.">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{esc(clip(title,90))} · العرض خلص">
+<meta property="og:image" content="{esc(img_src)}">
+<meta property="og:url" content="{url}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0a0e'/%3E%3Ctext x='32' y='45' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3E%D9%AA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/deals.css">
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<script type="application/ld+json">{json.dumps(ldb, ensure_ascii=False)}</script>
+</head>
+<body>
+{gen_pages.HEADER}<main id="main">
+<section class="section" style="padding-top:26px">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="مسار التنقل">
+      <a href="/">الرئيسية</a><span>›</span>{crumb_cat}<span aria-current="page">{esc(clip(title,60))}</span>
+    </nav>
+    <div class="pdp">
+      <div class="pdp-media">
+        <img src="{esc(img_src)}" alt="{esc(title)}" width="600" height="600" loading="eager" decoding="async">
+      </div>
+      <div class="pdp-body">
+        <span class="chip">القسم: {esc(label)}</span>
+        <h1>{esc(bidi(title))}</h1>
+        <div class="ended-box" style="border:1px solid #e6c34a;background:#2a2410;border-radius:12px;padding:14px 16px;margin:14px 0">
+          <b style="display:block;margin-bottom:6px">العرض ده خلص</b>
+          <span>المنتج مش متاح دلوقتي على أمازون، فشلنا اللينك المباشر. الصفحة باقية عشان اللينكات القديمة تفضل شغالة، وتحت فيه بدائل حية من نفس القسم.</span>
+        </div>
+        <ul class="deal-points">
+          <li>الصفحة دي محفوظة كسجل — المنتج كان في قسم {esc(label)}.</li>
+          <li>مفيش سعر معروض هنا؛ الأسعار بتتغير على أمازون ومبنحفظهاش.</li>
+          <li>اختار بديل حي من نفس القسم تحت.</li>
+        </ul>
+        <div class="pdp-links">
+          {allcat}
+          <a href="/">كل العروض الحية</a>
+        </div>
+        <h2 style="margin-top:26px">بدائل حية من نفس القسم</h2>
+        <div class="grid-cards">{alt_html}</div>
+        <div class="pdp-meta">
+          <span>القسم: {esc(label)}</span>
+          <span>الحالة: العرض خلص</span>
+          <span>ASIN: {asin}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+{gen_pages.FOOTER}"""
+    with open(os.path.join(outdir, 'p', asin + '.html'), 'w', encoding='utf-8') as f:
+        f.write(html)
+    return True
+
+
 def page_files():
     d = os.path.join(SITE, 'p')
     if not os.path.isdir(d):
@@ -454,8 +568,69 @@ def main():
 
 
     stale = before - written
-    for a in stale:
-        os.remove(os.path.join(SITE, 'p', a + '.html'))
+    # «العرض خلص»: أي صفحة منتج كانت حية ومخرجتش من الفيد في البيلد ده مبتتشالش — بتتحول
+    # لصفحة حية (200) بحالة «العرض خلص» + 6 بدائل حية من نفس القسم. البيانات بتتقرأ من
+    # ملف الصفحة نفسه، فمفيش حالة مخزّنة ومفيش صفحات بتضيع.
+    bycat = {}
+    for d in page_deals:
+        a = str(d.get('asin') or '').strip().upper()
+        if a:
+            bycat.setdefault(gen_pages.effective_cat(d), []).append((a, (d.get('title') or '').strip()))
+    ended = 0
+    removed = 0
+    for a in sorted(stale):
+        path = os.path.join(SITE, 'p', a + '.html')
+        e = existing_product(path)
+        if not e:
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+            removed += 1
+            continue
+        pool = [x for x in bycat.get(e['cat'], []) if x[0] != a][:6]
+        if len(pool) < 6:
+            seen = {x[0] for x in pool}
+            for d in page_deals:
+                b = str(d.get('asin') or '').strip().upper()
+                if b and b != a and b not in seen:
+                    pool.append((b, (d.get('title') or '').strip()))
+                    seen.add(b)
+                if len(pool) >= 6:
+                    break
+        write_ended_page(a, e, pool, SITE)
+        ended += 1
+    log('stale pages: %d kept alive as "العرض خلص", %d removed (unparseable)' % (ended, removed))
+    # صفحات منتجات اتنشرت قبل الإصلاح وبقت 404: بتتعاد من سجل النشر data/ended-seed.json
+    seed_path = os.path.join(os.path.dirname(HERE), 'data', 'ended-seed.json')
+    seeded = 0
+    try:
+        with open(seed_path, encoding='utf-8') as _f:
+            seed = json.load(_f)
+        if not isinstance(seed, dict):
+            seed = {}
+    except Exception:
+        seed = {}
+    for _a, _e in sorted(seed.items()):
+        a = str(_a).strip().upper()
+        if not a or a in written or not (_e or {}).get('title'):
+            continue
+        if os.path.exists(os.path.join(SITE, 'p', a + '.html')):
+            continue
+        ee = {'title': _e.get('title') or '', 'img': _e.get('img') or '', 'cat': _e.get('cat') or 'other'}
+        pool = [x for x in bycat.get(ee['cat'], []) if x[0] != a][:6]
+        if len(pool) < 6:
+            seen = {x[0] for x in pool}
+            for d in page_deals:
+                b = str(d.get('asin') or '').strip().upper()
+                if b and b != a and b not in seen:
+                    pool.append((b, (d.get('title') or '').strip()))
+                    seen.add(b)
+                if len(pool) >= 6:
+                    break
+        write_ended_page(a, ee, pool, SITE)
+        seeded += 1
+    log('seeded ended pages from data/ended-seed.json: %d' % seeded)
     pages = page_files()
 
 
@@ -467,7 +642,6 @@ def main():
     arch_weeks, arch_total = archive.build(SITE, history, gen_pages.HEADER, gen_pages.FOOTER, pages)
     art_changed = articles.apply(SITE, deals, categories, cats_avail)
     added = len(written - before)
-    removed = len(stale)
     try:
         import index_articles
         idx_changed = index_articles.apply(SITE)
@@ -527,4 +701,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-
