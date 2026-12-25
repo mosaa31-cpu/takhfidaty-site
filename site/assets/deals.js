@@ -5,10 +5,12 @@
   'use strict';
 
 
-  /* نسخة ثابتة من الفيد بيكتبها البيلد في كل تشغيل — الزائر بيقراها من حافة Cloudflare
-     بدل ما كل فتحة صفحة تعمل استعلام D1. مفيش رجوع للـAPI الحية: لو النسخة الثابتة
-     مش متاحة، بنعرض النسخة المحفوظة في المتصفح أو بلوك فاضي — الزائر مش بيدفع تمن مشكلة عندنا. */
-  var API = '/data/deals.json';
+  /* الزائر بيقرا من الـAPI الحية (الـCDN بيخزنها ١٢٠ ثانية، والـAPI نفسه بيقرا من
+     قاعدة البيانات مرة كل ٩٠ ثانية) — عشان العرض اللي خلص يختفي بسرعة.
+     لو الـAPI فشلت، بنرجع لنسخة ثابتة بيكتبها البيلد، وبعدها نسخة المتصفح المحفوظة،
+     وبعدها بلوك فاضي. */
+  var API = 'https://takhfidaty-deals-api.mosaa31.workers.dev/deals.json';
+  var SNAP = '/data/deals.json';
   var TAG = 'takhfidaty00-21';  // no valid Amazon.eg tag yet
   /*KNOWN:START*/
   var KNOWN = {};
@@ -387,13 +389,15 @@
         });
       });
     }
-    return attempt(6000, API).then(function (d) {
+    return attempt(6000, API).catch(function () {
+      return attempt(5000, SNAP);
+    }).then(function (d) {
       keep(d);
       return d;
     }).catch(function (err) {
       var c = cached();
       if (c) {
-        try { console.warn('feed: static snapshot unavailable, serving the cached copy'); } catch (e) {}
+        try { console.warn('feed: live API and snapshot both failed, serving the cached copy'); } catch (e) {}
         return c;
       }
       throw err;
