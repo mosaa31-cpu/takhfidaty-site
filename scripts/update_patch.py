@@ -1,0 +1,674 @@
+#!/usr/bin/env python3
+"""تخفيضاتي — daily refresh of /p/<ASIN> pages, sitemap and internal links.
+
+
+What it does, in order:
+  1. Fetch the live deals feed (same JSON that powers /deals).
+  2. Abort without touching anything if the feed looks broken.
+  3. Regenerate one page per live deal in site/p/ (deterministic).
+  4. Delete pages for deals that are no longer live.
+  5. Rebuild the sitemap: the static pages + one URL per existing /p/ page.
+  6. Rewrite the "كل المنتجات" link block in deals.html.
+  7. Rewrite the KNOWN map in assets/deals.js (so cards only link to pages that exist).
+
+
+Usage: python3 scripts/update.py [site_dir]
+"""
+
+
+import hashlib
+import json
+import os
+import re
+import sys
+import time
+import urllib.request
+
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+
+import archive  # noqa: E402
+import entity  # noqa: E402
+import notify  # noqa: E402
+import quality  # noqa: E402
+import feed as rss  # noqa: E402
+import articles  # noqa: E402
+import categories  # noqa: E402
+import gen_pages  # noqa: E402
+import prerender  # noqa: E402
+
+
+FEED = 'https://takhfidaty-deals-api.mosaa31.workers.dev/deals.json'
+SPECS = 'https://takhfidaty-specs-test.mosaa31.workers.dev/specs.json'
+SITE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'site'))
+MIN_DEALS = 50  # a real feed is hundreds; anything less means something is wrong
+
+
+ASIN_RE = re.compile(r'^[A-Z0-9]{10}$')
+
+
+
+
+def log(msg):
+    print(msg, flush=True)
+
+
+
+
+def fetch_feed():
+    last = None
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(FEED, headers={'User-Agent': 'takhfidaty-daily/1.0'})
+            with urllib.request.urlopen(req, timeout=45) as r:
+                return json.loads(r.read().decode('utf-8'))
+        except Exception as e:  # noqa: BLE001 - report and retry
+            last = e
+            log('feed attempt %d failed: %s' % (attempt + 1, e))
+            time.sleep(10)
+    raise SystemExit('ABORT: could not read the deals feed (%s)' % last)
+
+
+
+
+def fetch_specs():
+    """Generated product fields from the specs worker.
+
+
+    Optional on purpose: any failure here just means the pages keep the
+    template bullets they have today.
+    """
+    try:
+        req = urllib.request.Request(SPECS, headers={'User-Agent': 'takhfidaty-daily/1.0'})
+        with urllib.request.urlopen(req, timeout=45) as r:
+            return (json.loads(r.read().decode('utf-8')) or {}).get('specs') or {}
+    except Exception as e:  # noqa: BLE001 - the daily job must still run
+        log('specs endpoint unavailable, using template bullets: %s' % e)
+        return {}
+
+
+
+
+def load_local_specs():
+    """Specs authored by hand in data/specs.json.
+
+
+    The worker stays the first source; this file only fills the products the
+    worker has nothing for. Missing or broken file = no change in behaviour.
+    """
+    try:
+        path = os.path.join(HERE, '..', 'data', 'specs.json')
+        with open(path, encoding='utf-8') as f:
+            return (json.load(f) or {}).get('specs') or {}
+    except Exception as e:  # noqa: BLE001 - never block the daily job
+        log('local specs unavailable: %s' % e)
+        return {}
+
+
+def live_asins(deals):
+    out = []
+    seen = set()
+    for d in deals:
+        a = (d.get('asin') or '').strip().upper()
+        if ASIN_RE.match(a) and a not in seen:
+            seen.add(a)
+            out.append(a)
+    return out
+
+
+
+
+def existing_product(path):
+    """Read title/img/cat straight out of an already-built product page."""
+    try:
+        with open(path, encoding='utf-8') as f:
+            html = f.read()
+    except OSError:
+        return None
+    m = re.search(r'<h1>(.*?)</h1>', html, re.S)
+    if not m:
+        return None
+    title = re.sub(r'\s+', ' ', m.group(1)).strip()
+    if not title:
+        return None
+    mi = re.search(r'<img[^>]*src="([^"]+)"', html)
+    img = mi.group(1) if mi else ''
+    mc = re.findall(r'القسم:\s*([^<]+)</span>', html)
+    cat_ar = re.sub(r'\s+', ' ', mc[-1]).strip() if mc else ''
+    cat = 'other'
+    for slug, v in gen_pages.CAT.items():
+        if re.sub(r'\s+', ' ', v[0]).strip() == cat_ar:
+            cat = slug
+            break
+    return {'title': title, 'img': img, 'cat': cat}
+
+
+def write_ended_page(asin, e, alts, outdir):
+    """Keep a published product page alive with a 'العرض خلص' state + live alternatives."""
+    esc, bidi, clip = gen_pages.esc, gen_pages.bidi, gen_pages.clip
+    title = gen_pages.ar_name(asin, e['title']).strip()
+    cat = e.get('cat') or 'other'
+    label = gen_pages.CAT.get(cat, gen_pages.CAT['other'])[0]
+    img_src = e.get('img') or 'https://takhfidaty.pages.dev/assets/img/earbuds.jpg'
+    url = f"https://takhfidaty.pages.dev/p/{asin}"
+    cat_slug = cat if cat in gen_pages.LINK_CATS else None
+    cat_url = ("https://takhfidaty.pages.dev/c/%s" % cat_slug) if cat_slug else None
+    crumbs = [{"@type": "ListItem", "position": 1, "name": "الرئيسية",
+               "item": "https://takhfidaty.pages.dev/"}]
+    if cat_slug:
+        crumbs.append({"@type": "ListItem", "position": 2, "name": label, "item": cat_url})
+    crumbs.append({"@type": "ListItem", "position": len(crumbs) + 1, "name": title, "item": url})
+    ld = {"@context": "https://schema.org", "@type": "ItemPage", "name": title, "url": url,
+          "inLanguage": "ar-EG",
+          "mainEntity": {"@type": "Product", "name": title, "sku": asin, "url": url,
+                         "image": [img_src], "category": label}}
+    ldb = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": crumbs}
+    alt_html = ''.join(
+        '<a class="card" href="/p/%s"><span class="card-t">%s</span>'
+        '<span class="card-meta">شوف البديل</span></a>' % (a, esc(clip(t, 78)))
+        for a, t in alts)
+    crumb_cat = ('<a href="%s">%s</a><span>›</span>' % (cat_url, esc(label))) if cat_url else ''
+    allcat = ('<a href="%s">كل %s</a>' % (cat_url, esc(label))) if cat_url else ''
+    html = f"""<!DOCTYPE html>
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(clip(title,60))} · العرض خلص | تخفيداتي</title>
+<meta name="description" content="{esc(clip(title,110))} — العرض ده خلص ومبقاش متاح على أمازون. بدائل حية من نفس القسم تحت.">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{esc(clip(title,90))} · العرض خلص">
+<meta property="og:image" content="{esc(img_src)}">
+<meta property="og:url" content="{url}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0a0e'/%3E%3Ctext x='32' y='45' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3E%D9%AA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/deals.css">
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<script type="application/ld+json">{json.dumps(ldb, ensure_ascii=False)}</script>
+</head>
+<body>
+{gen_pages.HEADER}<main id="main">
+<section class="section" style="padding-top:26px">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="مسار التنقل">
+      <a href="/">الرئيسية</a><span>›</span>{crumb_cat}<span aria-current="page">{esc(clip(title,60))}</span>
+    </nav>
+    <div class="pdp">
+      <div class="pdp-media">
+        <img src="{esc(img_src)}" alt="{esc(title)}" width="600" height="600" loading="eager" decoding="async">
+      </div>
+      <div class="pdp-body">
+        <span class="chip">القسم: {esc(label)}</span>
+        <h1>{esc(bidi(title))}</h1>
+        <div class="ended-box" style="border:1px solid #e6c34a;background:#2a2410;border-radius:12px;padding:14px 16px;margin:14px 0">
+          <b style="display:block;margin-bottom:6px">العرض ده خلص</b>
+          <span>المنتج مش متاح دلوقتي على أمازون، فشلنا اللينك المباشر. الصفحة باقية عشان اللينكات القديمة تفضل شغالة، وتحت فيه بدائل حية من نفس القسم.</span>
+        </div>
+        <ul class="deal-points">
+          <li>الصفحة دي محفوظة كسجل — المنتج كان في قسم {esc(label)}.</li>
+          <li>مفيش سعر معروض هنا؛ الأسعار بتتغير على أمازون ومبنحفظهاش.</li>
+          <li>اختار بديل حي من نفس القسم تحت.</li>
+        </ul>
+        <div class="pdp-links">
+          {allcat}
+          <a href="/">كل العروض الحية</a>
+        </div>
+        <h2 style="margin-top:26px">بدائل حية من نفس القسم</h2>
+        <div class="grid-cards">{alt_html}</div>
+        <div class="pdp-meta">
+          <span>القسم: {esc(label)}</span>
+          <span>الحالة: العرض خلص</span>
+          <span>ASIN: {asin}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+{gen_pages.FOOTER}"""
+    with open(os.path.join(outdir, 'p', asin + '.html'), 'w', encoding='utf-8') as f:
+        f.write(html)
+    return True
+
+
+def page_files():
+    d = os.path.join(SITE, 'p')
+    if not os.path.isdir(d):
+        return set()
+    return {f[:-5] for f in os.listdir(d) if f.endswith('.html')}
+
+
+
+
+HASHES = os.path.join(os.path.dirname(HERE), 'data', 'page-hashes.json')
+
+
+
+
+def page_hashes():
+    """sha1 of every /p/ page, with the asset ?v= stamp normalised out."""
+    out = {}
+    d = os.path.join(SITE, 'p')
+    if not os.path.isdir(d):
+        return out
+    for f in sorted(os.listdir(d)):
+        if not f.endswith('.html'):
+            continue
+        h = open(os.path.join(d, f), encoding='utf-8').read()
+        out[f[:-5]] = hashlib.sha1(ASSET_RE.sub(lambda m: m.group(1), h).encode('utf-8')).hexdigest()
+    return out
+
+
+
+
+def sitemap_state():
+    """(previous page hashes, previous lastmod per URL)."""
+    try:
+        hashes = json.load(open(HASHES, encoding='utf-8'))
+    except Exception:  # noqa: BLE001 - first run, or a bad file: start clean
+        hashes = {}
+    lastmods = {}
+    path = os.path.join(SITE, 'sitemap.xml')
+    if os.path.isfile(path):
+        xml = open(path, encoding='utf-8').read()
+        for loc, lm in re.findall(r'<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>', xml):
+            lastmods[loc] = lm
+    return hashes, lastmods
+
+
+
+
+def save_hashes(hashes):
+    os.makedirs(os.path.dirname(HASHES), exist_ok=True)
+    json.dump(hashes, open(HASHES, 'w', encoding='utf-8'), ensure_ascii=False, sort_keys=True)
+
+
+
+
+def rebuild_sitemap(pages, archive_ok=True, lastmod_for=None):
+    path = os.path.join(SITE, 'sitemap.xml')
+    old = open(path, encoding='utf-8').read()
+    keep = [u for u in re.findall(r'<url>(.*?)</url>', old, re.S)
+            if '/p/' not in u and '/c/' not in u and '/archive' not in u]
+    if archive_ok:
+        names = ['archive'] + sorted(f[:-5] for f in os.listdir(SITE)
+            if re.fullmatch(r'archive-[0-9]{4}-w[0-9]{2}(?:-page-[0-9]+)?\.html', f))
+        for name in names:
+            keep.append('<loc>https://takhfidaty.pages.dev/%s</loc><lastmod>%s</lastmod>'
+                        '<changefreq>daily</changefreq><priority>0.5</priority>' % (name, TODAY))
+    body = ''.join('<url>%s</url>\n' % u for u in keep)
+    catdir = os.path.join(SITE, 'c')
+    cats = sorted(f[:-5] for f in os.listdir(catdir) if f.endswith('.html')) if os.path.isdir(catdir) else []
+    body += ''.join(
+        '<url><loc>https://takhfidaty.pages.dev/c/%s</loc><lastmod>%s</lastmod>'
+        '<changefreq>daily</changefreq><priority>0.8</priority></url>\n' % (c, TODAY)
+        for c in cats
+    )
+    body += ''.join(
+        '<url><loc>https://takhfidaty.pages.dev/p/%s</loc><lastmod>%s</lastmod>'
+        '<changefreq>daily</changefreq><priority>0.6</priority></url>\n'
+        % (a, (lastmod_for(a) if lastmod_for else TODAY))
+        for a in sorted(pages)
+    )
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+           + body + '</urlset>\n')
+    open(path, 'w', encoding='utf-8').write(xml)
+    return len(keep) + len(cats) + len(pages)
+
+
+
+
+ASSET_RE = re.compile(r'(/assets/[A-Za-z0-9._/-]+\.(?:css|js))(?:\?v=[0-9A-Za-z]+)?')
+
+
+
+
+def stamp_assets(site):
+    """Version CSS/JS by bytes, including multiple releases in a day."""
+    changed = 0
+    versions = {}
+
+    def version(m):
+        uri = m.group(1)
+        if uri not in versions:
+            p = os.path.join(site, uri.lstrip('/'))
+            if os.path.isfile(p):
+                with open(p, 'rb') as fh:
+                    versions[uri] = hashlib.sha256(fh.read()).hexdigest()[:12]
+            else:
+                versions[uri] = ''
+        return uri + '?v=' + versions[uri] if versions[uri] else m.group(0)
+    for root, _dirs, files in os.walk(site):
+        for f in files:
+            if not f.endswith('.html'):
+                continue
+            p = os.path.join(root, f)
+            h = open(p, encoding='utf-8').read()
+            new = ASSET_RE.sub(version, h)
+            if new != h:
+                open(p, 'w', encoding='utf-8').write(new)
+                changed += 1
+    return changed
+
+
+
+
+def titles_for(pages):
+    """Read each page's <title> for the anchor text of the link block."""
+    out = []
+    for a in sorted(pages):
+        h = open(os.path.join(SITE, 'p', a + '.html'), encoding='utf-8').read()
+        m = re.search(r'<title>([^<]*)</title>', h)
+        t = (m.group(1).split(' — ')[0] if m else a).strip()
+        if len(t) > 62:
+            t = t[:59].rstrip() + '…'
+        out.append((a, t))
+    return out
+
+
+
+
+def rebuild_link_block(rows):
+    import html as _html
+    links = '\n'.join('        <a href="/p/%s">%s</a>' % (a, _html.escape(t)) for a, t in rows)
+    section = ('<section class="section" id="all-products" style="padding-top:10px">\n'
+               '  <div class="wrap">\n'
+               '    <details>\n'
+               '      <summary style="cursor:pointer;font-weight:800;font-size:15px">كل المنتجات (%d)</summary>\n'
+               '      <p style="margin:10px 0 0;font-size:13px;line-height:1.7">مرتّبين بالاسم، وكل واحد ليه صفحة على الموقع. '
+               'الأحدث أول بأول في <a href="/">الصفحة الرئيسية</a>، وكل اللي رصدناه مقسّم بالأسابيع في '
+               '<a href="/archive">أرشيف العروض</a>.</p>\n'
+               '      <div style="display:flex;flex-wrap:wrap;gap:9px 16px;margin-top:16px;font-size:13.5px;line-height:1.6">\n'
+               '%s\n'
+               '      </div>\n'
+               '    </details>\n'
+               '  </div>\n'
+               '</section>') % (len(rows), links)
+    changed = 0
+    for name in ('index.html', 'deals.html'):
+        path = os.path.join(SITE, name)
+        if not os.path.isfile(path):
+            continue
+        h = open(path, encoding='utf-8').read()
+        if '<!--ALLPRODUCTS:START-->' not in h:
+            continue
+        new_h = re.sub(r'<!--ALLPRODUCTS:START-->.*?<!--ALLPRODUCTS:END-->',
+                       lambda m: '<!--ALLPRODUCTS:START-->\n' + section + '\n<!--ALLPRODUCTS:END-->',
+                       h, flags=re.S)
+        if new_h != h:
+            open(path, 'w', encoding='utf-8').write(new_h)
+            changed += 1
+    return changed
+
+
+
+
+CLEAN_LINKS = {
+    '/index.html': '/',
+    '/deals.html': '/',
+    '/deals': '/',
+    '/articles.html': '/articles',
+    '/about.html': '/about',
+    '/contact.html': '/contact',
+    '/disclosure.html': '/disclosure',
+    '/privacy.html': '/privacy',
+    '/archive.html': '/archive',
+}
+
+
+
+
+
+
+def prune_dead_cards(site, pages):
+    """Remove any product card / ItemList entry whose /p/ page no longer exists.
+
+
+    The article blocks and their schema are generated from an older feed, so a deal
+    that ended leaves a link to a deleted page. Internal links must never 404.
+    The ItemList is parsed and re-serialised, never string-sliced, so the JSON stays valid.
+    """
+    import json as _json
+    changed = 0
+    art = os.path.join(site, 'articles')
+    if not os.path.isdir(art):
+        return 0
+
+
+    def keep_block(m):
+        blk = m.group(0)
+        hit = re.search(r'href="/p/([A-Z0-9]{10})"', blk)
+        if hit and hit.group(1) not in pages:
+            return ''
+        return blk
+
+
+    def rebuild_list(new):
+        """Rebuild the ItemList from the cards that survived, so the schema always matches the page."""
+        pairs = []
+        for m in re.finditer(r'<article class="deal"[^>]*>.*?</article>', new, flags=re.S):
+            blk = m.group(0)
+            h3 = re.search(r'<h[23] class="deal-title[^"]*">(.*?)</h[23]>', blk, flags=re.S)
+            ln = re.search(r'href="/p/([A-Z0-9]{10})"', blk)
+            if h3 and ln:
+                pairs.append((ln.group(1), h3.group(1).strip()))
+        if not pairs:
+            return new
+        ld = {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': i + 1,
+             'url': 'https://takhfidaty.pages.dev/p/%s' % a, 'name': t}
+            for i, (a, t) in enumerate(pairs)]}
+        script = ('<script type="application/ld+json">%s</script>'
+                  % _json.dumps(ld, ensure_ascii=False, separators=(',', ':')))
+        return re.sub(r'(<!--ARTLIST:START-->)<script type="application/ld\+json">.*?</script>(<!--ARTLIST:END-->)',
+                      lambda m: m.group(1) + script + m.group(2), new, flags=re.S)
+
+
+    for f in sorted(os.listdir(art)):
+        if not f.endswith('.html'):
+            continue
+        path = os.path.join(art, f)
+        h = open(path, encoding='utf-8').read()
+        new = re.sub(r'<article class="deal"[^>]*>.*?</article>\s*', keep_block, h, flags=re.S)
+        new = rebuild_list(new)
+        if new != h:
+            open(path, 'w', encoding='utf-8').write(new)
+            changed += 1
+    return changed
+
+
+
+
+def clean_links(site):
+    """Internal links straight to the clean URL: every .html link costs a 308 hop."""
+    changed = 0
+    for root, _dirs, files in os.walk(site):
+        for f in files:
+            if not f.endswith('.html'):
+                continue
+            path = os.path.join(root, f)
+            h = open(path, encoding='utf-8').read()
+            new = h
+            for a, b in CLEAN_LINKS.items():
+                new = new.replace('href="%s"' % a, 'href="%s"' % b)
+            if new != h:
+                open(path, 'w', encoding='utf-8').write(new)
+                changed += 1
+    return changed
+
+
+
+
+def rebuild_known(pages):
+    path = os.path.join(SITE, 'assets', 'deals.js')
+    s = open(path, encoding='utf-8').read()
+    block = ('  /*KNOWN:START*/\n'
+             '  var KNOWN = {};\n'
+             "  ('" + ','.join(sorted(pages)) + "').split(',').forEach(function (a) { KNOWN[a] = 1; });\n"
+             '  /*KNOWN:END*/')
+    new = re.sub(r'  /\*KNOWN:START\*/.*?/\*KNOWN:END\*/', lambda m: block, s, flags=re.S)
+    if new == s:
+        return False
+    open(path, 'w', encoding='utf-8').write(new)
+    return True
+
+
+
+
+def main():
+    global TODAY
+    TODAY = time.strftime('%Y-%m-%d', time.gmtime())
+
+
+    if not os.path.isfile(os.path.join(SITE, 'deals.html')):
+        raise SystemExit('ABORT: %s does not look like the site root' % SITE)
+
+
+    feed = fetch_feed()
+    deals = [d for d in (feed.get('deals') or []) if isinstance(d, dict)]
+    if len(deals) < MIN_DEALS:
+        raise SystemExit('ABORT: feed returned only %d deals, refusing to touch the site' % len(deals))
+
+
+    all_deals = list(deals)                      # كل اللي في الفيد — بيتولّد له صفحة
+    deals, dropped = quality.split(deals)        # قاعدة العرض للكروت/الرئيسية بس
+    broken_img = quality.check_images(all_deals, os.path.join(os.path.dirname(HERE), 'data', 'images.json'))
+    if broken_img:
+        deals = [d for d in deals if (d.get('asin') or '').strip().upper() not in broken_img]
+        log('dropped %d products with a dead image' % len(broken_img))
+    if dropped:
+        log('skipped %d products with no real title / no category / no image' % len(dropped))
+    page_deals = [d for d in quality.pageable(all_deals)
+                  if (d.get('asin') or '').strip().upper() not in broken_img]
+    log('pages: %d product (منهم %d مش ظاهرين في الكروت)' % (len(page_deals), len(page_deals) - len(deals)))
+
+
+    live = live_asins(deals)
+    before = page_files()
+    log('feed: %d deals, %d unique ASINs; pages before: %d' % (len(deals), len(live), len(before)))
+
+
+    cats_avail = categories.available(deals)
+    strip_changed = categories.inject_footer_strip(SITE, cats_avail)
+    gen_pages.init(os.path.join(SITE, 'deals.html'))
+    specs_map = fetch_specs()
+    _local = load_local_specs()
+    _added = 0
+    for _a, _v in _local.items():
+        _k = str(_a).strip().upper()
+        if _k and _k not in specs_map:
+            specs_map[_k] = _v
+            _added += 1
+    log('generated specs available for %d products (%d من data/specs.json)' % (len(specs_map), _added))
+    written = set(gen_pages.render_all(page_deals, SITE, specs_map))
+
+
+    stale = before - written
+    # «العرض خلص»: أي صفحة منتج كانت حية ومخرجتش من الفيد في البيلد ده مبتتشالش — بتتحول
+    # لصفحة حية (200) بحالة «العرض خلص» + 6 بدائل حية من نفس القسم. البيانات بتتقرأ من
+    # ملف الصفحة نفسه، فمفيش حالة مخزّنة ومفيش صفحات بتضيع.
+    bycat = {}
+    for d in page_deals:
+        a = str(d.get('asin') or '').strip().upper()
+        if a:
+            bycat.setdefault(gen_pages.effective_cat(d), []).append((a, (d.get('title') or '').strip()))
+    ended = 0
+    removed = 0
+    for a in sorted(stale):
+        path = os.path.join(SITE, 'p', a + '.html')
+        e = existing_product(path)
+        if not e:
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+            removed += 1
+            continue
+        pool = [x for x in bycat.get(e['cat'], []) if x[0] != a][:6]
+        if len(pool) < 6:
+            seen = {x[0] for x in pool}
+            for d in page_deals:
+                b = str(d.get('asin') or '').strip().upper()
+                if b and b != a and b not in seen:
+                    pool.append((b, (d.get('title') or '').strip()))
+                    seen.add(b)
+                if len(pool) >= 6:
+                    break
+        write_ended_page(a, e, pool, SITE)
+        ended += 1
+    log('stale pages: %d kept alive as "العرض خلص", %d removed (unparseable)' % (ended, removed))
+    pages = page_files()
+
+
+    cat_pages = categories.build(SITE, deals, gen_pages.HEADER, gen_pages.FOOTER)
+    hist_path = os.path.join(os.path.dirname(HERE), 'data', 'archive.json')
+    history = archive.load(hist_path)
+    archive.merge(history, deals)
+    archive.save(hist_path, history)
+    arch_weeks, arch_total = archive.build(SITE, history, gen_pages.HEADER, gen_pages.FOOTER, pages)
+    art_changed = articles.apply(SITE, deals, categories, cats_avail)
+    added = len(written - before)
+    try:
+        import index_articles
+        idx_changed = index_articles.apply(SITE)
+    except Exception:
+        idx_changed = False
+    entity_changed = entity.apply(SITE)
+    old_hashes, old_lastmods = sitemap_state()
+    new_hashes = page_hashes()
+
+
+    def _lastmod(asin):
+        url = 'https://takhfidaty.pages.dev/p/%s' % asin
+        if old_hashes.get(asin) and old_hashes.get(asin) == new_hashes.get(asin) and url in old_lastmods:
+            return old_lastmods[url]
+        return TODAY
+
+
+    total_urls = rebuild_sitemap(pages, archive_ok=True, lastmod_for=_lastmod)
+    save_hashes(new_hashes)
+    feed_changed = rss.build(SITE, deals, pages)
+    notify_changed = notify.inject(SITE)
+    block_changed = rebuild_link_block(titles_for(pages))
+    known_changed = rebuild_known(pages)
+    dead_cards = prune_dead_cards(SITE, pages)
+    clean_changed = clean_links(SITE)
+    try:                                   # أسماء عربية لكل العروض، في حدود ميزانية البيلد
+        from title_ar import warm as warm_names
+        warm_names(deals)
+    except Exception:
+        pass
+    prerendered = prerender.inject(SITE, deals, pages, feed.get('generated_at'))
+    stamped = stamp_assets(SITE)
+
+
+    log('pages: %d (added %d, removed %d)' % (len(pages), added, removed))
+    log('category pages: %d; footer strip updated on %d files' % (len(cat_pages), strip_changed))
+    log('articles updated: %d' % art_changed)
+    log('articles index rebuilt: %s' % idx_changed)
+    log('notify tags injected: %d pages' % notify_changed)
+    log('structured data cleaned on %d pages' % entity_changed)
+    log('feed.xml changed: %s' % feed_changed)
+    log('archive: %d weeks, %d deals' % (arch_weeks, arch_total))
+    log('sitemap: %d urls (%d static + %d /c/ + %d /p/)'
+        % (total_urls, total_urls - len(pages) - len(cat_pages), len(cat_pages), len(pages)))
+    log('deals.html link block changed: %s' % block_changed)
+    log('deals.js KNOWN changed: %s' % known_changed)
+    log('dead product cards pruned on %d article files' % dead_cards)
+    log('clean-URL links fixed on %d files' % clean_changed)
+    log('homepage prerender changed: %s' % prerendered)
+    log('asset version stamped on %d files' % stamped)
+    if (added == 0 and removed == 0 and not block_changed and not known_changed
+            and not clean_changed and not prerendered and not stamped):
+        log('nothing changed today')
+
+
+
+
+if __name__ == '__main__':
+    main()
+
