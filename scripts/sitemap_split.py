@@ -590,7 +590,7 @@ def main():
     # reads only that one URL still reaches every part. robots.txt keeps
     # naming each part as well.
     newest = max((d for _, d in core), default=TODAY)
-    parts = ('sitemap-core.xml', 'sitemap-questions.xml')
+    parts = ('sitemap-core.xml', 'sitemap-products.xml', 'sitemap-questions.xml')
     write(SITEMAP, '<?xml version="1.0" encoding="UTF-8"?>\n'
                     '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                     + ''.join('<sitemap><loc>%s/%s</loc><lastmod>%s</lastmod></sitemap>\n' % (BASE, name, newest)
