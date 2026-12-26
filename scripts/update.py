@@ -177,7 +177,7 @@ def write_ended_page(asin, e, alts, outdir):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,follow">
-<title>{esc(clip(title,60))} · العرض خلص | تخفيداتي</title>
+<title>{esc(clip(title,60))} · العرض خلص | تخفيضاتي</title>
 <meta name="description" content="{esc(clip(title,110))} — العرض ده خلص ومبقاش متاح على أمازون. بدائل حية من نفس القسم تحت.">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="article">
