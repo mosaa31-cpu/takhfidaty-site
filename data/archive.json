@@ -4,7 +4,7 @@
 "title": "سيروم كابيكسي لاشس للعناية بالرموش 10 مل",
 "cat": "beauty",
 "first": 1797076289,
-"last": 1798289402,
+"last": 1798289702,
 "live": true
 },
 "B09JZHKLW9": {
@@ -5740,7 +5740,7 @@
 "title": "حذاء ركض جالكسي 8 من اديداس",
 "cat": "fashion",
 "first": 1796603129,
-"last": 1798289402,
+"last": 1798289702,
 "live": true
 },
 "B0CZS65SM4": {
@@ -6124,7 +6124,7 @@
 "title": "كابيكي أمبولات ضد تساقط الشعر 70 مل",
 "cat": "beauty",
 "first": 1797177602,
-"last": 1798289402,
+"last": 1798289702,
 "live": true
 },
 "B0F8437568": {
@@ -6436,7 +6436,7 @@
 "title": "Amazon Kindle Colorsoft (إصدار 2025)، 16 جيجابايت، أسود",
 "cat": "electronics",
 "first": 1797258302,
-"last": 1798289402,
+"last": 1798289702,
 "live": true
 },
 "B0D94Q2VLQ": {
@@ -6900,7 +6900,7 @@
 "title": "اديداس - حذاء تنس بريك نت 2.0 للنساء",
 "cat": "fashion",
 "first": 1797242102,
-"last": 1798289402,
+"last": 1798289702,
 "live": true
 },
 "B09QYQDG5Q": {
@@ -7092,7 +7092,7 @@
 "title": "حذاء جالاكسي 8 اي ال سي للأطفال برقبة منخفضة من اديداس، غير مخصص لكرة القدم",
 "cat": "fashion",
 "first": 1797229502,
-"last": 1798289402,
+"last": 1798289702,
 "live": true
 },
 "B0D1CM6C47": {
@@ -8132,7 +8132,7 @@
 "title": "حذاء دورامو RC2 M للرجال من اديداس",
 "cat": "fashion",
 "first": 1797279901,
-"last": 1798289402,
+"last": 1798289702,
 "live": true
 },
 "B00KGTUDDE": {
@@ -8284,7 +8284,7 @@
 "title": "Amazon Kindle Paperwhite Signature Edition (إصدار 2024)، أسود معدني",
 "cat": "electronics",
 "first": 1797331801,
-"last": 1798289402,
+"last": 1798289702,
 "live": true
 },
 "B0D69G81GN": {
@@ -9292,7 +9292,7 @@
 "title": "لودفيك كبسولات غسيل صحون ليمون 30",
 "cat": "health",
 "first": 1797357302,
-"last": 1798289402,
+"last": 1798289702,
 "live": true
 },
 "B09B2VWM4G": {
@@ -9812,7 +9812,7 @@
 "title": "تمبرلاند - حذاء ستون ستريت النسائي برقبة 6 بوصات برباط ومقاوم للماء",
 "cat": "fashion",
 "first": 1797380702,
-"last": 1798289402,
+"last": 1798289702,
 "live": true
 },
 "B0DJDGTSDX": {
@@ -11580,7 +11580,7 @@
 "title": "حذاء بقبة طويلة عصري للرجال من تمبرلاند®",
 "cat": "fashion",
 "first": 1797508201,
-"last": 1798289402,
+"last": 1798289702,
 "live": true
 },
 "B0DT4X44PC": {
@@ -15469,7 +15469,7 @@
 "cat": "fashion",
 "first": 1797749401,
 "last": 1798200302,
-"live": true
+"live": false
 },
 "B0HQ1MNHNJ": {
 "asin": "B0HQ1MNHNJ",
@@ -16844,7 +16844,7 @@
 "title": "حذاء رن فالكون 6 للرجال من اديداس، تصميم رقبة منخفضة (غير مخصص لكرة القدم)",
 "cat": "fashion",
 "first": 1797877501,
-"last": 1798289402,
+"last": 1798289702,
 "live": true
 },
 "B0GWFFRXNJ": {
@@ -17988,7 +17988,7 @@
 "title": "بخاخ تونيك مكثف للشعر من كابيكسي 125 مل",
 "cat": "beauty",
 "first": 1797934201,
-"last": 1798289402,
+"last": 1798289702,
 "live": true
 },
 "B08D6T2K3M": {
@@ -19316,7 +19316,7 @@
 "title": "مقلاة هوائية من بلاك اند ديكر، AF575-B5 - ضمان دولي - جهد إمداد 220 فولت بتردد 50 هرتز، أسود، 5.6 لتر، 1800.0 واط",
 "cat": "home",
 "first": 1798025101,
-"last": 1798289402,
+"last": 1798289702,
 "live": true
 },
 "B0D5Y6WW1D": {
@@ -22140,8 +22140,8 @@
 "title": "Silicon TPU Case Camera Protection with 3D Distinct Checkered, Carbon-Fiber Aesthetic Prints For Xiaomi Redmi Note 8 (Gray)",
 "cat": "electronics",
 "first": 1798176902,
-"last": 1798178415,
-"live": false
+"last": 1798289702,
+"live": true
 },
 "B0DG2MB7DR": {
 "asin": "B0DG2MB7DR",
@@ -22533,7 +22533,7 @@
 "cat": "electronics",
 "first": 1798192501,
 "last": 1798200302,
-"live": true
+"live": false
 },
 "B0HQWRCBHG": {
 "asin": "B0HQWRCBHG",
@@ -22573,7 +22573,7 @@
 "cat": "fashion",
 "first": 1798199401,
 "last": 1798200302,
-"live": true
+"live": false
 },
 "B0FTSFJPPF": {
 "asin": "B0FTSFJPPF",
@@ -22916,7 +22916,7 @@
 "title": "اميركان توريستر سكاي بارك لاغيدج أكريلونيتريل بوتادين ستايرين عدد 1",
 "cat": "fashion",
 "first": 1798243201,
-"last": 1798289402,
+"last": 1798289702,
 "live": true
 },
 "B0F1XGDHQ6": {
@@ -23348,7 +23348,7 @@
 "title": "سيتيزين ساعة انالوج ايكو-درايف للرجال بروماستر دايف",
 "cat": "fashion",
 "first": 1798280401,
-"last": 1798289402,
+"last": 1798289702,
 "live": true
 },
 "B0FW3RJTH8": {
@@ -23356,7 +23356,7 @@
 "title": "حذاء تنسور رن 4.0 منخفض للأطفال الرضع للجنسين من اديداس",
 "cat": "fashion",
 "first": 1798282801,
-"last": 1798289402,
+"last": 1798289702,
 "live": true
 },
 "B0DHPDJ19Q": {
@@ -23444,7 +23444,7 @@
 "title": "تيمبرلاند حذاء رياضي برباط منخفض للرجال",
 "cat": "fashion",
 "first": 1798285802,
-"last": 1798289402,
+"last": 1798289702,
 "live": true
 },
 "B08C78XKM7": {
@@ -23452,7 +23452,7 @@
 "title": "حذاء كلاركس أمبير جوي للسيدات",
 "cat": "fashion",
 "first": 1798288201,
-"last": 1798289402,
+"last": 1798289702,
 "live": true
 },
 "B0FSSXDM4J": {
@@ -23492,7 +23492,7 @@
 "title": "حذاء اكليبتيكس 2000 للرجال من اديداس",
 "cat": "fashion",
 "first": 1798289402,
-"last": 1798289402,
+"last": 1798289702,
 "live": true
 },
 "B091J7X91T": {
@@ -23533,6 +23533,22 @@
 "cat": "fashion",
 "first": 1798079701,
 "last": 1798284602,
+"live": true
+},
+"B0DJDJT7ST": {
+"asin": "B0DJDJT7ST",
+"title": "طقم رياضي للنساء من المخمل بنمط مضلع بتصميم بقصة مريحة من بوما، طقم واحد",
+"cat": "sports",
+"first": 1798289702,
+"last": 1798289702,
+"live": true
+},
+"B0F7GF5S6D": {
+"asin": "B0F7GF5S6D",
+"title": "Silicone Case Padded Inside with Full Camera Protection for Xiaomi Redmi Note 14 Pro 4G (Black)",
+"cat": "electronics",
+"first": 1798289702,
+"last": 1798289702,
 "live": true
 }
 }
