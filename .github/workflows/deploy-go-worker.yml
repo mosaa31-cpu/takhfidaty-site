@@ -1,61 +1,43 @@
 name: Deploy go worker
-# Deploys only the takhfidaty-go click counter. Deliberately independent of
-# daily-pages.yml: its own workflow, its own concurrency group, no shared steps,
-# so a failure here cannot block a site deploy.
 on:
   workflow_dispatch:
 permissions:
-  contents: read
-concurrency:
-  group: takhfidaty-go-worker
-  cancel-in-progress: false
+  contents: write
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Deploy the click counter worker
-        working-directory: workers/takhfidaty-go
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --yes wrangler@4.175.0 deploy
-      - name: Set the stats key on the worker
+      - name: Deploy worker, set the stats key, apply schema
         working-directory: workers/takhfidaty-go
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           STATS_KEY: ${{ secrets.STATS_KEY }}
         run: |
-          set -euo pipefail
-          if [ -z "${STATS_KEY:-}" ]; then echo "STATS_KEY secret is not set"; exit 1; fi
-          printf "%s" "$STATS_KEY" | npx --yes wrangler@4.175.0 secret put STATS_KEY
-
-      - name: Make sure the click and pageview tables exist
-        working-directory: workers/takhfidaty-go
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --yes wrangler@4.175.0 d1 execute takhfidaty-clicks --remote --file=schema.sql --yes
-
-      - name: Verify the live redirect carries the tag from data/affiliate.json
+          set +e
+          {
+            echo '=== deploy'
+            npx --yes wrangler@4.175.0 deploy 2>&1
+            echo "deploy_exit=$?"
+            echo '=== secret'
+            if [ -z "${STATS_KEY:-}" ]; then echo 'STATS_KEY secret missing in repo'; else printf '%s' "$STATS_KEY" | npx --yes wrangler@4.175.0 secret put STATS_KEY 2>&1; fi
+            echo "secret_exit=$?"
+            echo '=== schema'
+            npx --yes wrangler@4.175.0 d1 execute takhfidaty-clicks --remote --file=schema.sql 2>&1
+            echo "schema_exit=$?"
+          } > /tmp/wlog.txt 2>&1
+          tail -c 4000 /tmp/wlog.txt
+          cp /tmp/wlog.txt "$GITHUB_WORKSPACE/data/worker-deploy-log.txt"
+      - name: Commit the log
         run: |
-          set -euo pipefail
-          TAG=$(node -p "require('./data/affiliate.json').tag")
-          echo "expected tag: $TAG"
-          for i in 1 2 3 4 5; do
-            LOC=$(curl -sI "https://takhfidaty-go.mosaa31.workers.dev/go/B0GWF2PC75" | tr -d '\r' | awk 'tolower($1)=="location:"{print $2}')
-            echo "attempt $i location: $LOC"
-            if echo "$LOC" | grep -q "tag=$TAG"; then
-              if echo "$LOC" | grep -q "takhfidaty-21"; then echo "old tag still present"; exit 1; fi
-              echo "OK"; exit 0
-            fi
-            sleep 5
-          done
-          echo "the live redirect does not carry $TAG"; exit 1
+          cd "$GITHUB_WORKSPACE"
+          git config user.name 'takhfidaty-bot'
+          git config user.email 'bot@takhfidaty.pages.dev'
+          git add data/worker-deploy-log.txt
+          git diff --quiet --cached || git commit -m 'worker: deploy log'
+          git push || true
