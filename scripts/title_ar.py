@@ -129,10 +129,21 @@ def bidi(text):
     return _LATIN_RUN.sub(lambda m: '\u2066' + m.group(0) + '\u2069', str(text or ''))
 
 
+BY_ASIN = {
+    'B0H1CVG5N6': 'جارنييه سكين أكتيف، كريم مرطب انتعاش و اشراقة',
+    'B0DTHHVBQ6': 'جزمة كاوبوي للنساء من اي يو في، جزمة راعية البقر الغربية بكعب مكتنز',
+    'B0DTHJ64WG': 'حذاء كاوبوي للنساء من اي يو في، جزمة راعية البقر الغربية مع كعب مكتنز',
+    'B0DX18PPZM': 'حذاء كاوبوي للنساء من اي يو في، حذاء راعي البقر الغربي مع كعب مكتنز',
+}
+
+
 def title_ar(asin, title):
     """Short Arabic name for a product title, or the title itself."""
     global _budget, _fails
     title = ' '.join(TAGS.sub(' ', str(title or '')).split())
+    key0 = str(asin or '').strip().upper()
+    if key0 in BY_ASIN:
+        return BY_ASIN[key0]
     if not title:
         return ''
     if title in MANUAL:
