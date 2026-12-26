@@ -435,7 +435,15 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
     use_specs = bool(specs) and all((specs.get(k) or '').strip() for k in SPEC_KEYS)
     auto = None if use_specs else auto_specs(d)
     asin = d['asin']
-    extra = f" · {asin[-6:]}" if dup else ""
+    if dup:
+        model = d.get('model') if isinstance(d.get('model'), str) else ''
+        model = (model or '').strip()
+        if model and len(model) <= 20 and re.search(r'[0-9]', model):
+            extra = ' · طراز ' + model
+        else:
+            extra = ' · ' + (noun or label or 'منتج')
+    else:
+        extra = ""
     brand = d.get('brand') if isinstance(d.get('brand'), str) else None
     sp = specs_of(title)
     used = d.get('src') == 'resale'
