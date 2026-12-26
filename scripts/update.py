@@ -165,9 +165,13 @@ def write_ended_page(asin, e, alts, outdir):
           "mainEntity": {"@type": "Product", "name": title, "sku": asin, "url": url,
                          "image": [img_src], "category": label}}
     ldb = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": crumbs}
+    def clean_t(s):
+        s = re.sub(r'[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]', '', str(s or ''))
+        return re.sub(r'\s+', ' ', s).strip()
+
     alt_html = ''.join(
         '<a class="card" href="/p/%s"><span class="card-t">%s</span>'
-        '<span class="card-meta">شوف البديل</span></a>' % (a, esc(clip(t, 78)))
+        '<span class="card-meta">شوف البديل</span></a>' % (a, esc(clip(clean_t(t), 78)))
         for a, t in alts)
     crumb_cat = ('<a href="%s">%s</a><span>›</span>' % (cat_url, esc(label))) if cat_url else ''
     allcat = ('<a href="%s">كل %s</a>' % (cat_url, esc(label))) if cat_url else ''
@@ -226,7 +230,7 @@ def write_ended_page(asin, e, alts, outdir):
         </div>
       </div>
       <div class="ended-media">
-        <img src="{esc(img_src)}" alt="{esc(title)}" width="460" height="460" loading="eager" decoding="async">
+        <img src="{esc(img_src)}" alt="{esc(clean_t(title))}" width="460" height="460" loading="eager" decoding="async">
       </div>
     </div>
     <h2 style="margin-top:26px">بدائل حية من نفس القسم</h2>
@@ -239,6 +243,13 @@ def write_ended_page(asin, e, alts, outdir):
   </div>
 </section>
 </main>
+<style>
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:16px 0 6px}
+.grid-cards .card{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid #e6e2d8;border-radius:12px;background:#fff;text-decoration:none;color:inherit}
+.grid-cards .card-t{font-size:14px;font-weight:700;line-height:1.7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.grid-cards .card-meta{font-size:12px;opacity:.6}
+[style*="gap:8px 14px"] a + a::before{content:"·";margin:0 7px;opacity:.45}
+</style>
 {gen_pages.FOOTER}"""
     with open(os.path.join(outdir, 'p', asin + '.html'), 'w', encoding='utf-8') as f:
         f.write(html)
