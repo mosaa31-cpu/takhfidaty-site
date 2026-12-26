@@ -75,6 +75,7 @@ jobs:
 
 
       - name: Commit the regenerated files
+        if: always()
         run: |
           git config user.name "takhfidaty-bot"
           git config user.email "takhfidaty-bot@users.noreply.github.com"
