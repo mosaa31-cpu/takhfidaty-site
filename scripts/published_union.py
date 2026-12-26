@@ -24,6 +24,7 @@ Usage: python3 scripts/published_union.py [site_dir]
 
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -197,6 +198,31 @@ def main():
         log('skipped %d registered ASINs with no title and no known category '
             '(a made-up name is worse than a missing page): %s'
             % (len(unnamed), ', '.join(unnamed[:12])))
+
+    # أي صفحة منتهية لازم تبقى noindex,follow — حتى اللي كتبها مولّد تاني.
+    # الصفحة تفضل شغالة للزائر وبتنقل اللينكات الداخلية، بس جوجل مايفهرسهاش.
+    forced = 0
+    for f in sorted(os.listdir(PAGES)):
+        if not f.endswith('.html'):
+            continue
+        path = os.path.join(PAGES, f)
+        try:
+            html = open(path, encoding='utf-8').read()
+        except OSError:
+            continue
+        if 'class="ended-box"' not in html or 'noindex,follow' in html:
+            continue
+        new = re.sub(r'<meta name="robots" content="[^"]*">',
+                     '<meta name="robots" content="noindex,follow">', html, count=1)
+        if new == html:
+            new = html.replace('<meta name="viewport"',
+                               '<meta name="robots" content="noindex,follow">\n<meta name="viewport"', 1)
+        if new != html:
+            with open(path, 'w', encoding='utf-8') as fh:
+                fh.write(new)
+            forced += 1
+    if forced:
+        log('ended pages forced to noindex,follow: %d' % forced)
 
     save_registry(reg)
     after = len({f[:-5] for f in os.listdir(PAGES) if f.endswith('.html')})
