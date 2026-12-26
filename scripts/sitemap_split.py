@@ -420,6 +420,30 @@ def _is_ended(site, url):
         return True
 
 
+ART_CARD_RE = re.compile(r'data-asin="([A-Z0-9]{10})"')
+THIN_MIN = 6
+
+
+def _live_cards(site, url):
+    """عدد كروت المنتجات الحيّة في مقال = الكروت اللي صفحتها مش ended."""
+    slug = url.rstrip('/').rsplit('/', 1)[-1]
+    path = os.path.join(site, 'articles', slug + '.html')
+    try:
+        with open(path, encoding='utf-8') as fh:
+            body = fh.read()
+    except OSError:
+        return 0
+    return sum(1 for a in ART_CARD_RE.findall(body)
+               if not _is_ended(site, '/p/' + a))
+
+
+def _thin_article(site, url):
+    """صفحة بأقل من ٦ كروت حيّة متتعلنش في الخريطة."""
+    if '/articles/' not in url:
+        return False
+    return _live_cards(site, url) < THIN_MIN
+
+
 def pick_products(site, products, limit):
     """اختيار صفحات المنتج اللي تدخل الخريطة المقدَّمة — مع تثبيت.
 
@@ -501,8 +525,13 @@ def main():
         return 1
 
     products = [(u, d) for u, d in urls if '/p/' in u and not _is_ended(SITE, u)]
-    core = [(u, d) for u, d in urls if '/p/' not in u]
-    core += extra_pages({u for u, _ in core})
+    core = [(u, d) for u, d in urls if '/p/' not in u and not _thin_article(SITE, u)]
+    extra = [(u, d) for u, d in extra_pages({u for u, _ in core})
+             if not _thin_article(SITE, u)]
+    core += extra
+    thin = [u for u, _ in urls if _thin_article(SITE, u)]
+    print('sitemap: %d article page(s) under %d live cards kept out of the core file'
+          % (len(thin), THIN_MIN))
 
     # No product page goes in the core file (TOP_PRODUCTS = 0). The core file is
     # the list Google should crawl first, and it now holds only pages with real
