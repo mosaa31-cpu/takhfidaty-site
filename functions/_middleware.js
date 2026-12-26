@@ -396,7 +396,7 @@ async function dealPage(deal, ended) {
   return (
     '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<meta name="robots" content="' + (ended ? "index,follow" : "noindex,follow") + '">' +
+    '<meta name="robots" content="' + (ended ? "noindex,follow" : "index,follow,max-image-preview:large") + '">' +
     "<title>" + title + " — تخفيضاتي</title>" +
     '<meta name="description" content="' + title + " — عرض من قسم " + esc(catLabel) + ' رصدناه على أمازون مصر.">' +
     '<link rel="canonical" href="' + url + '">' +
@@ -567,7 +567,7 @@ async function endedBanner(cat, alternatives) {
 
 function markEnded(html, banner) {
   if (html.indexOf('data-ended="1"') >= 0) return html;
-  let out = html.replace('<meta name="robots" content="noindex,follow">', '<meta name="robots" content="index,follow">');
+  let out = html.replace(new RegExp('<meta name="robots" content="[^"]*">'), '<meta name="robots" content="noindex,follow">');
   out = out.replace("شوف السعر على أمازون", "شوف المنتج على أمازون");
   const h1 = out.indexOf("</h1>");
   if (h1 > 0) out = out.slice(0, h1 + 5) + banner + out.slice(h1 + 5);
