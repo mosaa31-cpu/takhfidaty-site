@@ -467,7 +467,7 @@ def paginate_products(rows):
     for n in range(2, total + 1):
         h = fill(base, n)
         h = re.sub(r"<title>[^<]*</title>", "<title>كل المنتجات — صفحة %d | تخفيضاتي</title>" % n, h, count=1)
-        h = re.sub(r'(<link rel="canonical" href=")[^"]*("')', lambda m: m.group(1) + "https://takhfidaty.pages.dev/page/%d" % n + m.group(2), h, count=1)
+        h = re.sub(r'(<link rel="canonical" href=")[^"]*(")', lambda m: m.group(1) + "https://takhfidaty.pages.dev/page/%d" % n + m.group(2), h, count=1)
         if n < total:
             nav = '<link rel="prev" href="%s"><link rel="next" href="/page/%d">\n' % ("/" if n == 2 else "/page/%d" % (n - 1), n + 1)
         else:
