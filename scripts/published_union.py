@@ -322,9 +322,26 @@ def _art_target(available):
     return 0
 
 
+def _redirected_asins(site):
+    path = os.path.join(site, '_redirects')
+    out = set()
+    if not os.path.isfile(path):
+        return out
+    try:
+        with open(path, encoding='utf-8') as fh:
+            for line in fh:
+                m = re.match(r'^/p/([A-Z0-9]{10})\s', line)
+                if m:
+                    out.add(m.group(1))
+    except OSError:
+        return out
+    return out
+
+
 def refresh_article_blocks(site, feed_rows):
     if not feed_rows:
         return
+    redirected = _redirected_asins(site)
     by_asin = {d['asin']: d for d in feed_rows}
     for slug, (base, groups, cats) in sorted(ART_FAMILIES.items()):
         path = os.path.join(site, 'articles', slug + '.html')
@@ -350,14 +367,20 @@ def refresh_article_blocks(site, feed_rows):
             if any(not any(k.lower() in t for k in g) for g in groups):
                 continue
             pool.append(d)
-        available = len(set(cur)) + len({d['asin'] for d in pool})
-        target = _art_target(available)
-        if target == 0 or target <= len(cur):
-            log('article block %s kept at %d cards (pool %d) - exception'
-                % (slug, len(cur), available))
+        live_cur = [c for c in current if c[0] not in redirected]
+        dropped = len(current) - len(live_cur)
+        available = len({c[0] for c in live_cur}) + len({d['asin'] for d in pool})
+        target = max(len(current), _art_target(available))
+        if target <= len(live_cur):
+            if dropped:
+                log('article block %s: %d dead card(s) but nothing to replace with'
+                    % (slug, dropped))
+            else:
+                log('article block %s kept at %d cards (pool %d) - exception'
+                    % (slug, len(cur), available))
             continue
         cards = []
-        for asin, img, alt, title in current:
+        for asin, img, alt, title in live_cur:
             d = by_asin.get(asin) or {'asin': asin, 'img': img,
                                       'title': re.sub(r'\s+', ' ', alt or title).strip()}
             cards.append(_art_card(d))
@@ -372,7 +395,8 @@ def refresh_article_blocks(site, feed_rows):
                      + '\n  </div>\n</div>\n')
         with open(path, 'w', encoding='utf-8') as fh:
             fh.write(html[:a] + new_block + html[b:])
-        log('article block %s %d -> %d cards (+%d)' % (slug, len(cur), len(cards), added))
+        log('article block %s %d -> %d cards (+%d, -%d dead)'
+            % (slug, len(cur), len(cards), added, dropped))
 
 
 if __name__ == '__main__':
