@@ -457,6 +457,8 @@ def paginate_products(rows):
         if base is None:
             base = h
         new_h = fill(h, 1)
+        if total > 1 and 'rel="next"' not in new_h:
+            new_h = new_h.replace("</head>", '<link rel="next" href="/page/2">\n</head>', 1)
         if new_h != h:
             open(p, "w", encoding="utf-8").write(new_h)
             changed += 1
@@ -476,6 +478,7 @@ def paginate_products(rows):
         folder = os.path.join(SITE, "page", str(n))
         os.makedirs(folder, exist_ok=True)
         open(os.path.join(folder, "index.html"), "w", encoding="utf-8").write(h)
+        open(os.path.join(SITE, "page", "%d.html" % n), "w", encoding="utf-8").write(h)
         changed += 1
     return changed
 
