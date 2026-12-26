@@ -248,7 +248,7 @@ const CAT_AR = {
   baby: "أطفال",
   books: "كتب",
   automotive: "سيارات",
-  other: "عروض",
+  other: "منتجات",
 };
 
 
@@ -566,7 +566,10 @@ async function endedBanner(cat, alternatives) {
 
 
 function markEnded(html, banner) {
+  // a page that already carries an ended notice from scripts/update.py keeps its own
+  // banner: injecting a second one produced three stacked notices on 529 pages.
   if (html.indexOf('data-ended="1"') >= 0) return html;
+  if (html.indexOf('ended-box') >= 0) return html;
   let out = html.replace(new RegExp('<meta name="robots" content="[^"]*">'), '<meta name="robots" content="noindex,follow">');
   out = out.replace("شوف السعر على أمازون", "شوف المنتج على أمازون");
   const h1 = out.indexOf("</h1>");
