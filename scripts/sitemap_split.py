@@ -409,6 +409,17 @@ def _unique_scores(site, urls):
     return {u: sum(1 for t in toks if t not in tmpl) for u, toks in docs.items()}
 
 
+def _is_ended(site, url):
+    """A product page that says the deal is over must never be declared in a sitemap."""
+    slug = url.rstrip('/').rsplit('/', 1)[-1]
+    path = os.path.join(site, 'p', slug + '.html')
+    try:
+        with open(path, encoding='utf-8') as fh:
+            return 'ended-box' in fh.read()
+    except OSError:
+        return True
+
+
 def pick_products(site, products, limit):
     """اختيار صفحات المنتج اللي تدخل الخريطة المقدَّمة — مع تثبيت.
 
@@ -489,7 +500,7 @@ def main():
         print('sitemap-split: could not parse %s, leaving it alone' % SITEMAP)
         return 1
 
-    products = [(u, d) for u, d in urls if '/p/' in u]
+    products = [(u, d) for u, d in urls if '/p/' in u and not _is_ended(SITE, u)]
     core = [(u, d) for u, d in urls if '/p/' not in u]
     core += extra_pages({u for u, _ in core})
 
