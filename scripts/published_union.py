@@ -452,9 +452,11 @@ def sync_article_indexability(site):
             continue
         a, b = html.find(ART_START), html.find(ART_END)
         block = html[a:b] if b > a else ''
-        live = sum(1 for c in ART_CARD_RE.findall(block)
+        asins = ART_CARD_RE.findall(block)
+        live = sum(1 for c in asins
                    if not is_ended(os.path.join(site, 'p', c[0] + '.html')))
-        want = ('noindex,follow' if live < THIN_MIN
+        dead = len(asins) - live
+        want = ('noindex,follow' if (dead and live < THIN_MIN)
                 else 'index,follow,max-image-preview:large')
         new = re.sub(r'<meta name="robots" content="[^"]*">',
                      '<meta name="robots" content="%s">' % want, html, count=1)
@@ -462,13 +464,13 @@ def sync_article_indexability(site):
             continue
         with open(path, 'w', encoding='utf-8') as fh:
             fh.write(new)
-        if live < THIN_MIN:
+        if dead and live < THIN_MIN:
             thin += 1
-            log('article %s noindex: %d live cards (< %d)'
-                % (name[:-5], live, THIN_MIN))
+            log('article %s noindex: %d live, %d dead'
+                % (name[:-5], live, dead))
         else:
             back += 1
-            log('article %s index: %d live cards' % (name[:-5], live))
+            log('article %s index: %d live, %d dead' % (name[:-5], live, dead))
     log('indexability: %d page(s) noindex, %d page(s) index' % (thin, back))
     return thin, back
 
