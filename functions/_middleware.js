@@ -1093,7 +1093,13 @@ export async function onRequest(context) {
         deal = await indexLookup(asin);
         ended = true;
       }
-      if (deal && deal.title) {
+      if (!deal || !deal.title) {
+        // Neither the live feed nor the index knows this ASIN. It still deserves the
+        // ended page (with alternatives), never a bounce to the category page.
+        deal = { asin: asin, title: "عرض منتهي — " + asin, cat: "other", img: "" };
+        ended = true;
+      }
+      if (deal) {
         return documentResponse(await dealPage(deal, ended), {
           status: 200,
           headers: Object.assign({}, SECURITY, {
