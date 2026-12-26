@@ -23,6 +23,7 @@ Usage: python3 scripts/published_union.py [site_dir]
 """
 
 import json
+import urllib.request
 import os
 import re
 import sys
@@ -273,6 +274,7 @@ def main():
     refresh_article_blocks(SITE, feed_rows)
     sync_article_indexability(SITE)
     fix_brand_suffix(SITE)
+    backfill_ended_titles(SITE)
 
     save_registry(reg)
     after = len({f[:-5] for f in os.listdir(PAGES) if f.endswith('.html')})
@@ -434,6 +436,70 @@ def refresh_article_blocks(site, feed_rows):
 
 
 THIN_MIN = 6
+
+
+TRACKER = 'https://amazon-eg-price-tracker.mosaa31.workers.dev/api/product?asin='
+
+
+def _tracker_title(asin):
+    try:
+        req = urllib.request.Request(TRACKER + asin,
+                                     headers={'User-Agent': 'takhfidaty-build'})
+        with urllib.request.urlopen(req, timeout=10) as res:
+            data = json.loads(res.read().decode('utf-8'))
+        return (data.get('title') or '').strip()
+    except Exception:
+        return ''
+
+
+def backfill_ended_titles(site):
+    """صفحة عرض منتهي عنوانها اسم براند وبس: نجيب الاسم الحقيقي من ال-tracker.
+
+    بيشتغل مرة واحدة فعليًا: بعد أول بيلد مفيش صفحات براند-بس، فمفيش أي نداءات.
+    """
+    pdir = os.path.join(site, 'p')
+    if not os.path.isdir(pdir):
+        return 0
+    fixed = 0
+    for name in sorted(os.listdir(pdir)):
+        if not name.endswith('.html'):
+            continue
+        path = os.path.join(pdir, name)
+        try:
+            with open(path, encoding='utf-8') as fh:
+                body = fh.read()
+        except OSError:
+            continue
+        if 'العرض خلص' not in body:
+            continue
+        m = re.search(r'<title>([^<]*)</title>', body)
+        if not m:
+            continue
+        head = m.group(1).split('·')[0].strip()
+        if not head or len(head) > 22 or len(head.split()) > 2:
+            continue
+        if re.search(r'[0-9٠-٩]', head):
+            continue
+        new = _tracker_title(name[:-5])
+        if len(new) < 20 or new == head:
+            continue
+        esc_new = new.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+        body2 = body.replace(
+            m.group(0),
+            '<title>%s · العرض خلص | تخفيضاتي</title>' % esc_new)
+        body2 = re.sub(r'(<h1[^>]*>)[^<]*(</h1>)',
+                       lambda mm: mm.group(1) + esc_new + mm.group(2),
+                       body2, count=1)
+        if body2 == body:
+            continue
+        with open(path, 'w', encoding='utf-8') as fh:
+            fh.write(body2)
+        fixed += 1
+        log('ended page %s: %s -> %s' % (name[:-5], head, new[:36]))
+        if fixed >= 200:
+            break
+    log('ended-page titles backfilled: %d' % fixed)
+    return fixed
 
 
 def fix_brand_suffix(site):
