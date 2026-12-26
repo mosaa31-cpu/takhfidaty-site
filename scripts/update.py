@@ -197,15 +197,22 @@ def write_ended_page(asin, e, alts, outdir):
     <nav class="crumbs" aria-label="مسار التنقل">
       <a href="/">الرئيسية</a><span>›</span>{crumb_cat}<span aria-current="page">{esc(clip(title,60))}</span>
     </nav>
-    <div class="pdp">
-      <div class="pdp-media">
-        <img src="{esc(img_src)}" alt="{esc(title)}" width="600" height="600" loading="eager" decoding="async">
-      </div>
-      <div class="pdp-body">
+    <style>
+      .ended-hero{{display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap;direction:rtl}}
+      .ended-copy{{flex:1 1 320px;min-width:260px;text-align:right}}
+      .ended-media{{flex:0 0 auto;width:460px;max-width:100%}}
+      .ended-media img{{width:100%;height:auto;border-radius:14px;display:block}}
+      .ended-box{{border:1px solid #e6c34a;background:#2a2410;border-radius:12px;padding:14px 16px;margin:12px 0;text-align:right;direction:rtl}}
+      .ended-box b{{display:block;margin-bottom:6px;font-size:17px}}
+      .ended-box span{{display:block;line-height:1.75}}
+      @media (max-width:760px){{.ended-hero{{gap:16px}}.ended-copy{{order:1}}.ended-media{{order:2;width:100%}}}}
+    </style>
+    <div class="ended-hero">
+      <div class="ended-copy">
         <span class="chip">القسم: {esc(label)}</span>
         <h1>{esc(bidi(title))}</h1>
-        <div class="ended-box" style="border:1px solid #e6c34a;background:#2a2410;border-radius:12px;padding:14px 16px;margin:14px 0">
-          <b style="display:block;margin-bottom:6px">العرض ده خلص</b>
+        <div class="ended-box">
+          <b>العرض ده خلص</b>
           <span>المنتج مش متاح دلوقتي على أمازون، فشلنا اللينك المباشر. الصفحة باقية عشان اللينكات القديمة تفضل شغالة، وتحت فيه بدائل حية من نفس القسم.</span>
         </div>
         <ul class="deal-points">
@@ -217,14 +224,17 @@ def write_ended_page(asin, e, alts, outdir):
           {allcat}
           <a href="/">كل العروض الحية</a>
         </div>
-        <h2 style="margin-top:26px">بدائل حية من نفس القسم</h2>
-        <div class="grid-cards">{alt_html}</div>
-        <div class="pdp-meta">
-          <span>القسم: {esc(label)}</span>
-          <span>الحالة: العرض خلص</span>
-          <span>ASIN: {asin}</span>
-        </div>
       </div>
+      <div class="ended-media">
+        <img src="{esc(img_src)}" alt="{esc(title)}" width="460" height="460" loading="eager" decoding="async">
+      </div>
+    </div>
+    <h2 style="margin-top:26px">بدائل حية من نفس القسم</h2>
+    <div class="grid-cards">{alt_html}</div>
+    <div class="pdp-meta">
+      <span>القسم: {esc(label)}</span>
+      <span>الحالة: العرض خلص</span>
+      <span>ASIN: {asin}</span>
     </div>
   </div>
 </section>
