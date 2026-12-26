@@ -338,18 +338,23 @@ async function endedBlock(catLabel, cat) {
 
 async function endedAlts(cat, catLabel) {
   const idx = feedCache;
-  const rows = (idx.byCat && idx.byCat[cat]) || [];
+  let rows = (idx.byCat && idx.byCat[cat]) || [];
+  const broad = rows.length === 0;
+  if (broad) {
+    rows = [];
+    for (const k in idx.byCat) rows = rows.concat(idx.byCat[k]);
+  }
   let links = "";
   for (let i = 0; i < rows.length && i < 6; i++) {
     links += '<li><a href="/p/' + esc(rows[i].asin) + '">' + esc(clip(await arTitle(rows[i].asin, rows[i].title), 70)) + "</a></li>";
   }
   return (
-    '<div class="tk-ended-alt"><h2>بدائل حية من نفس القسم</h2>' +
+    '<div class="tk-ended-alt"><h2>' + (broad ? "بدائل حية" : "بدائل حية من نفس القسم") + "</h2>" +
     (links ? "<ul>" + links + "</ul>" : "") +
-    '<p><a href="/c/' + esc(cat) + '">كل ' + esc(catLabel) + '</a> · <a href="/">كل العروض الحية</a></p></div>'
+    (broad ? '<p><a href="/">كل العروض الحية</a></p>' : '<p><a href="/c/' + esc(cat) + '">كل ' + esc(catLabel) + '</a> · <a href="/">كل العروض الحية</a></p>') +
+    "</div>"
   );
 }
-
 
 
 
