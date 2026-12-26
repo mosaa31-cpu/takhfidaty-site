@@ -8,53 +8,51 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Read the click + pageview tables
+      - name: Read D1 and save the numbers
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          set -e
-          curl -s -X POST "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database/bcce0238-3a31-4c5d-92c5-3e37b96e30f5/query" \
-            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'content-type: application/json' \
-            --data '{"sql":"SELECT day, count(*) AS clicks, sum(CASE WHEN bot=1 THEN 1 ELSE 0 END) AS bots FROM clicks WHERE day = date('now','+2 hours') GROUP BY day"}' -o /tmp/r-today.json
-
-          curl -s -X POST "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database/bcce0238-3a31-4c5d-92c5-3e37b96e30f5/query" \
-            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'content-type: application/json' \
-            --data '{"sql":"SELECT day, count(*) AS clicks, sum(CASE WHEN bot=1 THEN 1 ELSE 0 END) AS bots FROM clicks GROUP BY day ORDER BY day DESC LIMIT 7"}' -o /tmp/r-days.json
-
-          curl -s -X POST "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database/bcce0238-3a31-4c5d-92c5-3e37b96e30f5/query" \
-            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'content-type: application/json' \
-            --data '{"sql":"SELECT day, count(*) AS views FROM pv GROUP BY day ORDER BY day DESC LIMIT 7"}' -o /tmp/r-pv.json
-
-          curl -s -X POST "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database/bcce0238-3a31-4c5d-92c5-3e37b96e30f5/query" \
-            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'content-type: application/json' \
-            --data '{"sql":"SELECT asin, count(*) AS clicks FROM clicks WHERE asin IS NOT NULL AND bot=0 GROUP BY asin ORDER BY clicks DESC LIMIT 10"}' -o /tmp/r-top.json
-
-          curl -s -X POST "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database/bcce0238-3a31-4c5d-92c5-3e37b96e30f5/query" \
-            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'content-type: application/json' \
-            --data '{"sql":"SELECT src, count(*) AS clicks FROM clicks WHERE bot=0 GROUP BY src ORDER BY clicks DESC LIMIT 10"}' -o /tmp/r-src.json
-
           python3 - <<'PY'
-          import json, datetime
-          def rows(p):
-              d = json.load(open(p))
-              r = (d.get('result') or [{}])[0]
-              return r.get('results', [])
+          import json, os, urllib.request, datetime
+
+          ACCT = os.environ['CLOUDFLARE_ACCOUNT_ID']
+          TOKEN = os.environ['CLOUDFLARE_API_TOKEN']
+          URL = 'https://api.cloudflare.com/client/v4/accounts/' + ACCT + '/d1/database/bcce0238-3a31-4c5d-92c5-3e37b96e30f5/query'
+
+          def q(sql):
+              body = json.dumps({'sql': sql}).encode()
+              req = urllib.request.Request(URL, data=body, headers={'Authorization': 'Bearer ' + TOKEN, 'content-type': 'application/json'})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  d = json.load(r)
+              if not d.get('success'):
+                  print('ERROR', d.get('errors'))
+                  return []
+              res = d['result'][0] if isinstance(d.get('result'), list) else d.get('result', {})
+              return res.get('results', [])
+
+          today = q("SELECT day, count(*) AS clicks, sum(CASE WHEN bot=1 THEN 1 ELSE 0 END) AS bots FROM clicks WHERE day = date('now','+2 hours') GROUP BY day")
+          days = q("SELECT day, count(*) AS clicks, sum(CASE WHEN bot=1 THEN 1 ELSE 0 END) AS bots FROM clicks GROUP BY day ORDER BY day DESC LIMIT 7")
+          pv = q("SELECT day, count(*) AS views FROM pv GROUP BY day ORDER BY day DESC LIMIT 7")
+          top = q("SELECT asin, count(*) AS clicks FROM clicks WHERE asin IS NOT NULL AND bot=0 GROUP BY asin ORDER BY clicks DESC LIMIT 10")
+          src = q("SELECT src, count(*) AS clicks FROM clicks WHERE bot=0 GROUP BY src ORDER BY clicks DESC LIMIT 10")
           out = {
               'generated_at': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),
-              'clicks_today': rows('/tmp/r-today.json'),
-              'clicks_by_day': rows('/tmp/r-days.json'),
-              'pageviews_by_day': rows('/tmp/r-pv.json'),
-              'top_products': rows('/tmp/r-top.json'),
-              'by_source': rows('/tmp/r-src.json'),
+              'clicks_today': today,
+              'clicks_by_day': days,
+              'pageviews_by_day': pv,
+              'top_products': top,
+              'by_source': src,
           }
+          os.makedirs('data', exist_ok=True)
           json.dump(out, open('data/clicks-latest.json', 'w'), ensure_ascii=False, indent=1)
-          print(json.dumps(out, ensure_ascii=False)[:2000])
+          print(json.dumps(out, ensure_ascii=False)[:3000])
+
           PY
       - name: Commit the numbers
         run: |
           git config user.name 'takhfidaty-bot'
           git config user.email 'bot@takhfidaty.pages.dev'
           git add data/clicks-latest.json
-          git diff --quiet --cached || git commit -m 'clicks: report $(date -u +%FT%TZ)'
+          git diff --quiet --cached || git commit -m "clicks: report $(date -u +%FT%TZ)"
           git push || true
