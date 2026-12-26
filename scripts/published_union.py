@@ -252,10 +252,127 @@ def main():
                     fh.writelines(kept)
                 log('redirects dropped for live deals: %d' % dropped)
 
+    # بلوكات المنتجات في المقالات — بعد ما الفيد والصفحات اتحدثوا.
+    feed_rows = []
+    feed_file = os.path.join(SITE, 'data', 'deals.json')
+    if os.path.isfile(feed_file):
+        try:
+            with open(feed_file, encoding='utf-8') as fh:
+                _fd = json.load(fh)
+            for row in (_fd.get('deals') or []):
+                if not isinstance(row, dict):
+                    continue
+                a_ = str(row.get('asin', '')).upper()
+                t_ = re.sub(r'\s+', ' ', str(row.get('title', ''))).strip()
+                i_ = str(row.get('img', ''))
+                if len(a_) == 10 and t_ and i_:
+                    feed_rows.append({'asin': a_, 'title': t_, 'img': i_,
+                                      'cat': str(row.get('cat', ''))})
+        except (OSError, ValueError):
+            feed_rows = []
+    refresh_article_blocks(SITE, feed_rows)
+
     save_registry(reg)
     after = len({f[:-5] for f in os.listdir(PAGES) if f.endswith('.html')})
     log('product pages: %d before, %d after; registry: %d ASINs'
         % (before, after, len(reg)))
+
+
+# ---------------------------------------------------------------------------
+# بلوكات المنتجات في المقالات: تتحدّث من الفيد الحي على قاعدة مضاعفات ٤.
+# ١٢ كارت لو العائلة فيها ١٢ منتج حي أو أكتر، ٨ لو ٨+، ٤ لو ٤+. وممنوع أي مقال
+# ينزل عدد لينكاته: لو العائلة مش كفاية البلوك بيتساب زي ما هو وبيتكتب استثناء.
+# ---------------------------------------------------------------------------
+ART_START = '<!--ARTPRODUCTS:START-->'
+ART_END = '<!--ARTPRODUCTS:END-->'
+ART_CARD_RE = re.compile(
+    r'<article class="deal" data-asin="([A-Z0-9]{10})">.*?'
+    r'<img[^>]*src="([^"]*)"[^>]*alt="([^"]*)"[^>]*>.*?'
+    r'<h2 class="deal-title live-title">([^<]*)</h2>', re.S)
+
+ART_FAMILIES = {
+    'adidas-shoes-guide': (['اديداس', 'adidas'], [], {'fashion'}),
+    'men-sneakers-guide': (['سنيكر', 'sneaker', 'كوتشي', 'شوز', 'حذاء رياضي'],
+                           [['رجال', 'رجالي']], {'fashion'}),
+    'women-sneakers-guide': (['سنيكر', 'sneaker', 'كوتشي', 'شوز', 'حذاء رياضي'],
+                             [['نساء', 'نسائي', 'للنساء']], {'fashion'}),
+    'clothing-size-guide': (['تيشيرت', 'قميص', 'بنطلون', 'هودي', 'جاكيت', 'سويت شيرت'],
+                            [], {'fashion'}),
+}
+
+
+def _art_card(d):
+    return ('\n<article class="deal" data-asin="%s">\n'
+            '  <div class="deal-media"><img crossorigin="anonymous" src="%s" alt="%s"'
+            ' width="300" height="300" loading="lazy" decoding="async"></div>\n'
+            '  <div class="deal-body">\n'
+            '    <h2 class="deal-title live-title">%s</h2>\n'
+            '    <a class="btn btn-deal" href="/p/%s">شوف التفاصيل</a>\n'
+            '  </div>\n</article>'
+            % (d['asin'], d['img'], d['title'], d['title'], d['asin']))
+
+
+def _art_target(available):
+    if available >= 12:
+        return 12
+    if available >= 8:
+        return 8
+    if available >= 4:
+        return 4
+    return 0
+
+
+def refresh_article_blocks(site, feed_rows):
+    if not feed_rows:
+        return
+    by_asin = {d['asin']: d for d in feed_rows}
+    for slug, (base, groups, cats) in sorted(ART_FAMILIES.items()):
+        path = os.path.join(site, 'articles', slug + '.html')
+        if not os.path.isfile(path):
+            continue
+        with open(path, encoding='utf-8') as fh:
+            html = fh.read()
+        a, b = html.find(ART_START), html.find(ART_END)
+        if a < 0 or b < 0 or b < a:
+            continue
+        block = html[a:b]
+        current = ART_CARD_RE.findall(block)
+        cur = [c[0] for c in current]
+        pool = []
+        for d in feed_rows:
+            if d['asin'] in cur:
+                continue
+            if cats and d['cat'] not in cats:
+                continue
+            t = d['title'].lower()
+            if base and not any(k.lower() in t for k in base):
+                continue
+            if any(not any(k.lower() in t for k in g) for g in groups):
+                continue
+            pool.append(d)
+        available = len(set(cur)) + len({d['asin'] for d in pool})
+        target = _art_target(available)
+        if target == 0 or target <= len(cur):
+            log('article block %s kept at %d cards (pool %d) - exception'
+                % (slug, len(cur), available))
+            continue
+        cards = []
+        for asin, img, alt, title in current:
+            d = by_asin.get(asin) or {'asin': asin, 'img': img,
+                                      'title': re.sub(r'\s+', ' ', alt or title).strip()}
+            cards.append(_art_card(d))
+        added = 0
+        for d in pool:
+            if len(cards) >= target:
+                break
+            cards.append(_art_card(d))
+            added += 1
+        head = block.split(ART_START, 1)[1].split('<div class="deals-grid">')[0]
+        new_block = (ART_START + head + '<div class="deals-grid">' + ''.join(cards)
+                     + '\n  </div>\n</div>\n')
+        with open(path, 'w', encoding='utf-8') as fh:
+            fh.write(html[:a] + new_block + html[b:])
+        log('article block %s %d -> %d cards (+%d)' % (slug, len(cur), len(cards), added))
 
 
 if __name__ == '__main__':
