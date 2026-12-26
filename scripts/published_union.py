@@ -306,6 +306,8 @@ ART_FAMILIES = {
                          [['اطفال', 'أطفال', 'kids', 'طفل', 'رضع']], None),
     'watches-guide': (['ساعة', 'watch'], [], None,
                       ('ذكية', 'smart watch', 'watch band', 'watch strap', 'kids', 'اطفال', 'أطفال')),
+    'blender-guide': (['blender', 'خلاط'], [], None,
+                      ('food processor', 'محضر')),
 }
 
 
