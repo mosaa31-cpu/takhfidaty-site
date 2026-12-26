@@ -584,7 +584,8 @@ def main():
                   '\n'
                   'Sitemap: %s/sitemap.xml\n'
                   'Sitemap: %s/sitemap-questions.xml\n'
-                  'Sitemap: %s/sitemap-core.xml\n' % (BASE, BASE, BASE))
+                  'Sitemap: %s/sitemap-products.xml\n'
+                  'Sitemap: %s/sitemap-core.xml\n' % (BASE, BASE, BASE, BASE))
 
     # /sitemap.xml is now an index over the three files, so a crawler that
     # reads only that one URL still reaches every part. robots.txt keeps
