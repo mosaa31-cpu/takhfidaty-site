@@ -1,10 +1,10 @@
 {
 "B0DC5F7P3N": {
 "asin": "B0DC5F7P3N",
-"title": "Capixy Lashes Treatment Serum 10Ml",
+"title": "سيروم كابيكسي لاشس للعناية بالرموش 10 مل",
 "cat": "beauty",
 "first": 1797076289,
-"last": 1798308601,
+"last": 1798315202,
 "live": true
 },
 "B09JZHKLW9": {
@@ -37,7 +37,7 @@
 "cat": "beauty",
 "first": 1796410201,
 "last": 1798254901,
-"live": true
+"live": false
 },
 "B0DHGHCG86": {
 "asin": "B0DHGHCG86",
@@ -684,7 +684,7 @@
 "title": "Boys DSB-S-H P*3 Socks (pack of 3)",
 "cat": "fashion",
 "first": 1796561609,
-"last": 1798300501,
+"last": 1798309501,
 "live": true
 },
 "B0G366KQJF": {
@@ -1445,7 +1445,7 @@
 "cat": "home",
 "first": 1796565509,
 "last": 1798250702,
-"live": true
+"live": false
 },
 "B09T37VCPL": {
 "asin": "B09T37VCPL",
@@ -1924,7 +1924,7 @@
 "title": "حذاء جراند اتلانتيك اوكسفورد رجالي من كول هان",
 "cat": "fashion",
 "first": 1796761289,
-"last": 1798308601,
+"last": 1798312501,
 "live": true
 },
 "B0CPJSR6KK": {
@@ -3644,8 +3644,8 @@
 "title": "حذاء منخفض RSX هيريتيج NVY/BL للرجال من بوما",
 "cat": "fashion",
 "first": 1796930729,
-"last": 1798029902,
-"live": false
+"last": 1798315202,
+"live": true
 },
 "B0HRKYJ67Y": {
 "asin": "B0HRKYJ67Y",
@@ -4541,7 +4541,7 @@
 "cat": "fashion",
 "first": 1797078089,
 "last": 1798247410,
-"live": true
+"live": false
 },
 "B09RB95G1T": {
 "asin": "B09RB95G1T",
@@ -5740,7 +5740,7 @@
 "title": "حذاء ركض جالكسي 8 من اديداس",
 "cat": "fashion",
 "first": 1796603129,
-"last": 1798308601,
+"last": 1798312501,
 "live": true
 },
 "B0CZS65SM4": {
@@ -5748,7 +5748,7 @@
 "title": "linear duffel s black,black,black gym & training duffel for men & women size ns",
 "cat": "sports",
 "first": 1796970149,
-"last": 1798300501,
+"last": 1798311607,
 "live": true
 },
 "B0B9BN1HYR": {
@@ -6121,10 +6121,10 @@
 },
 "B0DC5DYDHL": {
 "asin": "B0DC5DYDHL",
-"title": "Capixy Anti Hair Loss Vials 70Ml",
+"title": "كابيكي أمبولات ضد تساقط الشعر 70 مل",
 "cat": "beauty",
 "first": 1797177602,
-"last": 1798308601,
+"last": 1798315202,
 "live": true
 },
 "B0F8437568": {
@@ -6420,7 +6420,7 @@
 "title": "كيندل بيبير وايت 2024 شاشة 7 بوصة 16 جيجا أسود",
 "cat": "electronics",
 "first": 1797236702,
-"last": 1798308601,
+"last": 1798308902,
 "live": true
 },
 "B0CMTGFZ7C": {
@@ -6436,7 +6436,7 @@
 "title": "Amazon Kindle Colorsoft (إصدار 2025)، 16 جيجابايت، أسود",
 "cat": "electronics",
 "first": 1797258302,
-"last": 1798308601,
+"last": 1798308902,
 "live": true
 },
 "B0D94Q2VLQ": {
@@ -6452,7 +6452,7 @@
 "title": "Natavis Vitamin C Serum – 30 ml - Ferulic Acid – Niacinamide - Aloe Vera - Hyaluronic Acid - Brightens Skin - Anti-Aging Power - Skin Strengthening - Hydration & Nourishment - Anti",
 "cat": "beauty",
 "first": 1797267302,
-"last": 1798299901,
+"last": 1798311603,
 "live": true
 },
 "B0FT3VFV3T": {
@@ -8004,8 +8004,8 @@
 "title": "LMH 10pcs Clothes Hanger 40 * 20cm Household Non-slip Metal Drying Rack for Adult (Color : C)",
 "cat": "home",
 "first": 1797272102,
-"last": 1798132802,
-"live": false
+"last": 1798311318,
+"live": true
 },
 "B09H6LZR7Y": {
 "asin": "B09H6LZR7Y",
@@ -8052,7 +8052,7 @@
 "title": "مجموعة مناشف حمام فاخرة من لافندر من وايت كلاسيك - مجموعة من 8 قطع - قطن",
 "cat": "home",
 "first": 1797285302,
-"last": 1798285802,
+"last": 1798312501,
 "live": true
 },
 "B0CZLMYN8M": {
@@ -8165,7 +8165,7 @@
 "cat": "fashion",
 "first": 1797272402,
 "last": 1798247401,
-"live": true
+"live": false
 },
 "B0CMD65JSF": {
 "asin": "B0CMD65JSF",
@@ -8284,7 +8284,7 @@
 "title": "Amazon Kindle Paperwhite Signature Edition (إصدار 2024)، أسود معدني",
 "cat": "electronics",
 "first": 1797331801,
-"last": 1798307102,
+"last": 1798315202,
 "live": true
 },
 "B0D69G81GN": {
@@ -8572,8 +8572,8 @@
 "title": "Der Rose 6 Pack Artificial Plants Small Fake Plants Outdoor Home Decor Farmhouse Bathroom Shelf Decor",
 "cat": "home",
 "first": 1797313802,
-"last": 1798138806,
-"live": false
+"last": 1798315211,
+"live": true
 },
 "B0CP855HDX": {
 "asin": "B0CP855HDX",
@@ -8596,7 +8596,7 @@
 "title": "كول هان للرجال",
 "cat": "fashion",
 "first": 1797317401,
-"last": 1798308601,
+"last": 1798315202,
 "live": true
 },
 "B0BNWDS6FL": {
@@ -8908,8 +8908,8 @@
 "title": "اميركان توريستر ازرق كحلي 68 سم من سكاي تراك",
 "cat": "fashion",
 "first": 1797335401,
-"last": 1798028101,
-"live": false
+"last": 1798314601,
+"live": true
 },
 "B0H3SWHZX6": {
 "asin": "B0H3SWHZX6",
@@ -9292,7 +9292,7 @@
 "title": "لودفيك كبسولات غسيل صحون ليمون 30",
 "cat": "health",
 "first": 1797357302,
-"last": 1798308601,
+"last": 1798315202,
 "live": true
 },
 "B09B2VWM4G": {
@@ -11028,7 +11028,7 @@
 "title": "Leylak Deeply Cleanser For Skin Gel 200 ML",
 "cat": "beauty",
 "first": 1797432902,
-"last": 1798300201,
+"last": 1798308902,
 "live": true
 },
 "B0DN1F784L": {
@@ -11057,10 +11057,10 @@
 },
 "B0HFGHKGYL": {
 "asin": "B0HFGHKGYL",
-"title": "Capixy Leave-in Heat protection spray 200 ml",
+"title": "سبراي حماية من الحرارة كابيكسي 200 مل",
 "cat": "beauty",
 "first": 1797432902,
-"last": 1798308001,
+"last": 1798315202,
 "live": true
 },
 "B0HHDYSVYV": {
@@ -11885,7 +11885,7 @@
 "cat": "fashion",
 "first": 1797526202,
 "last": 1798250104,
-"live": true
+"live": false
 },
 "B0965LF719": {
 "asin": "B0965LF719",
@@ -12789,7 +12789,7 @@
 "cat": "fashion",
 "first": 1797546002,
 "last": 1798251301,
-"live": true
+"live": false
 },
 "B0DR7CH2KV": {
 "asin": "B0DR7CH2KV",
@@ -12973,7 +12973,7 @@
 "cat": "fashion",
 "first": 1797621902,
 "last": 1798248028,
-"live": true
+"live": false
 },
 "B0CKJ4M5YV": {
 "asin": "B0CKJ4M5YV",
@@ -13045,7 +13045,7 @@
 "cat": "cam",
 "first": 1797601801,
 "last": 1798249502,
-"live": true
+"live": false
 },
 "B07D7HD7WR": {
 "asin": "B07D7HD7WR",
@@ -14340,7 +14340,7 @@
 "title": "Capixy Anti-Dandruff Hair conditioner",
 "cat": "beauty",
 "first": 1797664201,
-"last": 1798300201,
+"last": 1798308902,
 "live": true
 },
 "B0C2QN3ST9": {
@@ -15836,7 +15836,7 @@
 "title": "سبورت كيو قضيب تمرين لمدخل المنزل وصالة الألعاب الرياضية 62-100 سم، قضيب تمرين لصالة الألعاب الرياضية وتمارين الدماغ وال",
 "cat": "sports",
 "first": 1797819602,
-"last": 1798303202,
+"last": 1798309501,
 "live": true
 },
 "B0FW8P1DPW": {
@@ -16324,8 +16324,8 @@
 "title": "حذاء جري فيول سيل بروبيل V5 للرجال من نيو بالانس",
 "cat": "fashion",
 "first": 1797778501,
-"last": 1797960623,
-"live": false
+"last": 1798315202,
+"live": true
 },
 "B0FW7DM8PB": {
 "asin": "B0FW7DM8PB",
@@ -16972,8 +16972,8 @@
 "title": "باريدا برقبة منخفضة للنساء من اديداس",
 "cat": "fashion",
 "first": 1797895501,
-"last": 1797979202,
-"live": false
+"last": 1798312501,
+"live": true
 },
 "B0HS32JVHC": {
 "asin": "B0HS32JVHC",
@@ -17516,8 +17516,8 @@
 "title": "طقم فوط حمام عالية الامتصاص من القطن الممشط من وايت كلاسيك، طقم من 8 قطع | 2 فوطة حمام | 2 فوطة يد | 4 فوط للتنظيف (4 رم",
 "cat": "home",
 "first": 1797862802,
-"last": 1798202401,
-"live": false
+"last": 1798314601,
+"live": true
 },
 "B0DHZT3BWM": {
 "asin": "B0DHZT3BWM",
@@ -17708,8 +17708,8 @@
 "title": "حذاء تنس اوربان كورت للرجال من اديداس",
 "cat": "fashion",
 "first": 1797926101,
-"last": 1798130402,
-"live": false
+"last": 1798310702,
+"live": true
 },
 "B0F1WWCTFS": {
 "asin": "B0F1WWCTFS",
@@ -17828,7 +17828,7 @@
 "title": "Garnier SKinActive, Fresh & Bright Moisturizer Cream, 4% Vitamin C & Niacinamide, For Dull & Uneven Skin, 85ML",
 "cat": "beauty",
 "first": 1797914702,
-"last": 1798300201,
+"last": 1798308902,
 "live": true
 },
 "B0D47KWL93": {
@@ -17988,7 +17988,7 @@
 "title": "بخاخ تونيك مكثف للشعر من كابيكسي 125 مل",
 "cat": "beauty",
 "first": 1797934201,
-"last": 1798308601,
+"last": 1798311901,
 "live": true
 },
 "B08D6T2K3M": {
@@ -18260,7 +18260,7 @@
 "title": "Dorco Eve 4-Blades Disposable Razor for Women 4-Pack",
 "cat": "beauty",
 "first": 1797951002,
-"last": 1798300201,
+"last": 1798308902,
 "live": true
 },
 "B0HG446LM7": {
@@ -19316,7 +19316,7 @@
 "title": "مقلاة هوائية من بلاك اند ديكر، AF575-B5 - ضمان دولي - جهد إمداد 220 فولت بتردد 50 هرتز، أسود، 5.6 لتر، 1800.0 واط",
 "cat": "home",
 "first": 1798025101,
-"last": 1798308601,
+"last": 1798315202,
 "live": true
 },
 "B0D5Y6WW1D": {
@@ -19380,7 +19380,7 @@
 "title": "Daria Gramsolden Rice - 1 KGrams",
 "cat": "grocery",
 "first": 1798041902,
-"last": 1798306502,
+"last": 1798309513,
 "live": true
 },
 "B0CF1Z9JLM": {
@@ -19428,7 +19428,7 @@
 "title": "ماكينة صنع الساندويتشات 3 في 1 من كينوود",
 "cat": "home",
 "first": 1798032301,
-"last": 1798308601,
+"last": 1798308902,
 "live": true
 },
 "B0114E67CA": {
@@ -19540,7 +19540,7 @@
 "title": "Bobana BOBANA- Coffee Scrub, 300 gm",
 "cat": "beauty",
 "first": 1798025702,
-"last": 1798300201,
+"last": 1798308902,
 "live": true
 },
 "B0FW74T5HR": {
@@ -20053,7 +20053,7 @@
 "cat": "fashion",
 "first": 1798075201,
 "last": 1798251624,
-"live": true
+"live": false
 },
 "B0G2KFJDBY": {
 "asin": "B0G2KFJDBY",
@@ -20140,7 +20140,7 @@
 "title": "حذاء جري جالكسي 7 برقبة منخفضة للرجال غير مخصص لكرة القدم من اديداس",
 "cat": "fashion",
 "first": 1798082401,
-"last": 1798263307,
+"last": 1798314601,
 "live": true
 },
 "B0DJRWY3DL": {
@@ -20204,7 +20204,7 @@
 "title": "Ring Size Adjuster, 4 Pieces Set in 4 Different Sizes - Clear (Clear, Adjustable)",
 "cat": "fashion",
 "first": 1798079701,
-"last": 1798300501,
+"last": 1798309501,
 "live": true
 },
 "B0CDQ9WFZT": {
@@ -20228,7 +20228,7 @@
 "title": "Toffee hair care Kids Shampoo | toffee scent | 250 Ml | Gentle Cleansing & Frizz Control |Nourishing & Moisturizing",
 "cat": "kids",
 "first": 1798078502,
-"last": 1798300201,
+"last": 1798308902,
 "live": true
 },
 "B0D5BP8F9P": {
@@ -20244,7 +20244,7 @@
 "title": "Bodylicious Violet Patchouli - Antiperspirant Deodorant - 50 ml",
 "cat": "beauty",
 "first": 1798078502,
-"last": 1798300201,
+"last": 1798308902,
 "live": true
 },
 "B08XXTRC1Q": {
@@ -20364,7 +20364,7 @@
 "title": "1 Piece Cute Sleep Blindfold Soft Fluffy Cover Eye Blindfold Shield for Travel Sleeping for Eye Mask Sleep Mask with Gel Pack Gel Eye Mask Cold Pads&Cool (Assorted Design)",
 "cat": "health",
 "first": 1798079701,
-"last": 1798300501,
+"last": 1798309501,
 "live": true
 },
 "B0CDQDDLDS": {
@@ -20380,7 +20380,7 @@
 "title": "Pop-out Anti theft RFID smart Card Storage Slim Aluminum Wallet Elasticity Back Pouch ID Credit Card Holder Blocking Protect Travel ID Cardholder (Black)",
 "cat": "fashion",
 "first": 1798079701,
-"last": 1798300501,
+"last": 1798309501,
 "live": true
 },
 "B0DNX1V7SH": {
@@ -20428,7 +20428,7 @@
 "title": "3D Embroidered Baseball Cap – Stylish Casual Hat for Men & Women – Adjustable Strap",
 "cat": "fashion",
 "first": 1798079701,
-"last": 1798300501,
+"last": 1798309501,
 "live": true
 },
 "B0HNGZ31BS": {
@@ -20868,7 +20868,7 @@
 "title": "Sling Bag for Men | Anti-theft Crossbody Bag - PU Leather Crossbody Shoulder Bag - Chest Bag for Daily use",
 "cat": "fashion",
 "first": 1798079701,
-"last": 1798300501,
+"last": 1798309501,
 "live": true
 },
 "B0DG6QWPRN": {
@@ -21348,7 +21348,7 @@
 "title": "linear duff xs black,black,black gym & training duffel for men & women size ns",
 "cat": "sports",
 "first": 1798131601,
-"last": 1798300501,
+"last": 1798309501,
 "live": true
 },
 "B0HDZYXTJC": {
@@ -21364,8 +21364,8 @@
 "title": "بنطلون جينز أصلي للرجال من ليفايس® 501®، (عبوة من 1 قطعة)",
 "cat": "fashion",
 "first": 1798138202,
-"last": 1798139701,
-"live": false
+"last": 1798315213,
+"live": true
 },
 "B0CH3P2DBD": {
 "asin": "B0CH3P2DBD",
@@ -21481,10 +21481,10 @@
 },
 "B082BQGTMS": {
 "asin": "B082BQGTMS",
-"title": "Prospario Plus KHC29.A0SI Stand Blender, Compact 4.3 Liter, 3 Pot, 1000 Watt - Silver International Warranty",
+"title": "Kenwood Prospario Plus KHC29.A0SI Stand Blender, Compact 4.3 Liter, 3 Pot, 1000 Watt - Silver International Warranty",
 "cat": "home",
 "first": 1798140301,
-"last": 1798305301,
+"last": 1798313702,
 "live": true
 },
 "B0DF7ZMPY9": {
@@ -21516,7 +21516,7 @@
 "title": "Moussy Ice Berries Flavour Non-Alcoholic Malt Drink 275 Ml",
 "cat": "grocery",
 "first": 1798143302,
-"last": 1798306502,
+"last": 1798309523,
 "live": true
 },
 "B0C62HTPMF": {
@@ -21548,7 +21548,7 @@
 "title": "Black & Decker 300W 6 Piece Personal Compact Sports Blender/Smoothie Maker, Silver/Black - SBX300-B5, 2 Years Warranty",
 "cat": "home",
 "first": 1798140301,
-"last": 1798304101,
+"last": 1798314902,
 "live": true
 },
 "B08P51VFF5": {
@@ -21564,7 +21564,7 @@
 "title": "Ninja 2-In-1 Professional Blender, One Touch Blending Programs, 1200W, Black/Grey, BN750ME, 2 Years Warranty",
 "cat": "home",
 "first": 1798141501,
-"last": 1798283401,
+"last": 1798314902,
 "live": true
 },
 "B0002DE70O": {
@@ -21580,15 +21580,15 @@
 "title": "Braun MultiQuick 5 Vario Hand Blender 1000 Watts, With 21 Speeds, accessory Chopper/Blender 1.25 l, Chopper 350 ml, Whisk, Beaker 600 ml BPA-free, Ice crush knife – MQ5245",
 "cat": "home",
 "first": 1798140301,
-"last": 1798304101,
+"last": 1798314902,
 "live": true
 },
 "B09MC6CX2W": {
 "asin": "B09MC6CX2W",
-"title": "Tornado Split Air Conditioner 1.5 HP Cool Super Jet White",
+"title": "Split Air Conditioner 1.5 HP Cool Super Jet White",
 "cat": "home",
 "first": 1798140001,
-"last": 1798303801,
+"last": 1798313402,
 "live": true
 },
 "B0H1D2S3WY": {
@@ -21652,7 +21652,7 @@
 "title": "Little Fish Frog Shaped Baby Powder Milk Container 3 Levels - Multi Color",
 "cat": "kids",
 "first": 1798149001,
-"last": 1798250114,
+"last": 1798312201,
 "live": true
 },
 "B09KVH2GNC": {
@@ -21660,7 +21660,7 @@
 "title": "Jack Microwave 25L Black Manual Fast Heating",
 "cat": "home",
 "first": 1798147501,
-"last": 1798301401,
+"last": 1798311605,
 "live": true
 },
 "B0BG68W46V": {
@@ -21724,7 +21724,7 @@
 "title": "New Replacement Samsung TV Remote Control BN59-01247A for Samsung Remote control LCD LED smart TV BN59-01175N AA59-00786A AA59-00602A UE55KU6500U UA78KS9500W UA88KS9800 UE40KU6000",
 "cat": "electronics",
 "first": 1798151102,
-"last": 1798295101,
+"last": 1798314601,
 "live": true
 },
 "B0BR4BN54P": {
@@ -21820,7 +21820,7 @@
 "title": "Matte Polycarbonate Case Cover compatible with Oppo reno 15 Pro max, Transparent, Shockproof, Fingerprint-Resistant, Magnetic, Hard Shell For Oppo reno 15 Pro max (Gray)",
 "cat": "electronics",
 "first": 1798150802,
-"last": 1798294801,
+"last": 1798314301,
 "live": true
 },
 "B08XRX5B76": {
@@ -21844,7 +21844,7 @@
 "title": "Sanitary Napkin Storage Bag, Menstrual Pad Bag with Zipper for Purse, First Period Kit for Teens Girls, Storing Sanitary Pads for Women (Set of 2,Color as per Availability)",
 "cat": "fashion",
 "first": 1798155902,
-"last": 1798300501,
+"last": 1798309501,
 "live": true
 },
 "B0C9QYY56V": {
@@ -21964,7 +21964,7 @@
 "title": "C.F.S Plastic Back Cover For Xiaomi Redmi Note 9T / Xiaomi Redmi Note 9 4G - Black",
 "cat": "electronics",
 "first": 1798156802,
-"last": 1798269001,
+"last": 1798310401,
 "live": true
 },
 "B0HP3LKJ6P": {
@@ -21972,7 +21972,7 @@
 "title": "Dl3 Mobilak Clear Hard PC Case for Redmi Note 14 4G (Not 5G), Compatible with MagSafe, Anti-Yellowing Transparent Slim Protective Cover with Colored Magnetic Ring & Raised Camera F",
 "cat": "electronics",
 "first": 1798156802,
-"last": 1798269001,
+"last": 1798310401,
 "live": true
 },
 "B0HQDRY7J9": {
@@ -21996,7 +21996,7 @@
 "title": "Matte Polycarbonate Case Cover compatible with Oppo reno 15 Pro max, Transparent, Shockproof, Fingerprint-Resistant, Magnetic, Hard Shell For Oppo reno 15 Pro max (Orange)",
 "cat": "electronics",
 "first": 1798150802,
-"last": 1798304402,
+"last": 1798314301,
 "live": true
 },
 "B07D2F8JPG": {
@@ -22060,7 +22060,7 @@
 "title": "Black & Decker 300W 16 Piece 4-in-1 Personal Compact Sports Blender/Smoothie Maker with Citrus Juicer Grinder Mill, Silver/Black - SBX300BCG-B5, 2 Years Warranty",
 "cat": "home",
 "first": 1798172102,
-"last": 1798295401,
+"last": 1798314902,
 "live": true
 },
 "B0DVTB4R18": {
@@ -22068,7 +22068,7 @@
 "title": "Winning Star Hand Blender St-5554",
 "cat": "home",
 "first": 1798172102,
-"last": 1798283401,
+"last": 1798314902,
 "live": true
 },
 "B0CMD3HZ2Q": {
@@ -22100,7 +22100,7 @@
 "title": "Baby Lounger | Baby nest Organic Cotton Infant Lounger | Reversible, Adjustable & Portable Floor Lounger |Supervised Use | Soft, Breathable, Washable Cover (Pink shape2)",
 "cat": "kids",
 "first": 1798169401,
-"last": 1798258502,
+"last": 1798312501,
 "live": true
 },
 "B0CGNDYN2M": {
@@ -22297,10 +22297,10 @@
 },
 "B0CXJBLJPB": {
 "asin": "B0CXJBLJPB",
-"title": "Gas cooker Series 2, 90 * 60 cm, 5 Burners, Stainless Steel, 125 l Oven, Silver- HGV1F0U50S",
+"title": "BOSCH Gas cooker Series 2, 90 * 60 cm, 5 Burners, Stainless Steel, 125 l Oven, Silver- HGV1F0U50S",
 "cat": "home",
 "first": 1798178702,
-"last": 1798291502,
+"last": 1798311901,
 "live": true
 },
 "B0G6M57GPR": {
@@ -22316,7 +22316,7 @@
 "title": "Black & Decker Dough Mixer with 1000W 3-blade motor and 4L stainless steel mixer for 600g dough mixer",
 "cat": "home",
 "first": 1798180501,
-"last": 1798272601,
+"last": 1798313702,
 "live": true
 },
 "B0B1B793GY": {
@@ -22340,7 +22340,7 @@
 "title": "Black&White Silvo SV-1222D Digital Stainless Steel Stand Mixer with Full Metal Attachments, 12.5 Liter Capacity, Silver",
 "cat": "home",
 "first": 1798180501,
-"last": 1798272601,
+"last": 1798313702,
 "live": true
 },
 "B0CTKH25TG": {
@@ -22356,7 +22356,7 @@
 "title": "Keyboard Case for Samsung Galaxy Tab S10 Lite/S10 FE/S9 FE 10.9 Inch & S9 11 Inch Tablet, Keyboard Cover with Magnetic Removable German Bluetooth Keyboard, Black",
 "cat": "electronics",
 "first": 1798149601,
-"last": 1798292702,
+"last": 1798312802,
 "live": true
 },
 "B0D53N7BXJ": {
@@ -22364,7 +22364,7 @@
 "title": "Keyboard for Samsung Galaxy Tab A9 2023 8.7 Inch - Magnetic Removable QWERTZ Keyboard for Galaxy Tab A9 2023, Black",
 "cat": "electronics",
 "first": 1798159502,
-"last": 1798303202,
+"last": 1798312802,
 "live": true
 },
 "B0DMGND8GR": {
@@ -22468,15 +22468,15 @@
 "title": "Moulinex FP823125 Double Force, Food Processor, 1000 Watts, 27 Functions, 3L Bowl, 2L Blender, Manual Control Panel, Easylock Safety System, White and Black",
 "cat": "home",
 "first": 1798190401,
-"last": 1798304101,
+"last": 1798314902,
 "live": true
 },
 "B0BM7HJ1Z9": {
 "asin": "B0BM7HJ1Z9",
-"title": "Hand Blender 1000W - HB11938A",
+"title": "Mienta - Hand Blender 1000W - HB11938A",
 "cat": "home",
 "first": 1798151402,
-"last": 1798295401,
+"last": 1798314902,
 "live": true
 },
 "B0CDQCCD6K": {
@@ -22693,7 +22693,7 @@
 "cat": "fashion",
 "first": 1798243201,
 "last": 1798247401,
-"live": true
+"live": false
 },
 "B0DKFBC4FX": {
 "asin": "B0DKFBC4FX",
@@ -22717,7 +22717,7 @@
 "cat": "cam",
 "first": 1798243201,
 "last": 1798256701,
-"live": true
+"live": false
 },
 "B0FWD7BH45": {
 "asin": "B0FWD7BH45",
@@ -22844,7 +22844,7 @@
 "title": "SHOWAY Portable Luggage Scale 50kg Electronic Digital Suitcase Travel Bag Hanging Weighing Scale",
 "cat": "fashion",
 "first": 1798245901,
-"last": 1798306511,
+"last": 1798312811,
 "live": true
 },
 "B0CV13K2M1": {
@@ -22853,7 +22853,7 @@
 "cat": "home",
 "first": 1798151402,
 "last": 1798256415,
-"live": true
+"live": false
 },
 "B081DP3QJ1": {
 "asin": "B081DP3QJ1",
@@ -22861,7 +22861,7 @@
 "cat": "fashion",
 "first": 1798243801,
 "last": 1798254901,
-"live": true
+"live": false
 },
 "B0FRN1D6DN": {
 "asin": "B0FRN1D6DN",
@@ -22885,7 +22885,7 @@
 "cat": "fashion",
 "first": 1798246202,
 "last": 1798253401,
-"live": true
+"live": false
 },
 "B0F1TYC29X": {
 "asin": "B0F1TYC29X",
@@ -22893,7 +22893,7 @@
 "cat": "beauty",
 "first": 1798243201,
 "last": 1798253129,
-"live": true
+"live": false
 },
 "B0CYQ5JQF4": {
 "asin": "B0CYQ5JQF4",
@@ -22901,7 +22901,7 @@
 "cat": "fashion",
 "first": 1798250101,
 "last": 1798251301,
-"live": true
+"live": false
 },
 "B0DX18PPZM": {
 "asin": "B0DX18PPZM",
@@ -22909,7 +22909,7 @@
 "cat": "fashion",
 "first": 1798250101,
 "last": 1798251301,
-"live": true
+"live": false
 },
 "B097MMZ3GX": {
 "asin": "B097MMZ3GX",
@@ -22925,7 +22925,7 @@
 "cat": "fashion",
 "first": 1798248001,
 "last": 1798249502,
-"live": true
+"live": false
 },
 "B0874W39DQ": {
 "asin": "B0874W39DQ",
@@ -22933,7 +22933,7 @@
 "cat": "fashion",
 "first": 1798243201,
 "last": 1798247401,
-"live": true
+"live": false
 },
 "B0F9LDBVF5": {
 "asin": "B0F9LDBVF5",
@@ -22941,7 +22941,7 @@
 "cat": "electronics",
 "first": 1798246202,
 "last": 1798247401,
-"live": true
+"live": false
 },
 "B0FT2WVCD6": {
 "asin": "B0FT2WVCD6",
@@ -23300,7 +23300,7 @@
 "title": "دمبل كيتل بيل احترافي – أوزان متعددة (4 كجم حتى 28 كجم) – مقبض ستانلس ستيل مريح – مثالي لتمارين القوة والكارديو – مناسب",
 "cat": "sports",
 "first": 1798275001,
-"last": 1798307102,
+"last": 1798315202,
 "live": true
 },
 "B09LZ6MXNS": {
@@ -23484,7 +23484,7 @@
 "title": "JR-TCF23 25W Fast Charger Power Adapter with EU Plug - Black",
 "cat": "electronics",
 "first": 1798079701,
-"last": 1798303516,
+"last": 1798309501,
 "live": true
 },
 "B0DHGJKZWH": {
@@ -23500,7 +23500,7 @@
 "title": "mens Chicago Clogs Sandal",
 "cat": "fashion",
 "first": 1798079701,
-"last": 1798300501,
+"last": 1798309501,
 "live": true
 },
 "B0F5HX4RDP": {
@@ -23508,7 +23508,7 @@
 "title": "Ring Sizer Adjuster for Loose Rings - 4 Pack, Guards, Spacers & Tighteners, Fits Bands Up to 6mm, Reduces Size by 0.5-1.5, Invisible Design for Women & Men, Universal, Silicone",
 "cat": "fashion",
 "first": 1798098302,
-"last": 1798300501,
+"last": 1798309501,
 "live": true
 },
 "B0FTXVR1R5": {
@@ -23516,7 +23516,7 @@
 "title": "Girls DSG-H-P P*3 Socks (pack of 3)",
 "cat": "fashion",
 "first": 1798079701,
-"last": 1798300501,
+"last": 1798309501,
 "live": true
 },
 "B0HXMRQY89": {
@@ -23564,7 +23564,7 @@
 "title": "Nylon Canvas Breathable Military Tactical Men Waist Belt with Plastic Buckle",
 "cat": "fashion",
 "first": 1798079701,
-"last": 1798300501,
+"last": 1798309501,
 "live": true
 },
 "B085DMP6MG": {
@@ -23597,7 +23597,7 @@
 "cat": "home",
 "first": 1797920101,
 "last": 1798256401,
-"live": true
+"live": false
 },
 "B0CVN3R44W": {
 "asin": "B0CVN3R44W",
@@ -23660,7 +23660,7 @@
 "title": "ساعة يد جي-شوك بمينا أنالوج-رقمي وسوار راتنج مطاطي للرجال من كاسيو، موديل GA-100-1A4",
 "cat": "fashion",
 "first": 1798297502,
-"last": 1798307102,
+"last": 1798312823,
 "live": true
 },
 "B0CKF3WZCP": {
@@ -23692,13 +23692,13 @@
 "title": "Basic Unisex Backpack Black/Teal Blue front zipper | Durable Water Resistant Backpack | for School Gym Work Everyday Use | Black | 44 x 30 x 18 cm",
 "cat": "fashion",
 "first": 1798300501,
-"last": 1798303527,
+"last": 1798309501,
 "live": true
 },
 "B0BV7KR7WY": {
 "asin": "B0BV7KR7WY",
 "title": "سيروم بناء الرموش من اولابليكس، 4.5 مل شفاف",
-"cat": "care",
+"cat": "beauty",
 "first": 1798302302,
 "last": 1798307102,
 "live": true
@@ -23708,7 +23708,7 @@
 "title": "تيمبرلاند حذاء كاجوال للرجال من لشبونة ستريت TB0A44HGA9Z1 بني",
 "cat": "fashion",
 "first": 1798303801,
-"last": 1798308601,
+"last": 1798312501,
 "live": true
 },
 "B0HNH5XBZD": {
@@ -23740,15 +23740,111 @@
 "title": "تيمبرلاند حذاء ووتر برو برقبة منخفضة ورباط للرجال",
 "cat": "fashion",
 "first": 1798307701,
-"last": 1798308601,
+"last": 1798315202,
 "live": true
 },
 "B06ZZKCNY3": {
 "asin": "B06ZZKCNY3",
 "title": "كول هان للرجال",
-"cat": "care",
+"cat": "fashion",
 "first": 1798305601,
 "last": 1798307102,
+"live": true
+},
+"B092HBTSPD": {
+"asin": "B092HBTSPD",
+"title": "حذاء لوفر هيلسينكي 2.0 ايبرون سهل الارتداء للرجال من ايكو",
+"cat": "fashion",
+"first": 1798314902,
+"last": 1798315202,
+"live": true
+},
+"B0GQBVT5PT": {
+"asin": "B0GQBVT5PT",
+"title": "فستان للنساء بتصميم مصمم الأزياء كريستيان لاكروا من ديسيجوال كريستيان لاكروا",
+"cat": "fashion",
+"first": 1798314902,
+"last": 1798315202,
+"live": true
+},
+"B0HSKYVQRN": {
+"asin": "B0HSKYVQRN",
+"title": "شجرة اصطناعية بمقاس 180 سم مع حامل معدني وشجرة PVC، أبيض",
+"cat": "home",
+"first": 1798312802,
+"last": 1798315202,
+"live": true
+},
+"B08WJNC2XR": {
+"asin": "B08WJNC2XR",
+"title": "Moulinex DD1001EG Turbomix Plus, Hand Blender, 350 Watts, 800 Milliliters Plastic Beaker, 2 Blades, Hang-Up Ring, White and Red",
+"cat": "home",
+"first": 1798314902,
+"last": 1798314902,
+"live": true
+},
+"B0F33XTLNN": {
+"asin": "B0F33XTLNN",
+"title": "اديداس لعبة كوبا بيور اي في ليج للبالغين من الجنسين/متعددة الارض",
+"cat": "kids",
+"first": 1798312802,
+"last": 1798314601,
+"live": true
+},
+"B0FT3ZX3Z4": {
+"asin": "B0FT3ZX3Z4",
+"title": "اديداس حذاء رياضي في ال كورت 3.0 للرجال",
+"cat": "fashion",
+"first": 1798312802,
+"last": 1798314601,
+"live": true
+},
+"B0HRSTD458": {
+"asin": "B0HRSTD458",
+"title": "Replacement Remote Control Compatible with Samsung Smart TVs, Replacement HDTV 4K UHD Curved QLED and More TVs, with Video Buttons for Prime and Netflix, Black",
+"cat": "electronics",
+"first": 1798314601,
+"last": 1798314601,
+"live": true
+},
+"B0F89L37HK": {
+"asin": "B0F89L37HK",
+"title": "Air Fryer Dual Cook 1800 Watt 8 Liter Electronic Touch Screen Glass Panel, 12 Cooking Programs, Dual Cook, Reheat, Keep Warm, Dehydrate, Overheat Protection, Stainless KF-DF80RT-EK",
+"cat": "home",
+"first": 1798313402,
+"last": 1798313402,
+"live": true
+},
+"B0F7FMFP8D": {
+"asin": "B0F7FMFP8D",
+"title": "UNBLACK phone case compatible with redmi note 14 4G global Magic Shield TPU + Silicone Shockproof Phone Case For redmi note 14 4G (dark gray)",
+"cat": "electronics",
+"first": 1798310401,
+"last": 1798312813,
+"live": true
+},
+"B0F2BC6K8Q": {
+"asin": "B0F2BC6K8Q",
+"title": "باريدا برقبة منخفضة للنساء من اديداس",
+"cat": "sports",
+"first": 1798309501,
+"last": 1798310702,
+"live": true
+},
+"B0D3XYVVS4": {
+"asin": "B0D3XYVVS4",
+"title": "نيو بالانس، لايف ستايل للبالغين من الجنسين",
+"cat": "fashion",
+"first": 1798305601,
+"last": 1798307102,
+"live": true
+},
+"B0GL95DJNB": {
+"asin": "B0GL95DJNB",
+"title": "سويت شيرت واسع بغطاء للرأس للرجال والنساء مصنوع من مزيج القطن ومزود بجيب أمامي من اسطنبول موديل",
+"cat": "fashion",
+"first": 1798302302,
+"last": 1798305301,
 "live": true
 }
 }
