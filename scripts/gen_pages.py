@@ -441,7 +441,7 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
         if model and len(model) <= 20 and re.search(r'[0-9]', model):
             extra = ' · طراز ' + model
         else:
-            extra = ' · ' + (noun or label or 'منتج')
+            extra = ' · ' + (label or noun or 'منتج')
     else:
         extra = ""
     brand = d.get('brand') if isinstance(d.get('brand'), str) else None
