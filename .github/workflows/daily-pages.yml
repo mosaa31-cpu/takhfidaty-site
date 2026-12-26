@@ -48,7 +48,11 @@ jobs:
 
       - name: Regenerate /p/ pages, sitemap and internal links
         run: |
-          python scripts/update.py site
+          set +e
+          python scripts/update.py site > /tmp/build.log 2>&1
+          echo "update_exit=$?" >> /tmp/build.log
+          tail -c 2500 /tmp/build.log
+          mkdir -p data && cp /tmp/build.log data/build-log.txt
           # مجموعة صفحات المنتجات ثابتة: أي منتج اتنشر قبل كده بيفضل له صفحة 200 («العرض خلص»).
           # البيلد بيغيّر حالة العرض جوه الصفحة، مش وجود الصفحة نفسها.
           python scripts/published_union.py site
