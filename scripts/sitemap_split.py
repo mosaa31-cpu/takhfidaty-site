@@ -443,7 +443,8 @@ def _thin_article(site, url):
     asins = _article_asins(site, url)
     if not asins:
         return False
-    return sum(1 for a in asins if not _is_ended(site, '/p/' + a)) < THIN_MIN
+    live = sum(1 for a in asins if not _is_ended(site, '/p/' + a))
+    return live < THIN_MIN and live < len(asins)
 
 
 def pick_products(site, products, limit):
