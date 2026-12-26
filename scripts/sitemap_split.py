@@ -459,7 +459,9 @@ def pick_products(site, products, limit):
     if limit <= 0:
         return []
     by_url = {u: t for u, t in products}
-    pins = _load_pins()
+    # pins stay only while the URL also survives the live-feed filter above,
+    # otherwise a pinned page whose deal ended keeps re-entering the sitemap.
+    pins = [u for u in _load_pins() if u in by_url]
     # المثبّت يفضل طول ما صفحته موجودة على الموقع — مش طول ما هو في قايمة الفيد.
     # الفيد بيدوّر العروض كل شوية، والصفحة الحية مش لازم تخرج من الخريطة عشان كده.
     scores = _unique_scores(site, [u for u, _ in products])
