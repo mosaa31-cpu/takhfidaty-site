@@ -271,6 +271,7 @@ def main():
         except (OSError, ValueError):
             feed_rows = []
     refresh_article_blocks(SITE, feed_rows)
+    sync_article_indexability(SITE)
 
     save_registry(reg)
     after = len({f[:-5] for f in os.listdir(PAGES) if f.endswith('.html')})
@@ -427,6 +428,49 @@ def refresh_article_blocks(site, feed_rows):
             % (slug, len(cur), len(cards), added, dropped))
     dead_feed = sum(1 for d in feed_rows if _page_dead(site, d['asin']))
     log('feed rows whose /p/ page is ended: %d of %d' % (dead_feed, len(feed_rows)))
+
+
+THIN_MIN = 6
+
+
+def sync_article_indexability(site):
+    """صفحة بأقل من ٦ كروت حيّة = noindex. أول ما توصل ٦ ترجع index لوحدها."""
+    art = os.path.join(site, 'articles')
+    if not os.path.isdir(art):
+        return 0, 0
+    thin = back = 0
+    for name in sorted(os.listdir(art)):
+        if not name.endswith('.html') or name == 'index.html':
+            continue
+        path = os.path.join(art, name)
+        try:
+            with open(path, encoding='utf-8') as fh:
+                html = fh.read()
+        except OSError:
+            continue
+        if ART_START not in html:
+            continue
+        a, b = html.find(ART_START), html.find(ART_END)
+        block = html[a:b] if b > a else ''
+        live = sum(1 for asin in ART_CARD_RE.findall(block)
+                   if not is_ended(os.path.join(site, 'p', asin + '.html')))
+        want = ('noindex,follow' if live < THIN_MIN
+                else 'index,follow,max-image-preview:large')
+        new = re.sub(r'<meta name="robots" content="[^"]*">',
+                     '<meta name="robots" content="%s">' % want, html, count=1)
+        if new == html:
+            continue
+        with open(path, 'w', encoding='utf-8') as fh:
+            fh.write(new)
+        if live < THIN_MIN:
+            thin += 1
+            log('article %s noindex: %d live cards (< %d)'
+                % (name[:-5], live, THIN_MIN))
+        else:
+            back += 1
+            log('article %s index: %d live cards' % (name[:-5], live))
+    log('indexability: %d page(s) noindex, %d page(s) index' % (thin, back))
+    return thin, back
 
 
 if __name__ == '__main__':
