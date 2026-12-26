@@ -298,6 +298,13 @@ ART_FAMILIES = {
                              [['نساء', 'نسائي', 'للنساء']], {'fashion'}),
     'clothing-size-guide': (['تيشيرت', 'قميص', 'بنطلون', 'هودي', 'جاكيت', 'سويت شيرت'],
                             [], {'fashion'}),
+    'tshirts-guide': (['تيشيرت', 'تيشرت', 'تي شيرت', 't-shirt', 't shirt', 'بولو', 'polo'],
+                      [], {'fashion'},
+                      ('داخلي', 'بنطلون', 'قميص نوم', 'بيجاما', 'حمالة', 'بنات', 'اطفال', 'أطفال', 'ولادي')),
+    'kids-shoes-guide': (['حذاء', 'shoe', 'sneaker', 'كوتشي'],
+                         [['اطفال', 'أطفال', 'kids', 'طفل', 'رضع']], None),
+    'watches-guide': (['ساعة', 'watch'], [], None,
+                      ('ذكية', 'smart watch', 'watch band', 'watch strap', 'kids', 'اطفال', 'أطفال')),
 }
 
 
@@ -351,7 +358,9 @@ def refresh_article_blocks(site, feed_rows):
         return
     redirected = _redirected_asins(site)
     by_asin = {d['asin']: d for d in feed_rows}
-    for slug, (base, groups, cats) in sorted(ART_FAMILIES.items()):
+    for slug, conf in sorted(ART_FAMILIES.items()):
+        base, groups, cats = conf[0], conf[1], conf[2]
+        excl = conf[3] if len(conf) > 3 else ()
         path = os.path.join(site, 'articles', slug + '.html')
         if not os.path.isfile(path):
             continue
@@ -364,6 +373,10 @@ def refresh_article_blocks(site, feed_rows):
         current = ART_CARD_RE.findall(block)
         cur = [c[0] for c in current]
         pool = []
+        seen_titles = set()
+        for c0 in current:
+            k0 = re.sub(r'[0-9٠-٩.,]+', ' ', (c0[3] or c0[2] or '').lower())
+            seen_titles.add(re.sub(r'\s+', ' ', k0).strip())
         for d in feed_rows:
             if d['asin'] in cur:
                 continue
@@ -373,10 +386,17 @@ def refresh_article_blocks(site, feed_rows):
             if cats and d['cat'] not in cats:
                 continue
             t = d['title'].lower()
+            if excl and any(k.lower() in t for k in excl):
+                continue
             if base and not any(k.lower() in t for k in base):
                 continue
             if any(not any(k.lower() in t for k in g) for g in groups):
                 continue
+            key = re.sub(r'[0-9٠-٩.,]+', ' ', t)
+            key = re.sub(r'\s+', ' ', key).strip()
+            if key in seen_titles:
+                continue
+            seen_titles.add(key)
             pool.append(d)
         live_cur = [c for c in current
                     if c[0] not in redirected and not _page_dead(site, c[0])]
