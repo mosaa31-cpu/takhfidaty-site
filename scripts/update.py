@@ -335,6 +335,15 @@ def rebuild_sitemap(pages, archive_ok=True, lastmod_for=None):
         % (a, (lastmod_for(a) if lastmod_for else TODAY))
         for a in sorted(pages)
     )
+    _pdir = os.path.join(SITE, "page")
+    _pn = sorted(int(x) for x in os.listdir(_pdir)) if os.path.isdir(_pdir) and any(x.isdigit() for x in os.listdir(_pdir)) else []
+    _pn = [n for n in _pn if n >= 2]
+    body += "".join(
+        '<url><loc>https://takhfidaty.pages.dev/page/%d</loc><lastmod>%s</lastmod>'
+        '<changefreq>daily</changefreq><priority>0.5</priority></url>\n' % (n, TODAY)
+        for n in _pn
+    )
+
     xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
            + body + '</urlset>\n')
@@ -392,6 +401,83 @@ def titles_for(pages):
     return out
 
 
+
+
+PER_PAGE = 60
+
+
+def _pager(n, total):
+    items = []
+    for k in range(1, total + 1):
+        href = "/" if k == 1 else "/page/%d" % k
+        if k == n:
+            items.append('<span aria-current="page" style="font-weight:800">%d</span>' % k)
+        else:
+            items.append('<a href="%s">%d</a>' % (href, k))
+    return ('<nav class="pager" style="display:flex;flex-wrap:wrap;gap:10px;'
+            'justify-content:center;margin:18px 0;font-size:14px">' + " ".join(items) + "</nav>")
+
+
+def _products_section(rows, chunk, n, total):
+    import html as _html
+    links = "\n".join('        <a href="/p/%s">%s</a>' % (a, _html.escape(t)) for a, t in chunk)
+    return ('<section class="section" id="all-products" style="padding-top:10px">\n'
+            '  <div class="wrap">\n'
+            '    <h2 style="font-weight:800;font-size:17px;margin:0 0 6px">كل المنتجات (%d)</h2>\n'
+            '    <p style="margin:0 0 10px;font-size:13px;line-height:1.7">صفحة %d من %d · %d منتج في الصفحة.</p>\n'
+            '%s\n'
+            '    <div style="display:flex;flex-wrap:wrap;gap:9px 16px;margin-top:14px;font-size:13.5px;line-height:1.6">\n'
+            '%s\n'
+            '    </div>\n'
+            '%s\n'
+            '  </div>\n'
+            '</section>') % (len(rows), n, total, len(chunk), _pager(n, total), links, _pager(n, total))
+
+
+def paginate_products(rows):
+    """Homepage carries 60 products; the rest get real /page/N URLs."""
+    rows = list(rows)
+    chunks = [rows[i:i + PER_PAGE] for i in range(0, len(rows), PER_PAGE)] or [[]]
+    total = len(chunks)
+    block = re.compile(r"<!--ALLPRODUCTS:START-->.*?<!--ALLPRODUCTS:END-->", re.S)
+
+    def fill(html, n):
+        sec = "<!--ALLPRODUCTS:START-->\n" + _products_section(rows, chunks[n - 1], n, total) + "\n<!--ALLPRODUCTS:END-->"
+        return block.sub(lambda m: sec, html)
+
+    changed = 0
+    base = None
+    for name in ("index.html", "deals.html"):
+        p = os.path.join(SITE, name)
+        if not os.path.isfile(p):
+            continue
+        h = open(p, encoding="utf-8").read()
+        if "<!--ALLPRODUCTS:START-->" not in h:
+            continue
+        if base is None:
+            base = h
+        new_h = fill(h, 1)
+        if new_h != h:
+            open(p, "w", encoding="utf-8").write(new_h)
+            changed += 1
+
+    if base is None:
+        return changed
+
+    for n in range(2, total + 1):
+        h = fill(base, n)
+        h = re.sub(r"<title>[^<]*</title>", "<title>كل المنتجات — صفحة %d | تخفيضاتي</title>" % n, h, count=1)
+        h = re.sub(r'(<link rel="canonical" href=")[^"]*("')', lambda m: m.group(1) + "https://takhfidaty.pages.dev/page/%d" % n + m.group(2), h, count=1)
+        if n < total:
+            nav = '<link rel="prev" href="%s"><link rel="next" href="/page/%d">\n' % ("/" if n == 2 else "/page/%d" % (n - 1), n + 1)
+        else:
+            nav = '<link rel="prev" href="%s">\n' % ("/" if n == 2 else "/page/%d" % (n - 1))
+        h = h.replace("</head>", nav + "</head>", 1)
+        folder = os.path.join(SITE, "page", str(n))
+        os.makedirs(folder, exist_ok=True)
+        open(os.path.join(folder, "index.html"), "w", encoding="utf-8").write(h)
+        changed += 1
+    return changed
 
 
 def rebuild_link_block(rows):
@@ -749,11 +835,20 @@ def main():
         return TODAY
 
 
+    _titles = dict(titles_for(pages))
+    _live = []
+    _seen = set()
+    for _d in deals:
+        _a = (_d.get("asin") or "").strip().upper()
+        if _a in _titles and _a not in _seen:
+            _seen.add(_a)
+            _live.append((_a, _titles[_a]))
+    block_changed = paginate_products(_live)
+
     total_urls = rebuild_sitemap(pages, archive_ok=True, lastmod_for=_lastmod)
     save_hashes(new_hashes)
     feed_changed = rss.build(SITE, deals, pages)
     notify_changed = notify.inject(SITE)
-    block_changed = rebuild_link_block(titles_for(pages))
     known_changed = rebuild_known(pages)
     dead_cards = prune_dead_cards(SITE, pages)
     clean_changed = clean_links(SITE)
