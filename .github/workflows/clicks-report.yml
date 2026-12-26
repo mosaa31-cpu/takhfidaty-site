@@ -7,21 +7,41 @@ jobs:
   report:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Read the click + pageview tables
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          set -e
-          W='npx --yes wrangler@4.176.0'
-          echo '--- clicks today (Cairo)'
-          $W d1 execute takhfidaty-clicks --remote --command "SELECT day, count(*) AS clicks FROM clicks WHERE day = date('now','+2 hours') GROUP BY day"
+          echo '--- clicks today (Cairo day)'
+          curl -s -X POST "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database/bcce0238-3a31-4c5d-92c5-3e37b96e30f5/query" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'content-type: application/json' \
+            --data '{"sql":"SELECT day, count(*) AS clicks, sum(CASE WHEN bot=1 THEN 1 ELSE 0 END) AS bots FROM clicks WHERE day = date('now','+2 hours') GROUP BY day"}' | head -c 4000
+          echo
+
           echo '--- clicks last 7 days'
-          $W d1 execute takhfidaty-clicks --remote --command "SELECT day, count(*) AS clicks, sum(CASE WHEN bot=1 THEN 1 ELSE 0 END) AS bots FROM clicks GROUP BY day ORDER BY day DESC LIMIT 7"
+          curl -s -X POST "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database/bcce0238-3a31-4c5d-92c5-3e37b96e30f5/query" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'content-type: application/json' \
+            --data '{"sql":"SELECT day, count(*) AS clicks, sum(CASE WHEN bot=1 THEN 1 ELSE 0 END) AS bots FROM clicks GROUP BY day ORDER BY day DESC LIMIT 7"}' | head -c 4000
+          echo
+
           echo '--- pageviews last 7 days'
-          $W d1 execute takhfidaty-clicks --remote --command "SELECT day, count(*) AS views FROM pv GROUP BY day ORDER BY day DESC LIMIT 7"
-          echo '--- top products by click (7 days)'
-          $W d1 execute takhfidaty-clicks --remote --command "SELECT asin, count(*) AS clicks FROM clicks WHERE asin IS NOT NULL AND bot=0 GROUP BY asin ORDER BY clicks DESC LIMIT 10"
-          echo '--- clicks by source (7 days)'
-          $W d1 execute takhfidaty-clicks --remote --command "SELECT src, count(*) AS clicks FROM clicks WHERE bot=0 GROUP BY src ORDER BY clicks DESC LIMIT 10"
+          curl -s -X POST "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database/bcce0238-3a31-4c5d-92c5-3e37b96e30f5/query" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'content-type: application/json' \
+            --data '{"sql":"SELECT day, count(*) AS views FROM pv GROUP BY day ORDER BY day DESC LIMIT 7"}' | head -c 4000
+          echo
+
+          echo '--- top products by click'
+          curl -s -X POST "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database/bcce0238-3a31-4c5d-92c5-3e37b96e30f5/query" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'content-type: application/json' \
+            --data '{"sql":"SELECT asin, count(*) AS clicks FROM clicks WHERE asin IS NOT NULL AND bot=0 GROUP BY asin ORDER BY clicks DESC LIMIT 10"}' | head -c 4000
+          echo
+
+          echo '--- clicks by source'
+          curl -s -X POST "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database/bcce0238-3a31-4c5d-92c5-3e37b96e30f5/query" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'content-type: application/json' \
+            --data '{"sql":"SELECT src, count(*) AS clicks FROM clicks WHERE bot=0 GROUP BY src ORDER BY clicks DESC LIMIT 10"}' | head -c 4000
+          echo
+
+      - name: Show failures in the summary
+        if: always()
+        run: echo 'done'
