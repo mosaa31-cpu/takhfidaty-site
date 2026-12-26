@@ -563,8 +563,14 @@ def main():
     write(CORE, urlset(core))
     # ملف المنتجات اتشال: قاعدة واحدة وملف واحد. أي صفحة عدّت CORE_MIN بتدخل
     # sitemap-core، والباقي بيفضل حي ومترابط من الموقع من غير إعلان.
-    if os.path.isfile(PRODUCTS):
-        os.remove(PRODUCTS)
+    write(PRODUCTS, urlset(rest))
+    write(SITEMAP, '<?xml version="1.0" encoding="UTF-8"?>\n'
+                   '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                   + ''.join('<sitemap><loc>%s/%s</loc><lastmod>%s</lastmod></sitemap>\n'
+                             % (BASE, name, TODAY)
+                             for name in ('sitemap-core.xml', 'sitemap-products.xml',
+                                          'sitemap-questions.xml'))
+                   + '</sitemapindex>\n')
     qualified = []
 
     questions = read_urls(QUESTIONS)
