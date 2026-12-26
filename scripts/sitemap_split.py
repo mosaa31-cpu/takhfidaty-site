@@ -527,7 +527,24 @@ def main():
         print('sitemap-split: could not parse %s, leaving it alone' % SITEMAP)
         return 1
 
-    products = [(u, d) for u, d in urls if '/p/' in u and not _is_ended(SITE, u)]
+    # liveness must come from the same feed the middleware renders from: a static
+    # site/p/*.html can be a stale snapshot of a deal that already ended, and a live
+    # page can exist with no static file at all.
+    feed_asins = set()
+    try:
+        with open(os.path.join(SITE, 'data', 'deals.json'), encoding='utf-8') as fh:
+            for _row in (json.load(fh).get('deals') or []):
+                _a = (_row.get('asin') or '').strip().upper()
+                if _a:
+                    feed_asins.add(_a)
+    except (OSError, ValueError):
+        feed_asins = set()
+    if feed_asins:
+        print('sitemap-split: feed asins=%d' % len(feed_asins))
+    products = [(u, d) for u, d in urls
+                if '/p/' in u
+                and not _is_ended(SITE, u)
+                and (not feed_asins or u.rstrip('/').rsplit('/', 1)[-1] in feed_asins)]
     core = [(u, d) for u, d in urls if '/p/' not in u and not _thin_article(SITE, u)]
     extra = [(u, d) for u, d in extra_pages({u for u, _ in core})
              if not _thin_article(SITE, u)]
