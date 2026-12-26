@@ -117,6 +117,7 @@ const SECURITY = {
 // Both calls fail open. If the Worker is slow or down the page is served exactly
 // as it is today; a control that can take the site down is worse than none.
 const GATE = "https://takhfidaty-site-rate-limit.mosaa31.workers.dev";
+const GO_WORKER = "https://takhfidaty-go.mosaa31.workers.dev";
 const GATE_TIMEOUT = 800;
 
 async function clientDigest(request) {
@@ -365,7 +366,7 @@ async function dealPage(deal, ended) {
   const catLabel = CAT_AR[cat] || CAT_AR.other;
   const img = deal.img ? esc(deal.img) : "";
   const url = "https://takhfidaty.pages.dev/p/" + asin;
-  const amazon = "/go/" + asin;   // counted by the go worker, which adds the tag
+  const amazon = GO_WORKER + "/go/" + asin;   // counted by the go worker, which adds the tag
   const catHref = "/c/" + esc(cat);
   const CSS =
     ".tkp{max-width:1000px;margin:0 auto;padding:26px 18px 50px}" +
@@ -780,6 +781,10 @@ function withQuestionLinks(html, path) {
 // resolves to "other" link to /c/other, which has no page (404). Normalise both at
 // serve time until the generator itself emits canonical hrefs.
 function withLinkFix(html) {
+  // /go/<x> on this domain is answered by an edge redirect rule that never reaches
+  // the go worker, so clicks were invisible. Point the links at the worker itself:
+  // it counts the click, adds the tag, then 302s to Amazon.
+  html = String(html).replace(/href="\/go\//g, 'href="' + GO_WORKER + '/go/');
   // Product links must go through /go/<ASIN>: that is the only place a click is
   // counted, and the worker adds the affiliate tag there. Hand-written article
   // pages and any template that missed the generator still carry raw amazon.eg
