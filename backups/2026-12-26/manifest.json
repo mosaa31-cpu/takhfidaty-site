@@ -1,5 +1,5 @@
 {
-  "created_at": "2026-12-26T09:46:26+00:00",
+  "created_at": "2026-12-26T15:37:04+00:00",
   "day": "2026-12-26",
   "files": {
     "affiliate.json.gz": {
@@ -9,10 +9,16 @@
       "source": "affiliate.json"
     },
     "archive.json.gz": {
-      "bytes": 659564,
-      "gz_bytes": 135312,
-      "sha256": "61a10a52d5f8c50ec87810524c5846412e0d09b38fd4f91e244355499c1a604b",
+      "bytes": 673252,
+      "gz_bytes": 138138,
+      "sha256": "34964bdc54ecafe880da77df10f18103df30d2647e0a21a8a97451f5d895238b",
       "source": "archive.json"
+    },
+    "d1-takhfidaty-clicks.sql.gz": {
+      "bytes": 442664,
+      "gz_bytes": 37384,
+      "sha256": "6dfde543e32630ed02694b986ffaf112def08dbbfb43bc1dfadc36a1c85a1dfe",
+      "source": "d1-takhfidaty-clicks.sql"
     },
     "deals-index.json.gz": {
       "bytes": 371704,
@@ -21,27 +27,27 @@
       "source": "deals-index.json"
     },
     "deals.json.gz": {
-      "bytes": 147042,
-      "gz_bytes": 41473,
-      "sha256": "803bf58e61d13d76ebe287466f9079b0fbb77fd56047d6504be65cd8f6b19148",
+      "bytes": 141070,
+      "gz_bytes": 39068,
+      "sha256": "d369e8504b8f15756da328cc884e8617eb93a9e75dab8053a9c33116fdd79a71",
       "source": "deals.json"
     },
     "images.json.gz": {
-      "bytes": 349920,
-      "gz_bytes": 44528,
-      "sha256": "0e28ac08b25248e218b693759a9b5dd7c4d5a57ba8614ae01457c2a08e2fff39",
+      "bytes": 355320,
+      "gz_bytes": 45310,
+      "sha256": "6bbfb704be999f950c471925179626924a77d9288015b315945bb1b2c412886d",
       "source": "images.json"
     },
     "page-hashes.json.gz": {
-      "bytes": 50634,
-      "gz_bytes": 28505,
-      "sha256": "a635800bfd64b4842801ce30d58946d71c3221b4c11bcb9588fd606f34f62dac",
+      "bytes": 54346,
+      "gz_bytes": 30532,
+      "sha256": "85c9091714020bc972a3751f995e6d2081d4d8f04b38c7d10ef9c9b0a959c5cc",
       "source": "page-hashes.json"
     },
     "sitemap.xml.gz": {
-      "bytes": 337,
-      "gz_bytes": 188,
-      "sha256": "37855cbb145239dc9f71417bf5b0f73a830f0ec0f9781cb9cd41fb6010c3067e",
+      "bytes": 446,
+      "gz_bytes": 197,
+      "sha256": "cab0e0aae41b458671295e97493da23f1c3729fbacb0f5405333419e1e2b7168",
       "source": "sitemap.xml"
     }
   }
