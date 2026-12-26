@@ -272,6 +272,7 @@ def main():
             feed_rows = []
     refresh_article_blocks(SITE, feed_rows)
     sync_article_indexability(SITE)
+    fix_brand_suffix(SITE)
 
     save_registry(reg)
     after = len({f[:-5] for f in os.listdir(PAGES) if f.endswith('.html')})
@@ -433,6 +434,31 @@ def refresh_article_blocks(site, feed_rows):
 
 
 THIN_MIN = 6
+
+
+def fix_brand_suffix(site):
+    """لاحقة البراند كانت مكتوبة «تخفيداتي» بالدال في صفحات اتولدت قديم — تتصلّح مرة واحدة."""
+    bad = 'تخفيداتي'
+    good = 'تخفيضاتي'
+    fixed = 0
+    for root, dirs, files in os.walk(site):
+        for name in files:
+            if not name.endswith('.html'):
+                continue
+            path = os.path.join(root, name)
+            try:
+                with open(path, encoding='utf-8') as fh:
+                    body = fh.read()
+            except OSError:
+                continue
+            if bad not in body:
+                continue
+            with open(path, 'w', encoding='utf-8') as fh:
+                fh.write(body.replace(bad, good))
+            fixed += 1
+    if fixed:
+        log('brand suffix fixed on %d page(s)' % fixed)
+    return fixed
 
 
 def sync_article_indexability(site):
