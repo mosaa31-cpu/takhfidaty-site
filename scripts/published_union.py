@@ -322,6 +322,11 @@ def _art_target(available):
     return 0
 
 
+def _page_dead(site, asin):
+    """الصفحة هي الحكم: /p/<asin>.html اللي فيه ended-box = المنتج ميت."""
+    return is_ended(os.path.join(site, 'p', asin + '.html'))
+
+
 def _redirected_asins(site):
     path = os.path.join(site, '_redirects')
     out = set()
@@ -336,6 +341,9 @@ def _redirected_asins(site):
     except OSError:
         return out
     return out
+
+
+FEED_DEAD = set()
 
 
 def refresh_article_blocks(site, feed_rows):
@@ -359,6 +367,9 @@ def refresh_article_blocks(site, feed_rows):
         for d in feed_rows:
             if d['asin'] in cur:
                 continue
+            if _page_dead(site, d['asin']):
+                FEED_DEAD.add(d['asin'])
+                continue
             if cats and d['cat'] not in cats:
                 continue
             t = d['title'].lower()
@@ -367,18 +378,15 @@ def refresh_article_blocks(site, feed_rows):
             if any(not any(k.lower() in t for k in g) for g in groups):
                 continue
             pool.append(d)
-        live_cur = [c for c in current if c[0] not in redirected]
+        live_cur = [c for c in current
+                    if c[0] not in redirected and not _page_dead(site, c[0])]
         dropped = len(current) - len(live_cur)
         available = len({c[0] for c in live_cur}) + len({d['asin'] for d in pool})
-        target = max(len(current), _art_target(available))
-        if target <= len(live_cur):
-            if dropped:
-                log('article block %s: %d dead card(s) but nothing to replace with'
-                    % (slug, dropped))
-            else:
-                log('article block %s kept at %d cards (pool %d) - exception'
-                    % (slug, len(cur), available))
+        if available < len(current):
+            log('article block %s: %d dead card(s), %d live available (< %d) - exception, left as is'
+                % (slug, dropped, available, len(current)))
             continue
+        target = max(len(current), _art_target(available))
         cards = []
         for asin, img, alt, title in live_cur:
             d = by_asin.get(asin) or {'asin': asin, 'img': img,
@@ -397,6 +405,8 @@ def refresh_article_blocks(site, feed_rows):
             fh.write(html[:a] + new_block + html[b:])
         log('article block %s %d -> %d cards (+%d, -%d dead)'
             % (slug, len(cur), len(cards), added, dropped))
+    dead_feed = sum(1 for d in feed_rows if _page_dead(site, d['asin']))
+    log('feed rows whose /p/ page is ended: %d of %d' % (dead_feed, len(feed_rows)))
 
 
 if __name__ == '__main__':
