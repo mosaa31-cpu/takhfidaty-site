@@ -71,6 +71,26 @@ def is_ended(path):
         return False
 
 
+# أسماء الأقسام زي ما بتتكتب في القناة/البوستات -> نفس أقسام الموقع.
+# (أقسام الموقع نفسها في gen_pages.CAT؛ دي بس الأسماء اللي بتختلف.)
+CAT_ALIASES = {
+    'جمال': 'beauty',
+    'عناية': 'beauty',
+    'عناية بالبشرة': 'beauty',
+    'تجميل': 'beauty',
+    'منزل': 'home',
+    'المنزل': 'home',
+    'أجهزة منزلية': 'home',
+    'الكترونيات': 'electronics',
+    'إلكترونيات': 'electronics',
+    'بقالة': 'grocery',
+    'سوبر ماركت': 'grocery',
+    'أزياء': 'fashion',
+    'ملابس': 'fashion',
+    'مكتبية': 'office',
+}
+
+
 def slug_for(label):
     """Arabic category label as printed on the site -> category slug."""
     label = (label or '').strip()
@@ -79,6 +99,9 @@ def slug_for(label):
     for slug, v in gen_pages.CAT.items():
         if (v[0] or '').strip() == label:
             return slug
+    slug = CAT_ALIASES.get(label)
+    if slug and slug in gen_pages.CAT:
+        return slug
     return 'other'
 
 
