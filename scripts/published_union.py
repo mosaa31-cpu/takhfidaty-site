@@ -224,6 +224,34 @@ def main():
     if forced:
         log('ended pages forced to noindex,follow: %d' % forced)
 
+    # لينك داخلي لصفحة بتحوّل = عرض حي بيتحوّل لصفحة قسم. أي تحويل /p/ لعرض
+    # لسه حي في الفيد بيتشال، والصفحة بترجع تخدم نفسها بدل ما تتخطى.
+    redirects = os.path.join(SITE, '_redirects')
+    feed_path = os.path.join(SITE, 'data', 'deals.json')
+    if os.path.isfile(redirects) and os.path.isfile(feed_path):
+        live_asins = set()
+        try:
+            with open(feed_path, encoding='utf-8') as fh:
+                for row in json.load(fh).get('deals', []):
+                    if isinstance(row, dict) and row.get('asin'):
+                        live_asins.add(str(row['asin']).upper())
+        except (OSError, ValueError):
+            live_asins = set()
+        if live_asins:
+            kept = []
+            dropped = 0
+            with open(redirects, encoding='utf-8') as fh:
+                for line in fh:
+                    m = re.match(r'^/p/([A-Z0-9]{10})\s', line)
+                    if m and m.group(1) in live_asins:
+                        dropped += 1
+                        continue
+                    kept.append(line)
+            if dropped:
+                with open(redirects, 'w', encoding='utf-8') as fh:
+                    fh.writelines(kept)
+                log('redirects dropped for live deals: %d' % dropped)
+
     save_registry(reg)
     after = len({f[:-5] for f in os.listdir(PAGES) if f.endswith('.html')})
     log('product pages: %d before, %d after; registry: %d ASINs'
