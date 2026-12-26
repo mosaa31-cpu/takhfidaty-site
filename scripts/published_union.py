@@ -452,8 +452,8 @@ def sync_article_indexability(site):
             continue
         a, b = html.find(ART_START), html.find(ART_END)
         block = html[a:b] if b > a else ''
-        live = sum(1 for asin in ART_CARD_RE.findall(block)
-                   if not is_ended(os.path.join(site, 'p', asin + '.html')))
+        live = sum(1 for c in ART_CARD_RE.findall(block)
+                   if not is_ended(os.path.join(site, 'p', c[0] + '.html')))
         want = ('noindex,follow' if live < THIN_MIN
                 else 'index,follow,max-image-preview:large')
         new = re.sub(r'<meta name="robots" content="[^"]*">',
