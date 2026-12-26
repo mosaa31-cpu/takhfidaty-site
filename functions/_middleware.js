@@ -248,7 +248,7 @@ const CAT_AR = {
   baby: "أطفال",
   books: "كتب",
   automotive: "سيارات",
-  other: "عروض",
+  other: "منتجات",
 };
 
 
@@ -330,18 +330,31 @@ async function endedBlock(catLabel, cat) {
   }
   return (
     '<div class="tk-ended" data-ended="1" role="status">' +
-    "<strong>الموقع وقف تأكيد العرض ده.</strong> الصفحة سايبينها عشان اللينكات القديمة تشتغل، " +
-    "بس السعر والتوافر مش زي ما كانوا." +
-    "</div>" +
-    '<div class="tk-ended-alt"><h2>عروض شغالة دلوقتي في ' + esc(catLabel) + "</h2>" +
-    (links ? "<ul>" + links + "</ul>" : "") +
-    '<p><a href="/c/' + esc(cat) + '">كل عروض ' + esc(catLabel) + '</a> · <a href="/">أحدث العروض</a></p></div>' +
-    "<style>.tk-ended{margin:16px 0;padding:14px 16px;border:1px solid #f0d9a8;background:#fdf5e7;border-radius:12px;font-size:15px;line-height:1.9}" +
-    ".tk-ended-alt{margin:22px 0;padding:16px;border:1px solid #e8e0d1;border-radius:14px;background:#fff}" +
-    ".tk-ended-alt h2{font-size:16px;margin:0 0 10px}.tk-ended-alt ul{margin:0;padding-inline-start:18px;line-height:2}</style>"
+    "<strong>العرض ده خلص.</strong> المنتج مش متاح دلوقتي على أمازون، فشلنا اللينك المباشر. " +
+    "الصفحة باقية عشان اللينكات القديمة تفضل شغالة، وتحت فيه بدائل حية من نفس القسم." +
+    "</div>"
   );
 }
 
+async function endedAlts(cat, catLabel) {
+  const idx = feedCache;
+  let rows = (idx.byCat && idx.byCat[cat]) || [];
+  const broad = rows.length === 0;
+  if (broad) {
+    rows = [];
+    for (const k in idx.byCat) rows = rows.concat(idx.byCat[k]);
+  }
+  let links = "";
+  for (let i = 0; i < rows.length && i < 6; i++) {
+    links += '<li><a href="/p/' + esc(rows[i].asin) + '">' + esc(clip(await arTitle(rows[i].asin, rows[i].title), 70)) + "</a></li>";
+  }
+  return (
+    '<div class="tk-ended-alt"><h2>' + (broad ? "بدائل حية" : "بدائل حية من نفس القسم") + "</h2>" +
+    (links ? "<ul>" + links + "</ul>" : "") +
+    (broad ? '<p><a href="/">كل العروض الحية</a></p>' : '<p><a href="/c/' + esc(cat) + '">كل ' + esc(catLabel) + '</a> · <a href="/">كل العروض الحية</a></p>') +
+    "</div>"
+  );
+}
 
 
 
@@ -357,7 +370,7 @@ async function dealPage(deal, ended) {
   const CSS =
     ".tkp{max-width:1000px;margin:0 auto;padding:26px 18px 50px}" +
     ".tkp-crumb{font-size:13px;color:#6b7280;margin:0 0 16px}" +
-    ".tkp-card{background:#fff;border:1px solid #e8e0d1;border-radius:18px;padding:22px;display:grid;grid-template-columns:1fr 320px;gap:26px}" +
+    ".tkp-card{background:#fff;border:1px solid #e8e0d1;border-radius:18px;padding:22px;display:grid;grid-template-columns:1fr 460px;gap:26px}" +
     "@media(max-width:760px){.tkp-card{grid-template-columns:1fr}}" +
     ".tkp-chip{display:inline-block;background:#f1ece0;border-radius:999px;padding:4px 12px;font-size:13px;color:#3d3a35}" +
     ".tkp h1{font-size:26px;line-height:1.45;margin:10px 0 14px}" +
@@ -415,7 +428,7 @@ async function dealPage(deal, ended) {
     '<a class="tkp-btn tkp-ghost" href="' + catHref + '">كل عروض ' + esc(catLabel) + "</a>" +
     '<a class="tkp-btn tkp-ghost" href="/">أحدث العروض</a></div>' +
     '<p class="tkp-note">الصفحة دي بتتحدث تلقائيًا. العرض ده مش مؤكد عندنا دلوقتي، وهتلاقي في قسم ' + esc(catLabel) + " عروض تانية شغالة.</p>" +
-    '</div>' + (img ? '<div class="tkp-shot"><img src="' + img + '" alt="' + title + '" loading="lazy"></div>' : "") + "</div></main>" +
+    '</div>' + (img ? '<div class="tkp-shot"><img src="' + img + '" alt="' + title + '" loading="lazy"></div>' : "") + (ended ? await endedAlts(cat, catLabel) : "") + "</div></main>" +
     footer +
     "</body></html>"
   );
@@ -566,7 +579,10 @@ async function endedBanner(cat, alternatives) {
 
 
 function markEnded(html, banner) {
+  // a page that already carries an ended notice from scripts/update.py keeps its own
+  // banner: injecting a second one produced three stacked notices on 529 pages.
   if (html.indexOf('data-ended="1"') >= 0) return html;
+  if (html.indexOf('ended-box') >= 0) return html;
   let out = html.replace(new RegExp('<meta name="robots" content="[^"]*">'), '<meta name="robots" content="noindex,follow">');
   out = out.replace("شوف السعر على أمازون", "شوف المنتج على أمازون");
   const h1 = out.indexOf("</h1>");
