@@ -424,24 +424,26 @@ ART_CARD_RE = re.compile(r'data-asin="([A-Z0-9]{10})"')
 THIN_MIN = 6
 
 
-def _live_cards(site, url):
-    """عدد كروت المنتجات الحيّة في مقال = الكروت اللي صفحتها مش ended."""
+def _article_asins(site, url):
+    """كروت المنتجات في مقال، من الملف نفسه."""
     slug = url.rstrip('/').rsplit('/', 1)[-1]
     path = os.path.join(site, 'articles', slug + '.html')
     try:
         with open(path, encoding='utf-8') as fh:
             body = fh.read()
     except OSError:
-        return 0
-    return sum(1 for a in ART_CARD_RE.findall(body)
-               if not _is_ended(site, '/p/' + a))
+        return []
+    return ART_CARD_RE.findall(body)
 
 
 def _thin_article(site, url):
-    """صفحة بأقل من ٦ كروت حيّة متتعلنش في الخريطة."""
+    """صفحة فيها كروت وأقل من ٦ منها حيّة = متتعلنش. صفحة من غير كروت مالهاش علاقة."""
     if '/articles/' not in url:
         return False
-    return _live_cards(site, url) < THIN_MIN
+    asins = _article_asins(site, url)
+    if not asins:
+        return False
+    return sum(1 for a in asins if not _is_ended(site, '/p/' + a)) < THIN_MIN
 
 
 def pick_products(site, products, limit):
