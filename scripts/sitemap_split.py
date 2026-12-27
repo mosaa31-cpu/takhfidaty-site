@@ -442,7 +442,15 @@ def _thin_article(site, url):
         return False
     asins = _article_asins(site, url)
     if not asins:
-        return True
+        # مقال من غير كروت خالص: لو فيه لينكات منتجات فهو محتوى (جدول مقاسات),
+        # لو مفيش ولا لينك منتج فالصفحة فاضية ومتتعلنش.
+        slug = url.rstrip('/').rsplit('/', 1)[-1]
+        try:
+            with open(os.path.join(site, 'articles', slug + '.html'), encoding='utf-8') as fh:
+                body = fh.read()
+        except OSError:
+            return False
+        return 'href="/p/' not in body
     live = sum(1 for a in asins if not _is_ended(site, '/p/' + a))
     return live < THIN_MIN
 
