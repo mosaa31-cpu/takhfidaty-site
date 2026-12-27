@@ -1,0 +1,70 @@
+name: Deals D1 snapshot
+
+# Off-site copy of the deals bot database (D1 `amazon-eg-price-tracker`) in the PRIVATE
+# repo mosaa31-cpu/takhfidaty-d1-backups, newest 7 kept.
+#
+# The dump never lands in this public repository: it is written to the runner's temp dir
+# and pushed straight to the private repo. This job lives here only because Actions
+# minutes are free on public repositories.
+
+on:
+  schedule:
+    # 01:00 UTC = 03:00 Cairo
+    - cron: '0 1 * * *'
+    # second slot: GitHub's scheduler has skipped whole days in this repo before
+    - cron: '15 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deals-d1-snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
+      CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      D1_DB: ${{ secrets.D1_DATABASE_ID }}
+      BACKUP_PAT: ${{ secrets.BACKUP_PAT }}
+    steps:
+      - name: Export the database to a signed URL
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/d1"
+          url=$(curl -sS -X POST \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/d1/database/$D1_DB/export" \
+            -H "Authorization: Bearer $CF_TOKEN" -H 'Content-Type: application/json' \
+            -d '{"output_format":"file"}' | jq -r '.result.signed_url // empty')
+          if [ -z "$url" ]; then echo "no signed_url from D1 export"; exit 1; fi
+          curl -sS -o "$RUNNER_TEMP/d1/dump.sql" "$url"
+          bytes=$(wc -c < "$RUNNER_TEMP/d1/dump.sql")
+          echo "sql bytes: $bytes"
+          if [ "$bytes" -lt 100000 ]; then echo "dump too small ($bytes bytes)"; exit 1; fi
+          gzip -9 -c "$RUNNER_TEMP/d1/dump.sql" > "$RUNNER_TEMP/d1/snap.sql.gz"
+
+      - name: Push it to the private backups repo
+        run: |
+          set -euo pipefail
+          ts=$(date -u +%Y-%m-%dT%H%MZ)
+          git clone --depth 1 \
+            "https://x-access-token:$BACKUP_PAT@github.com/mosaa31-cpu/takhfidaty-d1-backups.git" \
+            "$RUNNER_TEMP/repo"
+          cp "$RUNNER_TEMP/d1/snap.sql.gz" "$RUNNER_TEMP/repo/takhfidaty-d1-snapshot-$ts.sql.gz"
+          cd "$RUNNER_TEMP/repo"
+          ls -1 takhfidaty-d1-snapshot-*.sql.gz | sort | head -n -7 | xargs -r rm -f
+          git add -A
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git -c user.name="takhfidaty-bot" \
+              -c user.email="takhfidaty-bot@users.noreply.github.com" \
+              commit -q -m "d1 snapshot $ts"
+          git push -q origin HEAD:main
+          echo "kept: $(ls -1 takhfidaty-d1-snapshot-*.sql.gz | wc -l)"
+
+      - name: Wipe the dump from the runner
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/d1" "$RUNNER_TEMP/repo"
