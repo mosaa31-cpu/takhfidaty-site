@@ -136,7 +136,7 @@ for path in ("/admin", "/admin.html", "/dashboard", "/dashboard.html", "/wp-logi
 
 # --- A10: error pages say nothing about the inside --------------------------
 status, _, body = fetch(BASE + "/p/B000000000")
-check("unknown product id answers 404", status == 404, "status %s" % status)
+check("unknown product id renders the ended page", status == 200 and "tk-ended" in body, "status %s" % status)
 leaked = [m for m in LEAK_MARKERS if m in body.lower()]
 check("404 page leaks no internals", not leaked, ", ".join(leaked))
 
