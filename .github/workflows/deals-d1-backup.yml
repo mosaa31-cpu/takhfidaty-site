@@ -6,6 +6,8 @@ name: Deals D1 snapshot
 # The dump never lands in this public repository: it is written to the runner's temp dir
 # and pushed straight to the private repo. This job lives here only because Actions
 # minutes are free on public repositories.
+#
+# Auth is an SSH deploy key with write access on the private repo only - no personal token.
 
 on:
   schedule:
@@ -30,7 +32,7 @@ jobs:
       CF_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
       CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       D1_DB: ${{ secrets.D1_DATABASE_ID }}
-      BACKUP_PAT: ${{ secrets.BACKUP_PAT }}
+      BACKUPS_DEPLOY_KEY: ${{ secrets.BACKUPS_DEPLOY_KEY }}
     steps:
       - name: Export the database to a signed URL
         run: |
@@ -51,9 +53,11 @@ jobs:
         run: |
           set -euo pipefail
           ts=$(date -u +%Y-%m-%dT%H%MZ)
-          git clone --depth 1 \
-            "https://x-access-token:$BACKUP_PAT@github.com/mosaa31-cpu/takhfidaty-d1-backups.git" \
-            "$RUNNER_TEMP/repo"
+          printf '%s\n' "$BACKUPS_DEPLOY_KEY" > "$RUNNER_TEMP/id_backups"
+          chmod 600 "$RUNNER_TEMP/id_backups"
+          ssh-keyscan -t ed25519 github.com > "$RUNNER_TEMP/known_hosts" 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/id_backups -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o StrictHostKeyChecking=yes"
+          git clone --depth 1 git@github.com:mosaa31-cpu/takhfidaty-d1-backups.git "$RUNNER_TEMP/repo"
           cp "$RUNNER_TEMP/d1/snap.sql.gz" "$RUNNER_TEMP/repo/takhfidaty-d1-snapshot-$ts.sql.gz"
           cd "$RUNNER_TEMP/repo"
           ls -1 takhfidaty-d1-snapshot-*.sql.gz | sort | head -n -7 | xargs -r rm -f
@@ -65,6 +69,6 @@ jobs:
           git push -q origin HEAD:main
           echo "kept: $(ls -1 takhfidaty-d1-snapshot-*.sql.gz | wc -l)"
 
-      - name: Wipe the dump from the runner
+      - name: Wipe the dump and the key from the runner
         if: always()
-        run: rm -rf "$RUNNER_TEMP/d1" "$RUNNER_TEMP/repo"
+        run: rm -rf "$RUNNER_TEMP/d1" "$RUNNER_TEMP/repo" "$RUNNER_TEMP/id_backups" "$RUNNER_TEMP/known_hosts"
