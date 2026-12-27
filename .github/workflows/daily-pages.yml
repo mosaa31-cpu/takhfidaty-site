@@ -59,6 +59,21 @@ jobs:
           # البيلد بيغيّر حالة العرض جوه الصفحة، مش وجود الصفحة نفسها.
           python scripts/published_union.py site
 
+      # بعد ما published_union تعيد توليد صفحات العائلات، نشيل أي كارت منتجه خرج من الفيد.
+      - name: Prune cards whose product left the live feed
+        run: |
+          python - <<'PY'
+          import os, sys
+          sys.path.insert(0, "scripts")
+          sys.argv = ["update.py", "site"]
+          import update as U
+          feed = U.fetch_feed()
+          deals = [d for d in (feed.get("deals") or []) if isinstance(d, dict)]
+          live = set(U.live_asins(deals))
+          print("live products:", len(live))
+          print("pages pruned:", U.prune_dead_cards(os.path.abspath("site"), live))
+          PY
+
 
       # سجل أسعار داخلي للتحليل والريلز بس: بيتخطى نفسه بأمان لو الفيد مش فيه `price`.
       # مفيش أي طلب زيادة على أمازون، ومفيش سعر بيظهر على الموقع (data/ مش بيتنشر).
