@@ -336,7 +336,7 @@ def rebuild_sitemap(pages, archive_ok=True, lastmod_for=None):
         for a in sorted(pages)
     )
     _pdir = os.path.join(SITE, "page")
-    _pn = sorted(int(x) for x in os.listdir(_pdir)) if os.path.isdir(_pdir) and any(x.isdigit() for x in os.listdir(_pdir)) else []
+    _pn = sorted(int(x) for x in os.listdir(_pdir) if x.isdigit()) if os.path.isdir(_pdir) else []
     _pn = [n for n in _pn if n >= 2]
     body += "".join(
         '<url><loc>https://takhfidaty.pages.dev/page/%d</loc><lastmod>%s</lastmod>'
