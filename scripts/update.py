@@ -536,7 +536,7 @@ CLEAN_LINKS = {
 
 
 def prune_dead_cards(site, pages):
-    """Remove any product card / ItemList entry whose /p/ page no longer exists.
+    """Remove any product card / ItemList entry whose product is no longer in the live feed.
 
 
     The article blocks and their schema are generated from an older feed, so a deal
@@ -853,7 +853,7 @@ def main():
     feed_changed = rss.build(SITE, deals, pages)
     notify_changed = notify.inject(SITE)
     known_changed = rebuild_known(pages)
-    dead_cards = prune_dead_cards(SITE, pages)
+    dead_cards = prune_dead_cards(SITE, {a for a, _t in _live})
     clean_changed = clean_links(SITE)
     try:                                   # أسماء عربية لكل العروض، في حدود ميزانية البيلد
         from title_ar import warm as warm_names
