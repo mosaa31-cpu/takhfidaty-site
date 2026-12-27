@@ -550,7 +550,7 @@ def sync_article_indexability(site):
         live = sum(1 for c in asins
                    if not is_ended(os.path.join(site, 'p', c[0] + '.html')))
         dead = len(asins) - live
-        want = ('noindex,follow' if (dead and live < THIN_MIN)
+        want = ('noindex,follow' if live < THIN_MIN
                 else 'index,follow,max-image-preview:large')
         new = re.sub(r'<meta name="robots" content="[^"]*">',
                      '<meta name="robots" content="%s">' % want, html, count=1)
@@ -558,7 +558,7 @@ def sync_article_indexability(site):
             continue
         with open(path, 'w', encoding='utf-8') as fh:
             fh.write(new)
-        if dead and live < THIN_MIN:
+        if live < THIN_MIN:
             thin += 1
             log('article %s noindex: %d live, %d dead'
                 % (name[:-5], live, dead))
