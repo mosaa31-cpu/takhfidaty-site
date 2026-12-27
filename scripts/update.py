@@ -846,7 +846,7 @@ def main():
         if _a in _titles and _a not in _seen:
             _seen.add(_a)
             _live.append((_a, _titles[_a]))
-    block_changed = rebuild_link_block(titles_for(pages))
+    block_changed = paginate_products(_live)
 
     total_urls = rebuild_sitemap(pages, archive_ok=True, lastmod_for=_lastmod)
     save_hashes(new_hashes)
