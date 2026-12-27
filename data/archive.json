@@ -420,7 +420,7 @@
 "title": "Moussy Lemon And Mint Flavour Non-Alcoholic Malt Drink 275 Ml",
 "cat": "grocery",
 "first": 1796561909,
-"last": 1798336501,
+"last": 1798405201,
 "live": true
 },
 "B0FM6YPD87": {
@@ -436,7 +436,7 @@
 "title": "Abu Auf Turkish Coffee Medium Roast 200g",
 "cat": "grocery",
 "first": 1796561909,
-"last": 1798336501,
+"last": 1798405201,
 "live": true
 },
 "B08HVZB6JH": {
@@ -444,7 +444,7 @@
 "title": "Abu Auf French Coffee 200 gm",
 "cat": "grocery",
 "first": 1796561909,
-"last": 1798336501,
+"last": 1798405201,
 "live": true
 },
 "B0DKP7JNNN": {
@@ -508,7 +508,7 @@
 "title": "Abu Auf Turkish Coffee Light Roast ( Plain ) 200 gm-Metal Can",
 "cat": "grocery",
 "first": 1796987849,
-"last": 1798336501,
+"last": 1798405201,
 "live": true
 },
 "B07PCM12QY": {
@@ -3685,7 +3685,7 @@
 "cat": "fashion",
 "first": 1796644349,
 "last": 1798285802,
-"live": true
+"live": false
 },
 "B0B4HDRK1W": {
 "asin": "B0B4HDRK1W",
@@ -4484,7 +4484,7 @@
 "title": "Al Doha Creamy Pesto Sauce Pasta - 158 gm",
 "cat": "grocery",
 "first": 1796561909,
-"last": 1798336501,
+"last": 1798405201,
 "live": true
 },
 "B08YY1WQRQ": {
@@ -4596,7 +4596,7 @@
 "title": "Vitrac jam apricot flavor 850 gm",
 "cat": "grocery",
 "first": 1797127649,
-"last": 1798336501,
+"last": 1798405201,
 "live": true
 },
 "B0HFRY7G5Q": {
@@ -6324,7 +6324,7 @@
 "title": "Pepsi Fizz 1.47 Liter",
 "cat": "grocery",
 "first": 1797181202,
-"last": 1798325701,
+"last": 1798405201,
 "live": true
 },
 "B0CKS1L8SB": {
@@ -6436,7 +6436,7 @@
 "title": "Amazon Kindle Colorsoft (إصدار 2025)، 16 جيجابايت، أسود",
 "cat": "electronics",
 "first": 1797258302,
-"last": 1798392492,
+"last": 1798405201,
 "live": true
 },
 "B0D94Q2VLQ": {
@@ -8164,8 +8164,8 @@
 "title": "حذاء اون ذا جيم 3.0 للرجال من اديداس",
 "cat": "fashion",
 "first": 1797272402,
-"last": 1798247401,
-"live": false
+"last": 1798405201,
+"live": true
 },
 "B0CMD65JSF": {
 "asin": "B0CMD65JSF",
@@ -8284,7 +8284,7 @@
 "title": "Amazon Kindle Paperwhite Signature Edition (إصدار 2024)، أسود معدني",
 "cat": "electronics",
 "first": 1797331801,
-"last": 1798392492,
+"last": 1798405201,
 "live": true
 },
 "B0D69G81GN": {
@@ -9292,7 +9292,7 @@
 "title": "لودفيك كبسولات غسيل صحون ليمون 30",
 "cat": "health",
 "first": 1797357302,
-"last": 1798392492,
+"last": 1798405201,
 "live": true
 },
 "B09B2VWM4G": {
@@ -9588,7 +9588,7 @@
 "title": "Abu Auf Popcorn salted & caramel - 100 gm",
 "cat": "grocery",
 "first": 1797394501,
-"last": 1798325701,
+"last": 1798405201,
 "live": true
 },
 "B0FSSSJFR2": {
@@ -12380,7 +12380,7 @@
 "title": "Royal lemon and cumin herbs - 20 bags",
 "cat": "grocery",
 "first": 1797549602,
-"last": 1798336501,
+"last": 1798405201,
 "live": true
 },
 "B0BHZMVKBV": {
@@ -16229,7 +16229,7 @@
 "cat": "fashion",
 "first": 1797789001,
 "last": 1798285802,
-"live": true
+"live": false
 },
 "B08QW5S99W": {
 "asin": "B08QW5S99W",
@@ -17020,7 +17020,7 @@
 "title": "Maggi Bechamel Mix Cheese 70g",
 "cat": "grocery",
 "first": 1797781201,
-"last": 1798336501,
+"last": 1798405201,
 "live": true
 },
 "B0C7WKGRMJ": {
@@ -18524,7 +18524,7 @@
 "title": "Lavazza ground coffee blend, crema e gusto classico, arabica & robusta - dark roast, 250 g",
 "cat": "grocery",
 "first": 1797962402,
-"last": 1798320011,
+"last": 1798405201,
 "live": true
 },
 "B0GSB5HFGL": {
@@ -19164,7 +19164,7 @@
 "title": "Daria White Rice - 1 KGrams",
 "cat": "grocery",
 "first": 1798006501,
-"last": 1798336501,
+"last": 1798405201,
 "live": true
 },
 "B0HJR8V6B3": {
@@ -19316,7 +19316,7 @@
 "title": "مقلاة هوائية من بلاك اند ديكر، AF575-B5 - ضمان دولي - جهد إمداد 220 فولت بتردد 50 هرتز، أسود، 5.6 لتر، 1800.0 واط",
 "cat": "home",
 "first": 1798025101,
-"last": 1798392492,
+"last": 1798405201,
 "live": true
 },
 "B0D5Y6WW1D": {
@@ -19428,7 +19428,7 @@
 "title": "صانع ساندويتش 3 في 1 ستيل أسود SMM01.AOBK",
 "cat": "home",
 "first": 1798032301,
-"last": 1798392492,
+"last": 1798405201,
 "live": true
 },
 "B0114E67CA": {
@@ -20476,7 +20476,7 @@
 "title": "AL-AGAIBY Mixed Pickled Jar 1 kg",
 "cat": "grocery",
 "first": 1798078802,
-"last": 1798336501,
+"last": 1798405201,
 "live": true
 },
 "B0D46ZSTZ6": {
@@ -23468,7 +23468,7 @@
 "title": "حذاء ركض جالكسي 8 من اديداس",
 "cat": "fashion",
 "first": 1798288201,
-"last": 1798288802,
+"last": 1798405201,
 "live": true
 },
 "B0HKSZV41L": {
@@ -23932,7 +23932,7 @@
 "title": "مجموعة أوزان قابل للتعديل والتحويل إلى دمبل وبار وكيتل بيل طقم 30 كجم، لتمارين القوة واللياقة المنزلية",
 "cat": "sports",
 "first": 1798323902,
-"last": 1798392492,
+"last": 1798405201,
 "live": true
 },
 "B0C2VNQRX8": {
@@ -24333,6 +24333,14 @@
 "cat": "fashion",
 "first": 1798322101,
 "last": 1798323302,
+"live": true
+},
+"B0FT3YND4P": {
+"asin": "B0FT3YND4P",
+"title": "حذاء دورامو RC2 M للرجال من اديداس",
+"cat": "fashion",
+"first": 1798405201,
+"last": 1798405201,
 "live": true
 }
 }
