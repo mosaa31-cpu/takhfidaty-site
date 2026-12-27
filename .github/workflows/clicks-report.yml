@@ -9,11 +9,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Read D1 and save the numbers
+        continue-on-error: true
         env:
           CLOUDFLARE_D1_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          python3 - <<'PY'
+          python3 - <<'PY' 2>&1 | tee data/clicks-error.txt
           import json, os, urllib.request, datetime
 
           ACCT = os.environ['CLOUDFLARE_ACCOUNT_ID']
@@ -50,9 +51,10 @@ jobs:
 
           PY
       - name: Commit the numbers
+        if: always()
         run: |
           git config user.name 'takhfidaty-bot'
           git config user.email 'bot@takhfidaty.pages.dev'
-          git add data/clicks-latest.json
+          git add data/clicks-latest.json data/clicks-error.txt 2>/dev/null || true
           git diff --quiet --cached || git commit -m "clicks: report $(date -u +%FT%TZ)"
           git push || true
