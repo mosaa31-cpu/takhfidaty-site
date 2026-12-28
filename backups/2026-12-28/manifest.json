@@ -1,5 +1,5 @@
 {
-  "created_at": "2026-12-28T11:14:10+00:00",
+  "created_at": "2026-12-28T19:55:40+00:00",
   "day": "2026-12-28",
   "files": {
     "affiliate.json.gz": {
@@ -9,15 +9,15 @@
       "source": "affiliate.json"
     },
     "archive.json.gz": {
-      "bytes": 693921,
-      "gz_bytes": 143693,
-      "sha256": "4cfdf0495b23730ac0f676fa0a4c960c28ec15ab3b7456c56730c7ec6e72363e",
+      "bytes": 703101,
+      "gz_bytes": 145794,
+      "sha256": "87e2bf13b051e39442ebdbfb64727f850eddb3fe4d844eb471b88080e28568fc",
       "source": "archive.json"
     },
     "d1-takhfidaty-clicks.sql.gz": {
-      "bytes": 495887,
-      "gz_bytes": 43949,
-      "sha256": "e0fd99f839d3f9076dec85180d3748b6cafe3a4ed392e05f3e6a845de4e1487c",
+      "bytes": 508016,
+      "gz_bytes": 45468,
+      "sha256": "beebb1d5575b921333c682ec7f412debcd9cc01c0910bbc11487c3673c063560",
       "source": "d1-takhfidaty-clicks.sql"
     },
     "deals-index.json.gz": {
@@ -27,21 +27,21 @@
       "source": "deals-index.json"
     },
     "deals.json.gz": {
-      "bytes": 143731,
-      "gz_bytes": 40128,
-      "sha256": "fd0a91ddd708d63f86378a1055d21e349ac1b68b09bb9d816efca3af9552cea9",
+      "bytes": 129558,
+      "gz_bytes": 34861,
+      "sha256": "cbda474f36fcff3c3b2da2132c62acfc82d7f34db4b45c4c47736997e26eeb64",
       "source": "deals.json"
     },
     "images.json.gz": {
-      "bytes": 365640,
-      "gz_bytes": 46743,
-      "sha256": "b495f593e3612ed0e39a86abf4f3b1261f5cb129cb797a879cb20327b6c11b1f",
+      "bytes": 370920,
+      "gz_bytes": 47509,
+      "sha256": "7378d56323b8b25be4ec92bbcca4865dd5ebdc777ef87e72ba2c706e2b065662",
       "source": "images.json"
     },
     "page-hashes.json.gz": {
-      "bytes": 60552,
-      "gz_bytes": 33939,
-      "sha256": "09b324a12efb2945e6cf9b470edd9e28ff5633efafd4383ad620a50a7fd7dc02",
+      "bytes": 63510,
+      "gz_bytes": 35614,
+      "sha256": "4e7b5abc24bbb2c97ef20bb9af9daa47f7862d7aacd3c49c23022a28dae55dbe",
       "source": "page-hashes.json"
     },
     "sitemap.xml.gz": {
