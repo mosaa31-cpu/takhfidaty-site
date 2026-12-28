@@ -7,7 +7,7 @@ seeded ended pages from data/ended-seed.json: 0
 static feed snapshot: 398 deals, 150123 bytes
 best.html picks refreshed: 18 products
 pages: 1044 (added 0, removed 0)
-category pages: 12; footer strip updated on 1 files
+category pages: 12; footer strip updated on 0 files
 articles updated: 19
 articles index rebuilt: False
 notify tags injected: 1193 pages
@@ -17,7 +17,7 @@ archive: 5 weeks, 3044 deals
 sitemap: 1123 urls (67 static + 12 /c/ + 1044 /p/)
 deals.html link block changed: 6
 deals.js KNOWN changed: False
-dead product cards pruned on 19 article files
+dead product cards pruned on 18 article files
 clean-URL links fixed on 13 files
 homepage prerender changed: True
 asset version stamped on 1193 files
