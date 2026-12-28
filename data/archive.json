@@ -5740,7 +5740,7 @@
 "title": "حذاء ركض جالكسي 8 من اديداس",
 "cat": "fashion",
 "first": 1796603129,
-"last": 1798386301,
+"last": 1798412701,
 "live": true
 },
 "B0CZS65SM4": {
@@ -6420,7 +6420,7 @@
 "title": "كيندل بيبير وايت 2024 شاشة 7 بوصة 16 جيجا أسود",
 "cat": "electronics",
 "first": 1797236702,
-"last": 1798382701,
+"last": 1798412701,
 "live": true
 },
 "B0CMTGFZ7C": {
@@ -6436,7 +6436,7 @@
 "title": "Amazon Kindle Colorsoft (إصدار 2025)، 16 جيجابايت، أسود",
 "cat": "electronics",
 "first": 1797258302,
-"last": 1798405201,
+"last": 1798412701,
 "live": true
 },
 "B0D94Q2VLQ": {
@@ -7957,7 +7957,7 @@
 "cat": "beauty",
 "first": 1797269401,
 "last": 1798286402,
-"live": true
+"live": false
 },
 "B0FXH3K7CX": {
 "asin": "B0FXH3K7CX",
@@ -8164,7 +8164,7 @@
 "title": "حذاء اون ذا جيم 3.0 للرجال من اديداس",
 "cat": "fashion",
 "first": 1797272402,
-"last": 1798405201,
+"last": 1798414202,
 "live": true
 },
 "B0CMD65JSF": {
@@ -8284,7 +8284,7 @@
 "title": "Amazon Kindle Paperwhite Signature Edition (إصدار 2024)، أسود معدني",
 "cat": "electronics",
 "first": 1797331801,
-"last": 1798405201,
+"last": 1798414202,
 "live": true
 },
 "B0D69G81GN": {
@@ -8421,7 +8421,7 @@
 "cat": "hairmask",
 "first": 1797332401,
 "last": 1798287002,
-"live": true
+"live": false
 },
 "B0B86LMYRH": {
 "asin": "B0B86LMYRH",
@@ -9220,7 +9220,7 @@
 "title": "كيندل كولرسوفت سيجنتشر 2025 أسود معدني 32 جيجا",
 "cat": "electronics",
 "first": 1797362701,
-"last": 1798382701,
+"last": 1798414202,
 "live": true
 },
 "B0F2FJY1Z9": {
@@ -13044,8 +13044,8 @@
 "title": "كاميرا مراقبة لاسلكية سي سي تي في كروزر دوال 2 (3MP+3MP)، رؤية ليلية ذكية كاملة الألوان، عدسة مزدوجة برؤية واسعة، كاميرا",
 "cat": "cam",
 "first": 1797601801,
-"last": 1798249502,
-"live": false
+"last": 1798414202,
+"live": true
 },
 "B07D7HD7WR": {
 "asin": "B07D7HD7WR",
@@ -18577,10 +18577,10 @@
 },
 "B0B6RRP6Z8": {
 "asin": "B0B6RRP6Z8",
-"title": "Fogg Realman Scent Pure Wood Perfume , 100 Ml",
+"title": "فوج ريل مان عطر برفيوم وود 100 مل",
 "cat": "beauty",
 "first": 1797959402,
-"last": 1798338001,
+"last": 1798414202,
 "live": true
 },
 "B0F2FR9NYJ": {
@@ -19316,7 +19316,7 @@
 "title": "مقلاة هوائية من بلاك اند ديكر، AF575-B5 - ضمان دولي - جهد إمداد 220 فولت بتردد 50 هرتز، أسود، 5.6 لتر، 1800.0 واط",
 "cat": "home",
 "first": 1798025101,
-"last": 1798405201,
+"last": 1798414202,
 "live": true
 },
 "B0D5Y6WW1D": {
@@ -19421,14 +19421,14 @@
 "cat": "beauty",
 "first": 1798024502,
 "last": 1798287002,
-"live": true
+"live": false
 },
 "B08XRRVVVX": {
 "asin": "B08XRRVVVX",
 "title": "صانع ساندويتش 3 في 1 ستيل أسود SMM01.AOBK",
 "cat": "home",
 "first": 1798032301,
-"last": 1798405201,
+"last": 1798414202,
 "live": true
 },
 "B0114E67CA": {
@@ -21188,8 +21188,8 @@
 "title": "حذاء رانفيستا للرجال من اديداس",
 "cat": "fashion",
 "first": 1798127701,
-"last": 1798278302,
-"live": false
+"last": 1798412701,
+"live": true
 },
 "B0BG6451X4": {
 "asin": "B0BG6451X4",
@@ -24341,6 +24341,14 @@
 "cat": "fashion",
 "first": 1798405201,
 "last": 1798405201,
+"live": true
+},
+"B0F3DBT3YD": {
+"asin": "B0F3DBT3YD",
+"title": "اميركان توريستر هوندو اس بي 55 سم فلينستون",
+"cat": "kids",
+"first": 1798412701,
+"last": 1798414202,
 "live": true
 }
 }
