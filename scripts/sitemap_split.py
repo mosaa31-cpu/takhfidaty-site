@@ -424,6 +424,16 @@ def _is_ended(site, url):
 
 ART_CARD_RE = re.compile(r'data-asin="([A-Z0-9]{10})"')
 THIN_MIN = 6
+THIN_WORDS = 700
+
+
+def _body_words(body):
+    """كلمات المقال نفسه، من غير بلوك المنتجات ومن غير سكربتات."""
+    cut = body.find('<!--ARTPRODUCTS:START-->')
+    head = body[:cut] if cut > 0 else body
+    head = re.sub(r'<(script|style)[^>]*>.*?</\1>', ' ', head, flags=re.S)
+    text = re.sub(r'<[^>]+>', ' ', head)
+    return len([w for w in text.split() if w.strip()])
 
 
 def _article_asins(site, url):
@@ -439,20 +449,20 @@ def _article_asins(site, url):
 
 
 def _thin_article(site, url):
-    """صفحة فيها كروت وأقل من ٦ منها حيّة = متتعلنش. صفحة من غير كروت مالهاش علاقة."""
+    """مقال بمحتوى قليل وكروته الحية أقل من ٦ = متتعلنش. مقال بمحتوى حقيقي بيتعلن دايمًا."""
     if '/articles/' not in url:
         return False
-    asins = _article_asins(site, url)
-    if not asins:
-        # مقال من غير كروت خالص: لو فيه لينكات منتجات فهو محتوى (جدول مقاسات),
-        # لو مفيش ولا لينك منتج فالصفحة فاضية ومتتعلنش.
-        slug = url.rstrip('/').rsplit('/', 1)[-1]
-        try:
-            with open(os.path.join(site, 'articles', slug + '.html'), encoding='utf-8') as fh:
-                body = fh.read()
-        except OSError:
-            return False
-        return 'href="/p/' not in body
+    slug = url.rstrip('/').rsplit('/', 1)[-1]
+    try:
+        with open(os.path.join(site, 'articles', slug + '.html'), encoding='utf-8') as fh:
+            body = fh.read()
+    except OSError:
+        return False
+    asins = ART_CARD_RE.findall(body)
+    if not asins and 'href="/p/' not in body:
+        return True
+    if _body_words(body) >= THIN_WORDS:
+        return False
     live = sum(1 for a in asins if not _is_ended(site, '/p/' + a))
     return live < THIN_MIN
 
