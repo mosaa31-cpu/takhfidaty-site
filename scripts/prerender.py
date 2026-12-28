@@ -102,17 +102,21 @@ def clean(deals):
     return out
 
 
+GO_WORKER = 'https://takhfidaty-go.mosaa31.workers.dev/go/'
+
+
 def card(d, known, eager):
     a = d['asin']
     title = esc(bidi(d['title']))
     img = esc(d.get('img') or '')
     chip = esc(CAT_LABEL.get(d.get('cat'), CAT_LABEL['other']))
     load = ' loading="eager"' if eager else ' loading="lazy"'
+    # الزر يدوس أمازون مباشرة عن طريق الووركر (متسجّل)
+    btn = ('<a class="btn btn-deal" href="%s%s" target="_blank" '
+           'rel="nofollow sponsored noopener">شوف السعر على أمازون</a>'
+           % (GO_WORKER, a))
     if a in known:
-        btn = ('<a class="btn btn-deal" href="/p/%s">شوف السعر على أمازون</a>' % a)
-    else:
-        btn = ('<a class="btn btn-deal" href="/go/%s" target="_blank" '
-               'rel="nofollow sponsored noopener">شوف السعر على أمازون</a>' % a)
+        btn += '<a class="btn btn-outline" href="/p/%s">التفاصيل</a>' % a
     guide = GUIDE.get(d.get('cat')) or GUIDE['other']
     return ('<article class="deal" data-asin="%s">'
             '<div class="deal-media"><img src="%s" alt="%s" width="300" height="300" '
