@@ -1,0 +1,114 @@
+{
+ "source": "backups/2026-12-28/d1-takhfidaty-clicks.sql.gz",
+ "day": "2026-12-28",
+ "views_human": 35,
+ "clicks_human": 1,
+ "clicks_bot": 98,
+ "view_sources": {
+  "fb": 25,
+  "direct": 6,
+  "bing": 4
+ },
+ "click_sources": {
+  "direct": 1
+ },
+ "top_products": [
+  {
+   "asin": "B0CVFMC2QS",
+   "clicks": 1
+  }
+ ],
+ "top_pages": [
+  {
+   "path": "/p/B09HPTP8LT",
+   "views": 5
+  },
+  {
+   "path": "/",
+   "views": 5
+  },
+  {
+   "path": "/p/B0CPC8TF59",
+   "views": 4
+  },
+  {
+   "path": "/p/B0CYT7R4RF",
+   "views": 4
+  },
+  {
+   "path": "/p/B0H2JGRTX4",
+   "views": 3
+  },
+  {
+   "path": "/p/B0F2FSX24T",
+   "views": 2
+  },
+  {
+   "path": "/p/B0DLBFLZH7",
+   "views": 2
+  },
+  {
+   "path": "/articles/real-discount",
+   "views": 2
+  },
+  {
+   "path": "/p/B0CJ3B1S2T",
+   "views": 2
+  },
+  {
+   "path": "/articles/cookware-set-size",
+   "views": 1
+  }
+ ],
+ "last_7_days": [
+  {
+   "day": "2026-12-22",
+   "views_human": 67,
+   "views_bot": 1,
+   "clicks_human": 0,
+   "clicks_bot": 0
+  },
+  {
+   "day": "2026-12-23",
+   "views_human": 45,
+   "views_bot": 40,
+   "clicks_human": 2,
+   "clicks_bot": 0
+  },
+  {
+   "day": "2026-12-24",
+   "views_human": 136,
+   "views_bot": 31,
+   "clicks_human": 1,
+   "clicks_bot": 5
+  },
+  {
+   "day": "2026-12-25",
+   "views_human": 50,
+   "views_bot": 23,
+   "clicks_human": 1,
+   "clicks_bot": 1
+  },
+  {
+   "day": "2026-12-26",
+   "views_human": 73,
+   "views_bot": 28,
+   "clicks_human": 3,
+   "clicks_bot": 10
+  },
+  {
+   "day": "2026-12-27",
+   "views_human": 54,
+   "views_bot": 56,
+   "clicks_human": 4,
+   "clicks_bot": 90
+  },
+  {
+   "day": "2026-12-28",
+   "views_human": 35,
+   "views_bot": 7,
+   "clicks_human": 1,
+   "clicks_bot": 98
+  }
+ ]
+}
