@@ -448,6 +448,15 @@ def _body_words(html):
     return len([w for w in text.split() if w.strip()])
 
 
+def _has_content(html):
+    """محتوى حقيقي: كلمات كفاية أو جدول بيانات (جداول المقاسات)."""
+    if _body_words(html) >= THIN_WORDS:
+        return True
+    cut = html.find(ART_START)
+    head = html[:cut] if cut > 0 else html
+    return '<table' in head
+
+
 TRACKER = 'https://amazon-eg-price-tracker.mosaa31.workers.dev/api/product?asin='
 
 
@@ -561,7 +570,7 @@ def sync_article_indexability(site):
                    if not is_ended(os.path.join(site, 'p', c[0] + '.html')))
         dead = len(asins) - live
         # مقال بمحتوى حقيقي بيتفهرس دايمًا؛ قاعدة «الحيّ < ٦» للحالات الضعيفة بس.
-        weak = live < THIN_MIN and _body_words(html) < THIN_WORDS
+        weak = live < THIN_MIN and not _has_content(html)
         want = ('noindex,follow' if weak
                 else 'index,follow,max-image-preview:large')
         new = re.sub(r'<meta name="robots" content="[^"]*">',
