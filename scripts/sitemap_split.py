@@ -319,6 +319,15 @@ def extra_pages(seen):
                 os.path.join(SITE, rel.replace('.html', ''), 'index.html')):
             out.append((full, TODAY))
             seen.add(full)
+    # /archive و /archive-YYYY-www[-page-N] صفحات حقيقية ومربوطة من الفوتر:
+    # إشارة واحدة واضحة إنها معلنة، بدل ما تكون مربوطة ومش في الخريطة.
+    # /archive بس في الملف الأساسي؛ صفحات الأسابيع بتتعلن في ملف المنتجات (rest)
+    # عشان الخريطة الأساسية تفضل للصفحات اللي تستاهل زحف أول.
+    if os.path.isfile(os.path.join(SITE, 'archive.html')):
+        full = BASE + '/archive'
+        if full not in seen:
+            out.append((full, TODAY))
+            seen.add(full)
     articles = os.path.join(SITE, 'articles')
     if os.path.isdir(articles):
         for name in sorted(os.listdir(articles)):
@@ -414,6 +423,18 @@ def _unique_scores(site, urls):
     return {u: sum(1 for t in toks if t not in tmpl) for u, toks in docs.items()}
 
 
+def _noindex_page(site, url):
+    """صفحة منتج متعمّد إنها noindex (زي صفحات الشرح) متتعلنش في أي خريطة."""
+    if '/p/' not in url:
+        return False
+    asin = url.rstrip('/').rsplit('/', 1)[-1]
+    try:
+        with open(os.path.join(site, 'p', asin + '.html'), encoding='utf-8') as fh:
+            return 'noindex' in fh.read(20000)
+    except OSError:
+        return False
+
+
 def _is_ended(site, url):
     """A product page that says the deal is over must never be declared in a sitemap."""
     slug = url.rstrip('/').rsplit('/', 1)[-1]
@@ -471,10 +492,12 @@ def _thin_article(site, url):
     except OSError:
         return False
     asins = ART_CARD_RE.findall(body)
-    if not asins and 'href="/p/' not in body:
-        return True
+    # المحتوى الحقيقي بيكسب دايمًا: مقال فيه ≥٧٠٠ كلمة أو جدول داخل المقال يتعلن
+    # حتى لو كل كروته ماتت — الصفحة نفسها مفيدة ومفهرسة.
     if _has_content(body):
         return False
+    if not asins and 'href="/p/' not in body:
+        return True
     live = sum(1 for a in asins if not _is_ended(site, '/p/' + a))
     return live < THIN_MIN
 
@@ -604,6 +627,7 @@ def main():
     products = [(u, d) for u, d in urls
                 if '/p/' in u
                 and not _is_ended(SITE, u)
+                and not _noindex_page(SITE, u)
                 and (not feed_asins or u.rstrip('/').rsplit('/', 1)[-1] in feed_asins)]
     core = [(u, d) for u, d in urls if '/p/' not in u and not _thin_article(SITE, u)]
     extra = [(u, d) for u, d in extra_pages({u for u, _ in core})
@@ -626,6 +650,18 @@ def main():
     top_urls = {u for u, _ in top}
     core += top
     rest = [(u, d) for u, d in products if u not in top_urls]
+    # صفحات أرشيف الأسابيع: مربوطة من الفوتر، فإشارة واحدة واضحة إنها معلنة.
+    _arch = []
+    for _n in sorted(os.listdir(SITE)):
+        if not re.fullmatch(r'archive-[0-9]{4}-w[0-9]{2}(?:-page-[0-9]+)?\.html', _n):
+            continue
+        _u = '%s/%s' % (BASE, _n[:-5])
+        if _u in top_urls or _u in {x for x, _ in core}:
+            continue
+        _arch.append((_u, TODAY))
+    if _arch:
+        rest += _arch
+        print('sitemap: %d weekly archive page(s) declared in the products file' % len(_arch))
 
     map_url = BASE + '/sitemap'
     if build_html_map() and not any(u == map_url for u, _ in core):
@@ -658,6 +694,7 @@ def main():
                   'User-agent: *\n'
                   'Allow: /\n'
                   'Disallow: /admin\n'
+                  'Disallow: /go/\n'
                   '\n'
                   'Sitemap: %s/sitemap.xml\n'
                   'Sitemap: %s/sitemap-questions.xml\n'

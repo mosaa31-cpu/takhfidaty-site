@@ -324,6 +324,7 @@ MIN_LIVE_PRODUCTS = 3  # قاعدة: مفيش صفحة قسم/عائلة من غ
 
 
 # أقرب قسم موضوعيًا لكل قسم بيتشال — لو مفيش، يروح للرئيسية
+NO_REDIRECT = {'other', 'toys', 'arts'}
 REDIRECT_TO = {'kids': 'toys', 'arts': 'toys', 'office': 'home', 'tools': 'home', 'garden': 'home'}
 
 
@@ -339,6 +340,9 @@ def ensure_redirects(site, removed, avail=()):
     kept, dropped = [], 0
     for line in cur.splitlines():
         m = re.match(r'^/c/([a-z0-9-]+)\*\s+\S+\s+301\s*$', line.strip())
+        if m and m.group(1) in NO_REDIRECT:
+            dropped += 1
+            continue
         if m and m.group(1) in avail:
             dropped += 1
             continue
@@ -346,6 +350,10 @@ def ensure_redirects(site, removed, avail=()):
     cur = '\n'.join(kept)
     add = []
     for slug in removed:
+        # أقسام اتقرر إنها تبقى 404 صريح بدل تحويل للرئيسية: إشارة واحدة واضحة
+        # لجوجل إن الصفحة مش موجودة، مش تحويل دائم بيلمّ إشارتها للرئيسية.
+        if slug in NO_REDIRECT:
+            continue
         if '/c/%s*' % slug in cur:
             continue
         tgt = REDIRECT_TO.get(slug)
