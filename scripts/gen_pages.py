@@ -459,7 +459,6 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
                "description":desc[:300],"category":label,"inLanguage":"ar-EG",
                "sameAs":[amz_url],
                "offers":{"@type":"Offer","url":amz_url,
-                         "availability":"https://schema.org/InStock",
                          "itemCondition":"https://schema.org/NewCondition",
                          "seller":{"@type":"Organization","name":"Amazon.eg"}}}
     if brand: product["brand"] = {"@type":"Brand","name":brand}
