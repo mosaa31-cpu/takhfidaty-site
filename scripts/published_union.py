@@ -440,21 +440,35 @@ THIN_WORDS = 700
 
 
 def _body_words(html):
-    """كلمات المقال نفسه، من غير بلوك المنتجات ومن غير سكربتات."""
-    cut = html.find(ART_START)
-    head = html[:cut] if cut > 0 else html
-    head = re.sub(r'<(script|style)[^>]*>.*?</\1>', ' ', head, flags=re.S)
-    text = re.sub(r'<[^>]+>', ' ', head)
+    """كلمات المقال نفسه، من غير بلوك المنتجات ومن غير سكربتات.
+
+    علامة ARTLIST بتتحط في <head> كـplaceholder، فالقص عليها كان بيقيس الهيد
+    مش المقال. الأولوية لمنطقة المقال، والقصة على العلامة تبقى fallback.
+    """
+    a = html.find('class="article-head"')
+    b = html.find('class="art-products"')
+    if b < 0:
+        b = html.find('<footer')
+    if a > 0 and b > a:
+        seg = html[a:b]
+    else:
+        cut = html.find(ART_START)
+        seg = html[:cut] if cut > 0 else html
+    seg = re.sub(r'<(script|style)[^>]*>.*?</\1>', ' ', seg, flags=re.S)
+    text = re.sub(r'<[^>]+>', ' ', seg)
     return len([w for w in text.split() if w.strip()])
 
 
 def _has_content(html):
-    """محتوى حقيقي: كلمات كفاية أو جدول بيانات (جداول المقاسات)."""
+    """محتوى حقيقي: كلمات كفاية أو جدول بيانات (جداول المقاسات) في المقال نفسه."""
     if _body_words(html) >= THIN_WORDS:
         return True
-    cut = html.find(ART_START)
-    head = html[:cut] if cut > 0 else html
-    return '<table' in head
+    a = html.find('class="article-head"')
+    b = html.find('class="art-products"')
+    if b < 0:
+        b = html.find('<footer')
+    seg = html[a:b] if a > 0 and b > a else html
+    return '<table' in seg
 
 
 TRACKER = 'https://amazon-eg-price-tracker.mosaa31.workers.dev/api/product?asin='
