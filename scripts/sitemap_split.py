@@ -514,6 +514,22 @@ def pick_products(site, products, limit):
         return picked
     chosen = set(kept)
     linked, cats = _product_signals(site, [u for u, _ in products])
+
+    # منتج حي قسمه مالوش صفحة (أقل من ٣ منتجات) مش بيتلينك من أي صفحة قسم —
+    # لازم يدخل الخريطة دايمًا، وإلا صفحته الحية تبقى غير قابلة للاكتشاف.
+    catdir = os.path.join(site, 'c')
+    cat_pages = ({f[:-5] for f in os.listdir(catdir) if f.endswith('.html')}
+                 if os.path.isdir(catdir) else set())
+    for u, t in products:
+        if len(picked) >= limit:
+            break
+        if u in chosen:
+            continue
+        c = cats.get(u.rsplit('/', 1)[-1])
+        if c and c not in cat_pages and os.path.isfile(
+                os.path.join(site, 'p', u.rsplit('/', 1)[-1] + '.html')):
+            picked.append((u, t))
+            chosen.add(u)
     rest = [(u, t) for u, t in products if u not in chosen]
     ranked = sorted(rest, key=lambda row: (
         -scores.get(row[0], 0),
