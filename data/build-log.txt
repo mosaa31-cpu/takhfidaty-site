@@ -9,7 +9,7 @@ best.html picks refreshed: 18 products
 pages: 1044 (added 0, removed 0)
 category pages: 12; footer strip updated on 1 files
 articles updated: 19
-articles index rebuilt: True
+articles index rebuilt: False
 notify tags injected: 1193 pages
 structured data cleaned on 0 pages
 feed.xml changed: True
