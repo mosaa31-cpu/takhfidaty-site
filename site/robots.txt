@@ -2,6 +2,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /go/
 
 Sitemap: https://takhfidaty.pages.dev/sitemap.xml
 Sitemap: https://takhfidaty.pages.dev/sitemap-questions.xml
