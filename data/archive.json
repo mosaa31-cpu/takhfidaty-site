@@ -100,7 +100,7 @@
 "title": "شاشة ألعاب BenQ GW2491 مقاس 23.8 بوصة FHD IPS ومعدل 100Hz، حماية العين Eye-CareU معتمدة من TUV وخالية من الوميض وضياء أز",
 "cat": "electronics",
 "first": 1796939729,
-"last": 1798474802,
+"last": 1798478102,
 "live": true
 },
 "B091CNY5QW": {
@@ -5740,7 +5740,7 @@
 "title": "حذاء ركض جالكسي 8 من اديداس",
 "cat": "fashion",
 "first": 1796603129,
-"last": 1798474802,
+"last": 1798476001,
 "live": true
 },
 "B0CZS65SM4": {
@@ -6436,7 +6436,7 @@
 "title": "Amazon Kindle Colorsoft (إصدار 2025)، 16 جيجابايت، أسود",
 "cat": "electronics",
 "first": 1797258302,
-"last": 1798474802,
+"last": 1798478102,
 "live": true
 },
 "B0D94Q2VLQ": {
@@ -6452,7 +6452,7 @@
 "title": "سيروم فيتامين سي ناتافيس 30 مل",
 "cat": "beauty",
 "first": 1797267302,
-"last": 1798474802,
+"last": 1798476001,
 "live": true
 },
 "B0FT3VFV3T": {
@@ -8284,7 +8284,7 @@
 "title": "Amazon Kindle Paperwhite Signature Edition (إصدار 2024)، أسود معدني",
 "cat": "electronics",
 "first": 1797331801,
-"last": 1798474802,
+"last": 1798478102,
 "live": true
 },
 "B0D69G81GN": {
@@ -8972,8 +8972,8 @@
 "title": "ميكروويف ديجيتال بلاك ستون BS-30 U، سعة 30 لتر، قدرة 1440 وات، 8 برامج",
 "cat": "home",
 "first": 1797343202,
-"last": 1797356702,
-"live": false
+"last": 1798478102,
+"live": true
 },
 "B0BLCKJNJB": {
 "asin": "B0BLCKJNJB",
@@ -9292,7 +9292,7 @@
 "title": "لودفيك كبسولات غسيل صحون ليمون 30",
 "cat": "health",
 "first": 1797357302,
-"last": 1798474802,
+"last": 1798478102,
 "live": true
 },
 "B09B2VWM4G": {
@@ -9924,7 +9924,7 @@
 "title": "سنيكرز جيم كورت لايت للجنسين، أديداس",
 "cat": "fashion",
 "first": 1797378602,
-"last": 1798474802,
+"last": 1798478102,
 "live": true
 },
 "B0BNNFQWDP": {
@@ -14820,7 +14820,7 @@
 "title": "مقلاة هوائية مزدوجة من دينكس DX4001 سعة 11 لتر، 2800 واط مع 2 × 5.5 لتر، درجة حرارة قابلة للتعديل 60-200 درجة مئوية، جها",
 "cat": "home",
 "first": 1797695702,
-"last": 1798474802,
+"last": 1798476001,
 "live": true
 },
 "B0F1WZXCWZ": {
@@ -16125,7 +16125,7 @@
 "cat": "fashion",
 "first": 1797804001,
 "last": 1798303202,
-"live": true
+"live": false
 },
 "B0F2FF52BW": {
 "asin": "B0F2FF52BW",
@@ -17965,7 +17965,7 @@
 "cat": "cookware",
 "first": 1797938701,
 "last": 1798303202,
-"live": true
+"live": false
 },
 "B0FXMJHCY1": {
 "asin": "B0FXMJHCY1",
@@ -19316,7 +19316,7 @@
 "title": "مقلاة هوائية من بلاك اند ديكر، AF575-B5 - ضمان دولي - جهد إمداد 220 فولت بتردد 50 هرتز، أسود، 5.6 لتر، 1800.0 واط",
 "cat": "home",
 "first": 1798025101,
-"last": 1798474802,
+"last": 1798478102,
 "live": true
 },
 "B0D5Y6WW1D": {
@@ -19548,8 +19548,8 @@
 "title": "حذاء رن فالكون 6 للرجال برقبة منخفضة ATR WR من اديداس (غير مخصص لكرة القدم)",
 "cat": "fashion",
 "first": 1798027201,
-"last": 1798197301,
-"live": false
+"last": 1798478102,
+"live": true
 },
 "B0FWDC5K8G": {
 "asin": "B0FWDC5K8G",
@@ -20269,7 +20269,7 @@
 "cat": "fashion",
 "first": 1798089601,
 "last": 1798305612,
-"live": true
+"live": false
 },
 "B0CHGK4GLQ": {
 "asin": "B0CHGK4GLQ",
@@ -20813,7 +20813,7 @@
 "cat": "toys",
 "first": 1798111201,
 "last": 1798303801,
-"live": true
+"live": false
 },
 "B0CW9JMNGV": {
 "asin": "B0CW9JMNGV",
@@ -21245,7 +21245,7 @@
 "cat": "fashion",
 "first": 1798122301,
 "last": 1798305610,
-"live": true
+"live": false
 },
 "B07Z359X9L": {
 "asin": "B07Z359X9L",
@@ -21309,7 +21309,7 @@
 "cat": "fashion",
 "first": 1798134602,
 "last": 1798305301,
-"live": true
+"live": false
 },
 "B0B9BMZ6TC": {
 "asin": "B0B9BMZ6TC",
@@ -21481,10 +21481,10 @@
 },
 "B082BQGTMS": {
 "asin": "B082BQGTMS",
-"title": "Prospario Plus KHC29.A0SI Stand Blender, Compact 4.3 Liter, 3 Pot, 1000 Watt - Silver International Warranty",
+"title": "Kenwood Prospario Plus KHC29.A0SI Stand Blender, Compact 4.3 Liter, 3 Pot, 1000 Watt - Silver International Warranty",
 "cat": "home",
 "first": 1798140301,
-"last": 1798334101,
+"last": 1798478102,
 "live": true
 },
 "B0DF7ZMPY9": {
@@ -21548,15 +21548,15 @@
 "title": "Black & Decker 300W 6 Piece Personal Compact Sports Blender/Smoothie Maker, Silver/Black - SBX300-B5, 2 Years Warranty",
 "cat": "home",
 "first": 1798140301,
-"last": 1798335001,
+"last": 1798478102,
 "live": true
 },
 "B08P51VFF5": {
 "asin": "B08P51VFF5",
-"title": "multipro expresstm food processor, 1000 watt, multicolor - fdp65.750wh (international warranty)",
+"title": "Kenwood multipro expresstm food processor, 1000 watt, multicolor - fdp65.750wh (international warranty)",
 "cat": "home",
 "first": 1798140301,
-"last": 1798377302,
+"last": 1798478102,
 "live": true
 },
 "B09CNMLZS3": {
@@ -21580,7 +21580,7 @@
 "title": "Braun MultiQuick 5 Vario Hand Blender 1000 Watts, With 21 Speeds, accessory Chopper/Blender 1.25 l, Chopper 350 ml, Whisk, Beaker 600 ml BPA-free, Ice crush knife – MQ5245",
 "cat": "home",
 "first": 1798140301,
-"last": 1798335001,
+"last": 1798478102,
 "live": true
 },
 "B09MC6CX2W": {
@@ -21588,7 +21588,7 @@
 "title": "Tornado Split Air Conditioner 1.5 HP Cool Super Jet White",
 "cat": "home",
 "first": 1798140001,
-"last": 1798333502,
+"last": 1798477802,
 "live": true
 },
 "B0H1D2S3WY": {
@@ -21596,7 +21596,7 @@
 "title": "Unionaire Artify Split Air Conditioner, 1.5 HP, Inverter, White, R32 Refrigerant, with Remote Control (Cooling only)",
 "cat": "home",
 "first": 1798140001,
-"last": 1798373701,
+"last": 1798477802,
 "live": true
 },
 "B09321K97R": {
@@ -21620,7 +21620,7 @@
 "title": "Passap- fg200l- mini bar refrigerator -146 l - 6 ft - silver",
 "cat": "home",
 "first": 1798137602,
-"last": 1798341602,
+"last": 1798475102,
 "live": true
 },
 "B0F66QNK5B": {
@@ -21628,7 +21628,7 @@
 "title": "Happies Baby Diapers stretch Medium (size 3) 58 diapers",
 "cat": "kids",
 "first": 1798138801,
-"last": 1798302602,
+"last": 1798476020,
 "live": true
 },
 "B0BMYLRTDZ": {
@@ -21829,7 +21829,7 @@
 "cat": "electronics",
 "first": 1798161001,
 "last": 1798305001,
-"live": true
+"live": false
 },
 "B07CZFND66": {
 "asin": "B07CZFND66",
@@ -21933,14 +21933,14 @@
 "cat": "electronics",
 "first": 1798161001,
 "last": 1798305001,
-"live": true
+"live": false
 },
 "B0HFFLC62Q": {
 "asin": "B0HFFLC62Q",
 "title": "Baby Lounger | Baby nest Organic Cotton Infant Lounger | Reversible, Adjustable & Portable Floor Lounger |Supervised Use | Soft, Breathable, Washable Cover (Pink)",
 "cat": "kids",
 "first": 1798159201,
-"last": 1798302902,
+"last": 1798476601,
 "live": true
 },
 "B0HPQMHXW3": {
@@ -22364,7 +22364,7 @@
 "title": "Keyboard for Samsung Galaxy Tab A9 2023 8.7 Inch - Magnetic Removable QWERTZ Keyboard for Galaxy Tab A9 2023, Black",
 "cat": "electronics",
 "first": 1798159502,
-"last": 1798372501,
+"last": 1798476902,
 "live": true
 },
 "B0DMGND8GR": {
@@ -22437,7 +22437,7 @@
 "cat": "tools",
 "first": 1798188302,
 "last": 1798302302,
-"live": true
+"live": false
 },
 "B0B8YRD5V4": {
 "asin": "B0B8YRD5V4",
@@ -22469,7 +22469,7 @@
 "cat": "home",
 "first": 1798190401,
 "last": 1798377302,
-"live": true
+"live": false
 },
 "B0BM7HJ1Z9": {
 "asin": "B0BM7HJ1Z9",
@@ -22916,7 +22916,7 @@
 "title": "اميركان توريستر سكاي بارك لاغيدج أكريلونيتريل بوتادين ستايرين عدد 1",
 "cat": "fashion",
 "first": 1798243201,
-"last": 1798474802,
+"last": 1798478102,
 "live": true
 },
 "B0F1XGDHQ6": {
@@ -23189,7 +23189,7 @@
 "cat": "sports",
 "first": 1798273201,
 "last": 1798303202,
-"live": true
+"live": false
 },
 "B09DK1QV3T": {
 "asin": "B09DK1QV3T",
@@ -23237,7 +23237,7 @@
 "cat": "fashion",
 "first": 1798278901,
 "last": 1798305301,
-"live": true
+"live": false
 },
 "B0CKY1BW3W": {
 "asin": "B0CKY1BW3W",
@@ -23356,7 +23356,7 @@
 "title": "حذاء تنسور رن 4.0 منخفض للأطفال الرضع للجنسين من اديداس",
 "cat": "fashion",
 "first": 1798282801,
-"last": 1798353792,
+"last": 1798478102,
 "live": true
 },
 "B0DHPDJ19Q": {
@@ -23845,7 +23845,7 @@
 "cat": "fashion",
 "first": 1798302302,
 "last": 1798305301,
-"live": true
+"live": false
 },
 "B09MKDQKCN": {
 "asin": "B09MKDQKCN",
@@ -24356,7 +24356,7 @@
 "title": "حذاء بدون كعب افتربيرن ام فيت ريدجبورن سهل الارتداء للرجال من سكيتشرز",
 "cat": "fashion",
 "first": 1798473001,
-"last": 1798474802,
+"last": 1798478102,
 "live": true
 },
 "B0CYQ6NHHQ": {
@@ -24364,7 +24364,7 @@
 "title": "اديداس حذاء رن 70s 2.0 للرجال بلون اسود /ابيض مقاس 40 2/3 EU",
 "cat": "fashion",
 "first": 1798474802,
-"last": 1798474802,
+"last": 1798476001,
 "live": true
 },
 "B0FW3K29ND": {
@@ -24372,7 +24372,7 @@
 "title": "اديداس حذاء استار للرجال - منخفض (غير مخصص لكرة القدم)",
 "cat": "fashion",
 "first": 1798471802,
-"last": 1798474802,
+"last": 1798476001,
 "live": true
 },
 "B0FW55L3BR": {
@@ -24380,7 +24380,7 @@
 "title": "حذاء تنسور رن 4.0 منخفض للأطفال الرضع للجنسين من اديداس",
 "cat": "fashion",
 "first": 1798474802,
-"last": 1798474802,
+"last": 1798476001,
 "live": true
 },
 "B0FT3PB739": {
@@ -24509,6 +24509,46 @@
 "cat": "fashion",
 "first": 1798471802,
 "last": 1798472701,
+"live": true
+},
+"B0F1TZ6F9N": {
+"asin": "B0F1TZ6F9N",
+"title": "بخاخ تعطير وترطيب الشعر بعمق، عبوة من 5 قطع بخلاصة الألوفيرا وإكليل الجبل وبروتين القمح، لترطيب الشعر وحمايته لمدة تصل إ",
+"cat": "care",
+"first": 1798476601,
+"last": 1798478102,
+"live": true
+},
+"B0FP1QM57M": {
+"asin": "B0FP1QM57M",
+"title": "حذاء رياضي بوبس بنعل بي فليكس وتصميم جلاسيال ايدج سهل الارتداء للرجال من سكيتشرز",
+"cat": "fashion",
+"first": 1798476902,
+"last": 1798478102,
+"live": true
+},
+"B0FWD98CXZ": {
+"asin": "B0FWD98CXZ",
+"title": "حذاء اديداس Ligra 8 للكرة الطائرة الداخلية للنساء",
+"cat": "fashion",
+"first": 1798476601,
+"last": 1798478102,
+"live": true
+},
+"B0G4SMGD8C": {
+"asin": "B0G4SMGD8C",
+"title": "Amazon Kindle (أحدث طراز)، شاشة 6 بوصات، 16 جيجابايت، بنفسجي فاتح",
+"cat": "electronics",
+"first": 1798476601,
+"last": 1798478102,
+"live": true
+},
+"B0G4NNZJHK": {
+"asin": "B0G4NNZJHK",
+"title": "Baby Lounger | Baby nest Organic Cotton Infant Lounger | Reversible, Adjustable & Portable Floor Lounger |Supervised Use | Soft, Breathable, Washable Cover (gery)",
+"cat": "kids",
+"first": 1798476601,
+"last": 1798476601,
 "live": true
 }
 }
