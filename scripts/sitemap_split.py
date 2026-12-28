@@ -518,16 +518,26 @@ def pick_products(site, products, limit):
     # منتج حي قسمه مالوش صفحة (أقل من ٣ منتجات) مش بيتلينك من أي صفحة قسم —
     # لازم يدخل الخريطة دايمًا، وإلا صفحته الحية تبقى غير قابلة للاكتشاف.
     catdir = os.path.join(site, 'c')
-    cat_pages = ({f[:-5] for f in os.listdir(catdir) if f.endswith('.html')}
-                 if os.path.isdir(catdir) else set())
+    cat_linked = set()
+    if os.path.isdir(catdir):
+        for f in os.listdir(catdir):
+            if not f.endswith('.html'):
+                continue
+            try:
+                cat_linked.update(re.findall(
+                    r'href="/p/([A-Z0-9]{10})"',
+                    open(os.path.join(catdir, f), encoding='utf-8').read()))
+            except OSError:
+                continue
     for u, t in products:
         if len(picked) >= limit:
             break
         if u in chosen:
             continue
-        c = cats.get(u.rsplit('/', 1)[-1])
-        if c and c not in cat_pages and os.path.isfile(
-                os.path.join(site, 'p', u.rsplit('/', 1)[-1] + '.html')):
+        asin = u.rsplit('/', 1)[-1]
+        # مش مربوط من أي صفحة قسم = غير قابل للاكتشاف، يدخل الخريطة دايمًا
+        if asin not in cat_linked and os.path.isfile(
+                os.path.join(site, 'p', asin + '.html')):
             picked.append((u, t))
             chosen.add(u)
     rest = [(u, t) for u, t in products if u not in chosen]
