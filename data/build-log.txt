@@ -19,6 +19,6 @@ deals.html link block changed: 6
 deals.js KNOWN changed: False
 dead product cards pruned on 18 article files
 clean-URL links fixed on 13 files
-homepage prerender changed: True
+homepage prerender changed: False
 asset version stamped on 1192 files
 update_exit=0
