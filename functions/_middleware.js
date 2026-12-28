@@ -1091,6 +1091,24 @@ export async function onRequest(context) {
 
 
 
+    // الصفحة الاستاتيكية بتتولد وقت البيلد؛ بين بيلدين العرض ممكن يرجع حيّ
+    // (الفيد بيكبر كل ساعة) والملف لسه شايل «العرض خلص». الـtracker هو الحكم
+    // على إن العرض شغال، فبنرجّع نسخة حية بدل ما نسيب صفحة حية ظاهرة كمنتهية.
+    if (res.status === 200) {
+      const staticHtml = await res.clone().text();
+      if (staticHtml.indexOf('ended-box') >= 0 || staticHtml.indexOf('data-ended="1"') >= 0) {
+        const revived = await trackerDeal(asin);
+        if (revived && revived.title) {
+          const live = await dealPage(revived, false);
+          const headers = new Headers(SECURITY);
+          headers.set("content-type", "text/html; charset=utf-8");
+          headers.set("cache-control", "public, max-age=300");
+          headers.set("x-takhfidaty-revived", "1");
+          return documentResponse(withAnalytics(live), { status: 200, headers });
+        }
+      }
+    }
+
     // A live deal with no static page yet: build it from the feed instead of 404.
     if (res.status === 404) {
       // Local burst limiter first (cheap), then the shared site-wide gate.
