@@ -176,7 +176,8 @@ function withSitemapLink(html) {
 // CSP needs no inline hash and the measurement ID stays in one place. Injected
 // here rather than into 800+ generated pages, and skipped on a page that already
 // carries it.
-const ANALYTICS_TAG = '<script src="/assets/ga.js" defer></script>';
+const ANALYTICS_TAG = '<script src="/assets/ga.js" defer></script>'
+  + '<script src="/assets/cta-src.js" defer></script>';
 function withAnalytics(html) {
   if (html.indexOf("/assets/ga.js") >= 0) return html;
   const headEnd = html.search(/<\/head>/i);
