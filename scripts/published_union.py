@@ -436,6 +436,16 @@ def refresh_article_blocks(site, feed_rows):
 
 
 THIN_MIN = 6
+THIN_WORDS = 700
+
+
+def _body_words(html):
+    """كلمات المقال نفسه، من غير بلوك المنتجات ومن غير سكربتات."""
+    cut = html.find(ART_START)
+    head = html[:cut] if cut > 0 else html
+    head = re.sub(r'<(script|style)[^>]*>.*?</\1>', ' ', head, flags=re.S)
+    text = re.sub(r'<[^>]+>', ' ', head)
+    return len([w for w in text.split() if w.strip()])
 
 
 TRACKER = 'https://amazon-eg-price-tracker.mosaa31.workers.dev/api/product?asin='
@@ -550,7 +560,9 @@ def sync_article_indexability(site):
         live = sum(1 for c in asins
                    if not is_ended(os.path.join(site, 'p', c[0] + '.html')))
         dead = len(asins) - live
-        want = ('noindex,follow' if live < THIN_MIN
+        # مقال بمحتوى حقيقي بيتفهرس دايمًا؛ قاعدة «الحيّ < ٦» للحالات الضعيفة بس.
+        weak = live < THIN_MIN and _body_words(html) < THIN_WORDS
+        want = ('noindex,follow' if weak
                 else 'index,follow,max-image-preview:large')
         new = re.sub(r'<meta name="robots" content="[^"]*">',
                      '<meta name="robots" content="%s">' % want, html, count=1)
@@ -558,7 +570,7 @@ def sync_article_indexability(site):
             continue
         with open(path, 'w', encoding='utf-8') as fh:
             fh.write(new)
-        if live < THIN_MIN:
+        if weak:
             thin += 1
             log('article %s noindex: %d live, %d dead'
                 % (name[:-5], live, dead))
