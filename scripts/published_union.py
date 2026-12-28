@@ -272,6 +272,7 @@ def main():
         except (OSError, ValueError):
             feed_rows = []
     refresh_article_blocks(SITE, feed_rows)
+    add_amazon_cta(SITE)
     sync_article_indexability(SITE)
     fix_brand_suffix(SITE)
     backfill_ended_titles(SITE)
@@ -558,6 +559,56 @@ def fix_brand_suffix(site):
     if fixed:
         log('brand suffix fixed on %d page(s)' % fixed)
     return fixed
+
+
+GO_WORKER = 'https://takhfidaty-go.mosaa31.workers.dev/go/'
+
+
+def add_amazon_cta(site):
+    """زر سعر مباشر في كارت المقال.
+
+    الزائر كان بيدوس مرتين (كارت → صفحة منتج → زر أمازون). الزر المباشر بيروح
+    على نفس لينك الـworker المسجّل، ولينك صفحة المنتج بيفضل للتفاصيل.
+    """
+    art = os.path.join(site, 'articles')
+    if not os.path.isdir(art):
+        return 0
+    changed = 0
+    for name in sorted(os.listdir(art)):
+        if not name.endswith('.html'):
+            continue
+        path = os.path.join(art, name)
+        try:
+            html = open(path, encoding='utf-8').read()
+        except OSError:
+            continue
+        if GO_WORKER in html:
+            continue
+
+        def card(m):
+            blk = m.group(0)
+            a = re.search(r'data-asin="([A-Z0-9]{10})"', blk)
+            if not a:
+                return blk
+            asin = a.group(1)
+            old = '<a class="btn btn-deal" href="/p/%s">' % asin
+            if old not in blk:
+                return blk
+            new = ('<a class="btn btn-deal" href="%s%s" target="_blank" '
+                   'rel="nofollow sponsored noopener">شوف السعر على أمازون</a>'
+                   '<a class="btn btn-outline" href="/p/%s">التفاصيل</a>'
+                   % (GO_WORKER, asin, asin))
+            return re.sub(re.escape(old) + r'[^<]*</a>', new, blk, count=1)
+
+        new_html = re.sub(r'<article class="deal" data-asin="[A-Z0-9]{10}">.*?</article>',
+                          card, html, flags=re.S)
+        if new_html != html:
+            with open(path, 'w', encoding='utf-8') as fh:
+                fh.write(new_html)
+            changed += 1
+    if changed:
+        log('amazon CTA added to %d article page(s)' % changed)
+    return changed
 
 
 def sync_article_indexability(site):
