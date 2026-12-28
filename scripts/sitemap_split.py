@@ -436,6 +436,15 @@ def _body_words(body):
     return len([w for w in text.split() if w.strip()])
 
 
+def _has_content(body):
+    """محتوى حقيقي: كلمات كفاية أو جدول بيانات (جداول المقاسات)."""
+    if _body_words(body) >= THIN_WORDS:
+        return True
+    cut = body.find('<!--ARTPRODUCTS:START-->')
+    head = body[:cut] if cut > 0 else body
+    return '<table' in head
+
+
 def _article_asins(site, url):
     """كروت المنتجات في مقال، من الملف نفسه."""
     slug = url.rstrip('/').rsplit('/', 1)[-1]
@@ -461,7 +470,7 @@ def _thin_article(site, url):
     asins = ART_CARD_RE.findall(body)
     if not asins and 'href="/p/' not in body:
         return True
-    if _body_words(body) >= THIN_WORDS:
+    if _has_content(body):
         return False
     live = sum(1 for a in asins if not _is_ended(site, '/p/' + a))
     return live < THIN_MIN
