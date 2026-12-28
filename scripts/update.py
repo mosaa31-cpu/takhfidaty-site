@@ -541,7 +541,10 @@ def prune_dead_cards(site, pages):
 
     The article blocks and their schema are generated from an older feed, so a deal
     that ended leaves a link to a deleted page. Internal links must never 404.
-    The ItemList is parsed and re-serialised, never string-sliced, so the JSON stays valid.
+    A card is matched by any product-link shape it can carry (/p/, /go/ or a direct
+    amazon.eg/dp link), and a dead link left in the prose loses its anchor so the
+    sentence stays readable. The ItemList is parsed and re-serialised, never
+    string-sliced, so the JSON stays valid.
     """
     import json as _json
     changed = 0
@@ -550,12 +553,38 @@ def prune_dead_cards(site, pages):
         return 0
 
 
+    ASIN_HREF = r'(?:/p/|/go/|amazon\.eg/dp/)([A-Z0-9]{10})'
+
+
     def keep_block(m):
         blk = m.group(0)
-        hit = re.search(r'href="/p/([A-Z0-9]{10})"', blk)
+        hit = re.search(ASIN_HREF, blk)
         if hit and hit.group(1) not in pages:
             return ''
         return blk
+
+
+    def filter_ld(script):
+        """Drop the ItemList entries whose product page is dead, and renumber the rest."""
+        try:
+            ld = _json.loads(script)
+        except Exception:
+            return script
+        els = ld.get('itemListElement')
+        if not isinstance(els, list):
+            return script
+        kept = []
+        for e in els:
+            a = re.search(r'/p/([A-Z0-9]{10})', (e.get('url') or ''))
+            if a and a.group(1) not in pages:
+                continue
+            kept.append(e)
+        if len(kept) == len(els):
+            return script
+        for n, e in enumerate(kept):
+            e['position'] = n + 1
+        ld['itemListElement'] = kept
+        return _json.dumps(ld, ensure_ascii=False, separators=(',', ':'))
 
 
     def rebuild_list(new):
@@ -564,19 +593,23 @@ def prune_dead_cards(site, pages):
         for m in re.finditer(r'<article class="deal"[^>]*>.*?</article>', new, flags=re.S):
             blk = m.group(0)
             h3 = re.search(r'<h[23] class="deal-title[^"]*">(.*?)</h[23]>', blk, flags=re.S)
-            ln = re.search(r'href="/p/([A-Z0-9]{10})"', blk)
+            ln = re.search(ASIN_HREF, blk)
             if h3 and ln:
                 pairs.append((ln.group(1), h3.group(1).strip()))
-        if not pairs:
-            return new
-        ld = {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [
-            {'@type': 'ListItem', 'position': i + 1,
-             'url': 'https://takhfidaty.pages.dev/p/%s' % a, 'name': t}
-            for i, (a, t) in enumerate(pairs)]}
-        script = ('<script type="application/ld+json">%s</script>'
-                  % _json.dumps(ld, ensure_ascii=False, separators=(',', ':')))
-        return re.sub(r'(<!--ARTLIST:START-->)<script type="application/ld\+json">.*?</script>(<!--ARTLIST:END-->)',
-                      lambda m: m.group(1) + script + m.group(2), new, flags=re.S)
+        if pairs:
+            ld = {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [
+                {'@type': 'ListItem', 'position': i + 1,
+                 'url': 'https://takhfidaty.pages.dev/p/%s' % a, 'name': t}
+                for i, (a, t) in enumerate(pairs)]}
+            script = ('<script type="application/ld+json">%s</script>'
+                      % _json.dumps(ld, ensure_ascii=False, separators=(',', ':')))
+            return re.sub(r'(<!--ARTLIST:START-->)<script type="application/ld\+json">.*?</script>(<!--ARTLIST:END-->)',
+                          lambda m: m.group(1) + script + m.group(2), new, flags=re.S)
+        # no cards left: the schema must still not advertise a dead product page
+        return re.sub(r'(<!--ARTLIST:START-->)<script type="application/ld\+json">(.*?)</script>(<!--ARTLIST:END-->)',
+                      lambda m: (m.group(1) + '<script type="application/ld+json">' + filter_ld(m.group(2))
+                                 + '</script>' + m.group(3)),
+                      new, flags=re.S)
 
 
     for f in sorted(os.listdir(art)):
@@ -585,6 +618,9 @@ def prune_dead_cards(site, pages):
         path = os.path.join(art, f)
         h = open(path, encoding='utf-8').read()
         new = re.sub(r'<article class="deal"[^>]*>.*?</article>\s*', keep_block, h, flags=re.S)
+        new = re.sub(r'<a href="/p/([A-Z0-9]{10})"[^>]*>(.*?)</a>',
+                     lambda m: m.group(2) if m.group(1) not in pages else m.group(0),
+                     new, flags=re.S)
         new = rebuild_list(new)
         if new != h:
             open(path, 'w', encoding='utf-8').write(new)
