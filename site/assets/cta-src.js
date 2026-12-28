@@ -1,6 +1,7 @@
-/* يمرّر مصدر الزيارة (src) مع زر أمازون.
- * القناة/المنشور بيوصل بـ?src=tg أو ?src=fb، والزر بيروح على worker الـgo
- * اللي بيسجّل الكليك. من غير السطر ده الكليك بيتسجل "direct" مهما كان المصدر.
+/* يمرّر مصدر الزيارة (src) في مسار الكليك.
+ * القناة/المنشور بيوصل بـ?src=tg أو ?src=fb. السكربت بيلزق نفس المصدر في:
+ *   ١. لينكات صفحات المنتج الداخلية (/p/…) عشان الصفحة اللي بعدها تعرفه
+ *   ٢. زر أمازون اللي بيروح على worker الـgo (اللي بيسجّل الكليك)
  */
 (function () {
   try {
@@ -15,12 +16,16 @@
       else src = "site";
     }
     src = src.replace(/[^a-z0-9_-]/g, "").slice(0, 16) || "site";
-    var links = document.querySelectorAll('a[href*="workers.dev/go/"]');
-    for (var i = 0; i < links.length; i++) {
-      var a = links[i];
-      var h = a.getAttribute("href") || "";
-      if (h.indexOf("src=") >= 0) continue;
-      a.setAttribute("href", h + (h.indexOf("?") >= 0 ? "&" : "?") + "src=" + src);
+    function tag(sel) {
+      var links = document.querySelectorAll(sel);
+      for (var i = 0; i < links.length; i++) {
+        var a = links[i];
+        var h = a.getAttribute("href") || "";
+        if (!h || h.indexOf("src=") >= 0) continue;
+        a.setAttribute("href", h + (h.indexOf("?") >= 0 ? "&" : "?") + "src=" + src);
+      }
     }
+    tag('a[href*="workers.dev/go/"]');
+    tag('a[href^="/p/"]');
   } catch (e) {}
 })();
