@@ -271,6 +271,9 @@ def build_html_map():
         elif os.path.isfile(cand) or os.path.isfile(os.path.join(SITE, rel, 'index.html')):
             fixed.append((href, label))
 
+    # المدونة على بلوجر: مسار زحف خارجي مربوط من صفحة مفهرسة
+    fixed.append(('https://takhfidaty-guides.blogspot.com/', 'مدونة تخفيضاتي على بلوجر'))
+
     body = ('<h1>خريطة الموقع</h1>\n'
             '<p>كل صفحات تخفيضاتي في مكان واحد. لو بتدور على حاجة معيّنة، '
             'ابدأ من القسم أو المقال اللي يخصك.</p>\n'
