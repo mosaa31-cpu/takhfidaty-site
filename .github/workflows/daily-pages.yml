@@ -106,6 +106,9 @@ jobs:
             # البيلد يفشل قبل النشر: صفحة مش هتتنشر خالص أحسن من صفحة تتنشر وتختفي.
             ok=0
             for i in 1 2 3; do
+              # أي دفع تاني في النص بيخلّي push يفشل بـ (fetch first): rebase قبل كل محاولة
+              git fetch origin main || true
+              git pull --rebase --autostash origin main || true
               if git push; then ok=1; echo "pushed on attempt $i"; break; fi
               echo "::warning::push attempt $i failed, retrying in 10s"
               sleep 10
