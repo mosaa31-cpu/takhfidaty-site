@@ -1,0 +1,9 @@
+name = "takhfidaty-go"
+main = "src/index.js"
+compatibility_date = "2026-12-11"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "takhfidaty-clicks"
+database_id = "bcce0238-3a31-4c5d-92c5-3e37b96e30f5"
