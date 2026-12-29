@@ -1,6 +1,9 @@
 // takhfidaty-go — first-party click + pageview counter for تخفيضاتي.
-// Stores no personal data: no IP, no cookies, no user id, no user agent string.
-// Only: second-resolution timestamp, Cairo day, ASIN/slug, source tag, coarse device class, bot flag.
+// Stores no IP and no cookies, and no user id. Each click keeps: second-resolution
+// timestamp, Cairo day, ASIN/slug, source tag, coarse device class, bot flag, and
+// (since 2026-12-29) the raw user-agent, the referer and the Cloudflare country —
+// capped in length, so a human click can be told apart from a bot after the fact.
+// Those three fields are personal-ish: they are only read by /stats and /report.
 
 // The tag has one source in the repo: data/affiliate.json. Wrangler bundles this
 // import at deploy time, so there is no copy of the value to drift.
@@ -272,6 +275,11 @@ export default {
     const url = new URL(req.url);
     const path = url.pathname;
     const ua = req.headers.get('user-agent') || '';
+    // سياق الكليك: مين اللي ضغط (UA كامل) وجاي منين (referer) ومن أي بلد.
+    // مقطوعة الطول عشان الصفوف تفضل صغيرة، ومن غير أي حاجة تانية.
+    const uaFull = ua.slice(0, 180);
+    const ref = (req.headers.get('referer') || '').slice(0, 200);
+    const country = String((req.cf && req.cf.country) || '').slice(0, 2).toUpperCase();
     const now = Math.floor(Date.now() / 1000);
     const day = dayOf(now);
 
@@ -286,8 +294,8 @@ export default {
       if (!asin) {
         // Unknown slug: fall back to the site's static /go/ rules instead of a dead end.
         ctx.waitUntil(
-          env.DB.prepare(`INSERT INTO clicks (ts, day, slug, asin, src, ok, bot) VALUES (?,?,?,?,?,0,?)`)
-            .bind(now, day, key.slice(0, 40), null, s, bot).run().catch(() => {})
+          env.DB.prepare(`INSERT INTO clicks (ts, day, slug, asin, src, ok, bot, ua, referer, country) VALUES (?,?,?,?,?,0,?,?,?,?)`)
+            .bind(now, day, key.slice(0, 40), null, s, bot, uaFull, ref, country).run().catch(() => {})
         );
         if (/^[a-z0-9_-]{1,40}$/i.test(key)) {
           return new Response(null, {
@@ -298,8 +306,8 @@ export default {
         return txt('unknown link', 404);
       }
       ctx.waitUntil(
-        env.DB.prepare(`INSERT INTO clicks (ts, day, slug, asin, src, ok, bot) VALUES (?,?,?,?,?,1,?)`)
-          .bind(now, day, key.slice(0, 40), asin, s, bot).run().catch(() => {})
+        env.DB.prepare(`INSERT INTO clicks (ts, day, slug, asin, src, ok, bot, ua, referer, country) VALUES (?,?,?,?,?,1,?,?,?,?)`)
+          .bind(now, day, key.slice(0, 40), asin, s, bot, uaFull, ref, country).run().catch(() => {})
       );
       return new Response(null, {
         status: 302,
