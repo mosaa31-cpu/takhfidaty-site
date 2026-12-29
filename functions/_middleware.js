@@ -1040,6 +1040,15 @@ export async function onRequest(context) {
   const url = new URL(context.request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
 
+  // النطاق القديم بقى تحويل دائم على الدومين الرسمي، بنفس المسار والكويري.
+  // البريميوم (<hash>.takhfidaty.pages.dev) مش بيتأثر: المقارنة على الاسم بالظبط.
+  if (url.hostname === "takhfidaty.pages.dev") {
+    return new Response(null, { status: 301, headers: {
+      location: "https://takhfidaty.com" + url.pathname + url.search,
+      "cache-control": "public, max-age=3600",
+    }});
+  }
+
 
 
 
