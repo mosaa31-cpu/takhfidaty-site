@@ -429,6 +429,12 @@ async function dealPage(deal, ended) {
     "<title>" + title + " — تخفيضاتي</title>" +
     '<meta name="description" content="' + title + " — عرض من قسم " + esc(catLabel) + ' رصدناه على أمازون مصر.">' +
     '<link rel="canonical" href="' + url + '">' +
+    '<meta property="og:type" content="product">' +
+    '<meta property="og:title" content="' + title + ' — تخفيضاتي">' +
+    '<meta property="og:description" content="' + title + " — عرض من قسم " + esc(catLabel) + ' رصدناه على أمازون مصر.">' +
+    '<meta property="og:url" content="' + url + '">' +
+    (img ? '<meta property="og:image" content="' + img + '">' : '') +
+    '<meta name="twitter:card" content="summary_large_image">' +
     '<link rel="stylesheet" href="/assets/site.css">' +
     "<style>" + CSS + "</style>" +
     "</head><body>" + header +
