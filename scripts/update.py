@@ -625,6 +625,51 @@ def prune_dead_cards(site, pages):
         if new != h:
             open(path, 'w', encoding='utf-8').write(new)
             changed += 1
+
+
+    # صفحات الأرشيف كانت بتفضل مربوطة بعروض خلصت: ٦١٢ لينك ميت على ٦٩ صفحة.
+    # بنفكّ اللينك ونسيب اسم المنتج كنص (الأرشيف يفضل مقروء)، وبنشيله من الـItemList.
+    def archive_ld(script):
+        try:
+            ld = _json.loads(script)
+        except Exception:
+            return script
+        els = ld.get('itemListElement')
+        if not isinstance(els, list):
+            return script
+        kept = []
+        for e in els:
+            a = re.search(r'/p/([A-Z0-9]{10})', (e.get('url') or ''))
+            if a and a.group(1) not in pages:
+                continue
+            kept.append(e)
+        if len(kept) == len(els):
+            return script
+        for n, e in enumerate(kept):
+            e['position'] = n + 1
+        ld['itemListElement'] = kept
+        if 'numberOfItems' in ld:
+            ld['numberOfItems'] = len(kept)
+        return _json.dumps(ld, ensure_ascii=False, separators=(',', ':'))
+
+
+    for f in sorted(os.listdir(site)):
+        if not re.fullmatch(r'archive(?:-[0-9]{4}-w[0-9]{2}(?:-page-[0-9]+)?)?\.html', f):
+            continue
+        path = os.path.join(site, f)
+        try:
+            h = open(path, encoding='utf-8').read()
+        except OSError:
+            continue
+        new = re.sub(r'<a href="/p/([A-Z0-9]{10})"[^>]*>(.*?)</a>',
+                     lambda m: m.group(2) if m.group(1) not in pages else m.group(0),
+                     h, flags=re.S)
+        new = re.sub(r'(<script type="application/ld\+json">)(.*?)(</script>)',
+                     lambda m: m.group(1) + archive_ld(m.group(2)) + m.group(3),
+                     new, flags=re.S)
+        if new != h:
+            open(path, 'w', encoding='utf-8').write(new)
+            changed += 1
     return changed
 
 
