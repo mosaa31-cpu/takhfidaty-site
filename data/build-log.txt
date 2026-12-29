@@ -1,24 +1,24 @@
 skipped 2 products with no real title / no category / no image
-pages: 488 product (منهم 2 مش ظاهرين في الكروت)
-feed: 486 deals, 486 unique ASINs; pages before: 1268
+pages: 485 product (منهم 2 مش ظاهرين في الكروت)
+feed: 483 deals, 483 unique ASINs; pages before: 1268
 generated specs available for 76 products (32 من data/specs.json)
-stale pages: 780 kept alive as "العرض خلص", 0 removed (unparseable)
+stale pages: 784 kept alive as "العرض خلص", 0 removed (unparseable)
 seeded ended pages from data/ended-seed.json: 0
-static feed snapshot: 486 deals, 182119 bytes
+static feed snapshot: 483 deals, 181123 bytes
 best.html picks refreshed: 18 products
-pages: 1268 (added 0, removed 0)
+pages: 1269 (added 1, removed 0)
 category pages: 17; footer strip updated on 1 files
 articles updated: 20
-articles index rebuilt: False
-notify tags injected: 1436 pages
+articles index rebuilt: True
+notify tags injected: 1438 pages
 structured data cleaned on 0 pages
 feed.xml changed: True
-archive: 5 weeks, 3262 deals
-sitemap: 1356 urls (71 static + 17 /c/ + 1268 /p/)
+archive: 5 weeks, 3263 deals
+sitemap: 1357 urls (71 static + 17 /c/ + 1269 /p/)
 deals.html link block changed: 10
-deals.js KNOWN changed: False
-dead product cards pruned on 42 article files
+deals.js KNOWN changed: True
+dead product cards pruned on 44 article files
 clean-URL links fixed on 12 files
 homepage prerender changed: True
-asset version stamped on 1436 files
+asset version stamped on 1438 files
 update_exit=0
