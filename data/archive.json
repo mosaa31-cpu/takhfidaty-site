@@ -37,7 +37,7 @@
 "cat": "beauty",
 "first": 1796410201,
 "last": 1798332302,
-"live": true
+"live": false
 },
 "B0DHGHCG86": {
 "asin": "B0DHGHCG86",
@@ -245,7 +245,7 @@
 "cat": "electronics",
 "first": 1796632049,
 "last": 1798337102,
-"live": true
+"live": false
 },
 "B095HBTMVN": {
 "asin": "B095HBTMVN",
@@ -701,7 +701,7 @@
 "cat": "health",
 "first": 1796661209,
 "last": 1798336201,
-"live": true
+"live": false
 },
 "B0CQZD4LWQ": {
 "asin": "B0CQZD4LWQ",
@@ -709,7 +709,7 @@
 "cat": "fashion",
 "first": 1796691929,
 "last": 1798336201,
-"live": true
+"live": false
 },
 "B0DRV2BXFG": {
 "asin": "B0DRV2BXFG",
@@ -717,7 +717,7 @@
 "cat": "fashion",
 "first": 1796740469,
 "last": 1798336201,
-"live": true
+"live": false
 },
 "B0BG67V243": {
 "asin": "B0BG67V243",
@@ -1253,7 +1253,7 @@
 "cat": "fashion",
 "first": 1797032969,
 "last": 1798338001,
-"live": true
+"live": false
 },
 "B0HQJWCLV5": {
 "asin": "B0HQJWCLV5",
@@ -1301,7 +1301,7 @@
 "cat": "fashion",
 "first": 1796955749,
 "last": 1798334721,
-"live": true
+"live": false
 },
 "B0DVT4DVFM": {
 "asin": "B0DVT4DVFM",
@@ -1429,7 +1429,7 @@
 "cat": "fashion",
 "first": 1797031169,
 "last": 1798337402,
-"live": true
+"live": false
 },
 "B0FW2RGQDR": {
 "asin": "B0FW2RGQDR",
@@ -1485,7 +1485,7 @@
 "cat": "fashion",
 "first": 1796763089,
 "last": 1798332302,
-"live": true
+"live": false
 },
 "B0CN1J2BZS": {
 "asin": "B0CN1J2BZS",
@@ -3028,7 +3028,7 @@
 "title": "بنطلون جينز بقصة مستقيمة فضفاضة للرجال 565 من لي فايس، قطعة واحدة",
 "cat": "fashion",
 "first": 1796952149,
-"last": 1798498501,
+"last": 1798504504,
 "live": true
 },
 "B0H55K3SWZ": {
@@ -4573,7 +4573,7 @@
 "cat": "fashion",
 "first": 1796563709,
 "last": 1798344901,
-"live": true
+"live": false
 },
 "B0BNWC73VY": {
 "asin": "B0BNWC73VY",
@@ -5621,7 +5621,7 @@
 "cat": "fashion",
 "first": 1796558309,
 "last": 1798344901,
-"live": true
+"live": false
 },
 "B0GCG872P4": {
 "asin": "B0GCG872P4",
@@ -5965,7 +5965,7 @@
 "cat": "beauty",
 "first": 1796741669,
 "last": 1798337402,
-"live": true
+"live": false
 },
 "B06ZYSJPMQ": {
 "asin": "B06ZYSJPMQ",
@@ -6436,7 +6436,7 @@
 "title": "Amazon Kindle Colorsoft (إصدار 2025)، 16 جيجابايت، أسود",
 "cat": "electronics",
 "first": 1797258302,
-"last": 1798498501,
+"last": 1798504504,
 "live": true
 },
 "B0D94Q2VLQ": {
@@ -7173,7 +7173,7 @@
 "cat": "home",
 "first": 1797227402,
 "last": 1798334101,
-"live": true
+"live": false
 },
 "B08L5W42HN": {
 "asin": "B08L5W42HN",
@@ -7877,7 +7877,7 @@
 "cat": "beauty",
 "first": 1797269401,
 "last": 1798336801,
-"live": true
+"live": false
 },
 "B0114EAKD2": {
 "asin": "B0114EAKD2",
@@ -7965,7 +7965,7 @@
 "cat": "beauty",
 "first": 1797269401,
 "last": 1798338302,
-"live": true
+"live": false
 },
 "B0HFB38CVT": {
 "asin": "B0HFB38CVT",
@@ -8284,7 +8284,7 @@
 "title": "Amazon Kindle Paperwhite Signature Edition (إصدار 2024)، أسود معدني",
 "cat": "electronics",
 "first": 1797331801,
-"last": 1798497035,
+"last": 1798504504,
 "live": true
 },
 "B0D69G81GN": {
@@ -9029,7 +9029,7 @@
 "cat": "fashion",
 "first": 1797337201,
 "last": 1798338001,
-"live": true
+"live": false
 },
 "B089Z71KXK": {
 "asin": "B089Z71KXK",
@@ -9229,7 +9229,7 @@
 "cat": "fashion",
 "first": 1797362701,
 "last": 1798344901,
-"live": true
+"live": false
 },
 "B0F8476V2P": {
 "asin": "B0F8476V2P",
@@ -9292,7 +9292,7 @@
 "title": "لودفيك كبسولات غسيل صحون ليمون 30",
 "cat": "health",
 "first": 1797357302,
-"last": 1798498501,
+"last": 1798504504,
 "live": true
 },
 "B09B2VWM4G": {
@@ -11645,7 +11645,7 @@
 "cat": "beauty",
 "first": 1797499501,
 "last": 1798340101,
-"live": true
+"live": false
 },
 "B0CTMTTN37": {
 "asin": "B0CTMTTN37",
@@ -14645,7 +14645,7 @@
 "cat": "fashion",
 "first": 1797713702,
 "last": 1798344901,
-"live": true
+"live": false
 },
 "B017MGI0SS": {
 "asin": "B017MGI0SS",
@@ -17525,7 +17525,7 @@
 "cat": "fashion",
 "first": 1797862802,
 "last": 1798338001,
-"live": true
+"live": false
 },
 "B0F1XDQ2MR": {
 "asin": "B0F1XDQ2MR",
@@ -17693,7 +17693,7 @@
 "cat": "fashion",
 "first": 1797927601,
 "last": 1798344901,
-"live": true
+"live": false
 },
 "B0BDXM4VP7": {
 "asin": "B0BDXM4VP7",
@@ -18573,7 +18573,7 @@
 "cat": "electronics",
 "first": 1797668402,
 "last": 1798337102,
-"live": true
+"live": false
 },
 "B0B6RRP6Z8": {
 "asin": "B0B6RRP6Z8",
@@ -18677,7 +18677,7 @@
 "cat": "fashion",
 "first": 1797989101,
 "last": 1798332302,
-"live": true
+"live": false
 },
 "B0FNNNR3H9": {
 "asin": "B0FNNNR3H9",
@@ -19309,14 +19309,14 @@
 "cat": "fashion",
 "first": 1798042802,
 "last": 1798332302,
-"live": true
+"live": false
 },
 "B0BB2Q9DQR": {
 "asin": "B0BB2Q9DQR",
 "title": "مقلاة هوائية من بلاك اند ديكر، AF575-B5 - ضمان دولي - جهد إمداد 220 فولت بتردد 50 هرتز، أسود، 5.6 لتر، 1800.0 واط",
 "cat": "home",
 "first": 1798025101,
-"last": 1798498501,
+"last": 1798504504,
 "live": true
 },
 "B0D5Y6WW1D": {
@@ -19381,7 +19381,7 @@
 "cat": "grocery",
 "first": 1798041902,
 "last": 1798336501,
-"live": true
+"live": false
 },
 "B0CF1Z9JLM": {
 "asin": "B0CF1Z9JLM",
@@ -19436,7 +19436,7 @@
 "title": "Bobana charcoal sheet mask",
 "cat": "beauty",
 "first": 1798038602,
-"last": 1798484102,
+"last": 1798507336,
 "live": true
 },
 "B071S2NX3G": {
@@ -19837,7 +19837,7 @@
 "cat": "fashion",
 "first": 1798050001,
 "last": 1798335301,
-"live": true
+"live": false
 },
 "B0FJMHH1VF": {
 "asin": "B0FJMHH1VF",
@@ -20765,7 +20765,7 @@
 "cat": "fashion",
 "first": 1798116902,
 "last": 1798332302,
-"live": true
+"live": false
 },
 "B0FV74T9R8": {
 "asin": "B0FV74T9R8",
@@ -21292,7 +21292,7 @@
 "title": "سيروم تفتيح البشرة من ناتافيس - 30 ملليلتر- مع اربوتين الفا - الجلسرين والنياسيناميد - حمض الفيروليك - يقلل البقع الداكن",
 "cat": "beauty",
 "first": 1798136701,
-"last": 1798339801,
+"last": 1798504504,
 "live": true
 },
 "B0F1XDK3X9": {
@@ -21373,7 +21373,7 @@
 "cat": "fashion",
 "first": 1798138202,
 "last": 1798334722,
-"live": true
+"live": false
 },
 "B0DHGTBC2T": {
 "asin": "B0DHGTBC2T",
@@ -21541,7 +21541,7 @@
 "cat": "home",
 "first": 1798141501,
 "last": 1798335001,
-"live": true
+"live": false
 },
 "B08B8XL6JX": {
 "asin": "B08B8XL6JX",
@@ -21565,7 +21565,7 @@
 "cat": "home",
 "first": 1798141501,
 "last": 1798335001,
-"live": true
+"live": false
 },
 "B0002DE70O": {
 "asin": "B0002DE70O",
@@ -21573,7 +21573,7 @@
 "cat": "home",
 "first": 1798140301,
 "last": 1798334101,
-"live": true
+"live": false
 },
 "B098TT5RN6": {
 "asin": "B098TT5RN6",
@@ -21605,7 +21605,7 @@
 "cat": "kids",
 "first": 1798139102,
 "last": 1798332901,
-"live": true
+"live": false
 },
 "B0G2MTJQSY": {
 "asin": "B0G2MTJQSY",
@@ -21957,7 +21957,7 @@
 "cat": "home",
 "first": 1798158601,
 "last": 1798344901,
-"live": true
+"live": false
 },
 "B0HJ3W73YQ": {
 "asin": "B0HJ3W73YQ",
@@ -21973,7 +21973,7 @@
 "cat": "electronics",
 "first": 1798156802,
 "last": 1798341001,
-"live": true
+"live": false
 },
 "B0HQDRY7J9": {
 "asin": "B0HQDRY7J9",
@@ -22061,7 +22061,7 @@
 "cat": "home",
 "first": 1798172102,
 "last": 1798335001,
-"live": true
+"live": false
 },
 "B0DVTB4R18": {
 "asin": "B0DVTB4R18",
@@ -22069,7 +22069,7 @@
 "cat": "home",
 "first": 1798172102,
 "last": 1798335001,
-"live": true
+"live": false
 },
 "B0CMD3HZ2Q": {
 "asin": "B0CMD3HZ2Q",
@@ -22085,7 +22085,7 @@
 "cat": "electronics",
 "first": 1798170902,
 "last": 1798334401,
-"live": true
+"live": false
 },
 "B0C39BXDHT": {
 "asin": "B0C39BXDHT",
@@ -22093,7 +22093,7 @@
 "cat": "electronics",
 "first": 1798170902,
 "last": 1798340124,
-"live": true
+"live": false
 },
 "B0HFFJZXV2": {
 "asin": "B0HFFJZXV2",
@@ -22181,7 +22181,7 @@
 "cat": "beauty",
 "first": 1798169101,
 "last": 1798332302,
-"live": true
+"live": false
 },
 "B08V8FN1TP": {
 "asin": "B08V8FN1TP",
@@ -22484,7 +22484,7 @@
 "title": "حذاء اوربان كورت للرجال من اديداس",
 "cat": "fashion",
 "first": 1798190401,
-"last": 1798493843,
+"last": 1798504504,
 "live": true
 },
 "B0DM2N5GP1": {
@@ -22493,7 +22493,7 @@
 "cat": "electronics",
 "first": 1798189502,
 "last": 1798333201,
-"live": true
+"live": false
 },
 "B0FNX7H46H": {
 "asin": "B0FNX7H46H",
@@ -22677,7 +22677,7 @@
 "cat": "fashion",
 "first": 1798199401,
 "last": 1798344901,
-"live": true
+"live": false
 },
 "B0F846L9NJ": {
 "asin": "B0F846L9NJ",
@@ -22733,7 +22733,7 @@
 "cat": "fashion",
 "first": 1798207802,
 "last": 1798332302,
-"live": true
+"live": false
 },
 "B0HPCMK7SG": {
 "asin": "B0HPCMK7SG",
@@ -22813,7 +22813,7 @@
 "cat": "fashion",
 "first": 1798248001,
 "last": 1798344901,
-"live": true
+"live": false
 },
 "B0HB47SRZX": {
 "asin": "B0HB47SRZX",
@@ -22916,7 +22916,7 @@
 "title": "اميركان توريستر سكاي بارك لاغيدج أكريلونيتريل بوتادين ستايرين عدد 1",
 "cat": "fashion",
 "first": 1798243201,
-"last": 1798498501,
+"last": 1798504504,
 "live": true
 },
 "B0F1XGDHQ6": {
@@ -22941,7 +22941,7 @@
 "cat": "electronics",
 "first": 1798246202,
 "last": 1798338001,
-"live": true
+"live": false
 },
 "B0FT2WVCD6": {
 "asin": "B0FT2WVCD6",
@@ -22957,7 +22957,7 @@
 "cat": "fashion",
 "first": 1798246202,
 "last": 1798341302,
-"live": true
+"live": false
 },
 "B0CYQ7PP9C": {
 "asin": "B0CYQ7PP9C",
@@ -23005,7 +23005,7 @@
 "cat": "electronics",
 "first": 1798257602,
 "last": 1798331401,
-"live": true
+"live": false
 },
 "B0H7QD8YCQ": {
 "asin": "B0H7QD8YCQ",
@@ -23013,7 +23013,7 @@
 "cat": "grocery",
 "first": 1798252801,
 "last": 1798336501,
-"live": true
+"live": false
 },
 "B0FVF1TF21": {
 "asin": "B0FVF1TF21",
@@ -23613,7 +23613,7 @@
 "cat": "home",
 "first": 1798150202,
 "last": 1798334101,
-"live": true
+"live": false
 },
 "B0FV3C1ZB1": {
 "asin": "B0FV3C1ZB1",
@@ -23965,7 +23965,7 @@
 "cat": "fashion",
 "first": 1798340101,
 "last": 1798344901,
-"live": true
+"live": false
 },
 "B0D79Z85XM": {
 "asin": "B0D79Z85XM",
@@ -23973,7 +23973,7 @@
 "cat": "fashion",
 "first": 1798338302,
 "last": 1798344901,
-"live": true
+"live": false
 },
 "B0DBGBGBCD": {
 "asin": "B0DBGBGBCD",
@@ -23981,7 +23981,7 @@
 "cat": "fashion",
 "first": 1798336201,
 "last": 1798344901,
-"live": true
+"live": false
 },
 "B0DBGC5Y81": {
 "asin": "B0DBGC5Y81",
@@ -23989,7 +23989,7 @@
 "cat": "fashion",
 "first": 1798336201,
 "last": 1798344901,
-"live": true
+"live": false
 },
 "B0FJMDJ9C1": {
 "asin": "B0FJMDJ9C1",
@@ -23997,7 +23997,7 @@
 "cat": "fashion",
 "first": 1798334401,
 "last": 1798344901,
-"live": true
+"live": false
 },
 "B0FYJMF64L": {
 "asin": "B0FYJMF64L",
@@ -24005,7 +24005,7 @@
 "cat": "sports",
 "first": 1798343702,
 "last": 1798344901,
-"live": true
+"live": false
 },
 "B0HQ1K6XKS": {
 "asin": "B0HQ1K6XKS",
@@ -24013,7 +24013,7 @@
 "cat": "home",
 "first": 1798336201,
 "last": 1798344901,
-"live": true
+"live": false
 },
 "B0DSG78QRH": {
 "asin": "B0DSG78QRH",
@@ -24021,7 +24021,7 @@
 "cat": "fashion",
 "first": 1798341602,
 "last": 1798341602,
-"live": true
+"live": false
 },
 "B0F1XBLJMS": {
 "asin": "B0F1XBLJMS",
@@ -24029,7 +24029,7 @@
 "cat": "sports",
 "first": 1798341602,
 "last": 1798341602,
-"live": true
+"live": false
 },
 "B0D54PSQ4G": {
 "asin": "B0D54PSQ4G",
@@ -24037,7 +24037,7 @@
 "cat": "fashion",
 "first": 1798332302,
 "last": 1798339801,
-"live": true
+"live": false
 },
 "B0D68S2G1P": {
 "asin": "B0D68S2G1P",
@@ -24045,7 +24045,7 @@
 "cat": "fashion",
 "first": 1798338302,
 "last": 1798339801,
-"live": true
+"live": false
 },
 "B0DMPD9Y9H": {
 "asin": "B0DMPD9Y9H",
@@ -24053,7 +24053,7 @@
 "cat": "fashion",
 "first": 1798327501,
 "last": 1798339801,
-"live": true
+"live": false
 },
 "B0FLMF75FV": {
 "asin": "B0FLMF75FV",
@@ -24061,7 +24061,7 @@
 "cat": "fashion",
 "first": 1798338001,
 "last": 1798339801,
-"live": true
+"live": false
 },
 "B0CYT7R4RF": {
 "asin": "B0CYT7R4RF",
@@ -24069,7 +24069,7 @@
 "cat": "fashion",
 "first": 1798338001,
 "last": 1798338001,
-"live": true
+"live": false
 },
 "B0DBGDR6SB": {
 "asin": "B0DBGDR6SB",
@@ -24077,7 +24077,7 @@
 "cat": "fashion",
 "first": 1798334401,
 "last": 1798338001,
-"live": true
+"live": false
 },
 "B0GCG6Z16H": {
 "asin": "B0GCG6Z16H",
@@ -24085,7 +24085,7 @@
 "cat": "fashion",
 "first": 1798332901,
 "last": 1798338001,
-"live": true
+"live": false
 },
 "B0CK64CHJY": {
 "asin": "B0CK64CHJY",
@@ -24093,7 +24093,7 @@
 "cat": "home",
 "first": 1798333502,
 "last": 1798335936,
-"live": true
+"live": false
 },
 "B086V1PZ5Q": {
 "asin": "B086V1PZ5Q",
@@ -24101,7 +24101,7 @@
 "cat": "electronics",
 "first": 1798333201,
 "last": 1798335923,
-"live": true
+"live": false
 },
 "B0C1963K88": {
 "asin": "B0C1963K88",
@@ -24109,7 +24109,7 @@
 "cat": "home",
 "first": 1798334101,
 "last": 1798335911,
-"live": true
+"live": false
 },
 "B0CYTBDDXK": {
 "asin": "B0CYTBDDXK",
@@ -24117,7 +24117,7 @@
 "cat": "fashion",
 "first": 1798334401,
 "last": 1798335301,
-"live": true
+"live": false
 },
 "B0DBGBTPCG": {
 "asin": "B0DBGBTPCG",
@@ -24125,7 +24125,7 @@
 "cat": "fashion",
 "first": 1798334401,
 "last": 1798335301,
-"live": true
+"live": false
 },
 "B0DBGCJMJM": {
 "asin": "B0DBGCJMJM",
@@ -24133,7 +24133,7 @@
 "cat": "fashion",
 "first": 1798334401,
 "last": 1798335301,
-"live": true
+"live": false
 },
 "B0DMVHZBT9": {
 "asin": "B0DMVHZBT9",
@@ -24141,7 +24141,7 @@
 "cat": "fashion",
 "first": 1798334401,
 "last": 1798335301,
-"live": true
+"live": false
 },
 "B0G6G11DPH": {
 "asin": "B0G6G11DPH",
@@ -24149,7 +24149,7 @@
 "cat": "fashion",
 "first": 1798334401,
 "last": 1798335301,
-"live": true
+"live": false
 },
 "B09QVCTXTB": {
 "asin": "B09QVCTXTB",
@@ -24157,7 +24157,7 @@
 "cat": "fashion",
 "first": 1798331101,
 "last": 1798334101,
-"live": true
+"live": false
 },
 "B0B1T7QF9F": {
 "asin": "B0B1T7QF9F",
@@ -24165,7 +24165,7 @@
 "cat": "pets",
 "first": 1798332901,
 "last": 1798334101,
-"live": true
+"live": false
 },
 "B0DP1J2L5Z": {
 "asin": "B0DP1J2L5Z",
@@ -24173,7 +24173,7 @@
 "cat": "fashion",
 "first": 1798332901,
 "last": 1798334101,
-"live": true
+"live": false
 },
 "B0DPMFL6PM": {
 "asin": "B0DPMFL6PM",
@@ -24181,7 +24181,7 @@
 "cat": "fashion",
 "first": 1798329001,
 "last": 1798334101,
-"live": true
+"live": false
 },
 "B0F3384LCL": {
 "asin": "B0F3384LCL",
@@ -24189,7 +24189,7 @@
 "cat": "fashion",
 "first": 1798332901,
 "last": 1798334101,
-"live": true
+"live": false
 },
 "B0FJMGPW1T": {
 "asin": "B0FJMGPW1T",
@@ -24197,7 +24197,7 @@
 "cat": "fashion",
 "first": 1798332901,
 "last": 1798334101,
-"live": true
+"live": false
 },
 "B0FW251N9W": {
 "asin": "B0FW251N9W",
@@ -24205,7 +24205,7 @@
 "cat": "fashion",
 "first": 1798332901,
 "last": 1798334101,
-"live": true
+"live": false
 },
 "B0G4WZ7TJL": {
 "asin": "B0G4WZ7TJL",
@@ -24213,7 +24213,7 @@
 "cat": "fashion",
 "first": 1798332901,
 "last": 1798334101,
-"live": true
+"live": false
 },
 "B0GCDHJ2Q8": {
 "asin": "B0GCDHJ2Q8",
@@ -24221,7 +24221,7 @@
 "cat": "beauty",
 "first": 1798322101,
 "last": 1798332333,
-"live": true
+"live": false
 },
 "B0F8VQFXMR": {
 "asin": "B0F8VQFXMR",
@@ -24229,7 +24229,7 @@
 "cat": "electronics",
 "first": 1798322401,
 "last": 1798332324,
-"live": true
+"live": false
 },
 "B0DJGMPM5Q": {
 "asin": "B0DJGMPM5Q",
@@ -24237,7 +24237,7 @@
 "cat": "fashion",
 "first": 1798329001,
 "last": 1798332314,
-"live": true
+"live": false
 },
 "B08WJ2ZDG3": {
 "asin": "B08WJ2ZDG3",
@@ -24245,7 +24245,7 @@
 "cat": "fashion",
 "first": 1798322101,
 "last": 1798332302,
-"live": true
+"live": false
 },
 "B0GFPW78CQ": {
 "asin": "B0GFPW78CQ",
@@ -24253,7 +24253,7 @@
 "cat": "home",
 "first": 1798332302,
 "last": 1798332302,
-"live": true
+"live": false
 },
 "B09JCLZB7J": {
 "asin": "B09JCLZB7J",
@@ -25493,7 +25493,7 @@
 "cat": "fashion",
 "first": 1798155902,
 "last": 1798340401,
-"live": true
+"live": false
 },
 "B0H2QP48B4": {
 "asin": "B0H2QP48B4",
@@ -25501,7 +25501,7 @@
 "cat": "beauty",
 "first": 1798003201,
 "last": 1798340101,
-"live": true
+"live": false
 },
 "B0H9YZ5H3H": {
 "asin": "B0H9YZ5H3H",
@@ -25509,7 +25509,7 @@
 "cat": "beauty",
 "first": 1797992702,
 "last": 1798340101,
-"live": true
+"live": false
 },
 "B0BCQYSW4Y": {
 "asin": "B0BCQYSW4Y",
@@ -25517,7 +25517,7 @@
 "cat": "beauty",
 "first": 1797516901,
 "last": 1798338302,
-"live": true
+"live": false
 },
 "B0CGPXMLKX": {
 "asin": "B0CGPXMLKX",
@@ -25525,7 +25525,7 @@
 "cat": "beauty",
 "first": 1798120201,
 "last": 1798338302,
-"live": true
+"live": false
 },
 "B0B9LRN5Z6": {
 "asin": "B0B9LRN5Z6",
@@ -25533,7 +25533,7 @@
 "cat": "beauty",
 "first": 1798337402,
 "last": 1798337402,
-"live": true
+"live": false
 },
 "B0H9Z5CXQV": {
 "asin": "B0H9Z5CXQV",
@@ -25541,7 +25541,7 @@
 "cat": "beauty",
 "first": 1797904202,
 "last": 1798337402,
-"live": true
+"live": false
 },
 "B0DG2WQMRD": {
 "asin": "B0DG2WQMRD",
@@ -25549,7 +25549,7 @@
 "cat": "electronics",
 "first": 1797324302,
 "last": 1798337102,
-"live": true
+"live": false
 },
 "B07BXZSCRL": {
 "asin": "B07BXZSCRL",
@@ -25557,7 +25557,7 @@
 "cat": "beauty",
 "first": 1798144501,
 "last": 1798336801,
-"live": true
+"live": false
 },
 "B09KXYC7QV": {
 "asin": "B09KXYC7QV",
@@ -25565,7 +25565,7 @@
 "cat": "beauty",
 "first": 1797269401,
 "last": 1798336801,
-"live": true
+"live": false
 },
 "B0D41W56Q2": {
 "asin": "B0D41W56Q2",
@@ -25573,14 +25573,14 @@
 "cat": "beauty",
 "first": 1798076101,
 "last": 1798336801,
-"live": true
+"live": false
 },
 "B0F1YZVL5R": {
 "asin": "B0F1YZVL5R",
 "title": "كريم تصفيف وتغذية الشعر ليفز 200 مل",
 "cat": "beauty",
 "first": 1797269401,
-"last": 1798498501,
+"last": 1798504504,
 "live": true
 },
 "B0FKHGKKD2": {
@@ -25589,7 +25589,7 @@
 "cat": "beauty",
 "first": 1797269401,
 "last": 1798336801,
-"live": true
+"live": false
 },
 "B0FKHH7NK3": {
 "asin": "B0FKHH7NK3",
@@ -25597,7 +25597,7 @@
 "cat": "beauty",
 "first": 1797269401,
 "last": 1798336801,
-"live": true
+"live": false
 },
 "B0FPQQR4R6": {
 "asin": "B0FPQQR4R6",
@@ -25605,7 +25605,7 @@
 "cat": "beauty",
 "first": 1797269401,
 "last": 1798336801,
-"live": true
+"live": false
 },
 "B099RSP42X": {
 "asin": "B099RSP42X",
@@ -25756,7 +25756,7 @@
 "title": "لوح صابون استحمام مضاد للبكتيريا للعناية بالبشرة من ديتول لحماية فعالة الجراثيم والنظافة الشخصية برائحة زهرة الورد وساكو",
 "cat": "beauty",
 "first": 1798498501,
-"last": 1798498501,
+"last": 1798504504,
 "live": true
 },
 "B08YXYX31H": {
@@ -25780,7 +25780,7 @@
 "title": "زجاجة مياه بسعة 1.5 لتر من ايلانو 6 قطع ليتر",
 "cat": "grocery",
 "first": 1798497035,
-"last": 1798498501,
+"last": 1798504504,
 "live": true
 },
 "B0CM1VMZGH": {
@@ -25836,7 +25836,7 @@
 "title": "طقم بيجامة مكون من بلوزة بأكمام طويلة وبنطلون للنساء من دايس، عبوة من 2 قطعة",
 "cat": "fashion",
 "first": 1798497035,
-"last": 1798498501,
+"last": 1798504504,
 "live": true
 },
 "B0DS29H3SS": {
@@ -25884,7 +25884,7 @@
 "title": "QBED طقم ملاية سرير استيك – ملاية مرتبة مطاط مع 2 خداديات – قماش ناعم ومريح – مناسب لجميع المراتب (اوف وايت, 120*200*30)",
 "cat": "home",
 "first": 1798498501,
-"last": 1798498501,
+"last": 1798504504,
 "live": true
 },
 "B0GZCPNCRS": {
@@ -25948,7 +25948,7 @@
 "title": "جوال سامسونج جالكسي A08 LTE الذكي بنظام أندرويد، تخزين 128 جيجابايت، ذاكرة رام 6 جيجابايت، شاشة HD+ مقاس 6.7 بوصة، كامير",
 "cat": "electronics",
 "first": 1798497035,
-"last": 1798498501,
+"last": 1798504504,
 "live": true
 },
 "B0HP6LX3BV": {
@@ -26077,6 +26077,22 @@
 "cat": "electronics",
 "first": 1798498501,
 "last": 1798498501,
+"live": true
+},
+"B09TBVH96M": {
+"asin": "B09TBVH96M",
+"title": "قدر طبخ من زينوكس، مصنوع من الفولاذ المقاوم للصدأ مع قاعدة ألومنيوم، لون فضي بتشطيب مصقول، مقاس 36 سم. يتميز بمقاومة الح",
+"cat": "home",
+"first": 1798504504,
+"last": 1798504504,
+"live": true
+},
+"B0D915NG86": {
+"asin": "B0D915NG86",
+"title": "أقراص غسالة الأطباق الكل في واحد بخلاصة الليمون من لودفيك، 40 قطعة",
+"cat": "health",
+"first": 1798504504,
+"last": 1798504504,
 "live": true
 }
 }
