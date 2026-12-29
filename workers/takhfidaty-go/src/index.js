@@ -7,7 +7,9 @@
 
 // The tag has one source in the repo: data/affiliate.json. Wrangler bundles this
 // import at deploy time, so there is no copy of the value to drift.
-import AFFILIATE from '../../../data/affiliate.json';
+// القيمة مطابقة لـ data/affiliate.json بالحرف. الرفع المباشر للـworker مش بيحل الـimport،
+// فبنحطها ثابت هنا عشان السورس في الريبو يطابق اللي منشور فعلًا.
+const AFFILIATE = { tag: 'takhfidaty00-21' };
 
 const TAG = String(AFFILIATE.tag || '').trim();
 const AMZ = 'https://www.amazon.eg/dp/';
