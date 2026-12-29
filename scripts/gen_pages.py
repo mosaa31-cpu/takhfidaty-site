@@ -451,9 +451,9 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
     product_fact = '، '.join(f'{n} {u}' for n, u in sp)
     meta_desc = product_summary(title, label, sp, asin if dup_meta else None, suits)
     desc = (f"{specs['khulasa'].strip()} {specs['specs'].strip()}" if use_specs else meta_desc)
-    img_src = d.get('img') or 'https://takhfidaty.pages.dev/assets/img/earbuds.jpg'
-    og_card = 'https://takhfidaty.pages.dev/assets/img/og/cat-%s.png' % (cat if cat in CAT_SLUGS else 'other')
-    url = f"https://takhfidaty.pages.dev/p/{asin}"
+    img_src = d.get('img') or 'https://takhfidaty.com/assets/img/earbuds.jpg'
+    og_card = 'https://takhfidaty.com/assets/img/og/cat-%s.png' % (cat if cat in CAT_SLUGS else 'other')
+    url = f"https://takhfidaty.com/p/{asin}"
     amz_url = 'https://www.amazon.eg/dp/%s%s' % (asin, TAGQ)
     product = {"@type":"Product","name":title,"image":[img_src],"sku":asin,"url":url,
                "description":desc[:300],"category":label,"inLanguage":"ar-EG",
@@ -467,8 +467,8 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
            "primaryImageOfPage":{"@type":"ImageObject","url":img_src},
            "mainEntity":product}
     cat_slug = cat if (cat in LINK_CATS and (PUBLISHED_CATS is None or cat in PUBLISHED_CATS)) else None
-    cat_url = ("https://takhfidaty.pages.dev/c/%s" % cat_slug) if cat_slug else None
-    crumbs = [{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://takhfidaty.pages.dev/"}]
+    cat_url = ("https://takhfidaty.com/c/%s" % cat_slug) if cat_slug else None
+    crumbs = [{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://takhfidaty.com/"}]
     if cat_slug:
         crumbs.append({"@type":"ListItem","position":2,"name":label,"item":cat_url})
     crumbs.append({"@type":"ListItem","position":len(crumbs)+1,"name":title,"item":url})

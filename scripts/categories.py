@@ -25,7 +25,7 @@ import re
 
 
 
-SITE_BASE = 'https://takhfidaty.pages.dev'
+SITE_BASE = 'https://takhfidaty.com'
 PAGE_SIZE = 48
 EVERGREEN = frozenset(('kids', 'pets'))
 
@@ -471,7 +471,7 @@ def build(site, deals, header, footer):
             }, ensure_ascii=False)
             url = SITE_BASE + path_for(number)
             ld = ('{"@context":"https://schema.org","@type":"CollectionPage","name":"%s","url":"%s",'
-                  '"inLanguage":"ar-EG","isPartOf":{"@id":"https://takhfidaty.pages.dev/#site"}}'
+                  '"inLanguage":"ar-EG","isPartOf":{"@id":"https://takhfidaty.com/#site"}}'
                   % (html.escape(h1), url))
             ld_list = ('{"@context":"https://schema.org","@type":"ItemList","name":"%s","numberOfItems":%d,'
                        '"itemListElement":[%s]}' % (

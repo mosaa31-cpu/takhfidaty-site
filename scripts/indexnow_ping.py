@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Submit every URL in the site sitemaps to IndexNow (Bing, Yandex, Seznam, Naver).
 
-The key file has to be live at https://takhfidaty.pages.dev/<KEY>.txt before the
+The key file has to be live at https://takhfidaty.com/<KEY>.txt before the
 first submission; IndexNow answers 403 SiteVerificationNotCompleted until it can
 read it.
 """
@@ -11,11 +11,11 @@ import sys
 import urllib.error
 import urllib.request
 
-BASE = "https://takhfidaty.pages.dev"
+BASE = "https://takhfidaty.com"
 KEY = "ad31a77beb45a69d90198e519fdcaa79"
 SITEMAPS = ("sitemap-core.xml", "sitemap-products.xml", "sitemap-questions.xml")
 ENDPOINT = "https://api.indexnow.org/indexnow"
-UA = "Mozilla/5.0 (compatible; takhfidaty-indexnow/1.0; +https://takhfidaty.pages.dev)"
+UA = "Mozilla/5.0 (compatible; takhfidaty-indexnow/1.0; +https://takhfidaty.com)"
 
 
 def fetch(url):
@@ -33,7 +33,7 @@ def main():
         print("no URLs found in the sitemaps", file=sys.stderr)
         return 1
     payload = {
-        "host": "takhfidaty.pages.dev",
+        "host": "takhfidaty.com",
         "key": KEY,
         "keyLocation": "%s/%s.txt" % (BASE, KEY),
         "urlList": unique[:10000],

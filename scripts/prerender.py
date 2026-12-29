@@ -22,7 +22,7 @@ PAGE = 48
 TAG = 'takhfidaty00-21'# no valid Amazon.eg tag yet (the Associates account is on amazon.ae)
 TAGQ = ('?tag=' + TAG) if TAG else ''
 AMZ = 'https://www.amazon.eg/dp/'
-ORIGIN = 'https://takhfidaty.pages.dev'
+ORIGIN = 'https://takhfidaty.com'
 
 CAT_LABEL = {
     'fashion': 'أزياء',
