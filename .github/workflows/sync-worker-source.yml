@@ -21,9 +21,15 @@ jobs:
           echo "http=$code size=$(wc -c < /tmp/w.js)"
           if [ "$code" != "200" ]; then echo "--- response:"; head -c 400 /tmp/w.js; exit 1; fi
           cp /tmp/w.js workers/amazon-eg-price-tracker/index.js
+          # نفس الشيء للـgo worker: سورسه مش في الريبو، ومن غيره أي تعديل على
+          # الكليك أو /stats بيتعمل على العمى.
+          mkdir -p workers/takhfidaty-go
+          code2=$(curl -sS -o /tmp/go.js -w "%{http_code}" -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/workers/services/takhfidaty-go/environments/production/content")
+          echo "go_http=$code2 size=$(wc -c < /tmp/go.js)"
+          if [ "$code2" = "200" ]; then cp /tmp/go.js workers/takhfidaty-go/index.js; fi
       - name: Commit if changed
         run: |
           git config user.name "takhfidaty-bot"
           git config user.email "takhfidaty-bot@users.noreply.github.com"
-          git add -A workers/amazon-eg-price-tracker
+          git add -A workers/
           if git diff --cached --quiet; then echo "no change"; else git commit -m "chore: sync live worker source" && git push; fi
