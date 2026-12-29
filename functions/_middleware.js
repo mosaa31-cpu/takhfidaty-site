@@ -185,6 +185,20 @@ function withAnalytics(html) {
   return html.slice(0, headEnd) + ANALYTICS_TAG + "\n" + html.slice(headEnd);
 }
 
+// Product pages on mobile: compact header (logo + burger / three links) and a
+// sticky CTA bar. The CSS and the small script live in site/assets and are
+// injected here, so the generated /p/ pages stay untouched. Every rule sits in a
+// max-width:720px media query, so desktop never changes.
+const PDP_MOBILE_TAG = '<link rel="stylesheet" href="/assets/pdp-mobile.css?v=1">'
+  + '<script src="/assets/pdp-mobile.js?v=1" defer></script>';
+function withPdpMobile(html, path) {
+  if (!/^\/p\/[A-Z0-9]{10}\/?$/.test(path || "")) return html;
+  if (html.indexOf("/assets/pdp-mobile.css") >= 0) return html;
+  const headEnd = html.search(/<\/head>/i);
+  if (headEnd < 0) return html;
+  return html.slice(0, headEnd) + PDP_MOBILE_TAG + "\n" + html.slice(headEnd);
+}
+
 // Put the English disclosure in the FOOTER, next to the Arabic commission line
 // when the page has one there, otherwise at the end of the footer. Pages that
 // already carry the line in their footer are left alone; a page that mentions it
@@ -1200,6 +1214,7 @@ export async function onRequest(context) {
     const verified = await withVerification(dated);
     let out = withAnalytics(withPdpImage(withBrandLabel(withCtaFix(withQuestionLinks(withLinkFix(withSitemapLink(withDisclosure(verified))), path))), path));
     out = withArticleLinks(out, path);
+    out = withPdpMobile(out, path);
     if (out.length !== html.length) headers.delete("content-length");
 
 
