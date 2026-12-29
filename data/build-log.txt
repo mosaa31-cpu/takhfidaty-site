@@ -1,15 +1,15 @@
 skipped 2 products with no real title / no category / no image
-pages: 495 product (منهم 2 مش ظاهرين في الكروت)
-feed: 493 deals, 493 unique ASINs; pages before: 1268
+pages: 492 product (منهم 2 مش ظاهرين في الكروت)
+feed: 490 deals, 490 unique ASINs; pages before: 1268
 generated specs available for 76 products (32 من data/specs.json)
-stale pages: 773 kept alive as "العرض خلص", 0 removed (unparseable)
+stale pages: 776 kept alive as "العرض خلص", 0 removed (unparseable)
 seeded ended pages from data/ended-seed.json: 0
-static feed snapshot: 493 deals, 185020 bytes
+static feed snapshot: 490 deals, 184127 bytes
 best.html picks refreshed: 18 products
 pages: 1268 (added 0, removed 0)
 category pages: 17; footer strip updated on 1 files
 articles updated: 20
-articles index rebuilt: True
+articles index rebuilt: False
 notify tags injected: 1436 pages
 structured data cleaned on 0 pages
 feed.xml changed: True
