@@ -1,5 +1,5 @@
 {
-  "created_at": "2026-12-29T10:48:15+00:00",
+  "created_at": "2026-12-29T17:03:40+00:00",
   "day": "2026-12-29",
   "files": {
     "affiliate.json.gz": {
@@ -9,15 +9,15 @@
       "source": "affiliate.json"
     },
     "archive.json.gz": {
-      "bytes": 742756,
-      "gz_bytes": 156619,
-      "sha256": "f0c76b4177d3537c5c9f0497b2a2458ddeb5fc7dc30d5b1dd9e18d691afd9491",
+      "bytes": 742988,
+      "gz_bytes": 156711,
+      "sha256": "bb0ac294809f0c12611188f460e9d419923581fc0dfa342ff2dea691cadbc9c6",
       "source": "archive.json"
     },
     "d1-takhfidaty-clicks.sql.gz": {
-      "bytes": 724926,
-      "gz_bytes": 65461,
-      "sha256": "e371efe83e999bab55237c1967a2d24c352053c44529aa9ea84a979582940c91",
+      "bytes": 1019796,
+      "gz_bytes": 93650,
+      "sha256": "8bfb42f72c4f34e56691f145ca084200891fffacd4786b0a8bc3a4e83fd6d012",
       "source": "d1-takhfidaty-clicks.sql"
     },
     "deals-index.json.gz": {
@@ -27,21 +27,21 @@
       "source": "deals-index.json"
     },
     "deals.json.gz": {
-      "bytes": 177669,
-      "gz_bytes": 50802,
-      "sha256": "bdc25deca4f732cdf3692f7478469225c1c41c5b53c4424f05a5a152607ca1bb",
+      "bytes": 173199,
+      "gz_bytes": 49625,
+      "sha256": "8a262825da7e90b129cdac652a82879d1cd9a992b61419148d7e4e7fb73f113f",
       "source": "deals.json"
     },
     "images.json.gz": {
-      "bytes": 391819,
-      "gz_bytes": 50379,
-      "sha256": "bc03043760f09a1d64b055faa7ed6e18bcab5bbc9f96a93d2537f6523b4fc54c",
+      "bytes": 391939,
+      "gz_bytes": 50416,
+      "sha256": "36819a25b0189f4a3a13ed94c51d656b3ac20e7cfef57db654e4317c39975dda",
       "source": "images.json"
     },
     "page-hashes.json.gz": {
-      "bytes": 73544,
-      "gz_bytes": 41158,
-      "sha256": "56a205b69d5b3aa8e1fceb95c45c9ac7c6c188cbaa9361390a0e68b76bc99d7a",
+      "bytes": 73602,
+      "gz_bytes": 41226,
+      "sha256": "d2199341c72a3e2ef6b48b12751deedecfb2ffb64c92f759762a5badcdb4cfc2",
       "source": "page-hashes.json"
     },
     "sitemap.xml.gz": {
