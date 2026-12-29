@@ -19,12 +19,18 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          set -euo pipefail
+          set -uo pipefail
           npx --yes wrangler@4.175.0 d1 execute takhfidaty-clicks --remote --json \
-            --command "SELECT name FROM pragma_table_info('clicks');" > /tmp/cols.json
+            --command "SELECT name FROM pragma_table_info('clicks');" > /tmp/cols.raw 2>/tmp/cols.err
+          echo "query_exit=$?"
+          echo "--- stderr"; tail -c 1500 /tmp/cols.err
+          echo "--- stdout"; tail -c 1500 /tmp/cols.raw
           node -e '
             const fs = require("fs");
-            const parsed = JSON.parse(fs.readFileSync("/tmp/cols.json", "utf8"));
+            let raw = fs.readFileSync("/tmp/cols.raw", "utf8");
+            const at = raw.indexOf("[");
+            if (at > 0) raw = raw.slice(at);
+            const parsed = JSON.parse(raw);
             const first = Array.isArray(parsed) ? parsed[0] : parsed;
             const rows = (first && first.results) || [];
             const have = rows.map((r) => r.name);
@@ -33,15 +39,16 @@ jobs:
             console.log("have:", have.join(","));
             console.log("missing:", missing.join(",") || "(none)");
             fs.writeFileSync("/tmp/migrate.sql", missing.map((c) => "ALTER TABLE clicks ADD COLUMN " + c + " TEXT;").join("\n") + "\n");
-          '
-          if [ -s /tmp/migrate.sql ] && grep -q ALTER /tmp/migrate.sql; then
+          ' || { echo "could not read the current columns"; exit 1; }
+          if grep -q ALTER /tmp/migrate.sql; then
             echo "--- applying"; cat /tmp/migrate.sql
-            npx --yes wrangler@4.175.0 d1 execute takhfidaty-clicks --remote --file=/tmp/migrate.sql
+            npx --yes wrangler@4.175.0 d1 execute takhfidaty-clicks --remote --file=/tmp/migrate.sql || { echo "ALTER failed"; exit 1; }
           else
             echo "nothing to migrate"
           fi
+          echo "=== columns now"
           npx --yes wrangler@4.175.0 d1 execute takhfidaty-clicks --remote --json \
-            --command "SELECT name FROM pragma_table_info('clicks');" | tail -c 1200
+            --command "SELECT name FROM pragma_table_info('clicks');" | tail -c 900
       # 2) بعد ما الأعمدة موجودة، انشر الكود اللي بيكتبها.
       - name: Deploy the worker
         working-directory: workers/takhfidaty-go
