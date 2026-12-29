@@ -4,7 +4,7 @@ Allow: /
 Disallow: /admin
 Disallow: /go/
 
-Sitemap: https://takhfidaty.pages.dev/sitemap.xml
-Sitemap: https://takhfidaty.pages.dev/sitemap-questions.xml
-Sitemap: https://takhfidaty.pages.dev/sitemap-products.xml
-Sitemap: https://takhfidaty.pages.dev/sitemap-core.xml
+Sitemap: https://takhfidaty.com/sitemap.xml
+Sitemap: https://takhfidaty.com/sitemap-questions.xml
+Sitemap: https://takhfidaty.com/sitemap-products.xml
+Sitemap: https://takhfidaty.com/sitemap-core.xml

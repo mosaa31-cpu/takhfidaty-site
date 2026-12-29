@@ -1,4 +1,2456 @@
 {
+ "https://takhfidaty.com/": [
+  "8b1a79f7ac513e572fb388950a7929ad5814b8ac457da3f03cd79c4ea7fd0a18",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/about": [
+  "a7b39a546a5deb64b644fecd0f5554f2487d10ac91ad7bc7dc0dd2650f9fb0ef",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive": [
+  "6e1d2a28f40dfddd1cfc22722e48a7292fd1228d6af0689daf69c3f1f7d76d37",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w49": [
+  "10bc9080aadf1b1cdcc9fefb2a9a337392bf16c976b2dcd1f3a0defbe8e31bce",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w49-page-2": [
+  "389b3da56c54352f886cc2025c4795531cdce9a57310f63d56656a1d15cb3061",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w50": [
+  "b7419eed9c7d60d34c042a2190d047893d831b3db82927746d820362a5b5807a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w50-page-10": [
+  "49615ff3b3561f43cd8184deecf6bcbd4cb15839ac4460513fcfd6ef34667658",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w50-page-11": [
+  "0899ddf9fb949e0723fbed23b782ec5225673e81e890d028983085db275ff3cf",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w50-page-12": [
+  "2aaaf1807020aeb4d7cd0aeefbb4126e9a6f61f4198f34e9aac7ef4fdac78183",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w50-page-13": [
+  "62cfb8238c7210cb334cbf1e3ea0b42d07b3e023b5bacf6eae2897210c1dc17f",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w50-page-14": [
+  "bff02e7566d4562de9cf179d2d8b72ca57bbc79f6d22a5f90fccb2f1c81b043c",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w50-page-15": [
+  "328a3c76181141c7672a8cc1cf8e3e089e591768587a4427f846d3142f4b424c",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w50-page-16": [
+  "9d0efcc78389817b6115bc87759349a6aa2ca50135af4f966c98b263bd4658e9",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w50-page-2": [
+  "7cdb1a069136ac25f2773163fcec8d248f0cfcbd935de1ee04fff35b440f79aa",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w50-page-3": [
+  "aa1720b8dda3a534951d56a8133242820a7b00c4e4bf213ec09b52c1853d1583",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w50-page-4": [
+  "e25a7882d3fe0f25111195066c4035895598e7a8ee807d2c89d96127389d06b0",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w50-page-5": [
+  "d39f53788afac285bc9df7671ea8a1fa92289bde6331957a85bdfad614c13cc7",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w50-page-6": [
+  "67fc00bca60ae5d99cd110e0d4fff8672caa393bb7669a22a65dc1449ee0c9eb",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w50-page-7": [
+  "6ee543aee0cba0f9d7d4818e5ed33cb2db4ba270fef804a0a8d6d9df4e84733c",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w50-page-8": [
+  "54aa57a92c371ab82bf8301c9ce86e1702719e358100781d15a871715b4e1329",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w50-page-9": [
+  "d0681dfb02bcd207dccc16ee4a34954a91d90980fa49d7458cb786cf190a181b",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51": [
+  "c255ed1f4fdf2e24d4414c84b749fe8635b97c95143bd3bc2f3c7e2e2be737b4",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-10": [
+  "759d4adfa305c7132e89020ca8a23cc32216d437d76ae045d463d07ac6764f78",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-11": [
+  "6db97a65400395e780afe81820ddde67c240069336c1cfe986675f1e59e2a8dc",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-12": [
+  "368e80fa9f898b101486a3349524caf9a91b35143cfec963a7e2351c4274f432",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-13": [
+  "d79e344644aca07a875c0253fbe05c2769ba61719249ee26937f66ed0ee9fb52",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-14": [
+  "c6e0bb477680c1e305e8027c7845a85b3529a34a4dcad0dd058ec80b41973547",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-15": [
+  "5cf301675604d57c092f932013e94fd2751673c14a11603384bf4e4aac152b08",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-16": [
+  "75f57b3227eff95e391f50ba5f8be598be2ade193a0edd10558e19eca69eb5dc",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-17": [
+  "6b6fb7b436bb002ca116d371c9167c19d98625529883a0cf535a4209dd82e83d",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-18": [
+  "60bc5dcbbd79f6bbffc9e10e22cae55ba19c1bc20d518620b9e7857f01e805a3",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-19": [
+  "1fbc25ea8bdc7f22f428899dc47f1ddd36315c37f1664d5a04f0da3366035098",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-2": [
+  "325a9d89b24085139beeb2c9a6a9c62fe357158239328d1b22a3385da2a03d65",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-20": [
+  "0a0ccc227aefbb6dfe90b499b2ea3929d7bbb939e9fa30f4b6d53c1abf136c4a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-21": [
+  "b12dc8e0809e17f91b47cf9c413bcb639df1581f3f4a646e854d3ee51e2cf3c7",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-22": [
+  "2b3af9efedf24c68c10928f37de1f4542b81e11aaea36a6d1f9c5859a2a341bb",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-23": [
+  "d2aa0417c4461fb86d9c331e5b7aef3e54328cdaf456e7629711159952184ab9",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-24": [
+  "757312cb9ca2b869fba30ce0d019d6b7fefef36b603a3a3b64e8a0f4db9ae838",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-25": [
+  "e5d25f57e158f4ed6e3a294a7c59eb4edb275571cb3da91e727d3e5e03548701",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-26": [
+  "7856bbf80526a83c7dc52105ab080bc547f28220df6ff1b0b81db2c69a344969",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-3": [
+  "0abe761cb9ffcf41daa046c0f9581f3a92d8e7bcc2ca08cff428dedccc82ea56",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-4": [
+  "4c0f823bdd7a564fc84cd9a7d5cfbb9da91b528254bff433c3808df55d60f24a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-5": [
+  "20479455ed53f8eab4687bdac9d2eee6a30d47cb38d24b538a9fc8cfad82ca1b",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-6": [
+  "5743cd195950871fd99cef642d99be9b319d75ddc4544a9a7b2ffe0842558d06",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-7": [
+  "dd3873737b7e1a88b49e5118bef13753a15f158970cd81e6477f1cdf73833b8a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-8": [
+  "2da853bd72c76a929aae48091a0059ce1fa65142fa2f17621bf25055a1db823c",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w51-page-9": [
+  "6c62816c5689f4f7609590db9347724267696be6ee0b1adecdd7310dfd6a3177",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w52": [
+  "b32c6cf4f8f6896149b4b32f8b6dbfe7073d5194e07cb87b160887625ea0e268",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w52-page-10": [
+  "1a2578821033190f9dc36899a83713c719da3b3a26857951c2af285208e54a0a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w52-page-11": [
+  "e18e3f9ddfb2035bd3ffbcfdb228881d6db466e5ab2e5ee317bcda038153c937",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w52-page-12": [
+  "776520e4120d4f3acff4dca3960fa6e4e4f0b99b102934217e83b5bb3e096923",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w52-page-13": [
+  "65857e9ad29154d02bf2976fb698cc94cdc25518dc0c32873f20c3034034bbd6",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w52-page-14": [
+  "dece0a9989c132d38f63241a1148b16e05732adb269ef582aa4d399c354e237a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w52-page-15": [
+  "20fb05be53f804079874c4917abbc8cbb089a492dd76b04e32e18805d0f5c3c9",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w52-page-16": [
+  "1e1edaa963cd7dd9a74191a321253f4beef06829dd56a2fca7b62d83249e8fd8",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w52-page-17": [
+  "ec1274fd1e42a49cff3b9f58051545acdbfe4dcd3969774b13c8481db6db60bb",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w52-page-18": [
+  "49fbcdc88dffe8ee1e79767ce64e5ceac92afb737b2dc9e8d17430532d685c3d",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w52-page-19": [
+  "e541cdccb3bb79a339792cffee0dd0ecd27b065dae7af96d0e9ddaea56feb14a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w52-page-2": [
+  "79338d63851f98acd0bc0d1d1ad0df767db267996a5236ec5b401c31136ee185",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w52-page-20": [
+  "a07e3fdc060138cf723ebd86248fe2431717b6e28802a872644b4a4f34e750cd",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w52-page-21": [
+  "ac360299055e01870b900ab92862b3a4d4cda10ed39ce4e05101ebd2b0d1bc30",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w52-page-22": [
+  "52a0b92bb20a53ace30728d22f254b27d4eaecfe66a6d1969b63606a941addaa",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w52-page-23": [
+  "9f3f9ef094045dfbbaa7312c3f9a9601928a440becde97d18c5c0e197f5cdd9f",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w52-page-3": [
+  "789ab9ed1c3a8cee600509095fc27ea00b5833035e8ee1bcd5749c262037a519",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w52-page-4": [
+  "19698fe303c2c49c08f637681b67d6d42fbcfd095985978a7db149ace286918b",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w52-page-5": [
+  "2638b2c2fd4f47991e0d61f98951aa6428545d1185bcac644e3c1829ddd263ad",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w52-page-6": [
+  "2aafaf3493f0eafa38d7f0e29f2dfe6324104a1c6344287e082efdeae921193d",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w52-page-7": [
+  "8bad53e7d61d3129ee4574857f510f8a3a240c95f658c8ca3c431806c744db59",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w52-page-8": [
+  "80acfacd1e521d5f838e936d4ac0288cac71ccb5ce6dd1e08c99f79fd1f7f4ca",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w52-page-9": [
+  "54b0c7998e1fa1adfe63c2b36fbd7ee4e28b4595209798201169e09dc66795f8",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w53": [
+  "0b0cb1ad18263cc7979ddc769735927c2d401777e230a51c5a48db881a886498",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w53-page-2": [
+  "41c5d955de7ec21fd38bcdec3b2274713300fc1d0cdc765f02e6ee39ead3d0b6",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/archive-2026-w53-page-3": [
+  "6cbc198643a2eac3f5179f68abdaa43479feb50ca75d0af66521e13937024ae4",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles": [
+  "b4f306dd687cbebb2f6c408bccbac6bbf58da6f9224e69a2b455e6ec3c3fd6fa",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/ac-guide": [
+  "735319e30632ef2ff6f27b9089c26f38e8b00f249e806e95f7378a6642c03134",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/adidas-shoes-guide": [
+  "1c75090c7f6dc31c0c149f8bc067414ecc87141ccbb3106dca48ba7946cb4e54",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/airfryer-guide": [
+  "73ef2775487a0acf877cb778d4a3478f7d42ca87c096ffcaae0742d5690fcc1a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/baby-essentials-guide": [
+  "8e443ac5ecb68f1b0b06c088350ada6075d954a6eb861da0c78c93701797e58d",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/bags-guide": [
+  "d4921145c0cb124d7b6f1d589709551cc7627516a96a75d81426c6391ec192b1",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/best-time-to-buy": [
+  "f87b2f3bf90fddc78d85063df1ee547b08bd3b76b3e0c46b9bcb53087806d9b7",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/blender-guide": [
+  "045ec44aee746b3480f55d25a8013162350f7e82fd210e6ea1b1e881395e74ec",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/bluetooth-cutting": [
+  "ea782d3f9b0f7908af9ec5d54e26ff27d343229f6dddeae7b8dc14ba39bf5e31",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/charger-guide": [
+  "5f7f39c5217e5e357686097c75a36f4f44919208d8443bfafbb0f044e99b20e1",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/clothing-size-guide": [
+  "0108533d0c93ea09de77e54bca6564b349d24904b8d14fc841abb9bb6fe3fef2",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/coffee-guide": [
+  "27ddf26f45801afc8706263c7183ed243350482446267e452fa7be84869e5993",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/cookware-granite": [
+  "e9ace3bf7c05bd441092dcbce830e41f32520ecf537af72aefe49c7609dc247d",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/cookware-set-size": [
+  "f20a2b240c83c391e4e9a774967e887019453a67694e641ee00735eb61c6b211",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/dough-kneading-guide": [
+  "f3ae91aa7131759b6757f3fc9915ca84de64541fec4b58dc9bead68fab20ff2b",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/earbuds-guide": [
+  "a7da49b233366cfda3c21da8cc486eaef08e79cdfa1b6688e03647048b3c5291",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/energy-label": [
+  "8713644fedf85759a59bf3cbd7a2ca50659bc0c229ccc9ca34426c13c95acacb",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/fake-reviews": [
+  "7a0de23304ea2a0ad970d98e4be46b86737016b6e8c4661eafb5db0e162d622d",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/food-processor-guide": [
+  "beeae4ceac44f5215a30be7af2c09a9bce0d0a46331c66cc9dc8101920ddead5",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/fridge-guide": [
+  "657ff53cbb20470afa824ec12cbf9ef29c290c7c785c90c9fa58574fc6201aac",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/grocery-online": [
+  "44fa3ab78c450d4ab495e43a1ed8635f78bb29af62b2402a0962b0d320626e61",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/hair-care-guide": [
+  "9a59d2fe3bceb5aef1edb76382686a23e8c3a845b0805d3db52a37441b9ee6eb",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/home-gym-guide": [
+  "304932905b8dc82cb1f3541b74c6a067b2b97c0aabcaa86c36753a82a73cbac2",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/kids-shoes-guide": [
+  "c53a9cb69a7f95765d8144d38ef1fb95fb83fd8d7e90a84fdc2556f07724dc7b",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/kitchen-machine-guide": [
+  "9347dcc0b2dc2f0c8d21b94dbd87a1621fb2c4a3f8dc2dab52058d09edec851a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/men-sneakers-guide": [
+  "fc49f17c062796afec3a38d1c36cdea306578f75880be01b5af14e54a26333ed",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/microwave-guide": [
+  "ec0c036ad3c5bfe669e237322a5308c1060beb3a234c2964030e49012094e40e",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/online-returns": [
+  "32cbf8dbcc5db68470b91039637e0ce341620d538133bd353b346e0422889cd1",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/phone-online-buying": [
+  "4fdcd39563810de8687ba384c18ef9481f37603ba55d5ec957438c24ab8659f2",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/powerbank-flight": [
+  "5554a2a14a1ca4916b7580fd9ae5beb5cd8b5eb557ecaa340fde2bcdd7c10fa7",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/powerbank-guide": [
+  "a272bd61478208d316d2b4c739195deceaa6bb8a8f582d5ba6c8ec804cd4f15d",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/real-discount": [
+  "77b781fb3fe3e6a7f5755ad8337bab34187fdb0f2ceba6d24ac5f34320056551",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/redmi-accessories-guide": [
+  "3af6a5c5db63d7c2f867ba370d84bf5890281b848b37b06bf8b05e2a4bc7c74c",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/shoe-size-conversion": [
+  "d53d8c2ce9578fdfaf3b059cb18dd0fb23334c8114e8121cc618a7662a269197",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/skincare-guide": [
+  "8ed5c37e8990a95f6994f835f8d6710aa3389f6d6fdacecaa51774b52bf9ba6e",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/towels-guide": [
+  "a2bb3c9d5272f944a7bd0affaf516cbe3d3d04b84e1043805e0fdfd1a4a0996c",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/travel-gear-guide": [
+  "8bd553e6ba819a8bbd7d2eaed569c5804f68901bfdccc753f0014c4528ce1e87",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/vacuum-guide": [
+  "be17535e6f2bfc14c09e4ce163f1af7c1ce14202fdd9bac4bb01a89c09f8810a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/warranty-guide": [
+  "84541626abb7b5f36a83320b2a80a097f11e19c3781d505820872dba5cbd1146",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/watches-guide": [
+  "d7de98ea93a6a170964d6b680e2841ea381559f794bf35c4bd62338a7329baa1",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/water-heater": [
+  "6f92e90c6b751e0b861c9c91b8ede05da38754f3f3e0b1341f6b5c897f56854a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/women-sneakers-guide": [
+  "3c952267b4615adcca5b3c8c2605143009fb3776e7eeee30dcca1a9d7a5c808a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/articles/xiaomi-phones-guide": [
+  "5450c064c9a492060acda301299d6555a674d01494082dc475315c82dcca5d46",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/best": [
+  "2b81e62ad95ac06bf2688c77f90fe429ed205a9c618065f3d2a2e8a7cac88ca6",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/c/beauty": [
+  "8c112538efd6efaf409630eb617a9476243acaf8753928a19ef3b0671ca11259",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/c/electronics": [
+  "c2838a6245c6857546da284006212c848d4753e0b8f4710148626c38181b1264",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/c/fashion": [
+  "759a232307858ab41387c22901be70f55f994b1a1ba5e2f8df89e9d6f80fa3fd",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/c/grocery": [
+  "f38942442170af9cfa674af9c2d07059e7176cf42c4be9ec95b45fdf5e880c85",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/c/health": [
+  "a854b9cc92491d9345d19ba394a6e71742c6d8d433787d0d8c191c9567554107",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/c/home": [
+  "c075ed59f5286eae795b5c14b16d4bf028bbab95fc101cbbea2d698b34466094",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/c/kids": [
+  "0626faecdf5f1cb5424e52be74fad91306357dfcff337391342ee73cc8d5d51b",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/c/sports": [
+  "de0817be8f7ea8523aa125cd0e3cfaf3bcb62de10bfb278eaf10db52ce6699a1",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/c/tools": [
+  "5b7e7bbd31a98a86eca106460c0f0044fcd521eacb88a034ac10e4e0a54a5d47",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/c/toys": [
+  "314e0c4f977980c2002f559ae9b4c8687558707dc5530f730e2c206ae195d3a1",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/contact": [
+  "c0422c83dc741fe12ee7beafaef56f48b2319d08f73b2f0d13a6f2d3d70a0e3d",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/disclosure": [
+  "f372f0a013205c7cadfff578ba5a3d33d7e6be86bfb2b818d6b9dfb40164b9ab",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0019UQDCE": [
+  "1d4b7cc6b9fb749df6e240266ff7fd45dd69ae7a762faf55e94aa4d6567abbdd",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0039N480I": [
+  "451304f5e0b074471a40b18058abc57fdfce5ce7cdc1b8b9cc37e351165dc46d",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B005U86AAG": [
+  "fc4c896c1c03409ec0d65e1bff8203d2aa6da6a71c7d68aa6ce5131987fd8404",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B00AU55L4K": [
+  "b662f508883d67544c2c2b853537a748fc072f78875af6b910e61170c1a337f6",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B00GSUCEJ6": [
+  "39cae235556403c3c068adfe354839c2caa212bded60e6c6290b1af830abfe61",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B00K5FKDKM": [
+  "3db6e97fcc90868e013388bfe0a6d53740575a68d35db78ac9746250d8bfe987",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B00T41Y1NS": [
+  "8b7def4898d46bf96a762ec19ded15da28d33355b625f3a9ffde1439b95d4044",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0114C1W40": [
+  "41b05d29849d9ab10b74c6c15988d470b76d8c13b42dc664c110973f289deaf1",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0114C2NRK": [
+  "b6c6ff1b17bbc8cb00404cfc71fd3e5bb458d6ded05d08b06bbe113a1f4ec865",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0114C3GDA": [
+  "2920a3a359bd5f03db1366d231713935c9736bf8bad46f5e46c0afc9a437ad54",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0114C7JQU": [
+  "5dbf49cde5bc7d5a770737693f0f9edee8c283136173e59811d9ea2639f33d9f",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0114E67CA": [
+  "6b980277d0e38c48e4c08750ab2c9fbcb92168276906460808b8b9c459b118bf",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0114EAKD2": [
+  "839818fb378d0766bd27f546bcbddabdbbf36aa494eb43bdf1eb1eee1b0719ae",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0114EBVVM": [
+  "a1d4fd46ce336a9abe4fd3862416c27694e0c4260c8afc0cb216b7c41864343e",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B06ZZKCNY3": [
+  "866b09b36cf337801cdbf80c96149353c79682f8e5a7f953a635738b14507d76",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B073VCT41J": [
+  "5d74e12ed5873f6b742dfaf21b96bedcdacd0ce5f9319b490a11591d4e80be34",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B075L6BL61": [
+  "2a8a958e5f6980899a410280fcd16c3185bb452dab2c6647c729501d74ea6249",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B07953KM9C": [
+  "3a7cf5d923a7b7453b6ea5686953a6ebeb0c79e225feb3eb8edd508bf96fcd11",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B07HBBZVZG": [
+  "8525b072000930a765296af2dae092a588368771d23f71023540f588cccd5726",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B07JQ6QPVL": [
+  "9f4bedb14e28e2ba1bebac823b3afd51c33fa4766c4edd0c8cd6cc690b462642",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B07K5YQC7Y": [
+  "6342186f9fcb37faa54789caeaf4d54f5461f6ba7d9af9a9f0e7a2e5cd26e13e",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B07L9JPGW6": [
+  "154d36857d20ae7171bfd9b7489ed175910ebfb0f8a7011d6da49009715b8e29",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B07MTQ7BNT": [
+  "700b786b5ddd61f789441bf1d7c25dfe189f2bb324cfd4c711ad0f6f6794c7ef",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B07P7YSG1G": [
+  "ec8e8c2be74f233938850ba2192ba4a378c403e5c5b3cffc2fd6b88669f6e351",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B07PCP19B5": [
+  "b70837cf52267673ca64203b67cfdc938cfbc81e6399e3784714fffe684a1efb",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B07RGWCGLM": [
+  "32c362be62b06e9a6422b6b3b46ea5acbd0e7b2ed4c66b7079bf24fd76c76601",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B07WHNSGFG": [
+  "74c381b645c882629b8b05270107e29d2e1997752cf35fe04f7b569251890ccb",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B07Y8JTWT3": [
+  "098518af76be2be46711acd8e749b98e591a2e830dd84434d0cf4c4face540cb",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B081544SQX": [
+  "f50f67059765c1dcacbb6254bec56b7421f545a7455d5a5e48f44a1c33e62dec",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B082BQGTMS": [
+  "5fdece271c0fc97319ccabf42b21cbf490520ade4ac2c9eda0f995d523e35927",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B083X627ZB": [
+  "7cc44495726fd35bdd174f476f0dae8d2225e37667e8aea6be804f7023adba7f",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08518TGJX": [
+  "1c54b88e163b37eccffc7de50f808aa7ee888359a9d0088e802036b284cf593c",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B085DMP6MG": [
+  "f7288ab875e71565c4f92262d83cf8b506bd5597b06395c8174fac38c40615cf",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0868R2ZTV": [
+  "e8ce3ab187d5c8e7ecae3357a3302a49f049f4061faa870e0cd562b6ab20699c",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B086DTP966": [
+  "4840a2d6973267ca153f4faaa4cecca0469d58be53c0db87487b540a3fd9f7e8",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B087QG8QY8": [
+  "01351b2230679ff35fb357168cf02267bc89ae30781d6a8562ac153b0f054ec6",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B088F8TLX8": [
+  "c90a7f9ca2bbbfb25506a16ca2b2be0dc58795ed1539c02fe1960682794d0930",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08B8XL6JX": [
+  "e25fb7738e04a0de3d70caa35bab0c1de1a5607d28a01aa723d9063db950ccc8",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08BCTPPVD": [
+  "524a8160128eeb0db90ebd9baa94f053ba04e6aa3225337d3473fcba4f2774e8",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08HVZB6JH": [
+  "b86d0d590336b1e0583976125106a740a3bc249adc95ec9d9eaf796259082105",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08HW11ZG8": [
+  "d511a46ba6a27285ad136755000c82cc753f97b16cb1d68ea1514a645671d700",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08K7LPBPG": [
+  "70ff9589333162ef9275f99e34c58950f04b0a0706b2116438a69a8cf58961b6",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08M5VS691": [
+  "e1d1ff28f1768173b3b731142e641aaed999d10ce9d864af2ca6a7782b55c138",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08N5WP9NP": [
+  "564a487133d7a1940c04e584aa4719868e34dfab7a40fa8386f8fd21516ba071",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08P51VFF5": [
+  "b214dbe78bd891ebaab991c01e1c463412406c9b687604d485ce21eb02403aac",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08P8GMMTG": [
+  "a1012f1dce834e654e7bbab2a782115a2b2e412fbab02a54543770f922f7e454",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08QFM5MQN": [
+  "d5c2bdfb978962a911330b07ba1436bce2f589890aab185d8ad859c5b5e17d6a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08RJKM3XQ": [
+  "43713025aa68ed2962c10e21f2a6884284bce7c6d10bfe36897d97344b2d41f1",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08T713Y58": [
+  "b1e7de2cc3f4e543630a754570fd4b9f4899d847bdc0c4ac4009865f34cbf6e8",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08V11HCW8": [
+  "7ce29a9dba658ef3176b736f75cbbce37192021a468f62fd5819b70668608de3",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08VH1VX9Z": [
+  "c4e5cc427cc6ff0404f360cbd6a13daf1d93dc672e72d6359b4c40d44866fa83",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08WJJ1YZF": [
+  "88167b332936144baad134310c49a023b830c2c3a20a73248650dd8473025377",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08WJJ81WS": [
+  "d40787d07307e70dc15e884d73a20b6890a61d2624110cb81c616a2f81affbd6",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08WJJJMRN": [
+  "b95ba90d141b366a52e252a496cdef736cf0d953c58ae9c18e83986645d82e9a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08WJJK4H1": [
+  "6358deec60d88fad538ec0141a2073d7f07eb9b091bfe7d42e668b31b625bc8f",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08WJJMWBP": [
+  "adf46fa0dd3cea789cc9c21a5fbf12b5f4fdf0302a87b22c02f8324cf3f9666e",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08WJLGZ3S": [
+  "37483abd43fae9105b17b8862ecf2fd1c5d79c94e89f07f9afde674b112ad5b0",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08WJM9PXG": [
+  "1a595cc98dea9a92891e8db372f288908eff98689772e2ff63a9bfc2cbef26eb",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08WJNBM6G": [
+  "efbb4f995205e9e308e84524f21acf2f44212ca4f813faf93016dacb05163674",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08WJNMWX5": [
+  "91567ddcd63bc8d7b674ed843291e016749f71762cb5ee0e37aca59a6e7a4c3e",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08WJQ45WP": [
+  "a1278c619b3fb4b262117fb3b7fee69b703e257e9fe2d76146f0be6898c7efb5",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08WT39GCF": [
+  "481d87a80d9b3d297d2ff66b77ea5572da4b1742aefd132b8bdcd415097c3bb9",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08X67T1VH": [
+  "ecd01c69d78817d4c3c754885d1a0edc2e1d924a824901772b53090443391de4",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08XRRVVVX": [
+  "d4bdac0a763e05fe18a98a1119a652f0d1bfa9cc1f0893eebb6c0d91bd48e9f1",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08XRX5B76": [
+  "160109bc328baa82879c778d88eb5a6ace562305f8ff1892e2cab113adf776a9",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08Y8ZQGKY": [
+  "a62004cf96030a62e88346ddb1c4694c22321184806dfd3739ae103e38208105",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08YXYX31H": [
+  "94c071a160d5e853fcc78c59a1cb40657105fdbc667b44e23ab99f76670e3030",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08YY2SR1K": [
+  "56961f2752849e32bd531f40c0ad219ff6a995c2244b6a47ded37f4fe3b15164",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08ZNRFQBM": [
+  "44381125d9de43a19d8d5b73d2b64c24d37e8437f746ffb5a1016594e29c1e95",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B08ZYCXGWN": [
+  "9df8b183886616672c1df94cb52aca5b1651b9aada59983a08608fb085a1fc37",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B091CGGQHY": [
+  "c168b259af307b360828ebb1e55209aecd717526ae197571e30602163c8beda9",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B091J4M7ZH": [
+  "2aca56c777713554b14e2e3d3a457ffc9e38ff1824e4156372c4f5247561830a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B091J59D5Y": [
+  "db1eae9bc8121283cbdf2b396fcbd6fcaa7d95adc65b38ebf3b46656a8678751",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B091J7X91T": [
+  "b740f71e700ad931696397a87c4839c41a94bac53befa79731309a4642d934ef",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B091NZ7NT6": [
+  "d984a648dd9eb5c5056ac331a5ac9ca77f5341c829ba181cafc6967d21224863",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B091V98CVD": [
+  "9d1492937d00debf90dede03267745697b8851e6afb4623a35822691dca92b16",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B091V9YX2Z": [
+  "ba7f2787cec95b579e76f85a602d4f4ce00b61ada25acc3b887bc55a51d1531b",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0922YXK96": [
+  "927ba360f1abf02b95f9238a3055ec5b4712998ddaf791d0f0dd5ff207f1e056",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B09321TRQ7": [
+  "20e0ec6360f79582b89898104b44e4c2bb5b31506c2d5a02fea1c3440b3852ff",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B093X1YZM7": [
+  "3f48333b649c8f708214a3201b2d4a122cef01bfdddbbef5ffe148f29b8cdd23",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0957K5FL7": [
+  "700cb2f11af235c8574d74841c1c8184475c1e5a6530a1dd465784684d8fd4e2",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0965LF719": [
+  "74831cbb7f912b35fa25fb4417f434cb521bcf75e291a1311da072b4fea25291",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B096CPFRD5": [
+  "800533c54301abef616cdb7590c8fb78ba040441471cd36e91bee471d8996af1",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B096FMVXH4": [
+  "eb9549e0cb10d8ecef00fa3dcbfc0475f76bfe17480f5d8f75ae95feda932c8c",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B097MMZ3GX": [
+  "888fff4c5879f898e2024830bdf60b07f2ae160b23e1dcd4b77de8ca9b30b176",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B098TT5RN6": [
+  "b1b38060a9a8764144abe6f815292a20ab47686b0e219bed08290a149be4f1b7",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B098TW4739": [
+  "f8a919811342f4cfcf8fc6de8c9d6c4f6a16666ff26cb407b348457b6e84d7b7",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B09BDD8Q74": [
+  "84a2fac059762d77e58428710ae494c319ead1107264495ac7e8ff3b2cdd45b0",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B09BDF9FFG": [
+  "1373d84f23c9d36999a621f7fffe81b71832968c94a8ebbd197018f445009408",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B09BDFYJ2X": [
+  "601fe56c21461e4f6f9a1c3064ca77c418378dbcfb7c921f884930ebd55aa439",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B09HPTP8LT": [
+  "3bb780898c3e6fb5b889cbb63b1aad931636e7452c1a9648c2cb5ec4c0505a73",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B09JCLZB7J": [
+  "92d679dc6eb6009b94f3af49d94fe7e0b8db138135db63434dcf9b8150298f61",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B09JSQKGXK": [
+  "365908484fc562af0fd0a26bef11a412a9b18f5356b0587ed648dcd375d24818",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B09KQP311K": [
+  "688743394d85e9e2d4ccd251e0dc1e66e952dd9887065e02394ef9fa09b672ce",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B09KQQCRBV": [
+  "dec5ebd16a4b552d12ea8bef4a09e21e12497b64959e963902eb2aaa132c1277",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B09KQQZ71T": [
+  "bd455300efe17e6f5c88203eb965b10f7774a99a90f3a5f13248d74c3a3351b5",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B09KRH3ZCR": [
+  "bee0c3640ffeaf85e219f63d11893eeec5a1c02f342c2c071e82213c60f10236",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B09KVH2GNC": [
+  "1a556f6563920bba84823e68c8d8fc2d29954676b1e60774bd75fbaf24eae5c0",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B09MC6CX2W": [
+  "e23410427cc988aaac07a3acfb4c0f21e2d33cfc7d48cafe72ceefe1f391a58e",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B09MTGGJY7": [
+  "21cb93b7a519cb09b9362f88e19354eb248ed2ff58610f847fde161b1c79e919",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B09N9NMDDY": [
+  "4a586a60f5c4bcb0d042667149dc4283b6019425f21d58129325c8ea7d5a8ec7",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B09P79F3FC": [
+  "751ec71fa3ce42ee13d3a57377bcf659debe646ab458f2e3d75bad7dce6abc7a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B09SLXLK72": [
+  "0c4d8c3d8da92a8e30491e90069c8a4a96bc83fb8dae10c5208dc809463ceaef",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B09TBVH96M": [
+  "815a8107c0b01252f9111e9706908b566ce34860887440498852b0dbac9a1c97",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B09TSM2JMC": [
+  "c5d16f37fd2e84ba931c83e8a367f1a7b82e0e360bce0b0633f03d2c9948d8a8",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B09YKTXFY2": [
+  "eb34fcf039faa423a84862343044b7b660a86a3bae004cec1a39ef985a59580c",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B09YL89WQT": [
+  "bcaefd303184f7ddf5143353a641b665d497a9d5e6e11e400688863a9a8d5aaa",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0B2L8Z7KV": [
+  "358d8837bcc075fbbba997c31f3e40f196a4d38e13dbd36351ce39b7da23be5f",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0B2LBPGPW": [
+  "ccbf80da4060a8d408386dc1418b7827fe94ad6e674fe1c88a5b5343ea425847",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0B3DPRH8G": [
+  "596e2f2556976672f10ce49c2bc436641b433542e2fa85f71f28dcd9b36bc230",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0B3DRMH8T": [
+  "663386e02dac51e714cbc019e3acbb347a4d2d0dcc425e37c62365d7ce2d9d02",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0B3F5G6RX": [
+  "f50f47d7076a0b39fd71a82b6664cd885e775e4d606d60deb72fdd0b5fe2c200",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0B5ZQTHJN": [
+  "f06b104cfe0ee4a9ca69271e3a532532d3e6437374c8edef2ffebc5d415d4bbc",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0B6FDW6CM": [
+  "e3eaa63b7c0ba2c5855e31de949ae68f293ffc01455ef08716fa4d3e15878f55",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0B6RRP6Z8": [
+  "2cbbb40927745ca0228999c3cb27c68f3e6020e6e7ed9e13eaaa2c5ef3ef159e",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0B74J1KYK": [
+  "40b8171a22be03a7881c667363711934409a348cecbfaf7036426c0cf59f6584",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0B74JWMQ6": [
+  "3540a2ccd41c3c8380d512bf1b0e9ca5fb26ee10a2c6983462f62daf17f9f2e2",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0B86LMYRH": [
+  "6c752bab773176cf79dba73f5e733aeb7ffffb54cd5af181da454bcbf0ce1ff2",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0B8NW4SWZ": [
+  "1baef8039cfcc72708250a69fb4f7f147ffb804dd2ef131623a6e637f0668fb5",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0B8NYK1YG": [
+  "72c46949c148f5f326c1d8578da72b5b43f9464f93c517fb996988a8ac99ca8c",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0B8YRD5V4": [
+  "5971b29e9b2c46d59f2230c6adc1b66793ee7bd03bbdd07937b0b63b55128fdc",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0B8ZLXF9V": [
+  "e06c933ec18e6b91fedd7590ce46ebb5198b694c207ca7591dd6e85bfc7ecf27",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BB2Q9DQR": [
+  "61b3fc114039f5a0118986bc39a3a830ddaf73503970d729cb2035093ef835c1",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BBRTLD61": [
+  "1bb8a5b2c8a97d15c19beb9798abdae6c8913f200c915773dcc1afc567a0cb01",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BBVWK5VS": [
+  "2a2f53762965564e5ea2d008025c2f274e92e982e62cd27af2b99628d776cf7b",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BD9J465K": [
+  "334a0a7260a405c177eb9cee7532e38d4bb932292a9b1c93b7909552c5d45ab3",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BG6451X4": [
+  "1f515eca38194e3ac557b6df19e4a4451675dbdb24304868ba0517e5fd6b6931",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BG67V243": [
+  "69c5674e744e746a352ec504810f71dee36dfa2fc62d34826196dfd9dcf09e48",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BG68W46V": [
+  "dcf39c7b38e45127d89ee5e6212e2c3deac4c68e71ba1c1219daaaf35e125458",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BHRHR1GR": [
+  "588e39cf9cf0bd2b23082982564c3e5768a53bec3c895c6916a2c3fef96dd698",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BHRHXDKP": [
+  "379dd28763654e8e0301ef67e429e77f3500f3b499fbc0f7f26021733090b4d1",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BHRKD9HG": [
+  "ef28b868e248a2462d49633cab56eee3f2ad2eaae9346f068685df395c9aa616",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BJL347T8": [
+  "ed52dd8e79fb84fbfb3f63205cff02815f829cfc585f6eb2ca52fe8ff2505a84",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BKFYTSVV": [
+  "5caa7236dcb7ceba36f59c72457786f65eab5354de60ecc3b6387dfb801f420d",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BL3PRB3F": [
+  "e7093ffe41b1f99d2f0ad4c3c395136959ba830b069ae1a586fe40f616d91561",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BLNMJ76D": [
+  "54bb246ee5341e9c970d0374777109dbd42b1f45f6f1bf26b9d474d733379359",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BM7HJ1Z9": [
+  "5a00965781b775885eae6cb65f319ba8c92d0c31cec707b6faf2d447231ebd59",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BN8FC6V1": [
+  "2f4df4db2634cd05810aef3bf2e80de1d96c056739a57327fbe1ec045551c28f",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BN8GZ6WC": [
+  "65cbb01f0990e6841fb8cd109b54785a7f07f7b0c05de327a62d47525b609890",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BN8JBMJ8": [
+  "5d0804a8be7ca2426eda1b27b7f9384442e8653b71840054559c85553bac77a0",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BR2NDSV4": [
+  "a00df79eb3cc4b0ae8570fe9eed5d1533fe5ec117170b103d61a1e33537a160f",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BRN45MWB": [
+  "0557367ee61fb12f08bdef6b1788c9cc72a95e6eb414ea20710a5404799274e0",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BSNTRPCN": [
+  "e0d3241114f964fcc884aa8981502c64de7a02f12d85068a26411ca609bf343f",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BTX3LMBT": [
+  "7ef7ab42554ba1c650571b0ea16f909d2b247746b956bdab0d736f33013e9b24",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BV6LPJ2M": [
+  "f503595ed69308103e2a61b2b1cf1e4282f7005eb8c4ddd9782892425bc19dcb",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BVMRCDRH": [
+  "2a71bdc254b660a4e1560547334bd28d2f138db9d683616fee145462bf66ddcc",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BVMTPBF7": [
+  "9f2ddee0992be2dd5e63ebce8bc0de75f6fba97080b63e5d789942558c2267dc",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BVMVX5B4": [
+  "fd9072c4f91070cf64d26c095b8eae8ae6fe84d6bf9a3847c6aa5b98d3dd7d60",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BVQ3R1S8": [
+  "88697dc644ae9ea8eebaffc2f6f6486878a907c1eeb68f1a7ff3dd19daf9a3b4",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BX93FMNM": [
+  "62b1c02b3248a16c9a71926f73422227d921530f464e70f14814691dffa693f7",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BXJPP5HF": [
+  "337387f34dfa795d1cf70034f09dd19f9b3136eaa768f04fba381e3ce6d1747b",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BXPMRTM5": [
+  "6234736359540a95a394e7535261e27b78a5584a16af9eefbbd3baef09dd0215",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0BYT7W8GX": [
+  "07e949887fc3a01062be63bea0017747059ba85f11db873fdf0b5b8a7dec58d7",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0C35C7W8X": [
+  "052882fbd8986094004dd617c651bf4078ae7b9fa219a1564c74781209f4bdb4",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0C3786HVM": [
+  "1c6b9dde20e5070589e8f32fda33df475926ce5be6c4ab0c068fa2d7686540e7",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0C3WF7KJY": [
+  "c163cb50b3334c1bb0a5f854255328b2541cb3991bcd2012ef2f8fe7979819d5",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0C3WG2K5X": [
+  "b4ed822f02b519288b6669459e2439d7dc720f2c0df7d79399e032cdbc376e6b",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0C3WXQY4S": [
+  "fd572bf0d07b4b7890e93ad17e228be9bcc1eba4c15a5d19f2d2d07bcde69a4a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0C547P5LJ": [
+  "ff2d4067cfa4f107eec74ca41508ff6d3ce0596f471c2d79dbeff31700d640f8",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0C5GMFVXJ": [
+  "813ce7527cc1b3fcda3abec969992846a99d7a11c188d577a38cb368e2a872c3",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0C7C4YLGD": [
+  "e323964b8a0e7d1bad7306a3ea6eaaac6e606b186605a409b4d677e2202a7dae",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0C7H31HMB": [
+  "669d479af906180d69abf7275f7381d3620000c25b109a5687ef0c8a2eeb29f3",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0C99WNTRM": [
+  "054931251bcc70d0535753d21ece5e04e7cbca76b6e41cf82d930afdae5ec430",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0C9DT2117": [
+  "26b945f59e05c736db7e4e2383175067cb8466f7a103e84d7644f5e626abddcf",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0C9XT6D3X": [
+  "a6691ade85bc5ac3e5c3bd8b45ea7815b79cc4a9206d12dec2761e1e7013e477",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0C9ZS6ZVQ": [
+  "e9adbaf85b25b3386c56eb00991f0bc16c3280c19e77258451470bf5c78f74b4",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CBRW6R3C": [
+  "bec24db864a90e85cb6ab880996719393f11f6def7bc35dab55aea8183f74f44",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CCVCF454": [
+  "4d6828e4fa6d04901c5efc28840c9c51645b684f4bb789bf0da02906bb4b9ef3",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CD7Z66FC": [
+  "48fbcabfab4df90af212c59566d859c39637ca489788d25d3946e5c196e975af",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CDQCCD6K": [
+  "13b2fdaa0a51933ff1144b98a2aeb5a05ea748c6bf8e87c8e086a2968bf9bc80",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CDQCFLCW": [
+  "99c2c6d7750c3dbff4a6a8d37d38f44b579e4686aac1e2fdf1e78c22f77f651a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CDQCWJ9L": [
+  "45bb67a481d5f16c5460fe0f61e9fe2603ff752561532219fb0c5a16014e160b",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CF1Z9JLM": [
+  "fbb3e08df3227e5efd49ed8daa1fbd0b31b1df5064edafd5644d6a35a221b928",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CFPHTMDX": [
+  "4d5b6f530d2419f362d4de5812046f762074b3b64b942f19437ce0121bbcb969",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CFPL6CFY": [
+  "c12a8de89bb28ceec24ca0008ba9b6db31390b82d1ba7b83c5f53da151c3b555",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CFRHXDD3": [
+  "daa0b18fa28619f79e7ecb5db32ccd4a72989bf0279540fd9b75aac31286ffe7",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CGDD1DZ8": [
+  "9ac4b0da23d7c6ca0be7dcef50e4ab7322293debdfa9c80f2a7b0ee0561edee8",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CGLDSDPC": [
+  "d2897c38628a89155fb0f3717e8f515358f58f11f94a0850c4f006cafdf8b79a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CGNDYN2M": [
+  "daa56722c6e1fde0be56dcc21c2f27ef265dcd49e7a89ef2d867a1f92d1bffd0",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CH55PCJ6": [
+  "5a753529e0bfaa76fa0ec81305605eb283f6c2ed6f88525dc4da12f15535a597",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CHXLNJPD": [
+  "972d49d774f2f46ed7fdeee5d718c4443bf8b16c143f9a6c33281ec6db8d48ec",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CJ3B1S2T": [
+  "5af607d97c080c17a8c32df6f23050b4b7dfc65bb6caf099596171758a6f28f0",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CJQ1Q1CN": [
+  "c5ffe7aae966e50938b5cfe74424543d2bc5ccd4c70dccdac1f1ab68c0cd499d",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CJQ96KKM": [
+  "fb1c913a5ddb12dc05a3729de6398bfacc38b85cfb7743ece1595f23bcfe717a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CKTS4YB1": [
+  "0018728e1dbd1f848f0e5fe9a4993f6729ca8d5941a516a5a3b4201612261db3",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CKXY4FMR": [
+  "917e299bd173423f6c4b610fe434af3e65bf9eb97b118a23e41571fa73e2cebe",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CL7GPTTB": [
+  "7e7c47dcd2f889eb2a488771b473ced41162013997736a2748945a62d835f103",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CM1VMZGH": [
+  "49cc02d4a9e544a90a829b55e838c464b0ecc20237072b7ad0302b8992771fd0",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CMD3HZ2Q": [
+  "a182ac547d005c65c1bb04536ff5a970e847d65812cc6a9a4ef38f095cc9a98f",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CN5MRZFC": [
+  "ad4a47e8c15db98995896edcff3eb98a27990ab6461f97ec33fa27d3dbb97644",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CN72V8QV": [
+  "6fe86489224f8365aa7c6ec2d1223ed537b3cd9607c8660f44973deede49c1bb",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CNZH5GNR": [
+  "5dbc2eeb04b97ca28efc427399b77c222041259bba1bf73354b0c72dc4a130ee",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CP7NV936": [
+  "9377d423a39e1f2bc31e462d4e9debcad776da4b6a9bd7aeeaaedc3946a435e8",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CPC8TF59": [
+  "5ec14e4766f0b13bec617dfe75144083968f1b2c33cc93e23e1bc68a1ef0dc4c",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CQHPMPD8": [
+  "99b54830214db293010b970967d10b42c313bc7b8901bc893ac2c46dc06dc396",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CQJW789K": [
+  "8979b5a4dd80ad3a2e626f02ac00b284592e5fbd682f299f045d589c757e8346",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CQLJRKVJ": [
+  "4496fe3278451f9a8e94475026d89b82c0ce2a90ad89d64ad43504840e4f6620",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CQZD4JL4": [
+  "1463f035d7e90178b1d5a422bdf28e7719a6f7e63dc3ad5b12e6262482413231",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CR4J6V9H": [
+  "f8cf98466cb6638d689a978bfe2c778585f8af3261bc023cb27f048dfd1387a8",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CR57SMSG": [
+  "10392775a4fa3bfb7da5bbb539e1110ae2c6eb1644935126a08552330f52dfd4",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CR7G2S32": [
+  "e9f5ba71fec703095a856cc33b20e75e3008335e290df77b28bb1c59828bb1b4",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CSZ1THD8": [
+  "4931558255c331e2526a909f2513a6c427026941c3be578187638c115e9c9454",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CV13K2M1": [
+  "ca2ce4706d161a14a8d66ed5f1bcb33db1514cc3425cd8e469ac2df477126440",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CVFKR3P4": [
+  "c89736b69fb4b0d6d6cb0825ec753f24928455195c8834933813680ff5ee5e2b",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CVFMC2QS": [
+  "dc0ce3b42b7f49cc5b3d48d5a908a8285a6473a2656b84dc019537380619a31f",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CVQLKFDV": [
+  "86532512c22f08e1c5d95cfffbb6779a84cfd0a8491763aa161991963e1cad8e",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CW9JMNGV": [
+  "757624b1beaf1807626e380975d4fd35da180ca38435817e708bab77e27bf57a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CWL62ZX3": [
+  "87e235c0dab9c8ce8501db5246c97b6fb862673b281d311c5339f3a445790fc7",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CWRZ7TFJ": [
+  "c36589d7a9f936bffc5eb8e65dffcff6b9f9763890fd5e1020f633c8e250fe23",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CX8MT2M2": [
+  "496017ebc750dbd084ec358786cc17a48927ef3ba2259b924e0202d164552793",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CX8Y3CMG": [
+  "078cee6f900e52e01a0ada0ac32b448f4e35a20b2e4b87d622270128a8edc6ac",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CXJBLJPB": [
+  "e519b06e3594b883114e9d476691e44af27f6c5ea0b0b2a16096888b84b24abe",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CYNBR4LJ": [
+  "474c7089cdfcda8c7a4760fa81d2da6c8ff81bde72900813bcf7238e09024e20",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CYNDQQH9": [
+  "0c46436e6f0be8a266b09f33343dc6b351e3773f5558f35cd032d8f435996b24",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CYQ6NHHQ": [
+  "c1b5d244a1958da49e54c6914fb55fe5e4e8a134ac3350b427ead11e24637d60",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CYQ877X1": [
+  "c873fb98e6c9ef0fabe1d97ffa8537dbed9158ede915a7b0b8c84cd3b330f983",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CYTDL822": [
+  "781b85b18f615be45f2ee438bfabf7842624823d91aac0640383e57a8201c3c2",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CZ1W6SMP": [
+  "d87fe0485850b9d16e9793351a330edcbc9b016603ba3b3b249ab824b83f102c",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CZJCGNL1": [
+  "20f412725927819d25806c645604bf122641af2b59011a7bdd39d7ce250a7956",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CZLLL6ZD": [
+  "adcd3d79eaedc56b86d0459cba731c03065b3718c22b3776ac350ff9fff39867",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CZS3K762": [
+  "4f07821b29b159507d0c61e38c034e2e7371fa9ecd7977d822e166974e75c3dc",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CZS5QBDM": [
+  "4b1889653945327d7b6dec3a9fd9117319493386706d861f1d4c3a00ac895f47",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0CZS65SM4": [
+  "0509c7778c3461fe10e127970fe764aca1b730344ee4a2ff27c79f728127195c",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0D1FQPHYF": [
+  "137e7fca1e29897eb8b4da1e00641983807d4e472e4a98a8d5361fedabb0dd18",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0D1G2FRFH": [
+  "e270b8bf3a3343ee8290f8d455f4827ee6610e9beef1252419098ea7503b98b8",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0D2ZBVZSX": [
+  "bc415cbbce28469f63c1bb087a1ccdf83cebc4086f09927a8811d45df21f4c1a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0D3Z39D1R": [
+  "1bafb513a58c512f19e1983d52b277c96a41c5938d1d6e3ed6e6ef8db80da2fb",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0D429542W": [
+  "9d1799abd73d5b474e6ff39e5faff962b8f150ef088b7f81ffc52fb55582a7e4",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0D46ZSTZ6": [
+  "9c3af7c5e0914ba6129e40f9e1b0e478ce6fff4a001a02decbd8355063863927",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0D49Z6KLC": [
+  "bb364b75025060b6aa0d3e0b214694b8d89b724c90e5d188887a15e736709cd5",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0D53N7BXJ": [
+  "784d4a77ce6f7ff640c1f8a6fa8fe71ab5c7651d6b3d55d8af2f0b7454f77506",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0D5BP8F9P": [
+  "fae8db5230be6b823ea5463fd4e1617e911a890ae60647091fe62485bcdb7f49",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0D5YBWM5B": [
+  "53815f6eef082ff38d68902f2568b0221271df7d396b5ae6469bcd5a8e94b7ca",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0D5YQWYKT": [
+  "dd1b583b72e983d0351688844005417f3c748bbddce4689123c28356d74ddf5a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0D6BPY3SC": [
+  "5ca99b2a3a4719caad2ea0709ff6fb4d82157fe4f8a14f5216e7f394b80ce737",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0D6KYMKCX": [
+  "75f48a8c9f11c3537d27e5f9955f0c80bb750b917730a555f97164bacc9f49f6",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0D81DDNX7": [
+  "85c7f3ffdc9ca9806d6be8a56a2201545b94c4b0d80521a9b61e3f675077b027",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0D915NG86": [
+  "fda41f627fe435831792e2d2dd45f984adc9e5df0e7e623587f3d659a124bfa8",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0D9YT6B5G": [
+  "870ea769432b30f2afa5edc43c15df50485ae17cf1bb81bd0452698270652bd7",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DBGCSSP7": [
+  "4dcc3329aede2c70176163fedc70b7a49a3dea081ef87069bb5b86340699ddac",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DBLYMRMP": [
+  "d9e9ec9007ccc469d3c4f53cf45860a26dbd852085f5df221b0fcc1cc31dc662",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DC5DRK5B": [
+  "de91d0dc2e1fb47403502af95d4baa095d49816f4584aa30882c2e642e53e5bf",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DC5DYDHL": [
+  "93a78203c93220e47a795c0ec2c822b714cb2e8e94e3782147d4a4ad38ac18b3",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DC5FB9BF": [
+  "f229274a39771bfc0463b98ddbd79524d82285304b00fe22eaf2fadd24515aa5",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DC5FDHDK": [
+  "fa9e87484c4bbd05e4a54185098b5257c41100c97f9fd58daf15642d80d770de",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DCFZ1YMX": [
+  "0855f708219b557641b550eeaee13f3b6aa313b7b15a9c5ac3e9cd6f92f17883",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DCZL629R": [
+  "b3219d6b48f98915d0a01b66ecf658d386aa8cf8187f36b4d5cc61759638401c",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DD245XHJ": [
+  "7a908f6d55bda77e7e9e6e7488d861d91f5711e40b86ee6fb37fd648ff19d2a7",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DD2G76ZW": [
+  "07870fd66066d52dec435ae9dc314cdccaed94956f8092293ba304deb1360048",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DD2LKJ64": [
+  "1dc27f6a70b127ab473acf67b485eb3bbb719a0aa7df329b7723891bfa1c5883",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DD2LNP6R": [
+  "d5cef84920ee680b52ba80685054f4e62c0650e7c10a0838441eaf5713a6c2f7",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DF6GZD8F": [
+  "ec744afe8c1c6ada780f6ff207ee55285c9b2d2b19c57e4ec4e17adbad2c16fb",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DFVJ17VF": [
+  "fd80302504417cf59164dccb80519f1b361bc51c5ea06db2bdbcb321c7127685",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DFYHR6TW": [
+  "f22534250c554932a450ccfc587588830774a619e07c963d57e6291d1f8e1d94",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DFYZN9V3": [
+  "8b3dc00f6e47d6331dfb64ca88176241c4a4cf5b2fa0ca90f65213813dab3ce7",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DG2KX5FB": [
+  "520b364d6faf0e756f35018d09cf46cae7062e582355371e5c533b46a0901766",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DG2MB7DR": [
+  "3f2e4fcc9c7cdf047b478359724f74380b6e5b6841cca1c75271dbdcb496fd55",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DG61N9FC": [
+  "a46e16e4026184d95824525f7e4f9e728db79cd628aeef5620a5b9d1aee6792e",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DG6G915N": [
+  "886e40ffdf6500b58ab2b6d9d593a1cb8ddff166b511bd5ffb97ce9f475511fd",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DG6QWPRN": [
+  "8e36ab78847839ed23d67e791f53ff9ac8ea12bb86865df696847cf3b41d91b2",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DG6XST4H": [
+  "e6c12000b6f4c109776b09b2493cef4f5faf2eb345ebbf2eac56b7400c0d4252",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DG6ZLPTV": [
+  "8fe63a922a3487a55642b27b83a726cfee10e82e9ec2d7a34527ab3d5edd68e0",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DGCKMZX6": [
+  "55ddf6464b8d043966ba38b189eb88d29204efd164a683cc5b16dd5133dc5c00",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DGGKSV1X": [
+  "e098eabfe96fa23e946115e4fcea8d7a4778ad64feb546268ef2b1b83c2bab91",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DHHN7M8S": [
+  "a625e35f1a263ce76c970e894aeccc04b572fc6acbb2590236fc421cde961561",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DHSMJKVX": [
+  "c76ca180fadc6c04124b0c29ddd757040d062ed322a44793911422c6d534eada",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DHTYK36W": [
+  "b0618c9e5d5ae1be3d1a5e546807810e9f3aa80b79dd120c53515b10b5fecda7",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DHXG2H2Q": [
+  "06f952b64b0f543e6ca74fcb60364ab7aaeec4548195f0ecb103933a03b729ba",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DHYNWXCW": [
+  "b3fde471f25e02a7758394758438886b312980d9dd694a48b40b84a5b061f0e8",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DJ7C1GSW": [
+  "a06a03abb78296e657ccccfc115ae5fb1f5303878ce2383a1fcad5a19ee6ca0a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DJDGW2GV": [
+  "b25124416fe61847728ad7c56c7a196b3c274b46144f785bb050c72cd61d38a3",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DJHHTQ25": [
+  "de31cb799c69e77de623d8e77eddcbbf6ef6255b6a5007e85674ac695678291f",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DK4YL443": [
+  "d1657f24511baaf3335246329ad7fb8898071d0ecae87c7d05a38d9f63f664fa",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DK527PD5": [
+  "2e9165b3c44d9eb02698d3677e075f0cd66381797f8cde29c130df56c42f1806",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DLBFLZH7": [
+  "33e35dfad7161232358276b6a8f019a219e28e871c64b3a9f813aa8fe0338b4a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DLBNJ1W4": [
+  "4e695b60b2cc52344dee4674fb25798f3d402d3923b468e4aaa4ea064718b06f",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DM9F26QH": [
+  "985afcebafeca8be13430c9f1d4ee2a5a111a5bdeae01017c9e217eedf14bcfd",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DMV3BMGP": [
+  "4339a3f3b91503c7a29cb8b6f97990ad7513932c68e9741cd3942655252a0598",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DNX1V7SH": [
+  "a1c94270a5becb036c584e73b23c54df54b73048590e60b6a2991f2fd1f75aae",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DQ8TZLBY": [
+  "1a05cd3a1b4537a1230342fcf64112dc5f107a43ba315e697568e3734869963b",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DQLB8BCM": [
+  "5f169308f4213301873443b45f1bb3fed53ad6cf5942e8b55ff3ee79419da053",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DQLNK6ZX": [
+  "596b859454a1dd5a072116ba4c9639fb57fa2e080678e116ec12392fa962e1fe",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DRTF8XQY": [
+  "6cf716da89002d8e5b47d03b90d501c372c79792c3e208f4973200ed8a92a362",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DS29H3SS": [
+  "79a8f57f1e6c9b4b5fc90d4017b83e0c9b728cb2d9b5cc8fd1468e710b24274e",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DSLR86N6": [
+  "e51270f7c71f829dc197619acd088b3c36e81b08f85779782c91e428ad998fc6",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DTG9PCTT": [
+  "b05b619b162c0224b657a12f2efcf2a25be187c4bc1a243f0f83e2d5fc26643a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DTQ2JRBX": [
+  "6b9cc577714c5a7b9e9261a654da0e6c5161451589213db69c2eab35e693e2ce",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DTQ85XDK": [
+  "58846ce2028349f776a618a52318e0dcae04e244bed520c131ba47806ef649cc",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DVCJSHQT": [
+  "cf56c19109c7e11c018e315a4bf3afbe4d25821e242f1add26a6c3d992ff6181",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DVQ3Y475": [
+  "f98adb6c47746df7b0f31655ba95763baceee73f9ea83dcb38938d2f82713b5e",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DVZ53T4Z": [
+  "daaa0096c840a5db2cff6e3e127483c45a695ff9bbcb4eb901852cbf93d1e504",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DWLVD4HN": [
+  "788fe1ed9d002159c973f2d9e37ea24873a0ed413888debd48a7f853f0b56ba2",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DY31TBNW": [
+  "25c9681d00dc32789f903fe8f603275ee760c3a309850bf6627a832c7694b8e1",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0DZ26KQ7J": [
+  "e70b2c08ec9f63208e2318bc62a71fc2d1d9448b33d1535b5824e662ed7c55b1",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F1L6Z4JZ": [
+  "05cd8e90dc8c86192a5736fb368e8c543cb40c39c92aca0cab13b8056f78933b",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F1TYC29X": [
+  "4368fa073ffdffc7b8fdd395ec29756b9d6ab5ad0ae6fc464e9ffbf36e04151a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F1TZ6F9N": [
+  "c3ce6b1e9cf40c81819e80d5de85086e30456ef52d6fed58feb350ae40eaa8ea",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F1WSSCXR": [
+  "0dd75303688a54c99dc23e65e29ba6d5ad7959fa1faa0ae6862f621ae3a07557",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F1XS5Y7C": [
+  "8d43b8d4601d9a0bcb2b1925250a7e0e8806c10781d02899d69a14a26e04e573",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F1YZVL5R": [
+  "c90f3a8b977d926d906fec3eca47a318649022c9e07c39605571db79c02aca45",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F2B3MYT5": [
+  "d904f520b9973366c0d1dc22280b40f201747047e546541f19f5b16f0d5ee980",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F2B3R69Q": [
+  "1d650c76b326541facca9fd384cda2a88408cf6ce790ad3198be523a7bf1536b",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F2B4CMJG": [
+  "7a785e733da9b9ec70bb50398e0cb6542e910db2793b9f1c1645c296d5777dc0",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F2B6HRH2": [
+  "d2646d1e8274cf36443af5a8ce1f85445e093c911a2f7356e911d0943f8dd75c",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F2B8W3RN": [
+  "edf35d043faf6ad7d656e9fd492aa5a3a9d01a5713b6aae367531bc3843aa9b0",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F2FYJLS7": [
+  "f356268b0ee499a1469184cfe0ceae4fd468f57c7ce9c6b9dd2d1bd8f564d43d",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F2G3Z8R4": [
+  "4e05c907c9c7173d98e301afdbaaf513a1a5f7a68e6479020fb0f6644578b7fe",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F2G7PMGN": [
+  "1e6dadec5521ef74579556d02a0f5c529f04d85c721ec22849cd81aecbf79052",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F2G9VZSD": [
+  "8cc124a75aa4fca7c111b8083ae725b4fcce1c571c9ce6c22b7e0ff30a21ef43",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F2G9X63T": [
+  "0ff9b4929590966f8c71ed625d9a9bedc4406b775b6a624cca33c27d5699dfac",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F3DBT3YD": [
+  "bb2286fd6f0d4fc6267049832921e610d76bbbacdc983fd9aeb531ad6def8929",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F3W24R1P": [
+  "efd57f51cd7a8f5e3398117e6798b1bfd5d385be2e0ac5fd8061681e69793488",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F3XMB9XF": [
+  "b042dde48203f523bef341da6fa6cd1fe3e8fc97bec1460332153275ee137c30",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F4CQYQVN": [
+  "bfe6c3b82eac9d4448244a712ee8e643e8d97b1e2f83eaddb1ea997337059c95",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F4D1PLY7": [
+  "d9c6c1acdb1cd355a0e29587fc3ded512bd379d771f638d4a6c61c0eb1478c60",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F5HX4RDP": [
+  "c3804058eb89043644023899380c0f6b3f07e54cdd1d1ac0c94460a57459dbd4",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F66QNK5B": [
+  "fa269ce999d55ef854312bdd3a9b135bf38c5debf7d8b44fffbd0d6cbcf7dae8",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F6LTDN2Z": [
+  "6b5d7d76978a453d5dd9c75be4ca559588930d6d2b208e476f2d5e161217f497",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F7FMFP8D": [
+  "3b3b2d771d8ee2e7a1954404eb9a8d9288f630dfef9dc34a45797d9ba8ab36b8",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F88F62TC": [
+  "f394403a5182c049883a417df8823d9a6a37d709a0afd631dc9afcd95592c332",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F89L37HK": [
+  "2baa592e86e0eb97c2094f0fc4d33b795819dddec52011fa69e36030cdbefd6d",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F92LYDKK": [
+  "128208aaaa6695d9dd89e85c9c5df3d232cec740719db2299dd04f88667efe3e",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F99LDLWW": [
+  "eb163fccce1fdd8d5c7dfb4e59a6591fbca0a3f42605aa56b736aa8b7893f521",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0F9X5KCK9": [
+  "3964b79ab2336ef6b8f475f1d82a2154c2f91086e68fff1ec577586aa8eef155",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FD9Q8C7R": [
+  "5dc38b4494ab6bbb5799568d40cbca5c2d92b1434b8e7eef73c05d07788cd2ac",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FDKPQBSV": [
+  "31927baabad66e2166fdfa49f2774b0c89a47968b062e8bc45eec4558d35b751",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FGVVMFRG": [
+  "024af36aaa31b9e24ff0480d8e9d348fcbd2eb468005843eb904dc47ff1c5fcd",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FH3843SL": [
+  "659cbd24492fc110c92ce97585b00e4b9997861574d31216cb854743f02216d4",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FHJ1DGVG": [
+  "384ac432d3c966f4e659baf22c0addf9829430e0987e628979bb781604b9eb4c",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FHKPPJNP": [
+  "e223498cc8cbf4f0031c404211a11e1a4960a4e7ea25c919a17000bd0336b3f5",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FKH5K2D9": [
+  "3d4de2a4754fc51e9368a19ba9667e6d8674063515c88facd0718678b23a90b8",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FKHPTJ8P": [
+  "94da81a31deee67dd210f25bc009b32267e5d9bad9e9a53f0c43b90c85ba0e88",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FKNL3TF9": [
+  "0959a1b32fb086d4e761359074f7ea0005ea10b277667f12d8a9c48d474d4273",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FM8CRZHN": [
+  "480a2359668551eef1aac31b3d12ba732958a094041511145ccfec1bbf7ac8cb",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FND1XJCN": [
+  "543ff6abb404afe331d44d3414d52d6767e3088e29a86c181efc095d44f16038",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FNWM943P": [
+  "7bf18f7c0eaa4cf7fdb4cff401b0712203097368b18e5d825d621cce64483152",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FNX6SSYY": [
+  "218bd17e7c765e10587f9f4d3abcdb90fbd7f351e317cd8124f98d7fe6afccc2",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FP1QM57M": [
+  "dd439ea8b470ba303112e63fdf0e0eb3681289051fbc7d1bea6079bee184ca25",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FPXDF4QJ": [
+  "bb30a0c48d70b6d54d0c5afb1e21d1d1bc27a9135831c985aa9fd1e6579ad0a6",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FQBZCGCF": [
+  "72721a71cde6a3be8d4ef5454ea576634f7ce992a90ec6482d6a589bc1853b8f",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FQC1WY73": [
+  "c191629644950a7904594774d8134aab225062204d346777609490dd4f21837e",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FR1FSCLZ": [
+  "e5e5ab431b132719a378658ec97f3ad89b3530ec356f4d4c2b222a487bbde418",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FR67HWRD": [
+  "45b204376d14ac3eac8182890e14a2589953174ab569eef645cef8b7c0e2231a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FRCR9L1N": [
+  "45db1e24ef99090f70f30dcafaab160ea398fb8ecc78f60803f47a90f2d6962c",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FRN1D6DN": [
+  "759e03d80d94340fdb983e9fa42e8fa87db475cf3c9dbd7e95f5f2711614f6a2",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FT3PB739": [
+  "c4255f3101703b7389195586030eca9ed6c05e0a38b99e542305f7f0e20e16f9",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FT3VNQ7Y": [
+  "9ee328df668aeea672607808c08f91f628497bd4c40d04bff9d1f27897aa1aa7",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FT3WM49P": [
+  "4b05124698883a53ced3352c19218159202246017da46c9b17c3b7e8f057fe04",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FT3WSQQZ": [
+  "949a11a1613398c8926fd9d253bff52db634e24a5dcc2040c0953f6dfb993e58",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FT3Y6GS3": [
+  "a18dddd706d339b771bba49f35ce5dc00df0e08e18a9a94e221dfc94b551345d",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FT3YW8NM": [
+  "9f76f47b9369450af8cc78a54b64f25e24210ef97f52e121820cd831690f908b",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FT3Z89MS": [
+  "f956659ea2b0393d4c9f4070eb1f1574e5249a31b0747a61a171fde73abf7371",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FT3ZBJSZ": [
+  "515400e74d0a2d074ea989d9931ccf19002c20f7db4ffe02c5cd45cda745c025",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FT3ZTZ1V": [
+  "6ddbf797c272e2d245587103c655520b2631d1ebc1c604cf653aaf216861baa2",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FT423S3F": [
+  "554e9ac178b0b03a914d32514cdd20bc866c172db8c2f5867386a604372233fb",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FTXV7JKS": [
+  "ac6647b8b0944d860cfc7e95cc9916a5203b4b2fb28ef6a94e953399846dfaaa",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FTXVR1R5": [
+  "5ee000ca166814e25448c7826bb46383a5d996b8305c7f4fb7ac695c8efe85c4",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FVSJWSWR": [
+  "e629bec0619df5cdc729eac2a93cca6d9a7c329ecb7ef88d27fc40e5f5e06893",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FVSL3RQ8": [
+  "e3e6391ca2d53bfda4debc5e13e23f6fbbf21511914d2f2bf4114541de635e81",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FVX8GB5G": [
+  "2c2765d7245ef73c4340811cef1a6d2145818f2525c99f24f4698c94f356b029",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FVXFXDL6": [
+  "89af3cef0929e3a99725a9dad8ac8d8001855c4ffce3b5a09ceb277fe3776704",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FVXGLPST": [
+  "fc5c93244ffd4c70ccdaf7f41ed543397d462e6866dab20f002ceee9689f7f8b",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FVXGMDTM": [
+  "643c930b68dff4605b62f314c3e30cb1ac425a6fbf1c03a593b0e25ba39e97da",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FVXHRN2W": [
+  "043a081653e716e976c0f4cea06154acb4922058ff9bef3d16f5c18390ada624",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FW2RGQDR": [
+  "c81b2c84c9451101e06bb76fa6590a2906e3dec546207ed4191ed4cc37c75c71",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FW2Y2G28": [
+  "ff75b5483ebd3acdf0be5e78a25c66a0f80a1262a229d07a7b548fd546d3622a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FW2ZSCCJ": [
+  "91491a4ee78a7bfb16b0e6f5126bf7ee88faa7b9693787f8d4c3c3f378ca3de8",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FW3K29ND": [
+  "198e0323a67a977854c8619f5c4b389e74427d484037276989e0a29fa065cb57",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FW3K34VH": [
+  "55ce4035ef83bb149775f89e7af49fd82f706498d7632bdb3d0dce9a2cb89d0b",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FW3KQJQL": [
+  "41c8ee8facd1e008e57026f33349997ff4b92c459f96c2ff484de2b0f3088bb0",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FW3RJTH8": [
+  "b790d97c44c9d7a48d56d8c4774bed61eca9b81ce1aa5cddb4c2b729b9a09b2a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FW3VQ5DJ": [
+  "2fdcaee36f1d246c0cb274c847c4ca6b5ca6033a800a87c14f1c92c2df7fbc97",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FW41VRD5": [
+  "4b59f1b94f364e8425a0b2eefd9e20106a2d2ef6a56b412705104c3e5f689243",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FW55L3BR": [
+  "c7285c67fb16b6924ed951797b9d348de6f9418ca5f6c516517304ee2868fe06",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FW5KJVSX": [
+  "ddf49df644ca70e288c3a9c6541bbd5b2a15e226d5851c72757d6ebc72944adf",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FW74T5HR": [
+  "273f8f34251942d3a061026cc8c5b3daa22d7e6bf50984b3dabc7f2e36ccd0c9",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FW7VDHLM": [
+  "756741f205e70e56c2353fca9941d25b2ed1032e7ef237a1b21b788c4f8aa424",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FW7VML4T": [
+  "71553adcd057dc928b913b7234bb0aae0a1cebefd4be54b7bfadf68f98e878fd",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FWD98CXZ": [
+  "b0b3ae52494f69c3e3ba392aef32737fbee046327fb1e523125e697f078ac69e",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FY39FJ8N": [
+  "ef22cc86738eaec87850a8dff771a80d607d46b2eb5386ae1ff811c97d0260e4",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0FZDBDS69": [
+  "0b3c3d31e9e5217878bdbc9dc5cf0f7aebb4d3871bd6aea8001bdad01026a606",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0G2MTJQSY": [
+  "f16fdf214627d816b2279cbb4439b67d4b29738613837dde93f9ca50d98471ae",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0G366KQJF": [
+  "255b6b6c79ba1dc3b6d6490466a1811bdc2809eb1fc6c07e087469a131b69d25",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0G4MJ2YGM": [
+  "273145e48386d28a4a50049610e3f0f1d00564097258df34fb6e70ba5c757133",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0G4NNZJHK": [
+  "fc477a21eb32de3e1a5132e3bcdc5dda6b36acf395d8bf0ae1aa88cb4aea5d5b",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0G4SMGD8C": [
+  "64cb39eabbdc9b34d02fdb17636d9e71ca509e22f53c1ffa36994706907822d4",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0G4WJVHKB": [
+  "da7aaf1f25f2d76ff36704f8e5ed71ccf74757b181467f16d64b81b848e5e0b5",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0G4WXWT8R": [
+  "2c5bc6725fd63098203b377844062055ebff7c5af4ed6b87fd2fdbfb502a3f36",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0G4XV84Q4": [
+  "b6f0aa8ed014bd3e1b9349022aced46f34c3d085b57a675817b66fdcb12b580b",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0G53L24DF": [
+  "77c37ca71bcc35907434efdbddbe53533d079deae12509be5e19afbaa62db79d",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0G598J6PN": [
+  "b75613b1c06e2323f5d7d6c7ad5f909b32ad16abcc6d5b1c7a0606a505ebf6ac",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0G6M57GPR": [
+  "458b1bdf335a25f1d8dc89af7375f486c8ffc08d91c9788e965e9ab7569b8790",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0G7J7JXKV": [
+  "96a0ada0134f6f1a8ea6d06f0a3d772b64140680e74a3dbc1ecddd0744b895b9",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0GCP1SXR8": [
+  "3d5381f70938c07d1039d74e6f0a1f41c14262ca62251185a4ab7ff7fcd37709",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0GD8YY8L9": [
+  "b8660453940ba64ba17b90dcdf1b8af1963479b51372d969afadbd80c10cdc2f",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0GHRV41HB": [
+  "c4b0f6fd969a077b3062a862dff324cf43cca08ee4c2eee6d3d6040144cd9522",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0GHZDQ9K8": [
+  "972ecbce13d513ff9f5f6d013d480285a7c0f8b7dbfbc8f5e163c0e2bfc5c093",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0GK2B7YWC": [
+  "cca22f3da29c8e1bf6019f57af24b39ff9394051c5685f46e920787e3bd1516c",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0GMXVFYBX": [
+  "822cf8ef7d1c538c8239996a8736e8bd31a50aa11a73fa832ea029500907e238",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0GNSJBNQM": [
+  "474262ba8cd99a5bb5294c0ee3d94b0b5606ff8a76b352dcb810c338ea53d627",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0GNVR4Q51": [
+  "d23dc5f46191e7cf246a8ec6162f66c666f8080b589e23dd66fbaf28186872bc",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0GQ5CYRN7": [
+  "7ddadc25d5e129b61875a1e587ae0989667ddb087dc8af1fe2a666137b469568",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0GR77X3RN": [
+  "3d86de36ce64ee8a834a5f3a6af3b8fcb76845bcf12428e0982507301bd2cf84",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0GSP2M5RX": [
+  "3a71d8a4d7ff372a598bc860443d8deb6f848fd714210b197ce056d695015039",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0GSRM9LQN": [
+  "7ffe7b64b3457b42dbe2d92bd2e7cbf2b48b7f223673d92f3af753ad88928973",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0GW41FV1R": [
+  "9670a194218a668e728a6f0caf3b80ae298d17ad3019f5e9fa1ff48fd71e1805",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0GW5W2LTT": [
+  "c9879ad003a8d5df9171c791801d085d6ca33aed6c5a92f7116f4a9d61139c08",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0GWK5HWQB": [
+  "879bd12e6b0a8667483b588878a222044b7cb6198bbe46ad1d10c36237c339b0",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0GWMBM4DV": [
+  "e5e472956c3730901f50d006bf629d56805f8b0753d71cd2d8b74fde6da858cd",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0GX7L9NJD": [
+  "5107551c8fb58c7c793262460338306eb3f4787f7c5af011466d32eb8cbf5ada",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0GXS939PG": [
+  "825b19fb1c27e48aece43c160f1c938adc103739dd9f3dd22532712838e532f9",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0GYM4SM3F": [
+  "40a1ce192c86d29e685b9bfbc8274b23c23254d98d4eebab0497227d7a1fd6af",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0GZCPNCRS": [
+  "3b7e5199679fb3e649f6522ff578930fcf7cf2839eb8f29e775b81e8e6e70ad5",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0GZCWKQMZ": [
+  "cb8b099a4e06ca83be71bce4bf75d4f7dc21aec9a55f1f0cc8cabdf8afd9cacd",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0GZXBY82W": [
+  "346c7ffb4adca565357cbd352ea5471ecfc65a3205a5cb2eda724e17bc2de42b",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0H16F32DS": [
+  "2c0577c53e4fb3674e4dd4b33b207cb88c970e237729164f10a40750430a3cdf",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0H18K1L92": [
+  "dd03f7dd3ac07f4a25a3d74dceeefb1974342a8888cc1e712ef5d10337f95886",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0H1D2S3WY": [
+  "dd6b638251fadb0c704fd27455434216366d879255288e8db1752760668e5eda",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0H2JGRTX4": [
+  "63038078d5fc0dd699e6e646b650c068473c75d8401ade01114b9f82cc5cd435",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0H2JSQ9NB": [
+  "e853b19df45f5d49577d77708c93995c8b1b239e0341d06a490f78ab912a9479",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0H2SFKTY4": [
+  "2a32c88015c5544e23413b51c088a47eb9dc0f2568b0217e2a61a6b851a64952",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0H2VHCW7Q": [
+  "ff9b09b2af34cbec11fce92874e97044b207bfd1166a01ceb53c963b87bc3ca6",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0H41LXBGQ": [
+  "6cec77da555dff71d57c4611e14c424c03abc755b332b006982f0cb9bd8bc7e5",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0H4RJ8GBC": [
+  "361f3f3ee8e6d1a9e9e9bb157f7e1b54567b5b31655fe834cb89d38ac7e2189c",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0H4RQLG1Y": [
+  "04d0228d4e16048767cf9e3b704dcc16fd18fb8b58240c5dc77b08a9c878990d",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0H4VPCTKS": [
+  "f3d2e7e7259a1ebb21d29b5033a468078311525133dda90820279fde8fe9faf7",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0H6MSJ49Z": [
+  "98c6741736ca95a801eb7d4ac8d7e69518e9e0a2d6a43d6305aee4ae58760df3",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0H6MVM91B": [
+  "07993c96d9fb124a2f395b3decf489f58f60797783985dd8ed57e78ea13ab013",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0H6MXMYNJ": [
+  "96499e77a3f940357926578c07a7a69c2b8a60989a05234d3937a2f68b33951b",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0H7XN9874": [
+  "3ec0cc5ece0a7f7d14547deb4e7cdac472987fa0d82e064622e261196a5ffe47",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0H8SM29M8": [
+  "c3cb1c7d87ec1003ba723cbe38cb4cbf6127e253963441affdea5179616a3bf1",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0H9P8CR3J": [
+  "47beabfd0392ddf97bd106f2061c78b334305e8353b419c522434e28cccc6c8d",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0H9Z6J84Y": [
+  "8444d1b307e2af20a77865a544b503af6e1bb6442aff478be5258ed6032fe479",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HB497L64": [
+  "bf3ccc5e3221156af13b1f906dfd7409dc81e7249ef11e7729a441b0ba1e2f46",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HBNZDPM3": [
+  "dd9c38b272fcfe98f995b1334a62da30c58b0ec50c910fdcd2a0ff205df2a7cf",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HBQT2DXQ": [
+  "cf0821559d29d879547cdfee2c8667526181349fc1d01f25bbaeaa19b508937d",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HBX8YCQ2": [
+  "746be9976ca3527b1449dcf1cbdb8118e8d03a2ba6f66e1b087738647f2175b8",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HBXJC2JC": [
+  "9b59c1f9a4d208acfa4d31dd45ed1aa9d6b3e0dde48daab9472f8ee3e7a635cd",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HBXLCNP2": [
+  "e98e1a2f26edbf61127350d6f41c0166f6103118501d53b061c3b530694a97e5",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HCHFT322": [
+  "b37fdf240cfcdcacee109c60dabad440ce5834591f82c2a188768b1249bd880a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HDZYXTJC": [
+  "dab0be1418ad0b64a6f0ef3185fd5e1db6679fb708767860479fb224bc7ce02c",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HF6KYM3C": [
+  "4eee62aa8b9b4fe32c606445671b993548158f083e27eacdfc106f54d8ecb312",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HFB38CVT": [
+  "e74db1bcd165fb6d498209edfb3f4df58c3537890ab5fb1d12ca0baab4944c70",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HFDL7TQQ": [
+  "e4448ff8975e31074cb5640c90f4a6c83c3038916f4386c3aa175ed216511986",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HFFJZXV2": [
+  "cc428924feb4d4b0f39b615ee589086a77d592d3a9f11711daae18ffb9173c09",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HFFLC62Q": [
+  "4555f9bce605b9a9fd7ae70dc63577e236058f97c3636e594e8d32aee0ec7a1d",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HFGHKGYL": [
+  "5d88d305f40e6031debd9b81eda25e31b77f40beeb77349c90c94a5b3409d05e",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HG446LM7": [
+  "9c58146820cb9e3dc89cac1d8449da2fa479390de000b4eb1b078b6e3b79ab7a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HGBDCK6M": [
+  "262f346575a5eeefe9f9c2fc478ce566aa853fd924466ad769f39326e18b7d5a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HGM8RN2N": [
+  "50c595ba739b81f37feca700aa4260aa7329f9acb7a7dd043e644158997dc8be",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HHDYSVYV": [
+  "3195c9aa0fc87c2ecbc4a54211518e5dc982b05cf902d160cedff717ce9f1d5b",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HJ3W73YQ": [
+  "cbdb4ae12dfcc836d6839404870c2b4a5d28809289d31a750b96dffe9b416b1a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HJZZ3CMW": [
+  "226bdfb784ffd79b9870431c1b7423eb25f4051ec36b8f2f3dda81348ba066e4",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HK1CZ716": [
+  "c765184d9f8830f14e9114fb8059d39c3eb608dd497c46baceff103bb2539ca7",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HK1FLZDL": [
+  "3d51b131b0d6abd56cace44800866ee41ad2ff797400a5e117b5a19a9f63fad9",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HKYV6JSY": [
+  "aad176b62fb9e6c0263deff9debfe4248d90600dc940288d79cad4de498ff03d",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HKZ15HCN": [
+  "2be5d82c2b4d35b7716dc8e45ac33a40f0ee0b613a4d4b84bdc3f56a9a8bf16b",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HKZJ1RYQ": [
+  "bb6e096ffac787f2375f16387e033c59da1a52558f1e74c1f562f7c9d04f173e",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HLXXYXFM": [
+  "369412578c0d5c164aba7d4fb145fe418fbd1e09b9155569e7452eb2bf7e4c21",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HM1XWT9V": [
+  "0f1b30ffe7d52a502db34643c9dd7bb4e8fdd38b5a6e882a87ff47701c87a4ae",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HMXCW1Y9": [
+  "00c2fb41d3eccb90af05cf4eb1376b3f2979ed74c40c4f420bfd078aceed14e8",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HN2SQXT8": [
+  "e8048831cbdf4b99d8cf27258d4cdf3b45ebed04313ee1250dcbb6abd6442dac",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HNH5XBZD": [
+  "0c985e69b7380c1a143bd3f800590a2cda6fde87fb94504fd89110afc2fb9e54",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HP6LX3BV": [
+  "3b9ff6ae8f06c8eec87de1bf8d07cdc22b03dc833e19de3683d5448ae946e589",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HPLXLHF6": [
+  "95273a7548df65940234db490c60a5c1526ae9b9da7d106a0609760594157ce8",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HPQMHXW3": [
+  "4e716204fd1377f1b9f1d0b18da4471fb06cc4c7b650db86ae0b20e072fd4bf9",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HQ5CNM53": [
+  "e4c7a36cf8fb0ca1b6a6907624bf2fd9ad1007dab4adda317e185eaa9c2d9886",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HQ5HC6MG": [
+  "6281f02987bc49b732c19ff9962dd7b2e6b3e051105e4d60e8a84b3bbc82e23a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HQ5LG4K7": [
+  "e474efa135ad3e73553b72e1198651022a0a92ffd9f3afbcd4150f2051a39e23",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HR67VVQP": [
+  "f256ca656b3667779b2f897c925b697fb2ad61fbd9c6cfebba494e2e90c31d7a",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/p/B0HRSTD458": [
+  "ce0e737e39498a135d992ff0ce0324d1769c1569f7c395710fbf706992b3840e",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/page/10": [
+  "396b500fbe50a3b187ea9b5955a4ab83fef6bbf220e6c17ccebdf323d6d6cd24",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/page/11": [
+  "4df2a10134b85774662649d9570d57b38584229c50491421ddeafa55ec113109",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/page/2": [
+  "770788c88b2c8b555c186919e3278247424ee62a583da16690d373b3070634ef",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/page/3": [
+  "1e1f429c712a224039bf163fafd3aef7f37079a4db815be92ffcf249522c34c5",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/page/4": [
+  "3e9213299d546109603c84200778ae895e9d604c76f1127d60046f67a1f0feb3",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/page/5": [
+  "3f4b9763d985f75b451c8cb8c6759bc590395ac64e677c2f0de794b250f6beda",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/page/6": [
+  "0ad40fff667cfe2b6336e06339350a810d1c2bc40dbe3d1241aa4420e906db4f",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/page/7": [
+  "37e9c744e20ea1a628a1d783afefecec4cc5d6dc99a738d76f464072ebd40f89",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/page/8": [
+  "aac54183caa21121a88f77b29eb613575f423b550a2fc4a55917ccfb1200905c",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/page/9": [
+  "6de1730e927becd8ea7c0674d37f270a8b2f72adc265d2940d8b1823980380cd",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/privacy": [
+  "f076b4a4aa8970f04aef3e8bfa5e7f94803ee68fac2871e4eb4d1beb3cc33d5f",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/seasons": [
+  "999eaea730d40e331e66c874e27041ac5e76918c6681519f6ca876bcd3d8ef82",
+  "2026-12-29"
+ ],
+ "https://takhfidaty.com/sitemap": [
+  "895b98f972e7fde18a388ba897428ec65f747e54863534427ab210678190126f",
+  "2026-12-29"
+ ],
  "https://takhfidaty.pages.dev/": [
   "8b1a79f7ac513e572fb388950a7929ad5814b8ac457da3f03cd79c4ea7fd0a18",
   "2026-12-29"
