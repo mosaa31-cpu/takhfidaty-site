@@ -1,4 +1,4 @@
-// functions/p/[asin].js  —  Cloudflare Pages Function for takhfidaty.pages.dev
+// functions/p/[asin].js  —  Cloudflare Pages Function for takhfidaty.com
 // Target path in the site repo: functions/p/[asin].js
 //
 // What it does: /p/<ASIN> keeps serving the existing static page when one exists.
@@ -9,7 +9,7 @@
 // No bindings, no env vars, no secrets needed.
 
 const API = "https://amazon-eg-price-tracker.mosaa31.workers.dev/api/product";
-const SITE = "https://takhfidaty.pages.dev";
+const SITE = "https://takhfidaty.com";
 const CHANNEL = "https://t.me/takhfidaty_eg";
 
 // No price is rendered on this page, and there is no flag to turn one on.
