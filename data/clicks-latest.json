@@ -1,73 +1,89 @@
 {
- "source": "backups/2026-12-28/d1-takhfidaty-clicks.sql.gz",
- "day": "2026-12-28",
- "views_human": 35,
- "clicks_human": 1,
- "clicks_bot": 98,
+ "source": "backups/2026-12-29/d1-takhfidaty-clicks.sql.gz",
+ "day": "2026-12-29",
+ "views_human": 291,
+ "clicks_human": 8,
+ "clicks_bot": 679,
  "view_sources": {
-  "fb": 25,
-  "direct": 6,
-  "bing": 4
+  "fb": 269,
+  "bing": 15,
+  "tg": 4,
+  "direct": 3
  },
  "click_sources": {
-  "direct": 1
+  "direct": 5,
+  "fb": 2,
+  "tg": 1
  },
  "top_products": [
   {
-   "asin": "B0CVFMC2QS",
+   "asin": "B08Y8ZQGKY",
+   "clicks": 2
+  },
+  {
+   "asin": "B0114E67CA",
+   "clicks": 2
+  },
+  {
+   "asin": "B0BXPMRTM5",
+   "clicks": 1
+  },
+  {
+   "asin": "B0GSP2M5RX",
+   "clicks": 1
+  },
+  {
+   "asin": "B07K5YQC7Y",
+   "clicks": 1
+  },
+  {
+   "asin": "B08VH1VX9Z",
    "clicks": 1
   }
  ],
  "top_pages": [
   {
-   "path": "/p/B09HPTP8LT",
+   "path": "/p/B08Y8ZQGKY",
+   "views": 23
+  },
+  {
+   "path": "/articles",
+   "views": 8
+  },
+  {
+   "path": "/p/B0HKZJ1RYQ",
+   "views": 6
+  },
+  {
+   "path": "/p/B0H9P8CR3J",
+   "views": 6
+  },
+  {
+   "path": "/p/B0DK527PD5",
+   "views": 6
+  },
+  {
+   "path": "/p/B0FT3VNQ7Y",
+   "views": 6
+  },
+  {
+   "path": "/p/B08VH1VX9Z",
+   "views": 6
+  },
+  {
+   "path": "/p/B0DD245XHJ",
    "views": 5
   },
   {
-   "path": "/",
+   "path": "/p/B0GHZDQ9K8",
    "views": 5
   },
   {
-   "path": "/p/B0CPC8TF59",
-   "views": 4
-  },
-  {
-   "path": "/p/B0CYT7R4RF",
-   "views": 4
-  },
-  {
-   "path": "/p/B0H2JGRTX4",
-   "views": 3
-  },
-  {
-   "path": "/p/B0F2FSX24T",
-   "views": 2
-  },
-  {
-   "path": "/p/B0DLBFLZH7",
-   "views": 2
-  },
-  {
-   "path": "/articles/real-discount",
-   "views": 2
-  },
-  {
-   "path": "/p/B0CJ3B1S2T",
-   "views": 2
-  },
-  {
-   "path": "/articles/cookware-set-size",
-   "views": 1
+   "path": "/p/B0GZXBY82W",
+   "views": 5
   }
  ],
  "last_7_days": [
-  {
-   "day": "2026-12-22",
-   "views_human": 67,
-   "views_bot": 1,
-   "clicks_human": 0,
-   "clicks_bot": 0
-  },
   {
    "day": "2026-12-23",
    "views_human": 45,
@@ -105,10 +121,17 @@
   },
   {
    "day": "2026-12-28",
-   "views_human": 35,
-   "views_bot": 7,
-   "clicks_human": 1,
-   "clicks_bot": 98
+   "views_human": 289,
+   "views_bot": 24,
+   "clicks_human": 3,
+   "clicks_bot": 425
+  },
+  {
+   "day": "2026-12-29",
+   "views_human": 291,
+   "views_bot": 124,
+   "clicks_human": 8,
+   "clicks_bot": 679
   }
  ]
 }
