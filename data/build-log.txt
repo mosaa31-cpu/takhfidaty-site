@@ -15,9 +15,9 @@ structured data cleaned on 0 pages
 feed.xml changed: True
 archive: 5 weeks, 3262 deals
 sitemap: 1356 urls (71 static + 17 /c/ + 1268 /p/)
-deals.html link block changed: 10
+deals.html link block changed: 8
 deals.js KNOWN changed: False
-dead product cards pruned on 42 article files
+dead product cards pruned on 40 article files
 clean-URL links fixed on 13 files
 homepage prerender changed: True
 asset version stamped on 1435 files
