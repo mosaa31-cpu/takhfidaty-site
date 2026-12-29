@@ -380,7 +380,7 @@ async function dealPage(deal, ended) {
   const cat = deal.cat || "other";
   const catLabel = CAT_AR[cat] || CAT_AR.other;
   const img = deal.img ? esc(deal.img) : "";
-  const url = "https://takhfidaty.pages.dev/p/" + asin;
+  const url = "https://takhfidaty.com/p/" + asin;
   const amazon = GO_WORKER + "/go/" + asin;   // counted by the go worker, which adds the tag
   const catHref = "/c/" + esc(cat);
   const CSS =
@@ -525,7 +525,7 @@ async function feedIndex() {
 
 
 
-const INDEX_URL = "https://takhfidaty.pages.dev/data/deals-index.json";
+const INDEX_URL = "https://takhfidaty.com/data/deals-index.json";
 let indexCache = { at: 0, deals: {} };
 
 
