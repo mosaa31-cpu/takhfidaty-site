@@ -91,6 +91,16 @@ jobs:
         run: python scripts/sitemap_split.py site
 
 
+      - name: Rewrite the base URL to the canonical domain
+        run: |
+          # الصفحات اللي مش بيتولّد محتواها في البيلد (الرئيسية، /q، المقالات، robots)
+          # لسه فيها صفحات الدومين القديم، فبنوحّدها هنا قبل الكوميت والنشر.
+          files=$(grep -rl 'takhfidaty\.pages\.dev' site --include='*.html' --include='*.xml' --include='*.txt' || true)
+          if [ -n "$files" ]; then
+            echo "$files" | wc -l
+            echo "$files" | xargs -r sed -i 's|takhfidaty\.pages\.dev|takhfidaty.com|g'
+          fi
+
       - name: Commit the regenerated files
         if: always()
         run: |
