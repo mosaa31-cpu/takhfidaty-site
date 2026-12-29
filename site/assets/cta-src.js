@@ -29,3 +29,27 @@
     tag('a[href^="/p/"]');
   } catch (e) {}
 })();
+
+/* أسماء عربية لكروت المنتجات في المقالات: المقالات مالهاش deals.js، فالكارت
+ * بيفضل بالعنوان الإنجليزي من الفيد. الخريطة بتتولد في البيلد (title_ar.json). */
+(function () {
+  try {
+    var els = document.querySelectorAll(".deal-title");
+    if (!els.length) return;
+    fetch("/assets/title_ar.json").then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (m) {
+      if (!m || typeof m !== "object") return;
+      for (var i = 0; i < els.length; i++) {
+        var raw = (els[i].textContent || "").trim();
+        var ar = m[raw];
+        if (!ar) {
+          var d = document.createElement("textarea");
+          d.innerHTML = raw;
+          ar = m[d.value];
+        }
+        if (ar) els[i].textContent = ar;
+      }
+    }).catch(function () {});
+  } catch (e) {}
+})();
