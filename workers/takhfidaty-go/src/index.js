@@ -346,6 +346,38 @@ export default {
       });
     }
 
+    // ---- migrate (temporary, key protected): adds the two missing click columns only.
+    // Reads the live schema first, so a second call changes nothing. It runs no other SQL.
+    if (path === '/migrate') {
+      if (!env.STATS_KEY || key !== env.STATS_KEY) return txt('forbidden', 403);
+      const cols = async () => {
+        const r = await env.DB.prepare("SELECT name FROM pragma_table_info('clicks')").all();
+        return (r.results || []).map((x) => String(x.name));
+      };
+      const have = await cols();
+      const missing = ['referer', 'country'].filter((c) => !have.includes(c));
+      let backup = 'skipped';
+      if (missing.length) {
+        // نسخة احتياطية كاملة قبل أي تغيير على الجدول.
+        await env.DB.prepare('CREATE TABLE IF NOT EXISTS clicks_bak_20261229 AS SELECT * FROM clicks').run();
+        backup = 'clicks_bak_20261229';
+      }
+      const added = [];
+      for (const col of missing) {
+        await env.DB.prepare('ALTER TABLE clicks ADD COLUMN ' + col + ' TEXT').run();
+        added.push(col);
+      }
+      const after = await cols();
+      return json({
+        ok: true,
+        added,
+        idempotent: added.length === 0,
+        backup,
+        had_ua: have.includes('ua'),
+        columns: after,
+      });
+    }
+
     if (path === '/links') {
       return new Response(linksHtml(), {
         headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300', 'x-robots-tag': 'noindex' },
