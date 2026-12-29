@@ -33,6 +33,20 @@ jobs:
           } > /tmp/wlog.txt 2>&1
           tail -c 4000 /tmp/wlog.txt
           cp /tmp/wlog.txt "$GITHUB_WORKSPACE/data/worker-deploy-log.txt"
+      # بعد النشر: نداء واحد لمسار الترحيل المحمي بالمفتاح (بياخد نسخة احتياطية الأول).
+      - name: Run the one-off click-columns migration through the worker
+        env:
+          STATS_KEY: ${{ secrets.STATS_KEY }}
+        run: |
+          set -uo pipefail
+          if [ -z "${STATS_KEY:-}" ]; then echo "STATS_KEY missing"; exit 1; fi
+          code=$(curl -s -o /tmp/migrate.json -w '%{http_code}' "https://takhfidaty-go.mosaa31.workers.dev/migrate?k=${STATS_KEY}")
+          echo "migrate_status=$code"
+          cat /tmp/migrate.json; echo
+          echo "=== health"
+          curl -s -o /dev/null -w 'health=%{http_code}\n' https://takhfidaty-go.mosaa31.workers.dev/health
+          if [ "$code" != "200" ]; then echo "::error::migrate route did not return 200"; exit 1; fi
+
       - name: Commit the log
         run: |
           cd "$GITHUB_WORKSPACE"
