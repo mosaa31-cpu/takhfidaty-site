@@ -9,8 +9,8 @@ best.html picks refreshed: 18 products
 pages: 1269 (added 0, removed 0)
 category pages: 17; footer strip updated on 1 files
 articles updated: 20
-articles index rebuilt: False
-notify tags injected: 1438 pages
+articles index rebuilt: True
+notify tags injected: 1439 pages
 structured data cleaned on 0 pages
 feed.xml changed: True
 archive: 5 weeks, 3263 deals
@@ -19,6 +19,6 @@ deals.html link block changed: 7
 deals.js KNOWN changed: False
 dead product cards pruned on 42 article files
 clean-URL links fixed on 11 files
-homepage prerender changed: False
-asset version stamped on 1438 files
+homepage prerender changed: True
+asset version stamped on 1439 files
 update_exit=0
