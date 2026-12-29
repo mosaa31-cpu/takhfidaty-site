@@ -19,36 +19,39 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          set -uo pipefail
-          npx --yes wrangler@4.175.0 d1 execute takhfidaty-clicks --remote --json \
-            --command "SELECT name FROM pragma_table_info('clicks');" > /tmp/cols.raw 2>/tmp/cols.err
-          echo "query_exit=$?"
-          echo "--- stderr"; tail -c 1500 /tmp/cols.err
-          echo "--- stdout"; tail -c 1500 /tmp/cols.raw
-          node -e '
-            const fs = require("fs");
-            let raw = fs.readFileSync("/tmp/cols.raw", "utf8");
-            const at = raw.indexOf("[");
-            if (at > 0) raw = raw.slice(at);
-            const parsed = JSON.parse(raw);
-            const first = Array.isArray(parsed) ? parsed[0] : parsed;
-            const rows = (first && first.results) || [];
-            const have = rows.map((r) => r.name);
-            const want = ["ua", "referer", "country"];
-            const missing = want.filter((c) => !have.includes(c));
-            console.log("have:", have.join(","));
-            console.log("missing:", missing.join(",") || "(none)");
-            fs.writeFileSync("/tmp/migrate.sql", missing.map((c) => "ALTER TABLE clicks ADD COLUMN " + c + " TEXT;").join("\n") + "\n");
-          ' || { echo "could not read the current columns"; exit 1; }
-          if grep -q ALTER /tmp/migrate.sql; then
-            echo "--- applying"; cat /tmp/migrate.sql
-            npx --yes wrangler@4.175.0 d1 execute takhfidaty-clicks --remote --file=/tmp/migrate.sql || { echo "ALTER failed"; exit 1; }
-          else
-            echo "nothing to migrate"
+          set +e
+          {
+            echo "=== current columns (PRAGMA)"
+            npx --yes wrangler@4.175.0 d1 execute takhfidaty-clicks --remote \
+              --command "SELECT name FROM pragma_table_info('clicks');" 2>&1 | tail -40
+            echo "=== add only what is missing"
+            for col in ua referer country; do
+              printf 'ALTER TABLE clicks ADD COLUMN %s TEXT;\n' "$col" > /tmp/one.sql
+              out=$(npx --yes wrangler@4.175.0 d1 execute takhfidaty-clicks --remote --file=/tmp/one.sql 2>&1)
+              echo "--- $col"
+              echo "$out" | tail -6
+              if echo "$out" | grep -qi "duplicate column"; then
+                echo "RESULT $col=already-present"
+              elif echo "$out" | grep -qiE "error|Authentication|10000"; then
+                echo "RESULT $col=FAILED"
+              else
+                echo "RESULT $col=added"
+              fi
+            done
+            echo "=== columns after"
+            npx --yes wrangler@4.175.0 d1 execute takhfidaty-clicks --remote \
+              --command "SELECT name FROM pragma_table_info('clicks');" 2>&1 | tail -40
+          } 2>&1 | tee /tmp/mig.log
+          {
+            echo '### Migrate clicks columns'
+            echo '```'
+            tail -60 /tmp/mig.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if grep -q "RESULT .*=FAILED" /tmp/mig.log; then
+            echo "::error::migration failed - see the step summary"
+            exit 1
           fi
-          echo "=== columns now"
-          npx --yes wrangler@4.175.0 d1 execute takhfidaty-clicks --remote --json \
-            --command "SELECT name FROM pragma_table_info('clicks');" | tail -c 900
       # 2) بعد ما الأعمدة موجودة، انشر الكود اللي بيكتبها.
       - name: Deploy the worker
         working-directory: workers/takhfidaty-go
