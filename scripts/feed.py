@@ -15,7 +15,7 @@ import os
 import time
 from email.utils import formatdate
 
-ORIGIN = 'https://takhfidaty.pages.dev'
+ORIGIN = 'https://takhfidaty.com'
 LIMIT = 100
 TITLE = 'تخفيضاتي — عروض امازون مصر المرصودة'
 DESC = ('عروض امازون مصر اللي بيرصدها بوت تخفيضاتي، محدّثة أول بأول. '

@@ -12,7 +12,7 @@ import os
 import re
 
 
-SITE_BASE = 'https://takhfidaty.pages.dev'
+SITE_BASE = 'https://takhfidaty.com'
 N_PRODUCTS = 10
 
 

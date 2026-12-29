@@ -24,7 +24,7 @@ from zoneinfo import ZoneInfo
 
 
 
-SITE_BASE = 'https://takhfidaty.pages.dev'
+SITE_BASE = 'https://takhfidaty.com'
 TZ = ZoneInfo("Africa/Cairo")
 
 

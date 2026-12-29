@@ -16,7 +16,7 @@ import json
 import os
 import re
 
-SITE_BASE = 'https://takhfidaty.pages.dev'
+SITE_BASE = 'https://takhfidaty.com'
 
 ORG = {
     '@context': 'https://schema.org',
