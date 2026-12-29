@@ -151,12 +151,12 @@ def write_ended_page(asin, e, alts, outdir):
     title = gen_pages.ar_name(asin, e['title']).strip()
     cat = e.get('cat') or 'other'
     label = gen_pages.CAT.get(cat, gen_pages.CAT['other'])[0]
-    img_src = e.get('img') or 'https://takhfidaty.pages.dev/assets/img/earbuds.jpg'
-    url = f"https://takhfidaty.pages.dev/p/{asin}"
+    img_src = e.get('img') or 'https://takhfidaty.com/assets/img/earbuds.jpg'
+    url = f"https://takhfidaty.com/p/{asin}"
     cat_slug = cat if cat in gen_pages.LINK_CATS else None
-    cat_url = ("https://takhfidaty.pages.dev/c/%s" % cat_slug) if cat_slug else None
+    cat_url = ("https://takhfidaty.com/c/%s" % cat_slug) if cat_slug else None
     crumbs = [{"@type": "ListItem", "position": 1, "name": "الرئيسية",
-               "item": "https://takhfidaty.pages.dev/"}]
+               "item": "https://takhfidaty.com/"}]
     if cat_slug:
         crumbs.append({"@type": "ListItem", "position": 2, "name": label, "item": cat_url})
     crumbs.append({"@type": "ListItem", "position": len(crumbs) + 1, "name": title, "item": url})
@@ -319,18 +319,18 @@ def rebuild_sitemap(pages, archive_ok=True, lastmod_for=None):
         names = ['archive'] + sorted(f[:-5] for f in os.listdir(SITE)
             if re.fullmatch(r'archive-[0-9]{4}-w[0-9]{2}(?:-page-[0-9]+)?\.html', f))
         for name in names:
-            keep.append('<loc>https://takhfidaty.pages.dev/%s</loc><lastmod>%s</lastmod>'
+            keep.append('<loc>https://takhfidaty.com/%s</loc><lastmod>%s</lastmod>'
                         '<changefreq>daily</changefreq><priority>0.5</priority>' % (name, TODAY))
     body = ''.join('<url>%s</url>\n' % u for u in keep)
     catdir = os.path.join(SITE, 'c')
     cats = sorted(f[:-5] for f in os.listdir(catdir) if f.endswith('.html')) if os.path.isdir(catdir) else []
     body += ''.join(
-        '<url><loc>https://takhfidaty.pages.dev/c/%s</loc><lastmod>%s</lastmod>'
+        '<url><loc>https://takhfidaty.com/c/%s</loc><lastmod>%s</lastmod>'
         '<changefreq>daily</changefreq><priority>0.8</priority></url>\n' % (c, TODAY)
         for c in cats
     )
     body += ''.join(
-        '<url><loc>https://takhfidaty.pages.dev/p/%s</loc><lastmod>%s</lastmod>'
+        '<url><loc>https://takhfidaty.com/p/%s</loc><lastmod>%s</lastmod>'
         '<changefreq>daily</changefreq><priority>0.6</priority></url>\n'
         % (a, (lastmod_for(a) if lastmod_for else TODAY))
         for a in sorted(pages)
@@ -339,7 +339,7 @@ def rebuild_sitemap(pages, archive_ok=True, lastmod_for=None):
     _pn = sorted(int(x) for x in os.listdir(_pdir) if x.isdigit()) if os.path.isdir(_pdir) else []
     _pn = [n for n in _pn if n >= 2]
     body += "".join(
-        '<url><loc>https://takhfidaty.pages.dev/page/%d</loc><lastmod>%s</lastmod>'
+        '<url><loc>https://takhfidaty.com/page/%d</loc><lastmod>%s</lastmod>'
         '<changefreq>daily</changefreq><priority>0.5</priority></url>\n' % (n, TODAY)
         for n in _pn
     )
@@ -469,7 +469,7 @@ def paginate_products(rows):
     for n in range(2, total + 1):
         h = fill(base, n)
         h = re.sub(r"<title>[^<]*</title>", "<title>كل المنتجات — صفحة %d | تخفيضاتي</title>" % n, h, count=1)
-        h = re.sub(r'(<link rel="canonical" href=")[^"]*(")', lambda m: m.group(1) + "https://takhfidaty.pages.dev/page/%d" % n + m.group(2), h, count=1)
+        h = re.sub(r'(<link rel="canonical" href=")[^"]*(")', lambda m: m.group(1) + "https://takhfidaty.com/page/%d" % n + m.group(2), h, count=1)
         if n < total:
             nav = '<link rel="prev" href="%s"><link rel="next" href="/page/%d">\n' % ("/" if n == 2 else "/page/%d" % (n - 1), n + 1)
         else:
@@ -599,7 +599,7 @@ def prune_dead_cards(site, pages):
         if pairs:
             ld = {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [
                 {'@type': 'ListItem', 'position': i + 1,
-                 'url': 'https://takhfidaty.pages.dev/p/%s' % a, 'name': t}
+                 'url': 'https://takhfidaty.com/p/%s' % a, 'name': t}
                 for i, (a, t) in enumerate(pairs)]}
             script = ('<script type="application/ld+json">%s</script>'
                       % _json.dumps(ld, ensure_ascii=False, separators=(',', ':')))
@@ -913,7 +913,7 @@ def main():
 
 
     def _lastmod(asin):
-        url = 'https://takhfidaty.pages.dev/p/%s' % asin
+        url = 'https://takhfidaty.com/p/%s' % asin
         if old_hashes.get(asin) and old_hashes.get(asin) == new_hashes.get(asin) and url in old_lastmods:
             return old_lastmods[url]
         return TODAY

@@ -42,7 +42,7 @@ import re
 import sys
 from zoneinfo import ZoneInfo
 
-BASE = 'https://takhfidaty.pages.dev'
+BASE = 'https://takhfidaty.com'
 SITE = next((a for a in sys.argv[1:] if not a.startswith('-')), 'site')
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 

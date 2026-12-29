@@ -38,7 +38,7 @@ from zoneinfo import ZoneInfo
 
 
 
-BASE = 'https://takhfidaty.pages.dev'
+BASE = 'https://takhfidaty.com'
 SITE = next((a for a in sys.argv[1:] if not a.startswith('-')), 'site')
 CHECK = '--check' in sys.argv
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
