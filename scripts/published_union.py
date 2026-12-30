@@ -316,6 +316,9 @@ ART_FAMILIES = {
 
 
 def _art_card(d):
+    # card text = Arabic name (same helper as the H1); never English
+    _ar = gen_pages.ar_name(d['asin'], d['title'], '') or d['title']
+    d = dict(d, title=_ar)
     return ('\n<article class="deal" data-asin="%s">\n'
             '  <div class="deal-media"><img crossorigin="anonymous" src="%s" alt="%s"'
             ' width="300" height="300" loading="lazy" decoding="async"></div>\n'
