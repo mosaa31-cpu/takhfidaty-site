@@ -13,12 +13,6 @@
 /go/bosch  https://www.amazon.eg/dp/B0BBD5F8QX?tag=takhfidaty00-21  302
 /go/heater  https://www.amazon.eg/dp/B0DWT49H2Z?tag=takhfidaty00-21  302
 
-# 2026-12-30 (main): every other /go/* goes through the go worker, which records the click
-# (asin, src, referer, bot) and only then sends the visitor to Amazon. The named rules above
-# stay first so a known slug never depends on the worker. An unknown slug is a 404 there,
-# not a bounce back here, so this rule cannot loop.
-/go/*  https://takhfidaty-go.mosaa31.workers.dev/go/:splat  302
-
 # Old sitemap filenames: Google may still hold these from before the 22 Dec
 # split. Keep them resolving to the current index instead of 404.
 /sitemap-index.xml      /sitemap.xml  301
