@@ -37,6 +37,7 @@ import quality  # noqa: E402
 import feed as rss  # noqa: E402
 import articles  # noqa: E402
 import categories  # noqa: E402
+import dedupe  # noqa: E402
 import gen_pages  # noqa: E402
 import prerender  # noqa: E402
 
@@ -756,6 +757,9 @@ def main():
         log('dropped %d products with a dead image' % len(broken_img))
     if dropped:
         log('skipped %d products with no real title / no category / no image' % len(dropped))
+    deals, dup_dropped = dedupe.unique(deals, os.path.join(os.path.dirname(HERE), 'data', 'prices.json'))
+    if dup_dropped:
+        log('cards: collapsed %d duplicate listing(s) - same product under another ASIN' % dup_dropped)
     page_deals = [d for d in quality.pageable(all_deals)
                   if (d.get('asin') or '').strip().upper() not in broken_img]
     log('pages: %d product (منهم %d مش ظاهرين في الكروت)' % (len(page_deals), len(page_deals) - len(deals)))
