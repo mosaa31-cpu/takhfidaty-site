@@ -1,27 +1,26 @@
-skipped 1 products with no real title / no category / no image
-cards: collapsed 29 duplicate listing(s) - same product under another ASIN
-pages: 472 product (منهم 30 مش ظاهرين في الكروت)
-feed: 442 deals, 442 unique ASINs; pages before: 1876
-specs endpoint unavailable, using template bullets: HTTP Error 500: Internal Server Error
-generated specs available for 32 products (32 من data/specs.json)
-stale pages: 1404 kept alive as "العرض خلص", 0 left alone (soft-hidden), 0 removed (unparseable)
-ended pages: 0 expired after 30d -> 301 (0 new rule), 1404 still tracked
+skipped 64 products with no real title / no category / no image
+cards: collapsed 51 duplicate listing(s) - same product under another ASIN
+pages: 1000 product (منهم 115 مش ظاهرين في الكروت)
+feed: 885 deals, 885 unique ASINs; pages before: 1876
+generated specs available for 76 products (32 من data/specs.json)
+stale pages: 876 kept alive as "العرض خلص", 0 left alone (soft-hidden), 0 removed (unparseable)
+ended pages: 0 expired after 30d -> 301 (0 new rule), 876 still tracked
 seeded ended pages from data/ended-seed.json: 0
-static feed snapshot: 442 deals, 169787 bytes
+static feed snapshot: 885 deals, 305227 bytes
 best.html picks refreshed: 18 products
-pages: 1876 (added 0, removed 0) - rewrote 446, skipped 26 unchanged
-sitemap: 571 urls (83 static + 16 /c/ + 472 /p/)
-category pages: 16; footer strip updated on 2107 files
+pages: 1876 (added 0, removed 0) - rewrote 869, skipped 131 unchanged
+sitemap: 1115 urls (90 static + 25 /c/ + 1000 /p/)
+category pages: 25; footer strip updated on 2085 files
 articles updated: 29
 articles index rebuilt: False
-notify tags injected: 2085 pages
+notify tags injected: 2108 pages
 structured data cleaned on 0 pages
 feed.xml changed: True
 archive: 5 weeks, 3760 deals
-deals.html link block changed: 23
+deals.html link block changed: 16
 deals.js KNOWN changed: False
-dead product cards pruned on 75 article files
-clean-URL links fixed on 11 files
+dead product cards pruned on 73 article files
+clean-URL links fixed on 143 files
 homepage prerender changed: True
-asset version stamped on 2085 files
+asset version stamped on 2108 files
 update_exit=0
