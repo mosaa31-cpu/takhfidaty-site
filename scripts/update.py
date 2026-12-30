@@ -147,6 +147,21 @@ def existing_product(path):
     return {'title': title, 'img': img, 'cat': cat}
 
 
+def worker_state(asin):
+    """live / soft / hard from the worker. None when it cannot be read - and then we do NOT
+    claim the offer ended, because a false "انتهى" is the thing that burns trust."""
+    import urllib.request
+    url = 'https://amazon-eg-price-tracker.mosaa31.workers.dev/api/published/%s' % asin
+    try:
+        req = urllib.request.Request(url, headers={'User-Agent': 'takhfidaty-build/1.0'})
+        with urllib.request.urlopen(req, timeout=6) as r:
+            d = json.loads(r.read().decode('utf-8'))
+        st = str(d.get('state') or '')
+        return st if st in ('live', 'soft', 'hard') else None
+    except Exception:
+        return None
+
+
 def write_ended_page(asin, e, alts, outdir):
     """Keep a published product page alive with a 'العرض خلص' state + live alternatives."""
     esc, bidi, clip = gen_pages.esc, gen_pages.bidi, gen_pages.clip
@@ -796,6 +811,7 @@ def main():
             bycat.setdefault(gen_pages.effective_cat(d), []).append((a, (d.get('title') or '').strip()))
     ended = 0
     removed = 0
+    soft_kept = 0
     for a in sorted(stale):
         path = os.path.join(SITE, 'p', a + '.html')
         e = existing_product(path)
@@ -816,9 +832,17 @@ def main():
                     seen.add(b)
                 if len(pool) >= 6:
                     break
+        # 2026-12-30 (main): a product that only left the feed is HIDDEN, not finished. Only a
+        # product Amazon itself says is gone gets the "العرض خلص" page; a hidden one keeps its
+        # normal page and can come back with a real discount.
+        st = worker_state(a)
+        if st == 'soft':
+            soft_kept += 1
+            continue
         write_ended_page(a, e, pool, SITE)
         ended += 1
-    log('stale pages: %d kept alive as "العرض خلص", %d removed (unparseable)' % (ended, removed))
+    log('stale pages: %d kept alive as "العرض خلص", %d left alone (soft-hidden), %d removed (unparseable)'
+        % (ended, soft_kept, removed))
     # صفحات منتجات اتنشرت قبل الإصلاح وبقت 404: بتتعاد من سجل النشر data/ended-seed.json
     seed_path = os.path.join(os.path.dirname(HERE), 'data', 'ended-seed.json')
     seeded = 0
