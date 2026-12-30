@@ -3,6 +3,10 @@
 /deals.html   /  301
 /page/1       /  301
 
+# 2026-12-30 (main): ac-btu-guide اتدمجت في ac-guide — الكلمة واحدة والصفحتين كانوا بيتنافسوا.
+# الصفحة الأصلية اتشالت من site/articles، والسطر ده بيمسك أي لينك أو فهرسة قديمة.
+/articles/ac-btu-guide   /articles/ac-guide  301
+
 # Amazon affiliate redirects (static replacement for the /go/ Functions)
 /go/earbuds  https://www.amazon.eg/dp/B08N5WP9NP?tag=takhfidaty00-21  302
 /go/cookware  https://www.amazon.eg/dp/B09DL769W9?tag=takhfidaty00-21  302
