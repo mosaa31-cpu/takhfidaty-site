@@ -396,7 +396,8 @@ async function dealPage(deal, ended) {
     ".tkp-ghost{background:transparent;color:#0a0a0e;border:1px solid #e8e0d1}" +
     ".tkp-note{font-size:13px;color:#6b7280;margin-top:14px}" +
     ".tkp-shot{border:1px solid #e8e0d1;border-radius:14px;background:#fff;padding:10px;text-align:center}.tkp-noimg{grid-template-columns:1fr}" +
-    ".tkp-shot img{max-width:100%;height:auto;border-radius:8px}";
+    ".tkp-shot img{max-width:100%;height:auto;border-radius:8px}" +
+    TG_CSS;
   const header =
     '<header class="site-header"><div class="wrap header-inner">' +
     '<a class="brand" href="/" aria-label="تخفيضاتي — الصفحة الرئيسية">' +
@@ -447,6 +448,7 @@ async function dealPage(deal, ended) {
     '<p class="tkp-note" style="margin:6px 0 0">السعر المعتمد هو اللي في صفحة المنتج على أمازون، وممكن يتغير في أي وقت.</p></div>' +
     '<div class="tkp-btns">' +
     '<a class="tkp-btn" href="' + amazon + '" rel="nofollow sponsored noopener" target="_blank">' + (ended ? "شوف المنتج على أمازون" : "شوف السعر على أمازون") + "</a>" +
+    tgCtaBlock() +
     '<a class="tkp-btn tkp-ghost" href="' + catHref + '">كل عروض ' + esc(catLabel) + "</a>" +
     '<a class="tkp-btn tkp-ghost" href="/">أحدث العروض</a></div>' +
     '<p class="tkp-note">الصفحة دي بتتحدث تلقائيًا. العرض ده مش مؤكد عندنا دلوقتي، وهتلاقي في قسم ' + esc(catLabel) + " عروض تانية شغالة.</p>" +
@@ -474,6 +476,26 @@ async function dealPage(deal, ended) {
 
 
 const TRACKER_API = "https://amazon-eg-price-tracker.mosaa31.workers.dev/api/product";
+// 2026-12-30 (المسوق): دعوة القناة في صفحة المنتج وآخر المقال. اللينك موسوم باسم site
+// (createChatInviteLink على @takhfidaty_eg)، فإحصائيات تليجرام بتقول عدد المنضمين منه.
+// لو اللينك مش جاهز البلوك مبيظهرش خالص — مفيش لينك عادي بيتبعت ويتقاس كأنه موسوم.
+const TG_INVITE = "https://t.me/+Nu3ERoKv0go3YzU0";
+const TG_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.9 4.3 18.9 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.7 8.5-7.7c.4-.3-.1-.5-.6-.2L7.3 12.9 2.8 11.5c-1-.3-1-1 .2-1.5l17.6-6.8c.8-.3 1.5.2 1.3 1.1Z" fill="currentColor"/></svg>';
+const TG_CSS =
+  ".tkp-tg{flex-basis:100%;margin-top:12px;background:#f1ece0;border:1px solid #e8e0d1;border-radius:12px;padding:14px 16px}" +
+  ".tkp-tg p{margin:0;font-size:14px;line-height:1.7;color:#0a0a0e}" +
+  ".tkp-tg .tkp-tg-l1{font-weight:700}" +
+  ".tkp-tg .tkp-tg-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#229ED9;color:#fff;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:700;font-size:15px;margin-top:10px}" +
+  "@media(max-width:760px){.tkp-btns .tkp-btn,.tkp-tg .tkp-tg-btn{width:100%;box-sizing:border-box;text-align:center}}";
+function tgCtaBlock() {
+  if (!TG_INVITE) return "";
+  return '<div class="tkp-tg">' +
+    '<p class="tkp-tg-l1">العرض ده ممكن يخلص في أي وقت</p>' +
+    '<p>العروض الجديدة بتنزل على القناة الأول، واللي بيخلص بسرعة بنبعته هناك قبل الموقع.</p>' +
+    '<a class="tkp-tg-btn" href="' + TG_INVITE + '" target="_blank" rel="noopener">' + TG_ICON + 'انضم للقناة على تليجرام</a>' +
+    '</div>';
+}
+
 // The tracker refuses an unauthenticated read (401), so every call carries the key.
 // onRequest sets TRACKER_KEY from the PRODUCT_API_KEY Pages secret on each request.
 var TRACKER_KEY = "";
@@ -492,6 +514,18 @@ function lastSeenBadge(value) {
   if (!Number.isSafeInteger(ts) || ts <= 0 || ts > Date.now() / 1000 + 300) return "";
   return '<span data-last-seen="' + ts + '">آخر رصد: ' + SEEN_DATE.format(new Date(ts * 1000)) + '</span>';
 }
+function withTelegramCta(html, path) {
+  // آخر المقال، قبل الفوتر — نفس البلوك ونفس النص اللي في صفحة المنتج.
+  if (!TG_INVITE) return html;
+  if (!/^\/articles\/[^/]+/.test(path)) return html;
+  if (html.indexOf('class="tkp-tg"') !== -1) return html;
+  const style = "<style>" + TG_CSS.replace(/\.tkp-tg\{flex-basis:100%;/, ".tkp-tg{max-width:760px;margin:26px auto;") + "</style>";
+  const block = style + tgCtaBlock();
+  if (html.indexOf("</main>") !== -1) return html.replace("</main>", block + "</main>");
+  if (html.indexOf("<footer") !== -1) return html.replace("<footer", block + "<footer");
+  return html;
+}
+
 function withLastSeen(html, value) {
   const badge = lastSeenBadge(value);
   if (!badge) return html;
@@ -1236,6 +1270,7 @@ export async function onRequest(context) {
     let out = withAnalytics(withPdpImage(withBrandLabel(withCtaFix(withQuestionLinks(withLinkFix(withSitemapLink(withDisclosure(verified))), path))), path));
     out = withArticleLinks(out, path);
     out = withPdpMobile(out, path);
+    out = withTelegramCta(out, path);
     if (out.length !== html.length) headers.delete("content-length");
 
 
