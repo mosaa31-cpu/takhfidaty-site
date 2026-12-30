@@ -123,6 +123,31 @@ jobs:
           print('normalized files:', n)
           PY
 
+      - name: Keep Latin-only table cells in reading order
+        run: |
+          # خلية فيها نص لاتيني بحت جوه جدول عربي بتتقلب (bidi): «A6x 4G» تطلع «4G A6x».
+          # بنلفّها في span dir=ltr وقت البيلد، فمش محتاجة إصلاح يدوي كل مرة.
+          python3 - <<'PY'
+          import pathlib, re
+          TD = re.compile(r'(<td[^>]*>)((?:(?!</td>)[\s\S])*?)(</td>)')
+          n = 0
+          for p in sorted(pathlib.Path('site').rglob('*.html')):
+              s = p.read_text(encoding='utf-8')
+              if '<table' not in s:
+                  continue
+              def rep(m):
+                  pre, c, post = m.groups()
+                  plain = re.sub(r'<[^>]+>', '', c).strip()
+                  if plain and len(plain) > 2 and plain.isascii() and 'dir="ltr"' not in c:
+                      return pre + '<span dir="ltr">' + c + '</span>' + post
+                  return m.group(0)
+              t = TD.sub(rep, s)
+              if t != s:
+                  p.write_text(t, encoding='utf-8')
+                  n += 1
+          print('bidi cells fixed in files:', n)
+          PY
+
       - name: Commit the regenerated files
         if: always()
         run: |
