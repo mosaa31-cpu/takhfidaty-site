@@ -602,6 +602,9 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
 
 
 
+SKIPPED = 0   # صفحات منتج مكتوبة زي ما هي - مفيش داعي نكتبها
+WRITTEN = 0   # صفحات منتج اتكتبت فعلاً
+
 _ASSET_RE = re.compile(r'(/assets/[A-Za-z0-9._/-]+\.(?:css|js))(?:\?v=[0-9A-Za-z]+)?')
 
 
@@ -612,6 +615,9 @@ def _norm_stamp(html):
 
 def render_all(deals, outdir, specs_map=None):
     """Write one page per live deal. Returns the list of ASINs written."""
+    global SKIPPED, WRITTEN
+    SKIPPED = 0
+    WRITTEN = 0
     from collections import defaultdict
     bycat = defaultdict(list)
     for d in deals:
@@ -662,11 +668,13 @@ def render_all(deals, outdir, specs_map=None):
         try:
             with open(dest, encoding='utf-8') as fh:
                 if _norm_stamp(fh.read()) == _norm_stamp(html_out):
+                    SKIPPED += 1
                     urls.append(asin)
                     continue
         except OSError:
             pass
         with open(dest, 'w', encoding='utf-8') as fh:
             fh.write(html_out)
+        WRITTEN += 1
         urls.append(asin)
     return urls

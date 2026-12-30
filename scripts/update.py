@@ -1042,7 +1042,8 @@ def main():
     block_changed = paginate_products(_live)
 
     _ended_pages = {a for a in ended_at if os.path.exists(os.path.join(SITE, 'p', a + '.html'))}
-    total_urls = rebuild_sitemap(pages - _ended_pages, archive_ok=True, lastmod_for=_lastmod)
+    _sm_pages = pages - _ended_pages
+    total_urls = rebuild_sitemap(_sm_pages, archive_ok=True, lastmod_for=_lastmod)
     save_hashes(new_hashes)
     feed_changed = rss.build(SITE, deals, pages)
     notify_changed = notify.inject(SITE)
@@ -1058,7 +1059,9 @@ def main():
     stamped = stamp_assets(SITE)
 
 
-    log('pages: %d (added %d, removed %d)' % (len(pages), added, removed))
+    log('pages: %d (added %d, removed %d) - rewrote %d, skipped %d unchanged'
+        % (len(pages), added, removed, gen_pages.WRITTEN, gen_pages.SKIPPED))
+    log('sitemap: %d urls (%d static + %d /c/ + %d /p/)' % (total_urls, total_urls - len(_sm_pages) - len(cat_pages), len(cat_pages), len(_sm_pages)))
     log('category pages: %d; footer strip updated on %d files' % (len(cat_pages), strip_changed))
     log('articles updated: %d' % art_changed)
     log('articles index rebuilt: %s' % idx_changed)
@@ -1066,8 +1069,7 @@ def main():
     log('structured data cleaned on %d pages' % entity_changed)
     log('feed.xml changed: %s' % feed_changed)
     log('archive: %d weeks, %d deals' % (arch_weeks, arch_total))
-    log('sitemap: %d urls (%d static + %d /c/ + %d /p/)'
-        % (total_urls, total_urls - len(pages) - len(cat_pages), len(cat_pages), len(pages)))
+
     log('deals.html link block changed: %s' % block_changed)
     log('deals.js KNOWN changed: %s' % known_changed)
     log('dead product cards pruned on %d article files' % dead_cards)
