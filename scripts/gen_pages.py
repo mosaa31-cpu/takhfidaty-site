@@ -398,7 +398,7 @@ STYLE = """<style>
 .tg-cta{margin-top:12px;background:#f1ece0;border:1px solid #e8e0d1;border-radius:12px;padding:14px 16px}
 .tg-cta p{margin:0;font-size:14px;line-height:1.7;color:#0a0a0e}
 .tg-cta .tg-cta-l1{font-weight:700}
-.tg-cta .tg-cta-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#229ED9;color:#fff;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:700;font-size:15px;margin-top:10px}
+.tg-cta .tg-cta-btn{display:flex;width:100%;box-sizing:border-box;align-items:center;justify-content:center;gap:8px;background:#229ED9;color:#fff;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:700;font-size:15px;margin-top:10px}
 @media(max-width:720px){.tg-cta .tg-cta-btn{width:100%;box-sizing:border-box}}
 .pdp-links{margin-top:12px;font-size:14px;color:#6b655c;display:flex;gap:10px;flex-wrap:wrap}
 .pdp-links a{color:#0a0a0e;text-decoration:underline}
