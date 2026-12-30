@@ -470,6 +470,12 @@ def paginate_products(rows):
         h = fill(base, n)
         h = re.sub(r"<title>[^<]*</title>", "<title>كل المنتجات — صفحة %d | تخفيضاتي</title>" % n, h, count=1)
         h = re.sub(r'(<link rel="canonical" href=")[^"]*(")', lambda m: m.group(1) + "https://takhfidaty.com/page/%d" % n + m.group(2), h, count=1)
+        page_url = "https://takhfidaty.com/page/%d" % n
+        h = re.sub(r'(<meta property="og:url" content=")[^"]*(")', lambda m: m.group(1) + page_url + m.group(2), h, count=1)
+        h = re.sub(r'(<meta property="og:title" content=")[^"]*(")', lambda m: m.group(1) + "كل المنتجات — صفحة %d" % n + m.group(2), h, count=1)
+        h = re.sub(r'(<meta name="description" content=")[^"]*(")', lambda m: m.group(1) + "صفحة %d من عروض امازون مصر اللي رصدناها، محدّثة أول بأول. من غير أسعار محفوظة — السعر والحالة على أمازون." % n + m.group(2), h, count=1)
+        # الرئيسية جاية بـrel=next لصفحة 2؛ لازم تتشال قبل ما نحط prev/next الصح للصفحة دي
+        h = h.replace('<link rel="next" href="/page/2">\n', '', 1)
         if n < total:
             nav = '<link rel="prev" href="%s"><link rel="next" href="/page/%d">\n' % ("/" if n == 2 else "/page/%d" % (n - 1), n + 1)
         else:
