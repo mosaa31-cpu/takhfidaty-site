@@ -610,7 +610,13 @@ _ASSET_RE = re.compile(r'(/assets/[A-Za-z0-9._/-]+\.(?:css|js))(?:\?v=[0-9A-Za-z
 
 def _norm_stamp(html):
     """نفس الصفحة من غير نسخة الأصول — للمقارنة قبل الكتابة."""
-    return _ASSET_RE.sub(r'\1', html)
+    html = _ASSET_RE.sub(r'\1', html)
+    try:                    # notify.inject بتحقن الوسوم بعد الكتابة، فالمقارنة لازم تشيلها
+        from notify import _inject as _notify_inject
+        html = _notify_inject(html)[0]
+    except Exception:
+        pass
+    return html
 
 
 RELATED = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'related.json')
