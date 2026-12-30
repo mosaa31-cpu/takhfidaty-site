@@ -201,6 +201,9 @@ export async function onRequestGet(context) {
   } catch (e) {
     product = null;
   }
+  // The page is Arabic: the deals row's Arabic title wins over the English title
+  // parsed off Amazon (the API sends both, title_ar first when it has one).
+  if (product && product.title_ar) product.title = String(product.title_ar);
   // A brand name on its own is not a product title: send it to the deals page like a missing page.
   if (product && product.title && String(product.title).trim().split(/\s+/).length < 3) {
     return notFound(staticRes);
