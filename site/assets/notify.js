@@ -62,6 +62,39 @@
   }
 
 
+  // أحداث GA4 عشان نسبة الموافقة تبقى مقيسة مش متوقعة: كام واحد شاف البانر،
+  // كام واحد دوس «فعّل»، وكام واحد المتصفح وافق/رفض.
+  function track(name, params) {
+    try { if (typeof gtag === 'function') gtag('event', name, params || {}); } catch (e) {}
+  }
+
+  // البانر مبيظهرش فورًا: بنستنى إشارة إن الزائر بيتفاعل (سكرول 25% أو 25 ثانية)،
+  // عشان طلب الإذن ما يبقاش أول حاجة تقابله.
+  var shownTracked = false;
+  function engaged() {
+    if (state.shown) return;
+    state.shown = true;
+    render();
+  }
+  function watchEngagement() {
+    if (state.shown) return;
+    var done = false;
+    function fire() {
+      if (done) return;
+      done = true;
+      window.removeEventListener('scroll', onScroll);
+      engaged();
+    }
+    function onScroll() {
+      var h = document.documentElement;
+      var seen = (window.scrollY || h.scrollTop || 0) + window.innerHeight;
+      if (h.scrollHeight && seen / h.scrollHeight >= 0.25) fire();
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    setTimeout(fire, 25000);
+    onScroll();
+  }
+
   function post(path, body) {
     return fetch(API + path, {
       method: 'POST',
@@ -80,8 +113,10 @@
   function enable() {
     if (!state.supported) return Promise.reject(new Error('unsupported'));
     if (isIOS() && !isStandalone()) { showIOSSheet(); return Promise.reject(new Error('ios_install')); }
+    track('notify_prompt_shown', {});
     return Notification.requestPermission().then(function (perm) {
       state.permission = perm;
+      track('notify_result', { permission: perm });
       if (perm !== 'granted') { render(); throw new Error('denied'); }
       return ensureSW().then(function (reg) {
         return fetch(API + '/vapid').then(function (r) { return r.json(); }).then(function (j) {
@@ -193,14 +228,14 @@
     if (state.sub) {
       var off = el('button', 'tk-link', 'إيقاف');
       off.type = 'button';
-      off.addEventListener('click', function () { disable(); });
+      off.addEventListener('click', function () { track('notify_off', {}); disable(); });
       actions.appendChild(off);
     }
     if (!state.sub) {
       var x = el('button', 'tk-x', '×');
       x.type = 'button';
       x.setAttribute('aria-label', 'إخفاء');
-      x.addEventListener('click', function () { state.dismissed = true; save(); render(); });
+      x.addEventListener('click', function () { state.dismissed = true; save(); track('notify_dismiss', {}); render(); });
       actions.appendChild(x);
     }
 
@@ -208,8 +243,17 @@
     box.appendChild(icon);
     box.appendChild(copy);
     box.appendChild(actions);
+    // لما يكون فيه حاجة نسألها (مش مفعّل ولا مقفول)، البانر يستنى التفاعل.
+    if (!state.sub && state.permission !== 'granted' && state.permission !== 'denied' && !state.shown) {
+      watchEngagement();
+      return;
+    }
     slot.classList.remove('tk-slot-hidden');
     slot.appendChild(box);
+    if (!shownTracked && !state.sub && state.permission !== 'granted') {
+      shownTracked = true;
+      track('notify_banner_shown', { permission: state.permission || 'default' });
+    }
   }
 
 
