@@ -403,7 +403,10 @@ def available(deals):
         if re.fullmatch(r'[A-Z0-9]{10}', (d.get('asin') or '').strip().upper()):
             slug = effective_cat(d)
             counts[slug] = counts.get(slug, 0) + 1
-    return [s for s in CAT_ORDER if counts.get(s, 0) >= MIN_LIVE_PRODUCTS]
+    # 2026-12-30 (main): 'other' is exempt from the 3-product floor. A paid product with no
+    # page is worse than a small bucket page, so it shows with a single product.
+    return [s for s in CAT_ORDER
+            if counts.get(s, 0) >= MIN_LIVE_PRODUCTS or (s == 'other' and counts.get(s, 0) >= 1)]
 
 
 
