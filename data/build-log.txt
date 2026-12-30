@@ -15,7 +15,7 @@ structured data cleaned on 0 pages
 feed.xml changed: True
 archive: 5 weeks, 3263 deals
 sitemap: 1357 urls (71 static + 17 /c/ + 1269 /p/)
-deals.html link block changed: 7
+deals.html link block changed: 9
 deals.js KNOWN changed: False
 dead product cards pruned on 42 article files
 clean-URL links fixed on 11 files
