@@ -294,13 +294,18 @@ body .post h2 { font-size: 19px; font-weight: 800; line-height: 1.5; }
   .pdp-media { order: 2; }
 }
 
-/* الموبايل: الزرار فوق الطية حتى لو الصفحة بتحقن بلوكات حالة (العرض خلص) قبله */
+/* الموبايل: العنوان → الصورة → الزرار → بلوكات الحالة → الباقي.
+   display:contents بيخلّي أبناء جسم المنتج عناصر مباشرة في الشبكة، فالترتيب
+   بيبقى واحد متسلسل: صورة المنتج والزرار الاتنين فوق الطية. */
 @media (max-width: 720px) {
-  .pdp-body { display: flex; flex-direction: column; }
-  .pdp-body > .chip { order: 1; }
-  .pdp-body > h1 { order: 2; }
-  .pdp-body > .btn-deal { order: 3; margin-bottom: 12px; }
-  .pdp-body > .tk-ended { order: 4; }
-  .pdp-body > .tk-ended-alt { order: 5; }
-  .pdp-body > * { order: 6; }
+  .pdp { display: flex; flex-direction: column; }
+  .pdp-body { display: contents; }
+  .pdp .pdp-body > .chip { order: 1; }
+  .pdp .pdp-body > h1 { order: 2; }
+  .pdp > .pdp-media { order: 3; margin: 8px 0 10px; }
+  .pdp .pdp-body > .btn-deal { order: 4; margin-bottom: 12px; }
+  .pdp .pdp-body > .tk-ended { order: 5; }
+  .pdp .pdp-body > .tk-ended-alt { order: 6; }
+  .pdp .pdp-body > * { order: 7; }
+}
 }
