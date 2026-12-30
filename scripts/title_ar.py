@@ -197,8 +197,12 @@ def _title_ar_inner(asin, title, cat_label=''):
         return ''
     if title in MANUAL:
         return MANUAL[title]
-    if AR.search(title):
-        return title                       # already Arabic (brand words aside), leave it alone
+    # mostly Arabic (>50% of letters) -> keep as is, even with a Latin brand word;
+    # mostly Latin -> translate below.
+    _ar_n = len(AR.findall(title))
+    _la_n = len(re.findall(r'[A-Za-z]', title))
+    if _ar_n > _la_n:
+        return title
     hit = _load().get(title)
     if hit and hit.get('ar'):
         return hit['ar']
