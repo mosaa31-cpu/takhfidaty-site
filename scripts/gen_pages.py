@@ -415,7 +415,7 @@ STYLE = """<style>
 try:                                  # scripts/title_ar.py: bot API, then the repo cache, then a keyless translator
     from title_ar import title_ar as ar_name, bidi
 except Exception:                     # a product name must never stop the build
-    def ar_name(asin, title):
+    def ar_name(asin, title, cat_label=''):
         return title
 
     def bidi(text):
@@ -442,7 +442,7 @@ def auto_specs(d):
 def page(d, rel=None, specs=None, dup=False, dup_meta=False):
     cat = effective_cat(d)
     label, noun, suits, check, flaw, guide = CAT.get(cat, CAT['other'])
-    title = ar_name(d.get('asin'), d['title']).strip()
+    title = ar_name(d.get('asin'), d['title'], label).strip()
     SPEC_KEYS = ('khulasa', 'specs', 'lemin', 'rageh', 'eib', 'badeel')
     use_specs = bool(specs) and all((specs.get(k) or '').strip() for k in SPEC_KEYS)
     auto = None if use_specs else auto_specs(d)
@@ -613,6 +613,27 @@ def _norm_stamp(html):
     return _ASSET_RE.sub(r'\1', html)
 
 
+RELATED = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'related.json')
+
+
+def _load_related():
+    """الـ3 «عروض تانية» مثبّتين لكل منتج — بدل ما يتغيّروا كل بيلد مع ترتيب الفيد."""
+    try:
+        with open(RELATED, encoding='utf-8') as fh:
+            d = json.load(fh)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_related(m):
+    try:
+        with open(RELATED, 'w', encoding='utf-8') as fh:
+            json.dump(m, fh, ensure_ascii=False, indent=0, sort_keys=True)
+    except OSError:
+        pass
+
+
 def render_all(deals, outdir, specs_map=None):
     """Write one page per live deal. Returns the list of ASINs written."""
     global SKIPPED, WRITTEN
@@ -632,18 +653,35 @@ def render_all(deals, outdir, specs_map=None):
                           if n.endswith('.html') and n != 'index.html'}
 
 
+    pinned = _load_related()
+    pinned_dirty = [False]
+    titles = {a: t for pool in bycat.values() for a, t in pool}
+
     def related(asin, cat, n=3):
         pool = bycat.get(cat) or []
         if len(pool) < 2:
             pool = bycat.get('fashion') or []
-        out = []
-        for a, t in pool:
-            if a == asin:
+        keep = [a for a in (pinned.get(asin) or []) if a != asin and a in titles][:n]
+        if len(keep) >= n:
+            return [(a, clip(titles[a], 60)) for a in keep]
+        chosen = list(keep)
+        for a, t in sorted(pool):
+            if a == asin or a in chosen:
                 continue
-            out.append((a, clip(t, 60)))
-            if len(out) >= n:
+            chosen.append(a)
+            if len(chosen) >= n:
                 break
-        return out
+        if len(chosen) < n:
+            for a, t in sorted((x for pool2 in bycat.values() for x in pool2)):
+                if a == asin or a in chosen:
+                    continue
+                chosen.append(a)
+                if len(chosen) >= n:
+                    break
+        if pinned.get(asin) != chosen:
+            pinned[asin] = chosen
+            pinned_dirty[0] = True
+        return [(a, clip(titles.get(a, ''), 60)) for a in chosen]
 
 
     from collections import Counter
@@ -677,4 +715,6 @@ def render_all(deals, outdir, specs_map=None):
             fh.write(html_out)
         WRITTEN += 1
         urls.append(asin)
+    if pinned_dirty[0]:
+        _save_related(pinned)
     return urls

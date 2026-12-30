@@ -21,6 +21,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CACHE = os.path.join(ROOT, 'data', 'title_ar.json')
+CACHE_ASIN = os.path.join(ROOT, 'data', 'title_ar_asin.json')
 SITE_MAP = os.path.join(ROOT, os.environ.get('TK_SITE', 'site'), 'assets', 'title_ar.json')
 
 TRACKER = 'https://amazon-eg-price-tracker.mosaa31.workers.dev/api/product?asin='
@@ -137,13 +138,61 @@ BY_ASIN = {
 }
 
 
-def title_ar(asin, title):
+_asin_cache = None
+
+
+def _load_asin():
+    """اسم عربي لكل ASIN — عشان العنوان يفضل ثابت لو عنوان الفيد اتغيّر (لون/نسخة)."""
+    global _asin_cache
+    if _asin_cache is not None:
+        return _asin_cache
+    try:
+        with open(CACHE_ASIN, encoding='utf-8') as fh:
+            d = json.load(fh)
+        _asin_cache = d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        _asin_cache = {}
+    return _asin_cache
+
+
+def _store_asin(asin, ar):
+    key = str(asin or '').strip().upper()
+    if not key or not ar:
+        return
+    m = _load_asin()
+    if m.get(key) != ar:
+        m[key] = ar
+        try:
+            with open(CACHE_ASIN, 'w', encoding='utf-8') as fh:
+                json.dump(m, fh, ensure_ascii=False, indent=1, sort_keys=True)
+        except OSError:
+            pass
+
+
+def _fallback_ar(cat_label=''):
+    """مفيش ترجمة: عنوان عربي عام بدل ما الصفحة تبقى إنجليزي في موقع عربي."""
+    label = (cat_label or '').strip()
+    if label:
+        return 'عرض من قسم %s — تفاصيل ومواصفات' % label
+    return 'عرض على تخفيضاتي — تفاصيل ومواصفات'
+
+
+def title_ar(asin, title, cat_label=''):
+    ar = _title_ar_inner(asin, title, cat_label)
+    _store_asin(asin, ar)
+    return ar
+
+
+def _title_ar_inner(asin, title, cat_label=''):
     """Short Arabic name for a product title, or the title itself."""
     global _budget, _fails
     title = ' '.join(TAGS.sub(' ', str(title or '')).split())
     key0 = str(asin or '').strip().upper()
     if key0 in BY_ASIN:
         return BY_ASIN[key0]
+    hit_asin = _load_asin().get(key0)
+    if hit_asin:
+        return hit_asin
     if not title:
         return ''
     if title in MANUAL:
@@ -154,7 +203,7 @@ def title_ar(asin, title):
     if hit and hit.get('ar'):
         return hit['ar']
     if _fails >= MAX_FAILS:
-        return title
+        return _fallback_ar(cat_label)
     key = str(asin or '').strip().upper()
     if key:
         try:
@@ -176,7 +225,7 @@ def title_ar(asin, title):
             _fails = 0
             return _store(title, out, name)
         _fails += 1
-    return title
+    return _fallback_ar(cat_label)
 
 
 def warm(deals):
