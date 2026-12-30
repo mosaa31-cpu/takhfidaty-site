@@ -31,12 +31,18 @@ CAT_LABEL = {
 esc = lambda s: html.escape(str(s or ''), quote=True)
 
 
+# 2026-12-30 (main): ac-btu-guide اتدمجت في ac-guide واتحذفت من site/articles.
+# الحماية لازم تبقى في المصدر: لو الـJSON اللي في /downloads لسه فيه السجل ده،
+# السكربت كان هيرجّع الصفحة وتتنافس مع ac-guide من جديد. السطور دي بتتخطاه.
+SKIP_SLUGS = {'ac-btu-guide'}
+
+
 def load_articles():
     out = []
     for p in sorted(glob.glob('/downloads/articles-*.json')):
         d = json.load(open(p, encoding='utf-8'))
         items = d if isinstance(d, list) else (d.get('articles') or d.get('items') or [])
-        out.extend(items)
+        out.extend(i for i in items if str(i.get('slug') or '').strip() not in SKIP_SLUGS)
     return out
 
 
