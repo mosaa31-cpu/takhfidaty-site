@@ -13,6 +13,7 @@ PRICES = os.path.join(ROOT, 'data', 'prices.json')
 PICKS = os.path.join(ROOT, 'data', 'best-picks.json')
 TARGET = os.path.join(SITE, 'best.html')
 FEED = os.path.join(SITE, 'data', 'deals.json')
+TITLES_AR = os.path.join(ROOT, 'data', 'title_ar_asin.json')
 
 START, END = '<!--BESTLAYER:START-->', '<!--BESTLAYER:END-->'
 PER_CAT = 3
@@ -23,6 +24,40 @@ AR = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
 
 def ar(n):
     return str(n).translate(AR)
+
+
+BIDI = re.compile('[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]')
+MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو',
+          'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
+
+
+def arabic_titles():
+    try:
+        return json.load(open(TITLES_AR, encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+
+
+def clean_name(asin, deal, ar_titles):
+    """عنوان عربي قصير لو موجود، وإلا عنوان أمازون من غير علامات الاتجاه."""
+    name = ar_titles.get(asin) or deal.get('title') or asin
+    name = BIDI.sub('', str(name))
+    name = re.sub(r'\s+', ' ', name).strip()
+    return name.rstrip('…').rstrip()
+
+
+def arabic_when(generated_at):
+    if not generated_at:
+        return ''
+    try:
+        ts = int(generated_at)
+    except (TypeError, ValueError):
+        return ''
+    cairo = datetime.datetime.utcfromtimestamp(ts) + datetime.timedelta(hours=2)
+    hour = cairo.hour % 12 or 12
+    part = 'ص' if cairo.hour < 12 else 'م'
+    return '%s %s %s — %s:%s %s' % (ar(cairo.day), MONTHS[cairo.month - 1], ar(cairo.year),
+                                    ar(hour), ar('%02d' % cairo.minute), part)
 
 
 def load_prices():
@@ -101,20 +136,12 @@ CATS = {
 def block(picked, deals, generated_at):
     if not picked:
         return ''
-    when = ''
-    if generated_at:
-        try:
-            ts = int(generated_at)
-            cairo = datetime.datetime.utcfromtimestamp(ts) + datetime.timedelta(hours=2)
-            when = cairo.strftime('%Y-%m-%d %H:%M')
-        except (TypeError, ValueError):
-            when = ''
+    when = arabic_when(generated_at)
+    ar_titles = arabic_titles()
     items = []
     for i, asin in enumerate(picked, 1):
         d = deals[asin]
-        name = re.sub(r'\s+', ' ', d.get('title') or asin).strip()
-        if len(name) > 78:
-            name = name[:77].rstrip() + '…'
+        name = clean_name(asin, d, ar_titles)
         cat = CATS.get(d.get('cat') or '', d.get('cat') or '')
         items.append(
             '<li><span class="rank">%s</span><a href="/p/%s">%s</a>'
@@ -125,11 +152,11 @@ def block(picked, deals, generated_at):
 <style>
 .best-editorial{margin:0 0 18px}
 .best-editorial h1{font-size:27px;margin:0 0 10px}
-.best-editorial .best-updated{font-size:13px;color:#6b6b6b;margin:0 0 16px}
+.best-editorial .best-updated{font-size:14px;color:#4a4a4a;margin:14px 0 18px;padding:8px 12px;background:#fff7e2;border:1px solid #eadfc4;border-radius:10px;display:inline-block}
 .best-ten{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:8px}
 .best-ten li{display:flex;align-items:baseline;gap:10px;background:#fffdf6;border:1px solid #eadfc4;border-radius:12px;padding:10px 12px}
 .best-ten .rank{flex:0 0 26px;height:26px;border-radius:50%%;background:#0a0a0e;color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
-.best-ten a{flex:1 1 auto;font-weight:700;font-size:14.5px;line-height:1.6;color:inherit;text-decoration:none}
+.best-ten a{flex:1 1 auto;font-weight:700;font-size:14.5px;line-height:1.6;color:inherit;text-decoration:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .best-ten .cat{flex:0 0 auto;font-size:12px;color:#7a5200;background:#fff1cf;border-radius:999px;padding:2px 9px}
 .best-editorial h2{font-size:18px;margin:20px 0 8px}
 .best-editorial ol,.best-editorial ul{padding-inline-start:20px;margin:0 0 6px}
