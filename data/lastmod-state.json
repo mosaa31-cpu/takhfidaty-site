@@ -1,6 +1,6 @@
 {
  "https://takhfidaty.com/": [
-  "c8d883fc03b33ccb43b2db34adb50c6a662e260a01a1a91b16608a9615acb6d3",
+  "adc56bbc87b876b56151025ec6f5c76a747218deca91b7de62c3cb6228df2fb3",
   "2026-12-30"
  ],
  "https://takhfidaty.com/about": [
@@ -12,8 +12,8 @@
   "2026-12-29"
  ],
  "https://takhfidaty.com/archive-2026-w49": [
-  "10bc9080aadf1b1cdcc9fefb2a9a337392bf16c976b2dcd1f3a0defbe8e31bce",
-  "2026-12-29"
+  "f1b69323586ee83d7ee788082bdad5f9a0fe9e9134c25fbc360b1e44bd9f6c2a",
+  "2026-12-30"
  ],
  "https://takhfidaty.com/archive-2026-w49-page-2": [
   "389b3da56c54352f886cc2025c4795531cdce9a57310f63d56656a1d15cb3061",
@@ -188,8 +188,8 @@
   "2026-12-29"
  ],
  "https://takhfidaty.com/archive-2026-w52": [
-  "b32c6cf4f8f6896149b4b32f8b6dbfe7073d5194e07cb87b160887625ea0e268",
-  "2026-12-29"
+  "4f655bf34ddb1b809cd121a0bfae3000f4a1a5c13276f3cc9f2474547caa65aa",
+  "2026-12-30"
  ],
  "https://takhfidaty.com/archive-2026-w52-page-10": [
   "1a2578821033190f9dc36899a83713c719da3b3a26857951c2af285208e54a0a",
@@ -232,8 +232,8 @@
   "2026-12-29"
  ],
  "https://takhfidaty.com/archive-2026-w52-page-2": [
-  "79338d63851f98acd0bc0d1d1ad0df767db267996a5236ec5b401c31136ee185",
-  "2026-12-29"
+  "c929e589b6284c717f3e43d44b6af8180d68a418ac6d577a966951a99c3601f1",
+  "2026-12-30"
  ],
  "https://takhfidaty.com/archive-2026-w52-page-20": [
   "a07e3fdc060138cf723ebd86248fe2431717b6e28802a872644b4a4f34e750cd",
@@ -252,16 +252,16 @@
   "2026-12-29"
  ],
  "https://takhfidaty.com/archive-2026-w52-page-3": [
-  "789ab9ed1c3a8cee600509095fc27ea00b5833035e8ee1bcd5749c262037a519",
-  "2026-12-29"
+  "cbbc9a244f84e891bd6d0c63631eff730db3b5d0e6511f25970e112199aacc61",
+  "2026-12-30"
  ],
  "https://takhfidaty.com/archive-2026-w52-page-4": [
-  "18ab04e463f3188ee16496880af6bc0964d2ab4573e60215a114ea675109f7b1",
+  "58234887143b71b20c54b6bcd2621a14807bad2fa3ad7a6514b608cd7577ad4f",
   "2026-12-30"
  ],
  "https://takhfidaty.com/archive-2026-w52-page-5": [
-  "2638b2c2fd4f47991e0d61f98951aa6428545d1185bcac644e3c1829ddd263ad",
-  "2026-12-29"
+  "1a19b082481d344ce1e1e4d36fef59d9b6a807e496f3dec3525e1aed1dff85e5",
+  "2026-12-30"
  ],
  "https://takhfidaty.com/archive-2026-w52-page-6": [
   "2aafaf3493f0eafa38d7f0e29f2dfe6324104a1c6344287e082efdeae921193d",
@@ -292,7 +292,7 @@
   "2026-12-30"
  ],
  "https://takhfidaty.com/articles": [
-  "3533579c15cfbf4f3949bdd9541c59249977e7b119d088b220919f68663b30fe",
+  "d194e5341f5dbd9dbf30be075ce589cba6a14a9ad7e901719435b6874f02f57c",
   "2026-12-30"
  ],
  "https://takhfidaty.com/articles/ac-guide": [
@@ -403,6 +403,10 @@
   "32cbf8dbcc5db68470b91039637e0ce341620d538133bd353b346e0422889cd1",
   "2026-12-29"
  ],
+ "https://takhfidaty.com/articles/phone-budget-guide": [
+  "3342dedf6942859063bf95bfd4564fb0ac58665dc6093917524c13141fcfb82c",
+  "2026-12-30"
+ ],
  "https://takhfidaty.com/articles/phone-online-buying": [
   "4fdcd39563810de8687ba384c18ef9481f37603ba55d5ec957438c24ab8659f2",
   "2026-12-29"
@@ -464,11 +468,11 @@
   "2026-12-29"
  ],
  "https://takhfidaty.com/best": [
-  "02ac849a8b8495f1be6de692aae8a455d6e41f18d67ae741b1f330ab9d9b44e4",
+  "99410a3789c5eaa43e32f4f79d27374105ea21fde65e0eeeaf58206196f5704a",
   "2026-12-30"
  ],
  "https://takhfidaty.com/c/beauty": [
-  "344d5b08e7a67db47ccd84026d9eda021e9647102ea21591db3303f75fa3fed7",
+  "0e128791720a3fd34922b0053f5f5aed4ff7b090cfa6b34b4eb95de92908cce8",
   "2026-12-30"
  ],
  "https://takhfidaty.com/c/electronics": [
@@ -504,8 +508,8 @@
   "2026-12-29"
  ],
  "https://takhfidaty.com/c/toys": [
-  "314e0c4f977980c2002f559ae9b4c8687558707dc5530f730e2c206ae195d3a1",
-  "2026-12-29"
+  "3401183c32ac58ee852526b00370a6a11214a855d3d61860236f9be490967128",
+  "2026-12-30"
  ],
  "https://takhfidaty.com/contact": [
   "2fda6ad8c9b9b41333e7468b53c9a0b207a11cf507a8b117e1922d75ad32c3fa",
@@ -1663,6 +1667,10 @@
   "6b9cc577714c5a7b9e9261a654da0e6c5161451589213db69c2eab35e693e2ce",
   "2026-12-29"
  ],
+ "https://takhfidaty.com/p/B0DTQ3JBDC": [
+  "3dcbc1c51d82fe09ca5baa2248eedb761b8436bbe97cbf69861bd64fc679de08",
+  "2026-12-30"
+ ],
  "https://takhfidaty.com/p/B0DTQ85XDK": [
   "58846ce2028349f776a618a52318e0dcae04e244bed520c131ba47806ef649cc",
   "2026-12-29"
@@ -2363,6 +2371,10 @@
   "e8048831cbdf4b99d8cf27258d4cdf3b45ebed04313ee1250dcbb6abd6442dac",
   "2026-12-29"
  ],
+ "https://takhfidaty.com/p/B0HN84KQX4": [
+  "bad56e70fde607e20e50312b7aad343ecacc8a9b333439ebab3a0a13908dace8",
+  "2026-12-30"
+ ],
  "https://takhfidaty.com/p/B0HNH5XBZD": [
   "0c985e69b7380c1a143bd3f800590a2cda6fde87fb94504fd89110afc2fb9e54",
   "2026-12-29"
@@ -2408,31 +2420,31 @@
   "2026-12-30"
  ],
  "https://takhfidaty.com/page/2": [
-  "ab2b7881e366e915a0baec9fe36c329135138976d644dd47e7ec2de77ea3ae7b",
+  "246d89db812c9cfab2b8b35599cf81709d1f209e9e4796c753647f6192afa54e",
   "2026-12-30"
  ],
  "https://takhfidaty.com/page/3": [
-  "346c0491d4731d554fe1430cac1049da5f53b73fdae6c872b6871583cae5370f",
+  "9f612290231afe14d69f70efa80deca0ecab1aae6d24395e66cb1aea6ae4a3a0",
   "2026-12-30"
  ],
  "https://takhfidaty.com/page/4": [
-  "be811fe3bf47ff8cabba2adc711ab2ca9b93f7197456415b3012a942e49f463a",
+  "06998a9cd8df66288d3ae09b0f903420ca93757124d79a45d5a9bcd2dab3908a",
   "2026-12-30"
  ],
  "https://takhfidaty.com/page/5": [
-  "feb8ccaf84482fe938941c296d86e75998816cc8aec2c5c2f44b63a92c0c01df",
+  "bcb5b3317d36d0b11cd64a0ca24f5a2d5c30e37ebbd48d74de793ec69b7b407a",
   "2026-12-30"
  ],
  "https://takhfidaty.com/page/6": [
-  "132ee13335619a82e0d5e498c93e9ed80bf75d23c183fb1d0705ead08b441ff3",
+  "3755dae2ae6f5f18be57a996714be84f1c851d2d48e70cbdbcf91c764cb95e2f",
   "2026-12-30"
  ],
  "https://takhfidaty.com/page/7": [
-  "c42d68aba851bb5db5d3f08abf887a12734f3b5038082eafb0075442853f212c",
+  "6878ba5d8d30f33182caa6d0a8a4accb32c5c36abdf4fe2f56d4b33e89686adc",
   "2026-12-30"
  ],
  "https://takhfidaty.com/page/8": [
-  "57159d783fbed55484cb2f4b770bef6ece03c6d9e15d1298da07ff845e672301",
+  "708b2f4dc9b8cab257564e34351ca1b705efebc07609459db55867f80c907f0c",
   "2026-12-30"
  ],
  "https://takhfidaty.com/page/9": [
@@ -2448,8 +2460,8 @@
   "2026-12-29"
  ],
  "https://takhfidaty.com/sitemap": [
-  "895b98f972e7fde18a388ba897428ec65f747e54863534427ab210678190126f",
-  "2026-12-29"
+  "54d9633e07fce7de95ae7721cf2207a3f37a3396bbe341e424cdc62d58850123",
+  "2026-12-30"
  ],
  "https://takhfidaty.pages.dev/": [
   "8b1a79f7ac513e572fb388950a7929ad5814b8ac457da3f03cd79c4ea7fd0a18",
