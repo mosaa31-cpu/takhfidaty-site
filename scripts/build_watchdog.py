@@ -211,6 +211,50 @@ def d1_present(day: str) -> bool:
     return False
 
 
+D1_REPO = os.environ.get("D1_BACKUPS_REPO") or "mosaa31-cpu/takhfidaty-d1-backups"
+D1_TOKEN = os.environ.get("D1_BACKUPS_TOKEN") or ""
+
+
+def d1_present(day: str):
+    """True / False / None: فيه ملف D1 لليوم في الريبو الخاص؟ None = مش قادر أتأكد.
+
+    من ٣٠/١٢/٢٠٢٦ النسخ بقت في ريبو خاص (takhfidaty-d1-backups) بأسماء
+    takhfidaty-d1-snapshot-<YYYY-MM-DDTHHMMZ>.sql.gz، والريبو العام مبقاش فيه
+    dumps. GITHUB_TOKEN بتاع الـworkflow مش شايف الريبو الخاص، فمحتاجين secret
+    اسمه D1_BACKUPS_TOKEN؛ من غيره الفحص بيرجع None (تحذير، مش فشل).
+    """
+    tok = D1_TOKEN or token()
+    req = urllib.request.Request("%s/repos/%s/contents/" % (API, D1_REPO), method="GET")
+    req.add_header("Authorization", "Bearer " + tok)
+    req.add_header("Accept", "application/vnd.github+json")
+    req.add_header("X-GitHub-Api-Version", "2022-11-28")
+    req.add_header("User-Agent", "takhfidaty-build-watchdog")
+    try:
+        with urllib.request.urlopen(req, timeout=40) as resp:
+            entries = json.loads(resp.read() or b"[]")
+    except urllib.error.HTTPError as exc:
+        if exc.code in (401, 403, 404):
+            log("::warning::مش قادر أقرا %s (HTTP %s) — محتاج secret D1_BACKUPS_TOKEN" % (D1_REPO, exc.code))
+            return None
+        raise SystemExit("D1 repo read failed: HTTP %s" % exc.code)
+    for entry in entries or []:
+        name = entry.get("name") or ""
+        if name.endswith(".sql.gz") and day in name and (entry.get("size") or 0) > 0:
+            log("D1: %s موجود في %s" % (name, D1_REPO))
+            return True
+    return False
+
+
+def d1_ok(day: str) -> str:
+    """"ok" / "missing" / "unknown" لحالة نسخة D1 بتاعة <day>."""
+    got = d1_present(day)
+    if got is True:
+        return "ok"
+    if got is None:
+        return "unknown"
+    return "missing"
+
+
 def ensure_backup(day: str):
     """Make sure there is a snapshot for <day>. Returns (present, report_lines).
 
@@ -224,17 +268,21 @@ def ensure_backup(day: str):
         log("backup: آخر نسخة %s — العمر %d يوم (المرجع %s)" % (newest, age, day))
         if age > BACKUP_MAX_AGE_DAYS:
             log("::warning::النسخة الاحتياطية قديمة: %s بعمر %d يوم" % (newest, age))
-    have_d1 = d1_present(day)
+    d1_state = d1_ok(day)
+    have_d1 = d1_state == "ok"
     if newest == day and have_d1:
         log("backup for %s is present (snapshot + D1 dump), nothing to do" % day)
         return True, []
-    if newest == day and not have_d1:
+    if newest == day and d1_state == "unknown":
+        log("::warning::مش قادر أتأكد من نسخة D1 ل%s (مفيش D1_BACKUPS_TOKEN)" % day)
+        return True, []
+    if newest == day and d1_state == "missing":
         log("::warning::snapshot for %s exists but the D1 dump is missing" % day)
     else:
         log("backup for %s is missing" % day)
 
     todo = []
-    if not have_d1:
+    if d1_state == "missing":
         todo.append(D1_WORKFLOW)
     if newest != day:
         todo.append(BACKUP_WORKFLOW)
@@ -254,10 +302,10 @@ def ensure_backup(day: str):
             log("%s did not succeed, stopping here" % workflow)
             break
     newest_after, age_after = backup_age(day)
-    present = newest_after == day and d1_present(day)
+    present = newest_after == day and d1_ok(day) != "missing"
     log("backup for %s after the run: %s (آخر نسخة %s، العمر %s، D1 %s)" % (
         day, "present" if present else "still missing", newest_after, age_after,
-        "موجود" if d1_present(day) else "ناقص"))
+        d1_ok(day)))
     return present, lines
 
 
