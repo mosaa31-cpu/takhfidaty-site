@@ -1,0 +1,89 @@
+name: Daily D1 export
+
+# Off-site copy of the click database (D1 `takhfidaty-clicks`): the one piece of the
+# site's state that lives only inside Cloudflare. One gzipped SQL dump a day, kept in the
+# PRIVATE repo mosaa31-cpu/takhfidaty-d1-backups, newest 14 retained.
+#
+# 2026-12-30: this used to write backups/<day>/d1-*.sql.gz into THIS repository and push
+# it to main. This repository is public, so eleven days of real visitor rows (pageview,
+# click, a stable vid, ua, referer, country) were readable by anyone. The dump now goes to
+# the runner's temp dir and straight to the private repo; nothing is committed here.
+#
+# Deliberately independent: its own workflow, its own concurrency group, and its own token
+# secret (CLOUDFLARE_D1_TOKEN), so a D1 problem can never block the site deploy
+# (daily-pages.yml) or the feed snapshot (backup.yml).
+
+on:
+  schedule:
+    # 03:25 UTC = 05:25 Cairo, after the daily build (02:17) and the backup (03:10).
+    - cron: '25 3 * * *'
+    # GitHub's scheduler in this repo has skipped whole days; the second slot is a safety
+    # net. A second export the same day just rewrites the same dump.
+    - cron: '15 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-d1-export
+  cancel-in-progress: false
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+
+      - name: Export the click database
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/d1"
+          python scripts/d1_export.py "$RUNNER_TEMP/d1"
+
+      - name: Verify the dump is fresh
+        run: |
+          set -euo pipefail
+          f=$(find "$RUNNER_TEMP/d1" -name 'd1-*.sql.gz' -size +0c -newermt '-3 hours' | sort | tail -1)
+          if [ -z "$f" ]; then
+            echo "::error::no fresh D1 dump in $RUNNER_TEMP/d1"
+            find "$RUNNER_TEMP/d1" -type f -printf '%TY-%Tm-%Td %TH:%TM %s %p\n' | tail -5 || true
+            exit 1
+          fi
+          echo "fresh dump: $f"
+          ls -l "$f"
+
+      - name: Push it to the private backups repo
+        env:
+          BACKUPS_DEPLOY_KEY: ${{ secrets.BACKUPS_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          ts=$(date -u +%Y-%m-%dT%H%MZ)
+          f=$(find "$RUNNER_TEMP/d1" -name 'd1-*.sql.gz' | sort | tail -1)
+          printf '%s\n' "$BACKUPS_DEPLOY_KEY" > "$RUNNER_TEMP/id_backups"
+          chmod 600 "$RUNNER_TEMP/id_backups"
+          ssh-keyscan -t ed25519 github.com > "$RUNNER_TEMP/known_hosts" 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/id_backups -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o StrictHostKeyChecking=yes"
+          git clone --depth 1 git@github.com:mosaa31-cpu/takhfidaty-d1-backups.git "$RUNNER_TEMP/repo"
+          cp "$f" "$RUNNER_TEMP/repo/takhfidaty-clicks-$ts.sql.gz"
+          cd "$RUNNER_TEMP/repo"
+          ls -1 takhfidaty-clicks-*.sql.gz | sort | head -n -14 | xargs -r rm -f
+          git add -A
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git -c user.name="takhfidaty-bot" \
+              -c user.email="takhfidaty-bot@users.noreply.github.com" \
+              commit -q -m "d1 clicks snapshot $ts"
+          git push -q origin HEAD:main
+          echo "kept: $(ls -1 takhfidaty-clicks-*.sql.gz | wc -l)"
+
+      - name: Wipe the dump and the key from the runner
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/d1" "$RUNNER_TEMP/repo" "$RUNNER_TEMP/id_backups" "$RUNNER_TEMP/known_hosts"
