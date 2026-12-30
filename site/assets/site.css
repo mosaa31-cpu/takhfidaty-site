@@ -302,7 +302,8 @@ body .post h2 { font-size: 19px; font-weight: 800; line-height: 1.5; }
   .pdp-body { display: contents; }
   .pdp .pdp-body > .chip { order: 1; }
   .pdp .pdp-body > h1 { order: 2; }
-  .pdp > .pdp-media { order: 3; margin: 8px 0 10px; }
+  .pdp > .pdp-media { order: 3; margin: 4px 0 8px; }
+  .pdp > .pdp-media img { max-height: 190px; width: auto; margin: 0 auto; object-fit: contain; }
   .pdp .pdp-body > .btn-deal { order: 4; margin-bottom: 12px; }
   .pdp .pdp-body > .tk-ended { order: 5; }
   .pdp .pdp-body > .tk-ended-alt { order: 6; }
