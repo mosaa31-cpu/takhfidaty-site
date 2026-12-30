@@ -803,8 +803,11 @@ const BRAND_NEW = 'aria-label="تخفيضاتي عروض ومقالات — ال
 // Amazon only serves a larger rendition for some image IDs, so the upgrade is
 // paired with /assets/pdpimg.js, which drops back to the 320px URL on error.
 // Product pages only: cards elsewhere keep their exact current markup.
-const PDP_IMG_OLD = "_AC_UL320_";
-const PDP_IMG_NEW = "_AC_SL500_";
+// 2026-12-30 (main): the transform is what shrinks the picture, so drop it entirely and
+// serve the original /images/I/<ID>.jpg. Measured on 40 deals: the base URL is >=1000px on
+// 20% of deal-listing images and on 73% of gallery images; _AC_SL500_ was always 500.
+const PDP_IMG_OLD = "._AC_UL320_.jpg";
+const PDP_IMG_NEW = ".jpg";
 const PDP_IMG_SCRIPT = '<script src="/assets/pdpimg.js" defer></script>';
 
 function withPdpImage(html, path) {
