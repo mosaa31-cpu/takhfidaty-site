@@ -10,15 +10,15 @@ pages: 1269 (added 0, removed 0)
 category pages: 17; footer strip updated on 0 files
 articles updated: 20
 articles index rebuilt: False
-notify tags injected: 1439 pages
+notify tags injected: 1433 pages
 structured data cleaned on 0 pages
 feed.xml changed: True
 archive: 5 weeks, 3263 deals
 sitemap: 1357 urls (71 static + 17 /c/ + 1269 /p/)
-deals.html link block changed: 9
+deals.html link block changed: 13
 deals.js KNOWN changed: False
 dead product cards pruned on 42 article files
 clean-URL links fixed on 11 files
 homepage prerender changed: True
-asset version stamped on 1439 files
+asset version stamped on 1433 files
 update_exit=0
