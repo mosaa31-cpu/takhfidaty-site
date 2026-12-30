@@ -6,7 +6,7 @@ npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMExcep
 
 Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
 
-[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mA request to the Cloudflare API (/accounts/508ac8497e03ddf1cb63123a0061a856/workers/services/takhfidaty-go) failed.[0m
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mA request to the Cloudflare API (/accounts/<cloudflare-account-id>/workers/services/takhfidaty-go) failed.[0m
 
   No access to the specified service.
   
@@ -21,7 +21,7 @@ deploy_exit=1
 ───────────────────────────────────────────────
 🌀 Creating the secret for the Worker "takhfidaty-go"
 
-[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mA request to the Cloudflare API (/accounts/508ac8497e03ddf1cb63123a0061a856/workers/scripts/takhfidaty-go/secrets) failed.[0m
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mA request to the Cloudflare API (/accounts/<cloudflare-account-id>/workers/scripts/takhfidaty-go/secrets) failed.[0m
 
   No access to the specified resource.
   
@@ -45,7 +45,7 @@ Note: if the execution fails to complete, your DB will return to its original st
 ├ Checking if file needs uploading
 │
 
-[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mA request to the Cloudflare API (/accounts/508ac8497e03ddf1cb63123a0061a856/d1/database/bcce0238-3a31-4c5d-92c5-3e37b96e30f5/import) failed.[0m
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mA request to the Cloudflare API (/accounts/<cloudflare-account-id>/d1/database/bcce0238-3a31-4c5d-92c5-3e37b96e30f5/import) failed.[0m
 
   Authentication error [code: 10000]
 
