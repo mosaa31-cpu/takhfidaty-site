@@ -14,6 +14,8 @@ TAGS = (START + '\n'
         '<link rel="manifest" href="/manifest.webmanifest">\n'
         '<link rel="stylesheet" href="/assets/notify.css">\n'
         '<script src="/assets/notify.js" defer></script>\n'
+        '<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSPQGPRZQC"></script>\n'
+        '<script src="/assets/ga.js" defer></script>\n'
         + END)
 
 THEME = '<meta name="theme-color" content="#0a0a0e">'
