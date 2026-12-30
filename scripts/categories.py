@@ -45,6 +45,23 @@ CAT_OVERRIDES = (
     ('grocery', ('knorr', 'seasoning mix', 'شوربة', 'توابل', 'بهارات')),
     ('electronics', ('kindle', 'e-reader', 'قارئ إلكتروني', 'ميكروفون', 'microphone',
                      'لابتوب', 'تابلت', 'هيدفون')),
+    ('pets', ('قطة', 'قطط', 'كلب', 'كلاب', 'طعام جاف', 'طعام مجفف', 'royal canin',
+              'pedigree', 'whiskas', 'cat food', 'dog food', 'litter', 'رمل قطط',
+              'حيوان', 'pet ')),
+    ('tools', ('منشار', 'مثقاب', 'شاكوش', 'مفك', 'صاروخ', 'ماكينة لحام', 'ضاغط هواء',
+               'طقم عدة', 'عدة يدوية', 'total tools', 'saw', 'drill', 'compressor',
+               'wrench', 'screwdriver', 'tool kit')),
+    ('home', ('فرن', 'ميكروويف', 'خلاط', 'غلاية', 'مكواة', 'شفاط', 'سخان', 'مروحة',
+              'oven', 'microwave', 'blender', 'kettle', 'iron', 'heater', 'fan ')),
+    ('electronics', ('redmi', 'smartphone', 'هاتف', 'موبايل', 'لابتوب', 'تابلت', 'شاحن',
+                     'سماعة', 'باور بانك', 'charger', 'headphone', 'earbuds',
+                     'power bank', 'tablet', 'laptop', 'monitor', 'شاشة')),
+    ('fashion', ('تيشرت', 'قميص', 'بنطلون', 'جاكيت', 'فستان', 'حذاء', 'حزام', 'جوارب',
+                 't-shirt', 'shirt', 'pants', 'jacket', 'dress', 'shoes', 'belt',
+                 'socks', 'هودي')),
+    ('garden', ('نبات', 'أصيص', 'شجرة', 'خرطوم', 'plant', 'garden', 'pot ')),
+    ('toys', ('لعبة', 'ألعاب', 'toy', 'puzzle', 'بازل')),
+    ('office', ('كرسي مكتب', 'مكتب', 'قلم', 'دفتر', 'desk', 'chair', 'notebook', 'pen ')),
 )
 
 
@@ -54,10 +71,17 @@ CAT_OVERRIDES = (
 
 
 
+SUBLABEL_TO_CAT = {
+    'hairmask': 'beauty', 'cam': 'electronics', 'cookware': 'home',
+    'vacuum': 'home', 'kitchen': 'home',
+}
+
+
 def effective_cat(d):
     """The category a product is published under (never the unlinked 'other' bucket
     when a keyword rule can place it)."""
     cat = d.get('cat') or 'other'
+    cat = SUBLABEL_TO_CAT.get(cat, cat)
     if cat != 'other':
         return cat
     t = (d.get('title') or '').lower()
@@ -567,6 +591,64 @@ def build(site, deals, header, footer):
 
 
 
+def build_index(site, deals, header, footer):
+    """Write /c/ — the page that lists every category that has live products."""
+    counts = {}
+    for d in deals:
+        if re.fullmatch(r'[A-Z0-9]{10}', (d.get('asin') or '').strip().upper()):
+            slug = effective_cat(d)
+            counts[slug] = counts.get(slug, 0) + 1
+    slugs = [s for s in CAT_ORDER if counts.get(s, 0) >= MIN_LIVE_PRODUCTS]
+    cards = []
+    for s in slugs:
+        label = CATS[s][0]
+        n = counts[s]
+        cards.append(
+            '<a class="chip" style="text-decoration:none;display:flex;flex-direction:column;'
+            'align-items:flex-start;gap:2px;padding:12px 16px;min-width:150px" href="/c/%s">'
+            '<span style="font-weight:800;font-size:15px">%s</span>'
+            '<span style="font-size:12px;opacity:.75">%d عرض</span></a>' % (s, html.escape(label), n))
+    total = sum(counts.get(s, 0) for s in slugs)
+    url = SITE_BASE + '/c/'
+    ld = json.dumps({
+        '@context': 'https://schema.org', '@type': 'CollectionPage',
+        'name': 'كل الأقسام', 'url': url, 'inLanguage': 'ar-EG',
+        'isPartOf': {'@id': 'https://takhfidaty.com/#site'},
+    }, ensure_ascii=False)
+    page = f'''<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كل الأقسام — تخفيضاتي</title>
+<meta name="description" content="{html.escape(meta_text('كل أقسام العروض على تخفيضاتي: %s. اختار القسم اللي يهمك وشوف العروض الحية.' % '، '.join(CATS[s][0] for s in slugs)))}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0a0a0e">
+<link rel="canonical" href="{url}">
+<link rel="stylesheet" href="/deals.css">
+<script type="application/ld+json">{ld}</script>
+</head>
+<body>
+{header}<main id="main">
+<section class="article-head"><div class="wrap">
+<h1>كل الأقسام</h1>
+<p style="color:#6b655c">{total} عرض حي موزّعين على {len(slugs)} قسم. كل قسم بيتحدّث تلقائيًا، والسعر المعتمد هو اللي في صفحة المنتج على أمازون.</p>
+</div></section>
+<section class="section" style="padding-top:12px"><div class="wrap">
+<div style="display:flex;flex-wrap:wrap;gap:10px">{''.join(cards)}</div>
+<p style="margin-top:24px"><a class="btn btn-deal" style="color:#fff" href="/">شوف كل العروض</a></p>
+</div></section>
+</main>
+{footer}'''
+    os.makedirs(os.path.join(site, 'c'), exist_ok=True)
+    path = os.path.join(site, 'c', 'index.html')
+    old = open(path, encoding='utf-8').read() if os.path.exists(path) else ''
+    if old != page:
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(page)
+    return len(slugs), total
+
+
 def article_title(site, slug):
     p = os.path.join(site, 'articles', slug + '.html')
     if not os.path.exists(p):
@@ -584,6 +666,7 @@ def article_title(site, slug):
 
 def footer_strip(slugs):
     links = ''.join('<a href="/c/%s">%s</a>' % (s, CATS[s][0]) for s in slugs)
+    links += '<a href="/c/" style="font-weight:700">كل الأقسام</a>'
     return (STRIP_START +
             '\n    <div class="wrap" style="padding-top:16px">'
             '<div style="display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;line-height:1.9">'
