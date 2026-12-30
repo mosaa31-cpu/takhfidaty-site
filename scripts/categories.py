@@ -582,6 +582,12 @@ def build(site, deals, header, footer):
             open(os.path.join(site, 'c', path_for(number).rsplit('/', 1)[-1] + '.html'), 'w', encoding='utf-8').write(page)
             written.append(path_for(number).rsplit('/', 1)[-1])
     ensure_redirects(site, removed, avail)
+    # 2026-12-30: the index must be rebuilt from the same snapshot as the pages, or it keeps
+    # linking a category the daily run just removed (that happened to /c/other at 11:38).
+    try:
+        build_index(site, deals, header, footer)
+    except Exception:
+        pass
     return written
 
 
