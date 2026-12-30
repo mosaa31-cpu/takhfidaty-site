@@ -1,26 +1,26 @@
 skipped 70 products with no real title / no category / no image
 cards: collapsed 56 duplicate listing(s) - same product under another ASIN
 pages: 1000 product (منهم 126 مش ظاهرين في الكروت)
-feed: 874 deals, 874 unique ASINs; pages before: 1846
+feed: 874 deals, 874 unique ASINs; pages before: 1865
 generated specs available for 76 products (32 من data/specs.json)
-stale pages: 680 kept alive as "العرض خلص", 185 left alone (soft-hidden), 0 removed (unparseable)
-ended pages: 0 expired after 30d -> 301 (0 new rule), 685 still tracked
+stale pages: 876 kept alive as "العرض خلص", 0 left alone (soft-hidden), 0 removed (unparseable)
+ended pages: 0 expired after 30d -> 301 (0 new rule), 876 still tracked
 seeded ended pages from data/ended-seed.json: 0
-static feed snapshot: 874 deals, 295760 bytes
+static feed snapshot: 874 deals, 294801 bytes
 best.html picks refreshed: 18 products
-pages: 1865 (added 19, removed 0) - rewrote 1000, skipped 0 unchanged
-sitemap: 1286 urls (82 static + 24 /c/ + 1180 /p/)
-category pages: 24; footer strip updated on 2077 files
+pages: 1876 (added 11, removed 0) - rewrote 1000, skipped 0 unchanged
+sitemap: 1107 urls (83 static + 24 /c/ + 1000 /p/)
+category pages: 24; footer strip updated on 0 files
 articles updated: 29
 articles index rebuilt: False
-notify tags injected: 2095 pages
+notify tags injected: 2107 pages
 structured data cleaned on 0 pages
 feed.xml changed: True
-archive: 5 weeks, 3748 deals
+archive: 5 weeks, 3758 deals
 deals.html link block changed: 16
 deals.js KNOWN changed: True
 dead product cards pruned on 69 article files
 clean-URL links fixed on 83 files
 homepage prerender changed: True
-asset version stamped on 2095 files
+asset version stamped on 2107 files
 update_exit=0
