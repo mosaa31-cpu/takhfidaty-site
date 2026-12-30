@@ -6,7 +6,9 @@
 // from the tracker API. Read-only: it never writes anything and never calls Amazon.
 //
 // Deploy: drop this file in the site repo, push, Pages builds the Function.
-// No bindings, no env vars, no secrets needed.
+// One env var: PRODUCT_API_KEY (Pages secret, same value as the worker secret).
+// It is sent as the x-api-key header so the tracker answers at all; without it
+// the API refuses with 401 and this page falls back to a real 404.
 
 const API = "https://amazon-eg-price-tracker.mosaa31.workers.dev/api/product";
 const SITE = "https://takhfidaty.com";
@@ -190,7 +192,11 @@ export async function onRequestGet(context) {
   // 2) No static page: try the tracker API (read-only, cached 5 min at the edge).
   let product = null;
   try {
-    const res = await fetch(`${API}?asin=${asin}`, { cf: { cacheTtl: 300, cacheEverything: true } });
+    const apiKey = String((context.env && context.env.PRODUCT_API_KEY) || "");
+    const res = await fetch(`${API}/${asin}`, {
+      headers: apiKey ? { "x-api-key": apiKey } : {},
+      cf: { cacheTtl: 300, cacheEverything: true },
+    });
     if (res.ok) product = await res.json();
   } catch (e) {
     product = null;

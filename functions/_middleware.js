@@ -299,7 +299,7 @@ async function feedDeal(asin) {
 
 async function trackerDeal(asin) {
   try {
-    const res = await fetch(TRACKER_API + encodeURIComponent(asin), { cf: { cacheTtl: 120 } });
+    const res = await fetch(TRACKER_API + "/" + encodeURIComponent(asin), { headers: tkHeaders(), cf: { cacheTtl: 120 } });
     if (!res.ok) return null;
     const j = await res.json();
     if (!j || !j.asin) return null;
@@ -319,7 +319,7 @@ async function arTitle(asin, fallback) {
   if (!key) return fb;
   if (AR_TITLES.has(key)) return AR_TITLES.get(key) || fb;
   try {
-    const res = await fetch(TRACKER_API + encodeURIComponent(key), { cf: { cacheTtl: 900, cacheEverything: true } });
+    const res = await fetch(TRACKER_API + "/" + encodeURIComponent(key), { headers: tkHeaders(), cf: { cacheTtl: 900, cacheEverything: true } });
     if (res.ok) {
       const j = await res.json();
       const x = String((j && j.title) || "").replace(/\s+/g, " ").trim();
@@ -473,7 +473,11 @@ async function dealPage(deal, ended) {
 
 
 
-const TRACKER_API = "https://amazon-eg-price-tracker.mosaa31.workers.dev/api/product?asin=";
+const TRACKER_API = "https://amazon-eg-price-tracker.mosaa31.workers.dev/api/product";
+// The tracker refuses an unauthenticated read (401), so every call carries the key.
+// onRequest sets TRACKER_KEY from the PRODUCT_API_KEY Pages secret on each request.
+var TRACKER_KEY = "";
+function tkHeaders() { return TRACKER_KEY ? { "x-api-key": TRACKER_KEY } : {}; }
 
 
 
@@ -560,7 +564,8 @@ async function indexLookup(asin) {
 
 async function trackerCategory(asin) {
   try {
-    const res = await fetch(TRACKER_API + encodeURIComponent(asin), {
+    const res = await fetch(TRACKER_API + "/" + encodeURIComponent(asin), {
+      headers: tkHeaders(),
       cf: { cacheTtl: 300, cacheEverything: true },
     });
     if (!res.ok) return "other";
@@ -1043,6 +1048,7 @@ async function withVerification(html) {
 }
 
 export async function onRequest(context) {
+  TRACKER_KEY = String((context.env && context.env.PRODUCT_API_KEY) || "");
   const url = new URL(context.request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
 

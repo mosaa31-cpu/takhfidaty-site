@@ -75,14 +75,14 @@ jobs:
           git clone --depth 1 git@github.com:mosaa31-cpu/takhfidaty-d1-backups.git "$RUNNER_TEMP/repo"
           cp "$f" "$RUNNER_TEMP/repo/takhfidaty-clicks-$ts.sql.gz"
           cd "$RUNNER_TEMP/repo"
-          ls -1 takhfidaty-clicks-*.sql.gz | sort | head -n -14 | xargs -r rm -f
+          ls -1 takhfidaty-*.sql.gz | sort | head -n -14 | xargs -r rm -f
           git add -A
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git -c user.name="takhfidaty-bot" \
               -c user.email="takhfidaty-bot@users.noreply.github.com" \
               commit -q -m "d1 clicks snapshot $ts"
           git push -q origin HEAD:main
-          echo "kept: $(ls -1 takhfidaty-clicks-*.sql.gz | wc -l)"
+          echo "kept: $(ls -1 takhfidaty-*.sql.gz | wc -l)"
 
       - name: Wipe the dump and the key from the runner
         if: always()
