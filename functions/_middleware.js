@@ -1120,9 +1120,14 @@ export async function onRequest(context) {
   // Preserve the fixed short links in _redirects. This rule is only for an ASIN.
   const go = /^\/go\/([A-Z0-9]{10})$/i.exec(path);
   if (go && (context.request.method === "GET" || context.request.method === "HEAD")) {
+    // 2026-12-30 (main): this branch answered the click itself and never told the go worker,
+    // so /go/<ASIN>?src=tg-groups landed in /stats as "direct" — the src tag was dropped.
+    // Hand the click to the worker the same way _redirects does: it records asin, src, referer
+    // and bot, then redirects to Amazon with the tag. It answers an unknown slug with 404, so
+    // this cannot bounce back here.
     return new Response(null, { status: 302, headers: {
-      location: "https://www.amazon.eg/dp/" + go[1].toUpperCase() + "?tag=" + AFF_TAG,
-      "cache-control": "no-store", "referrer-policy": "strict-origin-when-cross-origin",
+      location: GO_WORKER + "/go/" + go[1].toUpperCase() + url.search,
+      "cache-control": "no-store",
     }});
   }
 
