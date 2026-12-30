@@ -237,12 +237,23 @@ def d1_present(day: str):
             log("::warning::مش قادر أقرا %s (HTTP %s) — محتاج secret D1_BACKUPS_TOKEN" % (D1_REPO, exc.code))
             return None
         raise SystemExit("D1 repo read failed: HTTP %s" % exc.code)
+    found = None
+    clicks = None
     for entry in entries or []:
         name = entry.get("name") or ""
         if name.endswith(".sql.gz") and day in name and (entry.get("size") or 0) > 0:
-            log("D1: %s موجود في %s" % (name, D1_REPO))
-            return True
-    return False
+            found = found or name
+            if name.startswith("takhfidaty-clicks-"):
+                clicks = clicks or name
+    if found:
+        log("D1: %s موجود في %s" % (found, D1_REPO))
+    # 2026-12-30: the repo holds two families. takhfidaty-d1-snapshot-* is the deals dump
+    # from deals-d1-backup.yml; takhfidaty-clicks-* is the click database from
+    # d1-backup.yml. A day can have the snapshot and still be missing the clicks backup,
+    # which is the one that only exists inside Cloudflare.
+    if found and not clicks:
+        log("::warning::نسخة الكليكات (takhfidaty-clicks-*) ناقصة لليوم %s في %s" % (day, D1_REPO))
+    return bool(found)
 
 
 def d1_ok(day: str) -> str:
