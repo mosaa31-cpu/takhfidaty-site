@@ -16,6 +16,7 @@ Usage: python3 scripts/update.py [site_dir]
 """
 
 
+import datetime
 import hashlib
 import json
 import os
@@ -371,6 +372,43 @@ def rebuild_sitemap(pages, archive_ok=True, lastmod_for=None):
 
 
 ASSET_RE = re.compile(r'(/assets/[A-Za-z0-9._/-]+\.(?:css|js))(?:\?v=[0-9A-Za-z]+)?')
+
+
+# 2026-12-30 (main): صفحات «العرض خلص» بتتراكم للأبد (653 في 30/12). بعد ENDED_TTL_DAYS
+# بتتحول 301 لقسمها وتتشال من الموقع ومن الخرائط.
+ENDED_TTL_DAYS = 30
+ENDED_AT = os.path.join(os.path.dirname(HERE), 'data', 'ended-at.json')
+
+
+def load_ended_at():
+    try:
+        with open(ENDED_AT, encoding='utf-8') as fh:
+            d = json.load(fh)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_ended_at(d):
+    try:
+        with open(ENDED_AT, 'w', encoding='utf-8') as fh:
+            json.dump(d, fh, ensure_ascii=False, indent=1, sort_keys=True)
+    except OSError:
+        pass
+
+
+def add_asin_redirect(site, asin, cat):
+    """سطر 301 واحد لكل منتج خلص — published_union بيقراه كمان."""
+    path = os.path.join(site, '_redirects')
+    cur = ''
+    if os.path.exists(path):
+        with open(path, encoding='utf-8') as fh:
+            cur = fh.read()
+    if ('/p/%s ' % asin) in cur or ('/p/%s\t' % asin) in cur:
+        return False
+    with open(path, 'a', encoding='utf-8') as fh:
+        fh.write('\n/p/%s  /c/%s  301\n' % (asin, cat or 'other'))
+    return True
 
 
 
@@ -812,6 +850,9 @@ def main():
     ended = 0
     removed = 0
     soft_kept = 0
+    expired = 0
+    redirected = 0
+    ended_at = load_ended_at()
     for a in sorted(stale):
         path = os.path.join(SITE, 'p', a + '.html')
         e = existing_product(path)
@@ -839,10 +880,31 @@ def main():
         if st == 'soft':
             soft_kept += 1
             continue
+        first_ended = ended_at.setdefault(a, TODAY)
+        try:
+            age = (datetime.date.fromisoformat(TODAY) - datetime.date.fromisoformat(first_ended)).days
+        except ValueError:
+            age = 0
+        if age >= ENDED_TTL_DAYS:
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+            if add_asin_redirect(SITE, a, e.get('cat')):
+                redirected += 1
+            expired += 1
+            ended_at.pop(a, None)
+            continue
         write_ended_page(a, e, pool, SITE)
         ended += 1
     log('stale pages: %d kept alive as "العرض خلص", %d left alone (soft-hidden), %d removed (unparseable)'
         % (ended, soft_kept, removed))
+    for a in list(ended_at):
+        if a in written:
+            ended_at.pop(a, None)
+    save_ended_at(ended_at)
+    log('ended pages: %d expired after %dd -> 301 (%d new rule), %d still tracked'
+        % (expired, ENDED_TTL_DAYS, redirected, len(ended_at)))
     # صفحات منتجات اتنشرت قبل الإصلاح وبقت 404: بتتعاد من سجل النشر data/ended-seed.json
     seed_path = os.path.join(os.path.dirname(HERE), 'data', 'ended-seed.json')
     seeded = 0
@@ -979,7 +1041,8 @@ def main():
             _live.append((_a, _titles[_a]))
     block_changed = paginate_products(_live)
 
-    total_urls = rebuild_sitemap(pages, archive_ok=True, lastmod_for=_lastmod)
+    _ended_pages = {a for a in ended_at if os.path.exists(os.path.join(SITE, 'p', a + '.html'))}
+    total_urls = rebuild_sitemap(pages - _ended_pages, archive_ok=True, lastmod_for=_lastmod)
     save_hashes(new_hashes)
     feed_changed = rss.build(SITE, deals, pages)
     notify_changed = notify.inject(SITE)

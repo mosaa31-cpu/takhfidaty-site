@@ -602,6 +602,14 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
 
 
 
+_ASSET_RE = re.compile(r'(/assets/[A-Za-z0-9._/-]+\.(?:css|js))(?:\?v=[0-9A-Za-z]+)?')
+
+
+def _norm_stamp(html):
+    """نفس الصفحة من غير نسخة الأصول — للمقارنة قبل الكتابة."""
+    return _ASSET_RE.sub(r'\1', html)
+
+
 def render_all(deals, outdir, specs_map=None):
     """Write one page per live deal. Returns the list of ASINs written."""
     from collections import defaultdict
@@ -645,9 +653,20 @@ def render_all(deals, outdir, specs_map=None):
         seen.add(asin)
         d = dict(d)
         d['asin'] = asin
-        open('%s/p/%s.html' % (outdir, asin), 'w', encoding='utf-8').write(
-            page(d, related(asin, effective_cat(d)), (specs_map or {}).get(asin),
-                 dup=tc[serp_title(d['title'])] > 1,
-                 dup_meta=mc[product_summary(d['title'], CAT.get(effective_cat(d), CAT['other'])[0], specs_of(d['title']))] > 1))
+        html_out = page(d, related(asin, effective_cat(d)), (specs_map or {}).get(asin),
+                        dup=tc[serp_title(d['title'])] > 1,
+                        dup_meta=mc[product_summary(d['title'], CAT.get(effective_cat(d), CAT['other'])[0], specs_of(d['title']))] > 1)
+        # 2026-12-30 (main): البيلد بيكتب 1800+ صفحة كل مرة. لو الصفحة زي ما هي (بعد تجاهل ?v=)
+        # مفيش داعي نكتبها تاني.
+        dest = '%s/p/%s.html' % (outdir, asin)
+        try:
+            with open(dest, encoding='utf-8') as fh:
+                if _norm_stamp(fh.read()) == _norm_stamp(html_out):
+                    urls.append(asin)
+                    continue
+        except OSError:
+            pass
+        with open(dest, 'w', encoding='utf-8') as fh:
+            fh.write(html_out)
         urls.append(asin)
     return urls
