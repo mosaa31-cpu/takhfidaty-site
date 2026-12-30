@@ -197,6 +197,20 @@ def backup_age(day: str):
     return newest, age
 
 
+def d1_present(day: str) -> bool:
+    """True لو فيه ملف D1 فعلي في مجلد اليوم — مش بس المجلد نفسه.
+
+    ٣٠/١٢/٢٠٢٦: مجلد backups/<day>/ كان موجود (من snapshot) وملف d1-*.sql.gz
+    ناقص، والواتش دوج كان بيعتبر المجلد كفاية فما شغّلش التصدير خالص.
+    """
+    entries = call("GET", "/repos/%s/contents/backups/%s" % (REPO, day), allow_404=True) or []
+    for entry in entries:
+        name = entry.get("name") or ""
+        if name.startswith("d1-") and name.endswith(".sql.gz") and (entry.get("size") or 0) > 0:
+            return True
+    return False
+
+
 def ensure_backup(day: str):
     """Make sure there is a snapshot for <day>. Returns (present, report_lines).
 
@@ -210,30 +224,40 @@ def ensure_backup(day: str):
         log("backup: آخر نسخة %s — العمر %d يوم (المرجع %s)" % (newest, age, day))
         if age > BACKUP_MAX_AGE_DAYS:
             log("::warning::النسخة الاحتياطية قديمة: %s بعمر %d يوم" % (newest, age))
-    if newest == day:
-        log("backup for %s is present, nothing to do" % day)
+    have_d1 = d1_present(day)
+    if newest == day and have_d1:
+        log("backup for %s is present (snapshot + D1 dump), nothing to do" % day)
         return True, []
-    log("backup for %s is missing" % day)
-    for workflow in (D1_WORKFLOW, BACKUP_WORKFLOW):
+    if newest == day and not have_d1:
+        log("::warning::snapshot for %s exists but the D1 dump is missing" % day)
+    else:
+        log("backup for %s is missing" % day)
+
+    todo = []
+    if not have_d1:
+        todo.append(D1_WORKFLOW)
+    if newest != day:
+        todo.append(BACKUP_WORKFLOW)
+    for workflow in todo:
         if any((r.get("status") or "") in ACTIVE for r in runs_of(workflow, day)):
             log("%s is already running today, leaving it alone" % workflow)
-            return True, []
+            return have_d1 and newest == day, []
     if DRY:
-        log("DRY RUN, would dispatch %s then %s" % (D1_WORKFLOW, BACKUP_WORKFLOW))
-        return False, ["%s ثم %s (تجربة، مفيش تشغيل)" % (D1_WORKFLOW, BACKUP_WORKFLOW)]
+        log("DRY RUN, would dispatch %s" % " then ".join(todo))
+        return False, ["%s (تجربة، مفيش تشغيل)" % " ثم ".join(todo)]
 
     lines = []
-    line, ok = run_and_wait(D1_WORKFLOW)
-    lines.append(line)
-    if not ok:
-        log("the D1 export did not succeed, so the backup was not started")
-        return backup_age(day)[0] == day, lines
-    line, _ = run_and_wait(BACKUP_WORKFLOW)
-    lines.append(line)
+    for workflow in todo:
+        line, ok = run_and_wait(workflow)
+        lines.append(line)
+        if not ok:
+            log("%s did not succeed, stopping here" % workflow)
+            break
     newest_after, age_after = backup_age(day)
-    present = newest_after == day
-    log("backup for %s after the run: %s (آخر نسخة %s، العمر %s)" % (
-        day, "present" if present else "still missing", newest_after, age_after))
+    present = newest_after == day and d1_present(day)
+    log("backup for %s after the run: %s (آخر نسخة %s، العمر %s، D1 %s)" % (
+        day, "present" if present else "still missing", newest_after, age_after,
+        "موجود" if d1_present(day) else "ناقص"))
     return present, lines
 
 
@@ -297,7 +321,7 @@ def main() -> int:
     present, backup_lines = ensure_backup(day)
     if backup_lines:
         notes.append(
-            "**النسخة الاحتياطية:** مجلد `backups/%s` كان ناقص.\n%s\n- بعد التشغيل: %s"
+            "**النسخة الاحتياطية:** `backups/%s` كان ناقص (snapshot أو ملف D1).\n%s\n- بعد التشغيل: %s"
             % (day, "\n".join("- " + l for l in backup_lines), "موجود" if present else "لسه ناقص")
         )
 
