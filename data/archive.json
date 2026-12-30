@@ -685,7 +685,7 @@
 "cat": "fashion",
 "first": 1796561609,
 "last": 1798485602,
-"live": true
+"live": false
 },
 "B0G366KQJF": {
 "asin": "B0G366KQJF",
@@ -725,7 +725,7 @@
 "cat": "fashion",
 "first": 1796831430,
 "last": 1798485602,
-"live": true
+"live": false
 },
 "B0D3C4Z68W": {
 "asin": "B0D3C4Z68W",
@@ -4357,7 +4357,7 @@
 "cat": "fashion",
 "first": 1796558309,
 "last": 1798649102,
-"live": false
+"live": true
 },
 "B0FGVTJS64": {
 "asin": "B0FGVTJS64",
@@ -4597,7 +4597,7 @@
 "cat": "grocery",
 "first": 1797127649,
 "last": 1798491811,
-"live": true
+"live": false
 },
 "B0HFRY7G5Q": {
 "asin": "B0HFRY7G5Q",
@@ -5229,7 +5229,7 @@
 "cat": "fashion",
 "first": 1796845769,
 "last": 1798653302,
-"live": false
+"live": true
 },
 "B09FPNBMHH": {
 "asin": "B09FPNBMHH",
@@ -6029,7 +6029,7 @@
 "cat": "beauty",
 "first": 1797166709,
 "last": 1798483802,
-"live": true
+"live": false
 },
 "B0DW4FCWGT": {
 "asin": "B0DW4FCWGT",
@@ -6449,7 +6449,7 @@
 },
 "B0DTQ85XDK": {
 "asin": "B0DTQ85XDK",
-"title": "Natavis Vitamin C Serum – 30 ml - Ferulic Acid – Niacinamide - Aloe Vera - Hyaluronic Acid - Brightens Skin - Anti-Aging Power - Skin Strengthening - Hydration & Nourishment - Anti",
+"title": "سيروم فيتامين سي ناتافيس 30 مل",
 "cat": "beauty",
 "first": 1797267302,
 "last": 1798654503,
@@ -7109,7 +7109,7 @@
 "cat": "fashion",
 "first": 1797231002,
 "last": 1798654503,
-"live": false
+"live": true
 },
 "B0CKJ8123N": {
 "asin": "B0CKJ8123N",
@@ -7293,7 +7293,7 @@
 "cat": "fashion",
 "first": 1797209402,
 "last": 1798489504,
-"live": true
+"live": false
 },
 "B0DVT7ZCVG": {
 "asin": "B0DVT7ZCVG",
@@ -7957,7 +7957,7 @@
 "cat": "beauty",
 "first": 1797269401,
 "last": 1798493843,
-"live": true
+"live": false
 },
 "B0FXH3K7CX": {
 "asin": "B0FXH3K7CX",
@@ -8005,7 +8005,7 @@
 "cat": "home",
 "first": 1797272102,
 "last": 1798493841,
-"live": true
+"live": false
 },
 "B09H6LZR7Y": {
 "asin": "B09H6LZR7Y",
@@ -8297,7 +8297,7 @@
 },
 "B0DBHRWRKC": {
 "asin": "B0DBHRWRKC",
-"title": "Wireless Earphones, Redmi buds 6 Play, 36 Hours Playtime, AI Call Noise Reduction, Ultra Lightweight, Compatible with Google Fast Pair, Fast Charging, Black |6 month manufacturer w",
+"title": "Xiaomi Wireless Earphones, Redmi buds 6 Play, 36 Hours Playtime, AI Call Noise Reduction, Ultra Lightweight, Compatible with Google Fast Pair, Fast Charging, Black |6 month manufac",
 "cat": "electronics",
 "first": 1797271501,
 "last": 1798652148,
@@ -8421,7 +8421,7 @@
 "cat": "hairmask",
 "first": 1797332401,
 "last": 1798493845,
-"live": true
+"live": false
 },
 "B0B86LMYRH": {
 "asin": "B0B86LMYRH",
@@ -8573,7 +8573,7 @@
 "cat": "home",
 "first": 1797313802,
 "last": 1798493841,
-"live": true
+"live": false
 },
 "B0CP855HDX": {
 "asin": "B0CP855HDX",
@@ -8933,7 +8933,7 @@
 "cat": "fashion",
 "first": 1797344701,
 "last": 1798647902,
-"live": true
+"live": false
 },
 "B0F1X65JD7": {
 "asin": "B0F1X65JD7",
@@ -8973,7 +8973,7 @@
 "cat": "home",
 "first": 1797343202,
 "last": 1798487102,
-"live": true
+"live": false
 },
 "B0BLCKJNJB": {
 "asin": "B0BLCKJNJB",
@@ -9061,7 +9061,7 @@
 "cat": "beauty",
 "first": 1797332401,
 "last": 1798483802,
-"live": true
+"live": false
 },
 "B0CLP35S4M": {
 "asin": "B0CLP35S4M",
@@ -9289,7 +9289,7 @@
 },
 "B0HM1XWT9V": {
 "asin": "B0HM1XWT9V",
-"title": "لودفيك كبسولات غسيل صحون ليمون 30",
+"title": "Ludwik Dishwasher Capsules 30 pcs Lemon Price Off",
 "cat": "health",
 "first": 1797357302,
 "last": 1798654503,
@@ -9645,7 +9645,7 @@
 "cat": "fashion",
 "first": 1797393601,
 "last": 1798493843,
-"live": true
+"live": false
 },
 "B0GK1DQJM6": {
 "asin": "B0GK1DQJM6",
@@ -9925,7 +9925,7 @@
 "cat": "fashion",
 "first": 1797378602,
 "last": 1798653624,
-"live": false
+"live": true
 },
 "B0BNNFQWDP": {
 "asin": "B0BNNFQWDP",
@@ -10821,7 +10821,7 @@
 "cat": "grocery",
 "first": 1797483902,
 "last": 1798493847,
-"live": true
+"live": false
 },
 "B07VJHN1SF": {
 "asin": "B07VJHN1SF",
@@ -10965,7 +10965,7 @@
 "cat": "beauty",
 "first": 1797432902,
 "last": 1798485947,
-"live": true
+"live": false
 },
 "B0114C3GDA": {
 "asin": "B0114C3GDA",
@@ -10997,7 +10997,7 @@
 "cat": "beauty",
 "first": 1797432902,
 "last": 1798493845,
-"live": true
+"live": false
 },
 "B0CJTZT3Q8": {
 "asin": "B0CJTZT3Q8",
@@ -11053,7 +11053,7 @@
 "cat": "beauty",
 "first": 1797432902,
 "last": 1798493845,
-"live": true
+"live": false
 },
 "B0HFGHKGYL": {
 "asin": "B0HFGHKGYL",
@@ -11357,7 +11357,7 @@
 "cat": "fashion",
 "first": 1797443702,
 "last": 1798654503,
-"live": false
+"live": true
 },
 "B0DSM47PT9": {
 "asin": "B0DSM47PT9",
@@ -11597,7 +11597,7 @@
 "cat": "fashion",
 "first": 1797510301,
 "last": 1798654503,
-"live": false
+"live": true
 },
 "B0FT3Y8JFS": {
 "asin": "B0FT3Y8JFS",
@@ -11997,7 +11997,7 @@
 "cat": "health",
 "first": 1797521702,
 "last": 1798493850,
-"live": true
+"live": false
 },
 "B0D6SYVHXF": {
 "asin": "B0D6SYVHXF",
@@ -12733,7 +12733,7 @@
 "cat": "fashion",
 "first": 1797555001,
 "last": 1798654503,
-"live": false
+"live": true
 },
 "B0FVCFYTT8": {
 "asin": "B0FVCFYTT8",
@@ -13445,7 +13445,7 @@
 "cat": "fashion",
 "first": 1797601801,
 "last": 1798654503,
-"live": false
+"live": true
 },
 "B0FGVWFHPX": {
 "asin": "B0FGVWFHPX",
@@ -13861,7 +13861,7 @@
 "cat": "beauty",
 "first": 1797432902,
 "last": 1798483802,
-"live": true
+"live": false
 },
 "B0FJMHYRPH": {
 "asin": "B0FJMHYRPH",
@@ -14117,7 +14117,7 @@
 "cat": "beauty",
 "first": 1797640501,
 "last": 1798493841,
-"live": true
+"live": false
 },
 "B0C16WF41R": {
 "asin": "B0C16WF41R",
@@ -14573,7 +14573,7 @@
 "cat": "electronics",
 "first": 1797678302,
 "last": 1798491034,
-"live": true
+"live": false
 },
 "B0FH3843SL": {
 "asin": "B0FH3843SL",
@@ -15181,7 +15181,7 @@
 "cat": "toys",
 "first": 1797741302,
 "last": 1798493843,
-"live": true
+"live": false
 },
 "B07953KM9C": {
 "asin": "B07953KM9C",
@@ -15565,7 +15565,7 @@
 "cat": "sports",
 "first": 1797760201,
 "last": 1798493845,
-"live": true
+"live": false
 },
 "B0CQLJRKVJ": {
 "asin": "B0CQLJRKVJ",
@@ -15629,7 +15629,7 @@
 "cat": "fashion",
 "first": 1797762002,
 "last": 1798654503,
-"live": false
+"live": true
 },
 "B0FVCSYQDR": {
 "asin": "B0FVCSYQDR",
@@ -16229,7 +16229,7 @@
 "cat": "fashion",
 "first": 1797789001,
 "last": 1798647902,
-"live": true
+"live": false
 },
 "B08QW5S99W": {
 "asin": "B08QW5S99W",
@@ -16285,7 +16285,7 @@
 "cat": "fashion",
 "first": 1797785402,
 "last": 1798485602,
-"live": true
+"live": false
 },
 "B0FT33K4QR": {
 "asin": "B0FT33K4QR",
@@ -18181,7 +18181,7 @@
 "cat": "fashion",
 "first": 1797953401,
 "last": 1798491034,
-"live": true
+"live": false
 },
 "B07TKWZP32": {
 "asin": "B07TKWZP32",
@@ -20037,7 +20037,7 @@
 "cat": "fashion",
 "first": 1798075201,
 "last": 1798493843,
-"live": true
+"live": false
 },
 "B0GQZ5N6TH": {
 "asin": "B0GQZ5N6TH",
@@ -20093,7 +20093,7 @@
 "cat": "grocery",
 "first": 1798071602,
 "last": 1798493843,
-"live": true
+"live": false
 },
 "B09GPC6PSK": {
 "asin": "B09GPC6PSK",
@@ -20109,7 +20109,7 @@
 "cat": "grocery",
 "first": 1798071602,
 "last": 1798493843,
-"live": true
+"live": false
 },
 "B0FWD8D266": {
 "asin": "B0FWD8D266",
@@ -20237,7 +20237,7 @@
 "cat": "beauty",
 "first": 1798078502,
 "last": 1798493845,
-"live": true
+"live": false
 },
 "B0D6KYMKCX": {
 "asin": "B0D6KYMKCX",
@@ -20349,7 +20349,7 @@
 "cat": "beauty",
 "first": 1798097401,
 "last": 1798493850,
-"live": true
+"live": false
 },
 "B0B5ZQTHJN": {
 "asin": "B0B5ZQTHJN",
@@ -20357,7 +20357,7 @@
 "cat": "electronics",
 "first": 1798095601,
 "last": 1798493845,
-"live": true
+"live": false
 },
 "B0CCVCF454": {
 "asin": "B0CCVCF454",
@@ -20389,7 +20389,7 @@
 "cat": "fashion",
 "first": 1798079701,
 "last": 1798493845,
-"live": true
+"live": false
 },
 "B0DQLNK6ZX": {
 "asin": "B0DQLNK6ZX",
@@ -20445,7 +20445,7 @@
 "cat": "grocery",
 "first": 1798087801,
 "last": 1798493847,
-"live": true
+"live": false
 },
 "B08WJM9PXG": {
 "asin": "B08WJM9PXG",
@@ -20453,7 +20453,7 @@
 "cat": "grocery",
 "first": 1798078802,
 "last": 1798493843,
-"live": true
+"live": false
 },
 "B08YY2VPN7": {
 "asin": "B08YY2VPN7",
@@ -20813,7 +20813,7 @@
 "cat": "toys",
 "first": 1798111201,
 "last": 1798493843,
-"live": true
+"live": false
 },
 "B0CW9JMNGV": {
 "asin": "B0CW9JMNGV",
@@ -20821,7 +20821,7 @@
 "cat": "home",
 "first": 1798108201,
 "last": 1798493845,
-"live": true
+"live": false
 },
 "B0BPF11X9Z": {
 "asin": "B0BPF11X9Z",
@@ -21085,7 +21085,7 @@
 "cat": "beauty",
 "first": 1798104302,
 "last": 1798493845,
-"live": true
+"live": false
 },
 "B0BNHG4R8G": {
 "asin": "B0BNHG4R8G",
@@ -21357,7 +21357,7 @@
 "cat": "fashion",
 "first": 1798131601,
 "last": 1798493850,
-"live": true
+"live": false
 },
 "B0BT9TR8WX": {
 "asin": "B0BT9TR8WX",
@@ -21429,7 +21429,7 @@
 "cat": "electronics",
 "first": 1798140902,
 "last": 1798493843,
-"live": true
+"live": false
 },
 "B0FHKPPJNP": {
 "asin": "B0FHKPPJNP",
@@ -21437,7 +21437,7 @@
 "cat": "electronics",
 "first": 1798137902,
 "last": 1798487402,
-"live": true
+"live": false
 },
 "B000G28J00": {
 "asin": "B000G28J00",
@@ -21481,7 +21481,7 @@
 },
 "B082BQGTMS": {
 "asin": "B082BQGTMS",
-"title": "Kenwood Prospario Plus KHC29.A0SI Stand Blender, Compact 4.3 Liter, 3 Pot, 1000 Watt - Silver International Warranty",
+"title": "Prospario Plus KHC29.A0SI Stand Blender, Compact 4.3 Liter, 3 Pot, 1000 Watt - Silver International Warranty",
 "cat": "home",
 "first": 1798140301,
 "last": 1798650902,
@@ -21581,7 +21581,7 @@
 "cat": "home",
 "first": 1798140301,
 "last": 1798652708,
-"live": false
+"live": true
 },
 "B09MC6CX2W": {
 "asin": "B09MC6CX2W",
@@ -21613,7 +21613,7 @@
 "cat": "kids",
 "first": 1798139102,
 "last": 1798493850,
-"live": true
+"live": false
 },
 "B08WT39GCF": {
 "asin": "B08WT39GCF",
@@ -21629,7 +21629,7 @@
 "cat": "kids",
 "first": 1798138801,
 "last": 1798488002,
-"live": true
+"live": false
 },
 "B0BMYLRTDZ": {
 "asin": "B0BMYLRTDZ",
@@ -21653,7 +21653,7 @@
 "cat": "kids",
 "first": 1798149001,
 "last": 1798493841,
-"live": true
+"live": false
 },
 "B09KVH2GNC": {
 "asin": "B09KVH2GNC",
@@ -21717,7 +21717,7 @@
 "cat": "electronics",
 "first": 1798137902,
 "last": 1798487402,
-"live": true
+"live": false
 },
 "B081544SQX": {
 "asin": "B081544SQX",
@@ -21725,7 +21725,7 @@
 "cat": "electronics",
 "first": 1798151102,
 "last": 1798493841,
-"live": true
+"live": false
 },
 "B0BR4BN54P": {
 "asin": "B0BR4BN54P",
@@ -21813,7 +21813,7 @@
 "cat": "home",
 "first": 1798160101,
 "last": 1798491034,
-"live": true
+"live": false
 },
 "B0HQ5CNM53": {
 "asin": "B0HQ5CNM53",
@@ -21829,7 +21829,7 @@
 "cat": "electronics",
 "first": 1798161001,
 "last": 1798654550,
-"live": false
+"live": true
 },
 "B07CZFND66": {
 "asin": "B07CZFND66",
@@ -21933,7 +21933,7 @@
 "cat": "electronics",
 "first": 1798161001,
 "last": 1798654552,
-"live": false
+"live": true
 },
 "B0HFFLC62Q": {
 "asin": "B0HFFLC62Q",
@@ -21997,7 +21997,7 @@
 "cat": "electronics",
 "first": 1798150802,
 "last": 1798493841,
-"live": true
+"live": false
 },
 "B07D2F8JPG": {
 "asin": "B07D2F8JPG",
@@ -22053,7 +22053,7 @@
 "cat": "electronics",
 "first": 1798137902,
 "last": 1798487402,
-"live": true
+"live": false
 },
 "B08B8XG5MC": {
 "asin": "B08B8XG5MC",
@@ -22141,7 +22141,7 @@
 "cat": "electronics",
 "first": 1798176902,
 "last": 1798493845,
-"live": true
+"live": false
 },
 "B0DG2MB7DR": {
 "asin": "B0DG2MB7DR",
@@ -22357,7 +22357,7 @@
 "cat": "electronics",
 "first": 1798149601,
 "last": 1798489504,
-"live": true
+"live": false
 },
 "B0D53N7BXJ": {
 "asin": "B0D53N7BXJ",
@@ -22365,7 +22365,7 @@
 "cat": "electronics",
 "first": 1798159502,
 "last": 1798489504,
-"live": true
+"live": false
 },
 "B0DMGND8GR": {
 "asin": "B0DMGND8GR",
@@ -22381,7 +22381,7 @@
 "cat": "home",
 "first": 1798178702,
 "last": 1798493847,
-"live": true
+"live": false
 },
 "B0CM6MSVD3": {
 "asin": "B0CM6MSVD3",
@@ -22437,7 +22437,7 @@
 "cat": "tools",
 "first": 1798188302,
 "last": 1798493847,
-"live": true
+"live": false
 },
 "B0B8YRD5V4": {
 "asin": "B0B8YRD5V4",
@@ -22453,7 +22453,7 @@
 "cat": "electronics",
 "first": 1798178401,
 "last": 1798493845,
-"live": true
+"live": false
 },
 "B07GQY3BJ6": {
 "asin": "B07GQY3BJ6",
@@ -22645,7 +22645,7 @@
 "cat": "fashion",
 "first": 1798201202,
 "last": 1798493847,
-"live": true
+"live": false
 },
 "B0F7LXC5RF": {
 "asin": "B0F7LXC5RF",
@@ -22789,7 +22789,7 @@
 "cat": "fashion",
 "first": 1798257001,
 "last": 1798493847,
-"live": true
+"live": false
 },
 "B0F642N2WL": {
 "asin": "B0F642N2WL",
@@ -22893,7 +22893,7 @@
 "cat": "beauty",
 "first": 1798243201,
 "last": 1798493847,
-"live": true
+"live": false
 },
 "B0CYQ5JQF4": {
 "asin": "B0CYQ5JQF4",
@@ -23269,7 +23269,7 @@
 "cat": "electronics",
 "first": 1798279201,
 "last": 1798493847,
-"live": true
+"live": false
 },
 "B0CHHPMWM3": {
 "asin": "B0CHHPMWM3",
@@ -23589,7 +23589,7 @@
 "cat": "fashion",
 "first": 1797780601,
 "last": 1798493845,
-"live": true
+"live": false
 },
 "B0BHST5KJP": {
 "asin": "B0BHST5KJP",
@@ -23661,7 +23661,7 @@
 "cat": "fashion",
 "first": 1798297502,
 "last": 1798493841,
-"live": true
+"live": false
 },
 "B0CKF3WZCP": {
 "asin": "B0CKF3WZCP",
@@ -23717,7 +23717,7 @@
 "cat": "electronics",
 "first": 1798140601,
 "last": 1798493843,
-"live": true
+"live": false
 },
 "B0HSWRNFZR": {
 "asin": "B0HSWRNFZR",
@@ -23813,7 +23813,7 @@
 "cat": "home",
 "first": 1798313402,
 "last": 1798488916,
-"live": true
+"live": false
 },
 "B0F7FMFP8D": {
 "asin": "B0F7FMFP8D",
@@ -23821,7 +23821,7 @@
 "cat": "electronics",
 "first": 1798310401,
 "last": 1798493841,
-"live": true
+"live": false
 },
 "B0F2BC6K8Q": {
 "asin": "B0F2BC6K8Q",
@@ -24357,7 +24357,7 @@
 "cat": "fashion",
 "first": 1798473001,
 "last": 1798652711,
-"live": false
+"live": true
 },
 "B0CYQ6NHHQ": {
 "asin": "B0CYQ6NHHQ",
@@ -24493,7 +24493,7 @@
 "cat": "fashion",
 "first": 1798471802,
 "last": 1798650617,
-"live": false
+"live": true
 },
 "B0C35C7W8X": {
 "asin": "B0C35C7W8X",
@@ -24517,7 +24517,7 @@
 "cat": "beauty",
 "first": 1798476601,
 "last": 1798653626,
-"live": false
+"live": true
 },
 "B0FP1QM57M": {
 "asin": "B0FP1QM57M",
@@ -24525,7 +24525,7 @@
 "cat": "fashion",
 "first": 1798476902,
 "last": 1798485602,
-"live": true
+"live": false
 },
 "B0FWD98CXZ": {
 "asin": "B0FWD98CXZ",
@@ -24557,7 +24557,7 @@
 "cat": "fashion",
 "first": 1798482002,
 "last": 1798489504,
-"live": true
+"live": false
 },
 "B0C7C4YLGD": {
 "asin": "B0C7C4YLGD",
@@ -24565,7 +24565,7 @@
 "cat": "fashion",
 "first": 1798482002,
 "last": 1798487102,
-"live": true
+"live": false
 },
 "B0CDQCWJ9L": {
 "asin": "B0CDQCWJ9L",
@@ -24581,7 +24581,7 @@
 "cat": "fashion",
 "first": 1798482002,
 "last": 1798488901,
-"live": true
+"live": false
 },
 "B0D3Z39D1R": {
 "asin": "B0D3Z39D1R",
@@ -24597,7 +24597,7 @@
 "cat": "fashion",
 "first": 1798485902,
 "last": 1798491034,
-"live": true
+"live": false
 },
 "B0FT3WM49P": {
 "asin": "B0FT3WM49P",
@@ -24605,7 +24605,7 @@
 "cat": "fashion",
 "first": 1798483802,
 "last": 1798489504,
-"live": true
+"live": false
 },
 "B0FW3K34VH": {
 "asin": "B0FW3K34VH",
@@ -24613,7 +24613,7 @@
 "cat": "fashion",
 "first": 1798483802,
 "last": 1798489504,
-"live": true
+"live": false
 },
 "B0FZDBDS69": {
 "asin": "B0FZDBDS69",
@@ -24621,7 +24621,7 @@
 "cat": "electronics",
 "first": 1798479602,
 "last": 1798489504,
-"live": true
+"live": false
 },
 "B0HFDL7TQQ": {
 "asin": "B0HFDL7TQQ",
@@ -24629,7 +24629,7 @@
 "cat": "electronics",
 "first": 1798485902,
 "last": 1798491034,
-"live": true
+"live": false
 },
 "B0DHSMJKVX": {
 "asin": "B0DHSMJKVX",
@@ -24693,7 +24693,7 @@
 "cat": "fashion",
 "first": 1798487402,
 "last": 1798491034,
-"live": true
+"live": false
 },
 "B0FW7VDHLM": {
 "asin": "B0FW7VDHLM",
@@ -24709,7 +24709,7 @@
 "cat": "electronics",
 "first": 1798487402,
 "last": 1798487402,
-"live": true
+"live": false
 },
 "B0B6FDW6CM": {
 "asin": "B0B6FDW6CM",
@@ -24749,7 +24749,7 @@
 "cat": "electronics",
 "first": 1798483202,
 "last": 1798493847,
-"live": true
+"live": false
 },
 "B0C9ZS6ZVQ": {
 "asin": "B0C9ZS6ZVQ",
@@ -24757,7 +24757,7 @@
 "cat": "beauty",
 "first": 1798485002,
 "last": 1798493845,
-"live": true
+"live": false
 },
 "B0CWL62ZX3": {
 "asin": "B0CWL62ZX3",
@@ -24765,7 +24765,7 @@
 "cat": "electronics",
 "first": 1798489504,
 "last": 1798493843,
-"live": true
+"live": false
 },
 "B0FQC1WY73": {
 "asin": "B0FQC1WY73",
@@ -24773,7 +24773,7 @@
 "cat": "home",
 "first": 1798491034,
 "last": 1798643702,
-"live": true
+"live": false
 },
 "B0DQ8TZLBY": {
 "asin": "B0DQ8TZLBY",
@@ -24781,7 +24781,7 @@
 "cat": "electronics",
 "first": 1798483202,
 "last": 1798493841,
-"live": true
+"live": false
 },
 "B09TSM2JMC": {
 "asin": "B09TSM2JMC",
@@ -24797,7 +24797,7 @@
 "cat": "home",
 "first": 1798491034,
 "last": 1798491034,
-"live": true
+"live": false
 },
 "B0D9YT6B5G": {
 "asin": "B0D9YT6B5G",
@@ -24805,7 +24805,7 @@
 "cat": "electronics",
 "first": 1798491034,
 "last": 1798491034,
-"live": true
+"live": false
 },
 "B0F2G7PMGN": {
 "asin": "B0F2G7PMGN",
@@ -24813,11 +24813,11 @@
 "cat": "fashion",
 "first": 1798491034,
 "last": 1798491034,
-"live": true
+"live": false
 },
 "B0F9X5KCK9": {
 "asin": "B0F9X5KCK9",
-"title": "Split Air Conditioner 2.25 HP 18000 (BTU/H) Inverter, Cool - Heat, Digital, Plasmacluster, ECO Mode, Dry Mode, Fast Cooling, Auto Swing, Self Clean, Tropical Compressor, White AY-X",
+"title": "SHARP Split Air Conditioner 2.25 HP 18000 (BTU/H) Inverter, Cool - Heat, Digital, Plasmacluster, ECO Mode, Dry Mode, Fast Cooling, Auto Swing, Self Clean, Tropical Compressor, Whit",
 "cat": "home",
 "first": 1798491034,
 "last": 1798653302,
@@ -24825,7 +24825,7 @@
 },
 "B0FQBZCGCF": {
 "asin": "B0FQBZCGCF",
-"title": "AI Eco Master 2.25 HP Inverter Cool Only Split AC – M1SEFT-18CRDN8F-Q8",
+"title": "Midea AI Eco Master 2.25 HP Inverter Cool Only Split AC – M1SEFT-18CRDN8F-Q8",
 "cat": "home",
 "first": 1798491034,
 "last": 1798653302,
@@ -24837,7 +24837,7 @@
 "cat": "electronics",
 "first": 1798489504,
 "last": 1798489504,
-"live": true
+"live": false
 },
 "B0FRCR9L1N": {
 "asin": "B0FRCR9L1N",
@@ -24845,7 +24845,7 @@
 "cat": "electronics",
 "first": 1798489504,
 "last": 1798489504,
-"live": true
+"live": false
 },
 "B0FVXHRN2W": {
 "asin": "B0FVXHRN2W",
@@ -24877,7 +24877,7 @@
 "cat": "electronics",
 "first": 1798489504,
 "last": 1798489504,
-"live": true
+"live": false
 },
 "B091J4M7ZH": {
 "asin": "B091J4M7ZH",
@@ -24885,7 +24885,7 @@
 "cat": "fashion",
 "first": 1798485602,
 "last": 1798485602,
-"live": true
+"live": false
 },
 "B0F1L6Z4JZ": {
 "asin": "B0F1L6Z4JZ",
@@ -25013,7 +25013,7 @@
 "cat": "beauty",
 "first": 1798287602,
 "last": 1798485002,
-"live": true
+"live": false
 },
 "B093X1YZM7": {
 "asin": "B093X1YZM7",
@@ -25037,7 +25037,7 @@
 "cat": "beauty",
 "first": 1798003201,
 "last": 1798485002,
-"live": true
+"live": false
 },
 "B0CZ1W6SMP": {
 "asin": "B0CZ1W6SMP",
@@ -25453,7 +25453,7 @@
 "cat": "beauty",
 "first": 1797475202,
 "last": 1798651802,
-"live": false
+"live": true
 },
 "B0CQJW789K": {
 "asin": "B0CQJW789K",
@@ -25461,7 +25461,7 @@
 "cat": "beauty",
 "first": 1797356702,
 "last": 1798650615,
-"live": false
+"live": true
 },
 "B0DD2LNP6R": {
 "asin": "B0DD2LNP6R",
@@ -25469,7 +25469,7 @@
 "cat": "beauty",
 "first": 1798078502,
 "last": 1798651802,
-"live": false
+"live": true
 },
 "B0DD2G76ZW": {
 "asin": "B0DD2G76ZW",
@@ -25477,7 +25477,7 @@
 "cat": "beauty",
 "first": 1797966302,
 "last": 1798650020,
-"live": false
+"live": true
 },
 "B08WJLG7SQ": {
 "asin": "B08WJLG7SQ",
@@ -25845,11 +25845,11 @@
 "cat": "home",
 "first": 1798498501,
 "last": 1798498501,
-"live": true
+"live": false
 },
 "B0FND1XJCN": {
 "asin": "B0FND1XJCN",
-"title": "Galaxy A17 LTE, Android Smartphone, 256GB Storage, 8GB RAM, Blue, 6x OS Upgrades, Large Display, 50MP OIS Camera - 1 Year Warranty/Local Version",
+"title": "Samsung Galaxy A17 LTE, Android Smartphone, 256GB Storage, 8GB RAM, Blue, 6x OS Upgrades, Large Display, 50MP OIS Camera - 1 Year Warranty/Local Version",
 "cat": "home",
 "first": 1798498501,
 "last": 1798652148,
@@ -25985,7 +25985,7 @@
 },
 "B07P7YSG1G": {
 "asin": "B07P7YSG1G",
-"title": "Kenwood kvl4110s chef xl 1200 w 6.7 liters - silver - international warranty",
+"title": "kvl4110s chef xl 1200 w 6.7 liters - silver - international warranty",
 "cat": "home",
 "first": 1798497035,
 "last": 1798650902,
@@ -26105,7 +26105,7 @@
 },
 "B08WJJMDRR": {
 "asin": "B08WJJMDRR",
-"title": "Lemon Sparkle Powerball Dishwasher Detergent All in One Max Tablets for Powerful Clean Everytime, 30 Tabs",
+"title": "Finish Lemon Sparkle Powerball Dishwasher Detergent All in One Max Tablets for Powerful Clean Everytime, 30 Tabs",
 "cat": "health",
 "first": 1798605006,
 "last": 1798654503,
@@ -26121,7 +26121,7 @@
 },
 "B0B133Y7TK": {
 "asin": "B0B133Y7TK",
-"title": "Dishwasher Rinse Aid, 400ml (Pack of 2) - Shinier and Drier Dishes, Up to 80 Washes, Lemon Scent",
+"title": "Finish Dishwasher Rinse Aid, 400ml (Pack of 2) - Shinier and Drier Dishes, Up to 80 Washes, Lemon Scent",
 "cat": "home",
 "first": 1798605006,
 "last": 1798654503,
@@ -26129,7 +26129,7 @@
 },
 "B0B1D3D6F3": {
 "asin": "B0B1D3D6F3",
-"title": "Dishwasher Detergent Tablets - Quantum Lemon Sparkle | 50 Tablets",
+"title": "Finish Dishwasher Detergent Tablets - Quantum Lemon Sparkle | 50 Tablets",
 "cat": "home",
 "first": 1798605006,
 "last": 1798654503,
@@ -26137,15 +26137,15 @@
 },
 "B0BVZYZYX5": {
 "asin": "B0BVZYZYX5",
-"title": "automatic dishwasher platinum plus 50 capsules",
-"cat": "home",
+"title": "Fairy automatic dishwasher platinum plus 50 capsules",
+"cat": "health",
 "first": 1798605006,
 "last": 1798654503,
 "live": true
 },
 "B0CNLSD7Q4": {
 "asin": "B0CNLSD7Q4",
-"title": "Free Standing Dishwasher 13 Set 60 cm Digital Stainless - SMS4EMI60V",
+"title": "Bosch Free Standing Dishwasher 13 Set 60 cm Digital Stainless - SMS4EMI60V",
 "cat": "home",
 "first": 1798605006,
 "last": 1798654503,
@@ -26161,7 +26161,7 @@
 },
 "B0D6RY1XGN": {
 "asin": "B0D6RY1XGN",
-"title": "Digital Dishwasher, 13 Place Settings, 8 Programs, Dark Stainless - ODH 813 V XBN, Made in Turkey",
+"title": "Ocean Digital Dishwasher, 13 Place Settings, 8 Programs, Dark Stainless - ODH 813 V XBN, Made in Turkey",
 "cat": "home",
 "first": 1798605006,
 "last": 1798654503,
@@ -26169,7 +26169,7 @@
 },
 "B0DFYJKVXC": {
 "asin": "B0DFYJKVXC",
-"title": "Dishwasher 15 Person 60 cm Inverter Digital 8 Programs, Automatic Open Door, Half Load, Total Care Basket, Ai Technology Foldable Racks, Express Wash, Extra Dry, Black, HF5C7F1PB-E",
+"title": "HOOVER Dishwasher 15 Person 60 cm Inverter Digital 8 Programs, Automatic Open Door, Half Load, Total Care Basket, Ai Technology Foldable Racks, Express Wash, Extra Dry, Black, HF5C",
 "cat": "home",
 "first": 1798605006,
 "last": 1798654503,
@@ -26177,7 +26177,7 @@
 },
 "B0DFYJTVWY": {
 "asin": "B0DFYJTVWY",
-"title": "Dishwasher 13 Person 60 cm Inverter Digital 5 Programs, Ai Technology, Half Load, Express Wash, ECO Wash, Rapid Programs, Intensive Program, Anthracite (Elaraby Warranty) HF3E9L0A-",
+"title": "HOOVER Dishwasher 13 Person 60 cm Inverter Digital 5 Programs, Ai Technology, Half Load, Express Wash, ECO Wash, Rapid Programs, Intensive Program, Anthracite (Elaraby Warranty) HF",
 "cat": "home",
 "first": 1798605006,
 "last": 1798654503,
@@ -26193,7 +26193,7 @@
 },
 "B0FSLPV731": {
 "asin": "B0FSLPV731",
-"title": "Series 4 Freestanding Dishwasher 60 cm14 Place Settings 6 Programs Stainless Steel Anti-Fingerprint Super Silence 44dB SMS46NB20V Black",
+"title": "Bosch Series 4 Freestanding Dishwasher 60 cm14 Place Settings 6 Programs Stainless Steel Anti-Fingerprint Super Silence 44dB SMS46NB20V Black",
 "cat": "home",
 "first": 1798605006,
 "last": 1798654503,
@@ -26201,7 +26201,7 @@
 },
 "B0GHJY27NV": {
 "asin": "B0GHJY27NV",
-"title": "11 Persons 6 Programs Dishwasher, 45 cm Size, Silver",
+"title": "Galanz 11 Persons 6 Programs Dishwasher, 45 cm Size, Silver",
 "cat": "home",
 "first": 1798605006,
 "last": 1798654503,
@@ -26209,7 +26209,7 @@
 },
 "B0GR62HYVK": {
 "asin": "B0GR62HYVK",
-"title": "Dishwasher, 13 Person Capacity, Silver - DFN436X",
+"title": "Ariston Dishwasher, 13 Person Capacity, Silver - DFN436X",
 "cat": "home",
 "first": 1798605006,
 "last": 1798654503,
@@ -26217,7 +26217,7 @@
 },
 "B0H7N8511J": {
 "asin": "B0H7N8511J",
-"title": "Dishwasher – 14 Place Settings - QuadWash™ - TrueSteam™ - Auto Open Dry - Heat Dry - ThinQ™ Wi-Fi - Direct Drive Inverter - Silver - DFC287HVS",
+"title": "LG Dishwasher – 14 Place Settings - QuadWash™ - TrueSteam™ - Auto Open Dry - Heat Dry - ThinQ™ Wi-Fi - Direct Drive Inverter - Silver - DFC287HVS",
 "cat": "home",
 "first": 1798605006,
 "last": 1798654503,
@@ -27505,7 +27505,7 @@
 },
 "B0DQ181HVY": {
 "asin": "B0DQ181HVY",
-"title": "Redmi Watch 5 – 2.07\" AMOLED Display, Built-in GPS, Bluetooth Calling, Advanced Health & Workout Tracking, Long Battery Life, Aluminum Alloy Frame, Purple",
+"title": "XIAOMI Redmi Watch 5 – 2.07\" AMOLED Display, Built-in GPS, Bluetooth Calling, Advanced Health & Workout Tracking, Long Battery Life, Aluminum Alloy Frame, Purple",
 "cat": "electronics",
 "first": 1798627519,
 "last": 1798652148,
@@ -27581,7 +27581,7 @@
 "cat": "electronics",
 "first": 1798627519,
 "last": 1798649102,
-"live": true
+"live": false
 },
 "B0D31YZ6N3": {
 "asin": "B0D31YZ6N3",
@@ -28185,7 +28185,7 @@
 },
 "B0GYM5186C": {
 "asin": "B0GYM5186C",
-"title": "Redmi A7 Pro Smartphone 4GB+128GB 4G, Battery 6000mAh Octa-Core Processor, 13MP AI Dual Camera, 6.9\" 120Hz Display, Mist Blue| 18 Month manufacturer warranty",
+"title": "Xiaomi Redmi A7 Pro Smartphone 4GB+128GB 4G, Battery 6000mAh Octa-Core Processor, 13MP AI Dual Camera, 6.9\" 120Hz Display, Mist Blue| 18 Month manufacturer warranty",
 "cat": "electronics",
 "first": 1798639503,
 "last": 1798652148,
@@ -28245,7 +28245,7 @@
 "cat": "electronics",
 "first": 1798639503,
 "last": 1798652148,
-"live": false
+"live": true
 },
 "B0HM1QLV3D": {
 "asin": "B0HM1QLV3D",
@@ -28281,7 +28281,7 @@
 },
 "B0F9FNZL8C": {
 "asin": "B0F9FNZL8C",
-"title": "Split Air Conditioner 2.25 HP 18000 (BTU/H) Inverter, Cool - Heat, (AIOT) Smart, Digital, Plasmacluster, ECO Mode, Fast Cooling, Auto Swing, Self Clean, Tropical Compressor, White",
+"title": "SHARP Split Air Conditioner 2.25 HP 18000 (BTU/H) Inverter, Cool - Heat, (AIOT) Smart, Digital, Plasmacluster, ECO Mode, Fast Cooling, Auto Swing, Self Clean, Tropical Compressor,",
 "cat": "home",
 "first": 1798640704,
 "last": 1798653302,
@@ -28289,7 +28289,7 @@
 },
 "B0F9FR6BTK": {
 "asin": "B0F9FR6BTK",
-"title": "Split Air Conditioner 3 HP 24000 (BTU/H) Inverter, Cool - Heat, (AIOT) Smart, Digital, Plasmacluster, ECO Mode, Fast Cooling, Auto Swing, Self Clean, Tropical Compressor, White AY-",
+"title": "SHARP Split Air Conditioner 3 HP 24000 (BTU/H) Inverter, Cool - Heat, (AIOT) Smart, Digital, Plasmacluster, ECO Mode, Fast Cooling, Auto Swing, Self Clean, Tropical Compressor, Whi",
 "cat": "home",
 "first": 1798640704,
 "last": 1798653302,
@@ -28297,7 +28297,7 @@
 },
 "B0FLWVKXZS": {
 "asin": "B0FLWVKXZS",
-"title": "Split Air Conditioner 3 HP Cool - Heat Inverter, Hidden Digital Display, Turbo Function, Defrost Function, Auto swing, Sleep Mode,Self Diagnose, (Turkey) White TY-VX24BEE",
+"title": "TORNADO Split Air Conditioner 3 HP Cool - Heat Inverter, Hidden Digital Display, Turbo Function, Defrost Function, Auto swing, Sleep Mode,Self Diagnose, (Turkey) White TY-VX24BEE",
 "cat": "home",
 "first": 1798640704,
 "last": 1798653302,
@@ -28321,7 +28321,7 @@
 },
 "B0FVTC1W67": {
 "asin": "B0FVTC1W67",
-"title": "Split Air Conditioner 3 HP 23500 (BTU/H) Inverter, Cool - Heat, Digital, Plasmacluster, ECO Mode, Dry Mode, Fast Cooling, Auto Swing, Self Clean, Tropical Compressor, White AY-XP24",
+"title": "SHARP Split Air Conditioner 3 HP 23500 (BTU/H) Inverter, Cool - Heat, Digital, Plasmacluster, ECO Mode, Dry Mode, Fast Cooling, Auto Swing, Self Clean, Tropical Compressor, White A",
 "cat": "home",
 "first": 1798640704,
 "last": 1798653302,
@@ -28337,7 +28337,7 @@
 },
 "B0H2BJPZ3P": {
 "asin": "B0H2BJPZ3P",
-"title": "2026 (R32) Xtream Pro NEW 3 HP Fixed Heat & Cool Split AC – M1SEFT-24HRN8F-Q8",
+"title": "Midea 2026 (R32) Xtream Pro NEW 3 HP Fixed Heat & Cool Split AC – M1SEFT-24HRN8F-Q8",
 "cat": "home",
 "first": 1798643702,
 "last": 1798653302,
@@ -28665,7 +28665,7 @@
 },
 "B0HJNPKMJB": {
 "asin": "B0HJNPKMJB",
-"title": "REDMI 17 5G Smartphone, 4GB RAM + 256GB, 6.9-Inch 120Hz Display, Snapdragon 4 Gen 5, 50MP Camera, 7500mAh Battery, 45W Turbo Charging, NFC, IP64, Blue – 18-Month Warranty",
+"title": "XIAOMI REDMI 17 5G Smartphone, 4GB RAM + 256GB, 6.9-Inch 120Hz Display, Snapdragon 4 Gen 5, 50MP Camera, 7500mAh Battery, 45W Turbo Charging, NFC, IP64, Blue – 18-Month Warranty",
 "cat": "electronics",
 "first": 1798627519,
 "last": 1798652148,
@@ -28929,7 +28929,7 @@
 },
 "B0FPJRVW58": {
 "asin": "B0FPJRVW58",
-"title": "Split Air Conditioner 4 HP Cool - Heat Inverter Digital Plasma Shield, Turbo Function, Defrost Function, Auto Restart, Self Diagnose, Tropical Rotary Compressor, Self Diagnose Whit",
+"title": "TORNADO Split Air Conditioner 4 HP Cool - Heat Inverter Digital Plasma Shield, Turbo Function, Defrost Function, Auto Restart, Self Diagnose, Tropical Rotary Compressor, Self Diagn",
 "cat": "home",
 "first": 1798640704,
 "last": 1798653302,
@@ -28969,7 +28969,7 @@
 },
 "B0H6VKX5Q9": {
 "asin": "B0H6VKX5Q9",
-"title": "Split Air Conditioner 2.25 HP Cool - Heat Inverter, Hidden Digital Display, Turbo Function, Defrost Function, Auto swing, Sleep Mode,Self Diagnose, White TY-LX18CHE",
+"title": "TORNADO Split Air Conditioner 2.25 HP Cool - Heat Inverter, Hidden Digital Display, Turbo Function, Defrost Function, Auto swing, Sleep Mode,Self Diagnose, White TY-LX18CHE",
 "cat": "home",
 "first": 1798640704,
 "last": 1798653302,
@@ -29269,7 +29269,7 @@
 "cat": "home",
 "first": 1798649703,
 "last": 1798649703,
-"live": false
+"live": true
 },
 "B07CB9CM1V": {
 "asin": "B07CB9CM1V",
@@ -29285,7 +29285,7 @@
 "cat": "home",
 "first": 1798649703,
 "last": 1798649703,
-"live": false
+"live": true
 },
 "B0BT8JMKNF": {
 "asin": "B0BT8JMKNF",
@@ -29293,7 +29293,7 @@
 "cat": "home",
 "first": 1798649445,
 "last": 1798654503,
-"live": false
+"live": true
 },
 "B0CB1SZW1T": {
 "asin": "B0CB1SZW1T",
@@ -29301,7 +29301,7 @@
 "cat": "fashion",
 "first": 1798649445,
 "last": 1798650902,
-"live": false
+"live": true
 },
 "B0CKS2KRZY": {
 "asin": "B0CKS2KRZY",
@@ -29309,7 +29309,7 @@
 "cat": "fashion",
 "first": 1798649445,
 "last": 1798650902,
-"live": false
+"live": true
 },
 "B0D1CNVNB7": {
 "asin": "B0D1CNVNB7",
@@ -29317,7 +29317,7 @@
 "cat": "fashion",
 "first": 1798649445,
 "last": 1798650902,
-"live": false
+"live": true
 },
 "B0DW996VGV": {
 "asin": "B0DW996VGV",
@@ -29341,7 +29341,7 @@
 "cat": "fashion",
 "first": 1798649445,
 "last": 1798652702,
-"live": false
+"live": true
 },
 "B0HQCKDZNR": {
 "asin": "B0HQCKDZNR",
@@ -29349,7 +29349,7 @@
 "cat": "home",
 "first": 1798649445,
 "last": 1798650902,
-"live": false
+"live": true
 },
 "B0DH4VM2XK": {
 "asin": "B0DH4VM2XK",
@@ -29357,7 +29357,7 @@
 "cat": "home",
 "first": 1798649445,
 "last": 1798649445,
-"live": false
+"live": true
 },
 "B0HWTPHZWF": {
 "asin": "B0HWTPHZWF",
@@ -29365,7 +29365,7 @@
 "cat": "electronics",
 "first": 1798647381,
 "last": 1798649438,
-"live": false
+"live": true
 },
 "B005A4195G": {
 "asin": "B005A4195G",
@@ -29381,7 +29381,7 @@
 "cat": "care",
 "first": 1798649102,
 "last": 1798649102,
-"live": false
+"live": true
 },
 "B0DZV2Z559": {
 "asin": "B0DZV2Z559",
@@ -29389,7 +29389,7 @@
 "cat": "electronics",
 "first": 1798649102,
 "last": 1798649102,
-"live": false
+"live": true
 },
 "B0FHQ5VQ5F": {
 "asin": "B0FHQ5VQ5F",
@@ -29509,7 +29509,7 @@
 "cat": "home",
 "first": 1798640704,
 "last": 1798647003,
-"live": true
+"live": false
 },
 "B0H2BKJ897": {
 "asin": "B0H2BKJ897",
@@ -29517,7 +29517,7 @@
 "cat": "home",
 "first": 1798647003,
 "last": 1798647003,
-"live": true
+"live": false
 },
 "B0H2MF1D6N": {
 "asin": "B0H2MF1D6N",
@@ -29621,7 +29621,7 @@
 "cat": "home",
 "first": 1798650902,
 "last": 1798650902,
-"live": false
+"live": true
 },
 "B08L1QNDTC": {
 "asin": "B08L1QNDTC",
@@ -29629,7 +29629,7 @@
 "cat": "home",
 "first": 1798650902,
 "last": 1798650902,
-"live": false
+"live": true
 },
 "B08N15CQ23": {
 "asin": "B08N15CQ23",
@@ -29637,7 +29637,7 @@
 "cat": "home",
 "first": 1798650902,
 "last": 1798650902,
-"live": false
+"live": true
 },
 "B09NTRFCR8": {
 "asin": "B09NTRFCR8",
@@ -29645,7 +29645,7 @@
 "cat": "home",
 "first": 1798650902,
 "last": 1798650902,
-"live": false
+"live": true
 },
 "B0FGWN6P5V": {
 "asin": "B0FGWN6P5V",
@@ -29653,7 +29653,7 @@
 "cat": "home",
 "first": 1798650902,
 "last": 1798650902,
-"live": false
+"live": true
 },
 "B0CLSS91BK": {
 "asin": "B0CLSS91BK",
@@ -29661,7 +29661,7 @@
 "cat": "electronics",
 "first": 1798650603,
 "last": 1798650603,
-"live": false
+"live": true
 },
 "B0CQ5KM2XC": {
 "asin": "B0CQ5KM2XC",
@@ -29669,7 +29669,7 @@
 "cat": "electronics",
 "first": 1798650603,
 "last": 1798650603,
-"live": false
+"live": true
 },
 "B0GWLJHTT7": {
 "asin": "B0GWLJHTT7",
@@ -29677,7 +29677,7 @@
 "cat": "electronics",
 "first": 1798650603,
 "last": 1798650603,
-"live": false
+"live": true
 },
 "B0HJY6WBF8": {
 "asin": "B0HJY6WBF8",
@@ -29685,7 +29685,7 @@
 "cat": "electronics",
 "first": 1798650603,
 "last": 1798653603,
-"live": false
+"live": true
 },
 "B0HJY7LSQT": {
 "asin": "B0HJY7LSQT",
@@ -29693,7 +29693,7 @@
 "cat": "electronics",
 "first": 1798650603,
 "last": 1798653603,
-"live": false
+"live": true
 },
 "B0HLN92J58": {
 "asin": "B0HLN92J58",
@@ -29701,7 +29701,7 @@
 "cat": "electronics",
 "first": 1798650603,
 "last": 1798651227,
-"live": false
+"live": true
 },
 "B08Z49DXMD": {
 "asin": "B08Z49DXMD",
@@ -29709,7 +29709,7 @@
 "cat": "home",
 "first": 1798650357,
 "last": 1798650357,
-"live": false
+"live": true
 },
 "B0G2JXY7P5": {
 "asin": "B0G2JXY7P5",
@@ -29717,7 +29717,7 @@
 "cat": "home",
 "first": 1798650357,
 "last": 1798653302,
-"live": false
+"live": true
 },
 "B0H2BH1XW8": {
 "asin": "B0H2BH1XW8",
@@ -29725,7 +29725,7 @@
 "cat": "home",
 "first": 1798650357,
 "last": 1798653302,
-"live": false
+"live": true
 },
 "B0FQC1YRLQ": {
 "asin": "B0FQC1YRLQ",
@@ -29741,7 +29741,7 @@
 "cat": "home",
 "first": 1798651503,
 "last": 1798654503,
-"live": false
+"live": true
 },
 "B0C34XQ59V": {
 "asin": "B0C34XQ59V",
@@ -29749,7 +29749,7 @@
 "cat": "fashion",
 "first": 1798651503,
 "last": 1798654503,
-"live": false
+"live": true
 },
 "B0CKXZTP7W": {
 "asin": "B0CKXZTP7W",
@@ -29765,7 +29765,7 @@
 "cat": "fashion",
 "first": 1798651503,
 "last": 1798652702,
-"live": false
+"live": true
 },
 "B0DS2CGVTY": {
 "asin": "B0DS2CGVTY",
@@ -29773,7 +29773,7 @@
 "cat": "home",
 "first": 1798651503,
 "last": 1798652702,
-"live": false
+"live": true
 },
 "B0F1XXGYS4": {
 "asin": "B0F1XXGYS4",
@@ -29789,7 +29789,7 @@
 "cat": "fashion",
 "first": 1798651503,
 "last": 1798654503,
-"live": false
+"live": true
 },
 "B0GPSC8K71": {
 "asin": "B0GPSC8K71",
@@ -29797,7 +29797,7 @@
 "cat": "fashion",
 "first": 1798651503,
 "last": 1798652702,
-"live": false
+"live": true
 },
 "B0H3T4LRY5": {
 "asin": "B0H3T4LRY5",
@@ -29813,7 +29813,7 @@
 "cat": "kitchen",
 "first": 1798652702,
 "last": 1798653028,
-"live": false
+"live": true
 },
 "B0G453CMJ8": {
 "asin": "B0G453CMJ8",
@@ -29821,7 +29821,7 @@
 "cat": "electronics",
 "first": 1798652148,
 "last": 1798652148,
-"live": false
+"live": true
 },
 "B0GNSKV4G5": {
 "asin": "B0GNSKV4G5",
@@ -29829,7 +29829,7 @@
 "cat": "electronics",
 "first": 1798652148,
 "last": 1798652148,
-"live": false
+"live": true
 },
 "B0GQLYXDGH": {
 "asin": "B0GQLYXDGH",
@@ -29837,7 +29837,7 @@
 "cat": "electronics",
 "first": 1798652148,
 "last": 1798654227,
-"live": false
+"live": true
 },
 "B0H1P3ZW95": {
 "asin": "B0H1P3ZW95",
@@ -29845,7 +29845,7 @@
 "cat": "electronics",
 "first": 1798652148,
 "last": 1798652148,
-"live": false
+"live": true
 },
 "B0H8YQC3S9": {
 "asin": "B0H8YQC3S9",
@@ -29853,7 +29853,7 @@
 "cat": "home",
 "first": 1798652148,
 "last": 1798652148,
-"live": false
+"live": true
 },
 "B0HRRMWWJG": {
 "asin": "B0HRRMWWJG",
@@ -29861,7 +29861,7 @@
 "cat": "electronics",
 "first": 1798652148,
 "last": 1798652148,
-"live": false
+"live": true
 },
 "B0CFKJFYVR": {
 "asin": "B0CFKJFYVR",
@@ -29869,7 +29869,7 @@
 "cat": "electronics",
 "first": 1798653603,
 "last": 1798653603,
-"live": false
+"live": true
 },
 "B0CKXXT67Z": {
 "asin": "B0CKXXT67Z",
@@ -29877,7 +29877,7 @@
 "cat": "fashion",
 "first": 1798653056,
 "last": 1798654503,
-"live": false
+"live": true
 },
 "B0CVZF15HN": {
 "asin": "B0CVZF15HN",
@@ -29885,7 +29885,7 @@
 "cat": "care",
 "first": 1798653603,
 "last": 1798653603,
-"live": false
+"live": true
 },
 "B0CX556421": {
 "asin": "B0CX556421",
@@ -29893,7 +29893,7 @@
 "cat": "electronics",
 "first": 1798653603,
 "last": 1798653603,
-"live": false
+"live": true
 },
 "B0DJGMFD3J": {
 "asin": "B0DJGMFD3J",
@@ -29901,7 +29901,7 @@
 "cat": "fashion",
 "first": 1798653056,
 "last": 1798654503,
-"live": false
+"live": true
 },
 "B0DJSRFDPH": {
 "asin": "B0DJSRFDPH",
@@ -29909,7 +29909,7 @@
 "cat": "fashion",
 "first": 1798653056,
 "last": 1798654503,
-"live": false
+"live": true
 },
 "B0DK31X3DH": {
 "asin": "B0DK31X3DH",
@@ -29917,7 +29917,7 @@
 "cat": "electronics",
 "first": 1798653603,
 "last": 1798653603,
-"live": false
+"live": true
 },
 "B0DSG46XDL": {
 "asin": "B0DSG46XDL",
@@ -29925,7 +29925,7 @@
 "cat": "electronics",
 "first": 1798653603,
 "last": 1798653603,
-"live": false
+"live": true
 },
 "B0FHQ5SYCV": {
 "asin": "B0FHQ5SYCV",
@@ -29933,7 +29933,7 @@
 "cat": "fashion",
 "first": 1798653056,
 "last": 1798654503,
-"live": false
+"live": true
 },
 "B0FJ2YTHHQ": {
 "asin": "B0FJ2YTHHQ",
@@ -29941,7 +29941,7 @@
 "cat": "electronics",
 "first": 1798653603,
 "last": 1798653603,
-"live": false
+"live": true
 },
 "B0GH6V92XT": {
 "asin": "B0GH6V92XT",
@@ -29949,7 +29949,7 @@
 "cat": "electronics",
 "first": 1798653603,
 "last": 1798653603,
-"live": false
+"live": true
 },
 "B0HFYQKZP9": {
 "asin": "B0HFYQKZP9",
@@ -29957,7 +29957,7 @@
 "cat": "electronics",
 "first": 1798653603,
 "last": 1798653603,
-"live": false
+"live": true
 },
 "B0HQVF15MC": {
 "asin": "B0HQVF15MC",
@@ -29965,7 +29965,7 @@
 "cat": "electronics",
 "first": 1798653603,
 "last": 1798653603,
-"live": false
+"live": true
 },
 "B0F5VDGK7H": {
 "asin": "B0F5VDGK7H",
@@ -29973,7 +29973,7 @@
 "cat": "home",
 "first": 1798653302,
 "last": 1798653302,
-"live": false
+"live": true
 },
 "B0FLWWQGZW": {
 "asin": "B0FLWWQGZW",
@@ -29981,7 +29981,7 @@
 "cat": "home",
 "first": 1798640704,
 "last": 1798640704,
-"live": false
+"live": true
 },
 "B001CJ2N94": {
 "asin": "B001CJ2N94",
@@ -29989,7 +29989,7 @@
 "cat": "health",
 "first": 1798654503,
 "last": 1798654503,
-"live": false
+"live": true
 },
 "B08MVQBRYK": {
 "asin": "B08MVQBRYK",
@@ -29997,7 +29997,7 @@
 "cat": "health",
 "first": 1798654503,
 "last": 1798654503,
-"live": false
+"live": true
 },
 "B08WJQ2LM6": {
 "asin": "B08WJQ2LM6",
@@ -30005,7 +30005,7 @@
 "cat": "health",
 "first": 1798654503,
 "last": 1798654503,
-"live": false
+"live": true
 },
 "B09TPNR7V8": {
 "asin": "B09TPNR7V8",
@@ -30013,7 +30013,7 @@
 "cat": "home",
 "first": 1798654503,
 "last": 1798654503,
-"live": false
+"live": true
 },
 "B0D914LQBH": {
 "asin": "B0D914LQBH",
@@ -30021,7 +30021,7 @@
 "cat": "health",
 "first": 1798654503,
 "last": 1798654503,
-"live": false
+"live": true
 },
 "B0F8841GGF": {
 "asin": "B0F8841GGF",
@@ -30029,7 +30029,7 @@
 "cat": "home",
 "first": 1798654503,
 "last": 1798654503,
-"live": false
+"live": true
 },
 "B0GD2127LL": {
 "asin": "B0GD2127LL",
@@ -30037,7 +30037,7 @@
 "cat": "home",
 "first": 1798654503,
 "last": 1798654503,
-"live": false
+"live": true
 },
 "B0GKCXJ337": {
 "asin": "B0GKCXJ337",
@@ -30045,7 +30045,7 @@
 "cat": "home",
 "first": 1798654503,
 "last": 1798654503,
-"live": false
+"live": true
 },
 "B0H876QLMP": {
 "asin": "B0H876QLMP",
@@ -30053,7 +30053,7 @@
 "cat": "home",
 "first": 1798654503,
 "last": 1798654503,
-"live": false
+"live": true
 },
 "B0HLMLJKKZ": {
 "asin": "B0HLMLJKKZ",
@@ -30061,7 +30061,7 @@
 "cat": "home",
 "first": 1798654503,
 "last": 1798654503,
-"live": false
+"live": true
 },
 "B0HWTVN5HL": {
 "asin": "B0HWTVN5HL",
@@ -30069,7 +30069,7 @@
 "cat": "electronics",
 "first": 1798647381,
 "last": 1798648531,
-"live": true
+"live": false
 },
 "B0FVD954Z9": {
 "asin": "B0FVD954Z9",
@@ -30077,6 +30077,6 @@
 "cat": "fashion",
 "first": 1798647902,
 "last": 1798647902,
-"live": true
+"live": false
 }
 }
