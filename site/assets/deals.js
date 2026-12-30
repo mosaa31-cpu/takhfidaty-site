@@ -556,6 +556,13 @@
       }
       return;
     }
+    // 2026-12-30 (main): on /page/N the grid still shows the newest PAGE deals (the paged
+    // list below it is what changes), so a range like "1-48" there is a lie about that page.
+    // The line says what is actually on screen instead.
+    if (/^\/page\/\d+/.test(location.pathname)) {
+      statusEl.textContent = 'بيتم عرض أحدث ' + ar(end) + ' من ' + ar(view.length) + ' عرض';
+      return;
+    }
     statusEl.textContent = 'بيتم عرض ' + ar(start + 1) + '–' + ar(end) + ' من ' + ar(view.length) + ' عرض';
   }
 
