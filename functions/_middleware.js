@@ -480,7 +480,7 @@ const TRACKER_API = "https://amazon-eg-price-tracker.mosaa31.workers.dev/api/pro
 
 let feedCache = { at: 0, asins: new Set(), byCat: {}, seenByAsin: new Map() };
 
-const SEEN_DATE = new Intl.DateTimeFormat("ar-EG", {
+const SEEN_DATE = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
   timeZone: "Africa/Cairo", day: "numeric", month: "long", year: "numeric",
 });
 function lastSeenBadge(value) {
