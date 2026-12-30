@@ -616,7 +616,8 @@ def _norm_stamp(html):
         html = _notify_inject(html)[0]
     except Exception:
         pass
-    return html
+    # الأرقام الهندية بتتحول بعد الكتابة، فالمقارنة لازم تتجاهل الفرق
+    return re.sub('[\u0660-\u0669]', lambda m: str(ord(m.group(0)) - 0x660), html)
 
 
 RELATED = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'related.json')
