@@ -20,6 +20,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import sys
 import time
 import urllib.request
@@ -486,6 +487,21 @@ def paginate_products(rows):
         open(os.path.join(folder, "index.html"), "w", encoding="utf-8").write(h)
         open(os.path.join(SITE, "page", "%d.html" % n), "w", encoding="utf-8").write(h)
         changed += 1
+
+    # لو عدد صفحات الترقيم قلّ، الصفحات الزيادة بتفضل بنسخة قديمة (وصف الرئيسية وog:url غلط)
+    # وبتفضل في الخريطة كمان. فبنشيلها هنا، والخريطة بتتبني من الملفات اللي على الديسك.
+    page_dir = os.path.join(SITE, "page")
+    if os.path.isdir(page_dir):
+        for name in sorted(os.listdir(page_dir)):
+            m = re.match(r"^(\d+)(\.html)?$", name)
+            if not m or int(m.group(1)) <= total:
+                continue
+            path = os.path.join(page_dir, name)
+            if os.path.isdir(path):
+                shutil.rmtree(path)
+            else:
+                os.remove(path)
+            changed += 1
     return changed
 
 
