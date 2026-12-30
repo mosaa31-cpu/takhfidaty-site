@@ -49,6 +49,8 @@ jobs:
       - name: Check today's build and backup, run whatever is missing
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # توكن بيشوف الريبو الخاص اللي فيه نسخ D1؛ من غيره الفحص بيرجع «مش متأكد»
+          D1_BACKUPS_TOKEN: ${{ secrets.D1_BACKUPS_TOKEN }}
           REPO: ${{ github.repository }}
           CHECK_DATE: ${{ inputs.date }}
           TARGET_WORKFLOW: ${{ inputs.target }}
