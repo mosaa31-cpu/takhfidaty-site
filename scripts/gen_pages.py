@@ -669,8 +669,14 @@ def render_all(deals, outdir, specs_map=None):
         if len(pool) < 2:
             pool = bycat.get('fashion') or []
         keep = [a for a in (pinned.get(asin) or []) if a != asin and a in titles][:n]
+        # link text = Arabic name (same helper as the H1)
+        _lbl = CAT.get(cat, CAT['other'])[0]
+
+        def _aname(a):
+            return clip(ar_name(a, titles.get(a, ''), _lbl), 60)
+
         if len(keep) >= n:
-            return [(a, clip(titles[a], 60)) for a in keep]
+            return [(a, _aname(a)) for a in keep]
         chosen = list(keep)
         for a, t in sorted(pool):
             if a == asin or a in chosen:
@@ -688,7 +694,7 @@ def render_all(deals, outdir, specs_map=None):
         if pinned.get(asin) != chosen:
             pinned[asin] = chosen
             pinned_dirty[0] = True
-        return [(a, clip(titles.get(a, ''), 60)) for a in chosen]
+        return [(a, _aname(a)) for a in chosen]
 
 
     from collections import Counter
