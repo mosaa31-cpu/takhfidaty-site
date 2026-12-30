@@ -286,3 +286,10 @@ body .post h2 { font-size: 19px; font-weight: 800; line-height: 1.5; }
 @media (min-width:760px){
   .pdp-body .btn-deal{max-width:420px}
 }
+
+/* الموبايل: العنوان والزرار الأول، الصورة بعده — الزرار لازم يبقى فوق الطية */
+@media (max-width: 720px) {
+  .pdp { display: flex; flex-direction: column; }
+  .pdp-body { order: 1; }
+  .pdp-media { order: 2; }
+}
