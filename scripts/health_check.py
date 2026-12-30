@@ -68,7 +68,12 @@ try:
         locs = re.findall(r"<loc>([^<]+)</loc>", body)
     if len(locs) < MIN_SITEMAP:
         problems.append("sitemap: %d urls (expected >= %d)" % (len(locs), MIN_SITEMAP))
-    off_host = [u for u in locs if not u.startswith(SITE)]
+    # 2026-12-30: the site moved to its own domain, so the sitemap now lists
+    # https://takhfidaty.com while this check still asked on the pages.dev host.
+    # Every URL looked like it was on another host and the check failed for hours.
+    # Both hosts are ours; accept either and keep flagging anything else.
+    ok_hosts = (SITE, "https://takhfidaty.com", "https://www.takhfidaty.com")
+    off_host = [u for u in locs if not u.startswith(ok_hosts)]
     if off_host:
         problems.append("sitemap: %d urls on another host, first: %s" % (len(off_host), off_host[0]))
     print("sitemap: %d urls" % len(locs))
