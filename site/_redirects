@@ -5,6 +5,12 @@
 
 # Amazon affiliate redirects (static replacement for the /go/ Functions)
 /go/earbuds  https://www.amazon.eg/dp/B08N5WP9NP?tag=takhfidaty00-21  302
+
+# 2026-12-30 (main): every other /go/* goes through the go worker, which records the click
+# (asin, src, referer, device, bot) and only then sends the visitor to Amazon. The named rules
+# above stay first, so a known slug never depends on the worker. The worker answers an unknown
+# slug with 404 (build go-2026-12-30-r1-404), never a redirect back here, so this cannot loop.
+/go/*  https://takhfidaty-go.mosaa31.workers.dev/go/:splat  302
 /go/cookware  https://www.amazon.eg/dp/B09DL769W9?tag=takhfidaty00-21  302
 /go/powerbank  https://www.amazon.eg/dp/B0F98H2B53?tag=takhfidaty00-21  302
 /go/braun  https://www.amazon.eg/dp/B08V11HCW8?tag=takhfidaty00-21  302

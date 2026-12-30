@@ -12,6 +12,8 @@
 const AFFILIATE = { tag: 'takhfidaty00-21' };
 
 const TAG = String(AFFILIATE.tag || '').trim();
+// Bumped on every deploy: /health reports it, so the run can prove the new build is live.
+const BUILD = 'go-2026-12-30-r1-404';
 const AMZ = 'https://www.amazon.eg/dp/';
 const ASIN_RE = /^[A-Z0-9]{10}$/;
 
@@ -157,16 +159,106 @@ async function collect(env, days) {
   };
 }
 
+
+// 2026-12-29 (main): a key-free page that takes the key in a form field. The key never
+// appears in the URL or in the page source; only the submitted value is checked.
+function sameSecret(a, b) {
+  const x = String(a || ''), y = String(b || '');
+  if (!x || !y || x.length !== y.length) return false;
+  let d = 0;
+  for (let i = 0; i < x.length; i++) d |= x.charCodeAt(i) ^ y.charCodeAt(i);
+  return d === 0;
+}
+
+const FORM_HEAD = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>أرقام الكليكات — تخفيضاتي</title>
+<style>
+:root{--bg:#0f141a;--card:#161d26;--line:#243040;--tx:#e8eef6;--mut:#93a4b8;--ok:#3ddc97;--warn:#ffb454}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif;padding:18px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:24px 0 8px;color:var(--mut);font-weight:600}
+.sub{color:var(--mut);font-size:13px;margin-bottom:16px}
+form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+label{color:var(--mut);font-size:13px}
+input[type=password]{flex:1;min-width:180px;background:#0f141a;border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:10px 12px;font:inherit}
+button{background:var(--ok);color:#08130d;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+.err{background:#3a1d1d;border:1px solid #7a2b2b;color:#ffd7d7;border-radius:10px;padding:10px 12px;margin:0 0 10px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:6px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{background:#1b2431;color:var(--mut);font-weight:600;font-size:13px}
+tr:last-child td{border-bottom:0}.src{font-weight:700;font-family:ui-monospace,monospace}
+.note{color:var(--mut);font-size:12px;margin-top:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 8px}
+.card2{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card2 .k{color:var(--mut);font-size:12.5px;margin-bottom:2px}
+.card2 .v{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+</style></head><body>`;
+
+function formBody(err) {
+  return `${err ? '<p class="err">' + esc(err) + '</p>' : ''}
+<form method="post" action="/stats-form" autocomplete="off">
+<label for="k">المفتاح</label>
+<input id="k" name="k" type="password" inputmode="text" autocomplete="off" required>
+<button type="submit">اعرض</button>
+</form>`;
+}
+
+function statsTable(d) {
+  const dayAgg = (arr) => {
+    const m = new Map();
+    for (const r of arr || []) m.set(r.day, (m.get(r.day) || 0) + Number(r.n || 0));
+    return m;
+  };
+  const pvD = dayAgg(d.daily_pv), ckD = dayAgg(d.daily_clicks);
+  const dayList = [...new Set([...pvD.keys(), ...ckD.keys()])].sort().reverse();
+  const today = dayList[0] || '—', yest = dayList[1] || '—';
+  const t = d.totals || {};
+  const num = (v) => Number(v || 0).toLocaleString('ar-EG');
+  const card = (k, v) => `<div class="card2"><div class="k">${esc(k)}</div><div class="v">${num(v)}</div></div>`;
+
+  const srcRows = (d.sources || [])
+    .map((s) => `<tr><td class="src">${esc(s.src)}</td><td>${num(s.pageviews)}</td><td>${num(s.clicks)}</td><td>${esc(s.ctr)}</td></tr>`)
+    .join('');
+  const pathRows = (d.top_paths || []).map((r) => `<tr><td class="src">${esc(r.path)}</td><td>${num(r.n)}</td></tr>`).join('');
+  const asinRows = (d.top_asins || []).map((r) => `<tr><td class="src">${esc(r.asin)}</td><td>${esc(r.src)}</td><td>${num(r.n)}</td></tr>`).join('');
+  const gen = d.generated_at ? new Date(d.generated_at).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo' }) : '—';
+
+  return `
+<div class="cards">
+${card('كليكات النهاردة (' + today + ')', ckD.get(today) || 0)}
+${card('كليكات أمس (' + yest + ')', ckD.get(yest) || 0)}
+${card('كليكات ٧ أيام', t.ck_h || 0)}
+${card('مشاهدات ٧ أيام', t.pv_h || 0)}
+</div>
+<h2>اليوم بيوم</h2>
+<table><thead><tr><th>اليوم</th><th>مشاهدات</th><th>كليكات</th></tr></thead><tbody>
+${dayList.map((x) => `<tr><td class="src">${esc(x)}</td><td>${num(pvD.get(x) || 0)}</td><td>${num(ckD.get(x) || 0)}</td></tr>`).join('') || '<tr><td colspan="3">لا يوجد</td></tr>'}
+</tbody></table>
+<h2>المصادر (٧ أيام)</h2>
+<table><thead><tr><th>المصدر</th><th>مشاهدات</th><th>كليكات</th><th>CTR</th></tr></thead><tbody>${srcRows || '<tr><td colspan="4">لا يوجد</td></tr>'}</tbody></table>
+<h2>أعلى الصفحات</h2>
+<table><thead><tr><th>الصفحة</th><th>مشاهدات</th></tr></thead><tbody>${pathRows || '<tr><td colspan="2">لا يوجد</td></tr>'}</tbody></table>
+<h2>أعلى المنتجات (كليكات)</h2>
+<table><thead><tr><th>ASIN</th><th>المصدر</th><th>كليكات</th></tr></thead><tbody>${asinRows || '<tr><td colspan="3">لا يوجد</td></tr>'}</tbody></table>
+<p class="note">آخر تحديث: ${esc(gen)} · الأرقام بشرية (البوتات والبёрست مستبعدة) · مفيش بيانات أوردرات عندنا — الكليكات بس.</p>`;
+}
+
+function formHtml(err, data) {
+  const body = data ? statsTable(data) : '';
+  const head = `<h1>أرقام الكليكات — تخفيضاتي</h1><div class="sub">دخّل المفتاح من الخزنة عشان تشوف الأرقام. الصفحة للقراءة بس.</div>`;
+  return FORM_HEAD + head + formBody(err) + body + '</body></html>';
+}
+
 function linksHtml() {
   const rows = [
-    ['tg', 'منشورات قناة تليجرام', 'https://takhfidaty.pages.dev/?src=tg'],
-    ['tg-desc', 'وصف القناة (اتظبط)', 'https://takhfidaty.pages.dev/?src=tg-desc'],
-    ['bot', 'رسايل البوت', 'https://takhfidaty.pages.dev/?src=bot'],
-    ['fb', 'صفحة فيسبوك', 'https://takhfidaty.pages.dev/?src=fb'],
-    ['ig', 'انستجرام', 'https://takhfidaty.pages.dev/?src=ig'],
-    ['x', 'تويتر / X', 'https://takhfidaty.pages.dev/?src=x'],
-    ['wa', 'واتساب', 'https://takhfidaty.pages.dev/?src=wa'],
-    ['site', 'أي مكان تاني (دليل، بروفايل، بوست)', 'https://takhfidaty.pages.dev/?src=NAME'],
+    ['tg', 'منشورات قناة تليجرام', 'https://takhfidaty.com/?src=tg'],
+    ['tg-desc', 'وصف القناة (اتظبط)', 'https://takhfidaty.com/?src=tg-desc'],
+    ['bot', 'رسايل البوت', 'https://takhfidaty.com/?src=bot'],
+    ['fb', 'صفحة فيسبوك', 'https://takhfidaty.com/?src=fb'],
+    ['ig', 'انستجرام', 'https://takhfidaty.com/?src=ig'],
+    ['x', 'تويتر / X', 'https://takhfidaty.com/?src=x'],
+    ['wa', 'واتساب', 'https://takhfidaty.com/?src=wa'],
+    ['site', 'أي مكان تاني (دليل، بروفايل، بوست)', 'https://takhfidaty.com/?src=NAME'],
   ];
   const tr = rows
     .map((r) => `<tr><td class="src">${esc(r[0])}</td><td>${esc(r[1])}</td><td><code>${esc(r[2])}</code></td></tr>`)
@@ -285,7 +377,7 @@ export default {
     const now = Math.floor(Date.now() / 1000);
     const day = dayOf(now);
 
-    if (path === '/health') return json({ ok: true, ts: now });
+    if (path === '/health') return json({ ok: true, ts: now, build: BUILD });
 
     // ---- outbound click: /go/<slug|ASIN>
     if (path.startsWith('/go/')) {
@@ -299,9 +391,9 @@ export default {
           env.DB.prepare(`INSERT INTO clicks (ts, day, slug, asin, src, ok, bot, ua, referer, country) VALUES (?,?,?,?,?,0,?,?,?,?)`)
             .bind(now, day, key.slice(0, 40), null, s, bot, uaFull, ref, country).run().catch(() => {})
         );
-        // 2026-12-30 (main): no bounce to the site's /go/ any more. takhfidaty.com now forwards
-        // every /go/* to this worker, so sending an unknown slug back there would loop forever.
-        // An unknown slug is a dead link: say so, once, and keep the row that was just written.
+        // 2026-12-30 (main): the site now forwards every /go/* here, so bouncing an unknown
+        // slug back to takhfidaty.com made an endless redirect. An unknown slug is a dead
+        // link: say so once, keep the row that was just written, and stop.
         return txt('unknown link', 404);
       }
       ctx.waitUntil(
@@ -343,6 +435,34 @@ export default {
       return new Response(reportHtml(data, days, key), {
         headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' },
       });
+    }
+
+    // ---- /stats-form (2026-12-29, main): key entered in a field, never in the URL.
+    if (path === '/stats-form') {
+      const htmlHeaders = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' };
+      if (req.method !== 'POST') return new Response(formHtml(''), { headers: htmlHeaders });
+      let body = '';
+      try {
+        body = await req.text();
+      } catch (e) {
+        body = '';
+      }
+      let submitted = '';
+      try {
+        submitted = new URLSearchParams(body).get('k') || '';
+      } catch (e) {
+        submitted = '';
+      }
+      if (!env.STATS_KEY || !sameSecret(submitted, env.STATS_KEY)) {
+        return new Response(formHtml('المفتاح غلط.'), { status: 403, headers: htmlHeaders });
+      }
+      let data;
+      try {
+        data = await collect(env, 7);
+      } catch (e) {
+        return new Response(formHtml('تعذر قراءة الأرقام دلوقتي.'), { status: 500, headers: htmlHeaders });
+      }
+      return new Response(formHtml('', data), { headers: htmlHeaders });
     }
 
     if (path === '/links') {
