@@ -11,6 +11,18 @@
 // the API refuses with 401 and this page falls back to a real 404.
 
 const API = "https://amazon-eg-price-tracker.mosaa31.workers.dev/api/product";
+
+// 2026-12-30 (المسوق): لينك دعوة موسوم باسم site (createChatInviteLink على @takhfidaty_eg).
+// إحصائيات تليجرام بتقول عدد المنضمين من الموقع. لو اللينك فاضي البلوك مبيظهرش خالص.
+const TG_INVITE = "https://t.me/+Nu3ERoKv0go3YzU0";
+const TG_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.9 4.3 18.9 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.7 8.5-7.7c.4-.3-.1-.5-.6-.2L7.3 12.9 2.8 11.5c-1-.3-1-1 .2-1.5l17.6-6.8c.8-.3 1.5.2 1.3 1.1Z" fill="currentColor"/></svg>';
+const TG_BLOCK = TG_INVITE
+  ? '<div class="tg-cta">' +
+    '<p class="tg-cta-l1">العرض ده ممكن يخلص في أي وقت</p>' +
+    '<p>العروض الجديدة بتنزل على القناة الأول، واللي بيخلص بسرعة بنبعته هناك قبل الموقع.</p>' +
+    '<a class="tg-cta-btn" href="' + TG_INVITE + '" target="_blank" rel="noopener">' + TG_ICON + 'انضم للقناة على تليجرام</a>' +
+    '</div>'
+  : "";
 const SITE = "https://takhfidaty.com";
 const CHANNEL = "https://t.me/takhfidaty_eg";
 
@@ -118,6 +130,11 @@ ${img ? `<meta property="og:image" content="${img}">` : ""}
   .shot{border:1px solid var(--line);border-radius:14px;background:#fff;padding:10px;text-align:center}
   .shot img{max-width:100%;height:auto;border-radius:8px}
   .note{font-size:13px;color:var(--muted);margin-top:14px}
+  .tg-cta{flex-basis:100%;margin-top:12px;background:#f1ece0;border:1px solid #e8e0d1;border-radius:12px;padding:14px 16px}
+  .tg-cta p{margin:0;font-size:14px;line-height:1.7;color:#0a0a0e}
+  .tg-cta .tg-cta-l1{font-weight:700}
+  .tg-cta .tg-cta-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#229ED9;color:#fff;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:700;font-size:15px;margin-top:10px}
+  @media(max-width:760px){.tg-cta .tg-cta-btn{width:100%;box-sizing:border-box}}
   footer{border-top:1px solid var(--line);background:#fff}
   .foot{display:flex;gap:18px;flex-wrap:wrap;padding:18px 0;font-size:14px;color:var(--muted)}
   .foot a{text-decoration:none}
@@ -147,7 +164,7 @@ ${img ? `<meta property="og:image" content="${img}">` : ""}
       <div class="btns">
         <a class="btn" href="/go/${esc(p.asin)}" rel="nofollow sponsored noopener" target="_blank">شوف السعر على أمازون</a>
         <a class="btn ghost" href="/deals">شوف كل العروض</a>
-        <a class="btn ghost" href="${CHANNEL}">تابعنا على تليجرام</a>
+        ${TG_BLOCK}
       </div>
       <p class="note">السعر والحالة بيتشوفوا على أمازون وقت ما تفتح الرابط. الصفحة دي بتتحدث تلقائيًا.</p>
     </div>
