@@ -365,7 +365,7 @@ def esc(s): return html.escape(s, quote=True)
 
 
 AR = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
-def arn(n): return str(n).translate(AR)
+def arn(n): return str(n)  # أرقام غربية — خطوة التطبيع في الوركفلو بتفرضها على كل صفحة
 
 
 CAIRO = ZoneInfo('Africa/Cairo')
