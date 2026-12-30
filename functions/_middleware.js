@@ -481,6 +481,12 @@ const TRACKER_API = "https://amazon-eg-price-tracker.mosaa31.workers.dev/api/pro
 // لو اللينك مش جاهز البلوك مبيظهرش خالص — مفيش لينك عادي بيتبعت ويتقاس كأنه موسوم.
 const TG_INVITE = "https://t.me/+Nu3ERoKv0go3YzU0";
 const TG_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.9 4.3 18.9 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.7 8.5-7.7c.4-.3-.1-.5-.6-.2L7.3 12.9 2.8 11.5c-1-.3-1-1 .2-1.5l17.6-6.8c.8-.3 1.5.2 1.3 1.1Z" fill="currentColor"/></svg>';
+const TG_CSS_PDP =
+  ".tg-cta{margin-top:12px;background:#f1ece0;border:1px solid #e8e0d1;border-radius:12px;padding:14px 16px}" +
+  ".tg-cta p{margin:0;font-size:14px;line-height:1.7;color:#0a0a0e}" +
+  ".tg-cta .tg-cta-l1{font-weight:700}" +
+  ".tg-cta .tg-cta-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#229ED9;color:#fff;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:700;font-size:15px;margin-top:10px}" +
+  "@media(max-width:720px){.tg-cta .tg-cta-btn{width:100%;box-sizing:border-box}}";
 const TG_CSS =
   ".tkp-tg{flex-basis:100%;margin-top:12px;background:#f1ece0;border:1px solid #e8e0d1;border-radius:12px;padding:14px 16px}" +
   ".tkp-tg p{margin:0;font-size:14px;line-height:1.7;color:#0a0a0e}" +
@@ -514,9 +520,18 @@ function lastSeenBadge(value) {
   if (!Number.isSafeInteger(ts) || ts <= 0 || ts > Date.now() / 1000 + 300) return "";
   return '<span data-last-seen="' + ts + '">آخر رصد: ' + SEEN_DATE.format(new Date(ts * 1000)) + '</span>';
 }
+const TG_BLOCK_STATIC = '<div class="tg-cta"><p class="tg-cta-l1">العرض ده ممكن يخلص في أي وقت</p><p>العروض الجديدة بتنزل على القناة الأول، واللي بيخلص بسرعة بنبعته هناك قبل الموقع.</p><a class="tg-cta-btn" href="' + TG_INVITE + '" target="_blank" rel="noopener">' + TG_ICON + 'انضم للقناة على تليجرام</a></div>';
+
 function withTelegramCta(html, path) {
   // آخر المقال، قبل الفوتر — نفس البلوك ونفس النص اللي في صفحة المنتج.
   if (!TG_INVITE) return html;
+  if (/^\/p\//.test(path)) {
+    // صفحة منتج استاتيكية: البلوك تحت زرار أمازون جوه نفس الصندوق.
+    if (html.indexOf('class="tg-cta"') !== -1) return html;
+    const m = html.match(/<a class="btn btn-deal"[^>]*>[\s\S]*?<\/a>/);
+    if (!m) return html;
+    return html.replace(m[0], m[0] + '<style>' + TG_CSS_PDP + '</style>' + TG_BLOCK_STATIC);
+  }
   if (!/^\/articles\/[^/]+/.test(path)) return html;
   if (html.indexOf('class="tkp-tg"') !== -1) return html;
   const style = "<style>" + TG_CSS.replace(/\.tkp-tg\{flex-basis:100%;/, ".tkp-tg{max-width:760px;margin:26px auto;") + "</style>";
