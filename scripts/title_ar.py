@@ -190,6 +190,9 @@ def _title_ar_inner(asin, title, cat_label=''):
     key0 = str(asin or '').strip().upper()
     if key0 in BY_ASIN:
         return BY_ASIN[key0]
+    # mostly Arabic -> keep the feed title, even if a generated one is already cached
+    if title and len(AR.findall(title)) > len(re.findall(r'[A-Za-z]', title)):
+        return title
     hit_asin = _load_asin().get(key0)
     if hit_asin:
         return hit_asin
@@ -197,12 +200,8 @@ def _title_ar_inner(asin, title, cat_label=''):
         return ''
     if title in MANUAL:
         return MANUAL[title]
-    # mostly Arabic (>50% of letters) -> keep as is, even with a Latin brand word;
-    # mostly Latin -> translate below.
-    _ar_n = len(AR.findall(title))
-    _la_n = len(re.findall(r'[A-Za-z]', title))
-    if _ar_n > _la_n:
-        return title
+    if AR.search(title):
+        return title                       # already Arabic (brand words aside), leave it alone
     hit = _load().get(title)
     if hit and hit.get('ar'):
         return hit['ar']
