@@ -814,6 +814,9 @@ function withPdpImage(html, path) {
   if (!/^\/p\//.test(path || "")) return html;
   let out = html;
   if (out.indexOf(PDP_IMG_OLD) >= 0) out = out.split(PDP_IMG_OLD).join(PDP_IMG_NEW);
+  // Pages rendered with another transform (_AC_SL500_ etc) are not covered by the pair above,
+  // so drop any Amazon transform on a product-page image: 4 of 14 sampled pages kept _AC_SL500_.
+  out = out.replace(/(https:\/\/m\.media-amazon\.com\/images\/I\/[A-Za-z0-9+._-]+?)\._[A-Za-z0-9_,]+_\.(jpg|jpeg|png|webp)/g, "$1.$2");
   if (out.indexOf(PDP_IMG_SCRIPT) < 0 && out.indexOf("</body>") >= 0) {
     out = out.replace("</body>", PDP_IMG_SCRIPT + "</body>");
   }
