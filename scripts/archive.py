@@ -169,11 +169,14 @@ def week_nav(k, number, count):
     prev = week_path(k, number - 1) if number > 1 else ''
     next_ = week_path(k, number + 1) if number < count else ''
     nav = []
-    if prev:
-        nav.append(f'<a class="chip" style="{chip}" href="{prev}" rel="prev">السابق</a>')
-    nav.append(f'<span style="{chip}" aria-current="page">صفحة {ar(number)} من {ar(count)}</span>')
-    if next_:
-        nav.append(f'<a class="chip" style="{chip}" href="{next_}" rel="next">التالي</a>')
+    # 2026-12-31 (SEO): the pager used to chain page 1 -> 2 -> 3, so the last page sat 26 clicks
+    # from the homepage. Every page of the week is now linked from every page of that week.
+    for n in range(1, count + 1):
+        href = week_path(k, n)
+        if n == number:
+            nav.append(f'<span style="{chip}" aria-current="page">{ar(n)}</span>')
+        else:
+            nav.append(f'<a class="chip" style="{chip}" href="{href}">{ar(n)}</a>')
     links = ''.join(f'<link rel="{r}" href="{SITE_BASE}{l}">\n' for r,l in [('prev',prev),('next',next_)] if l)
     return '<nav aria-label="صفحات الأسبوع" style="display:flex;gap:8px;margin:16px 0">' + ''.join(nav) + '</nav>', links
 
