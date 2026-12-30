@@ -28,7 +28,7 @@ gtag('config', 'G-ZSPQGPRZQC', { send_page_view: true });
     var p = { link_url: href, link_text: text, page_location: location.href };
     if (asin) p.asin = asin;
 
-    if (/amazon\./i.test(href) || /^\/go\//.test(raw)) {
+    if (/amazon\./i.test(href) || /^\/go\//.test(raw) || /takhfidaty-go|workers\.dev\/go\//i.test(href)) {
       gtag('event', 'affiliate_click', p);
     } else if (/t\.me\//i.test(href)) {
       p.cta = 'telegram';
