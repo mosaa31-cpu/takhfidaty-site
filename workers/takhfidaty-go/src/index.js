@@ -299,12 +299,9 @@ export default {
           env.DB.prepare(`INSERT INTO clicks (ts, day, slug, asin, src, ok, bot, ua, referer, country) VALUES (?,?,?,?,?,0,?,?,?,?)`)
             .bind(now, day, key.slice(0, 40), null, s, bot, uaFull, ref, country).run().catch(() => {})
         );
-        if (/^[a-z0-9_-]{1,40}$/i.test(key)) {
-          return new Response(null, {
-            status: 302,
-            headers: { location: 'https://takhfidaty.pages.dev/go/' + key, 'cache-control': 'no-store' },
-          });
-        }
+        // 2026-12-30 (main): no bounce to the site's /go/ any more. takhfidaty.com now forwards
+        // every /go/* to this worker, so sending an unknown slug back there would loop forever.
+        // An unknown slug is a dead link: say so, once, and keep the row that was just written.
         return txt('unknown link', 404);
       }
       ctx.waitUntil(

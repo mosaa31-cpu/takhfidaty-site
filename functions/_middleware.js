@@ -381,7 +381,7 @@ async function dealPage(deal, ended) {
   const catLabel = CAT_AR[cat] || CAT_AR.other;
   const img = deal.img ? esc(deal.img) : "";
   const url = "https://takhfidaty.com/p/" + asin;
-  const amazon = GO_WORKER + "/go/" + asin;   // counted by the go worker, which adds the tag
+  const amazon = GO_WORKER + "/go/" + asin + "?src=site";   // counted by the go worker, which adds the tag
   const catHref = "/c/" + esc(cat);
   const CSS =
     ".tkp{max-width:1000px;margin:0 auto;padding:26px 18px 50px}" +
@@ -859,7 +859,11 @@ function withLinkFix(html) {
   // /go/<x> on this domain is answered by an edge redirect rule that never reaches
   // the go worker, so clicks were invisible. Point the links at the worker itself:
   // it counts the click, adds the tag, then 302s to Amazon.
-  html = String(html).replace(/href="\/go\//g, 'href="' + GO_WORKER + '/go/');
+  // 2026-12-30 (main): every site click carries src=site so /stats can tell a site click
+  // from a channel click instead of lumping them all under "direct".
+  html = String(html)
+    .replace(/href="\/go\/([^"?#]+)"/g, 'href="' + GO_WORKER + '/go/$1?src=site"')
+    .replace(/href="\/go\/([^"]*)"/g, 'href="' + GO_WORKER + '/go/$1"');
   // Product links must go through /go/<ASIN>: that is the only place a click is
   // counted, and the worker adds the affiliate tag there. Hand-written article
   // pages and any template that missed the generator still carry raw amazon.eg
