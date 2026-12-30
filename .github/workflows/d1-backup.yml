@@ -42,6 +42,20 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: python scripts/d1_export.py .
 
+      - name: Verify the dump is fresh
+        run: |
+          # ٣٠/١٢/٢٠٢٦: الشغل كان بيطلع success ومفيش ملف D1 لليوم. الفحص ده
+          # بيفشل التشغيل لو مفيش ملف d1-*.sql.gz جديد فعليًا (آخر ٣ ساعات).
+          f=$(find backups -name 'd1-*.sql.gz' -size +0c -newermt '-3 hours' | sort | tail -1)
+          if [ -z "$f" ]; then
+            echo "::error::no fresh D1 dump: no d1-*.sql.gz modified in the last 3 hours"
+            find backups -name 'd1-*.sql.gz' -printf '%TY-%Tm-%Td %TH:%TM %s %p\n' | tail -5 || true
+            exit 1
+          fi
+          echo "fresh dump: $f"
+          ls -l "$f"
+          test -s "$f"
+
       - name: Commit the dump
         run: |
           git config user.name "takhfidaty-bot"
