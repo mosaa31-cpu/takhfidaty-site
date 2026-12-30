@@ -101,6 +101,28 @@ jobs:
             echo "$files" | xargs -r sed -i 's|takhfidaty\.pages\.dev|takhfidaty.com|g'
           fi
 
+      - name: Normalize Arabic-Indic digits to Western
+        run: |
+          # الأصفار الهندية (٠) بتتقري زي نقط صغيرة جوه الأرقام الكبيرة والجداول،
+          # فبنوحّد كل الأرقام في الصفحات لـ0-9. النص العربي زي ما هو.
+          python3 - <<'PY'
+          import pathlib
+          tbl = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
+          n = 0
+          for p in sorted(pathlib.Path('site').rglob('*')):
+              if p.suffix not in ('.html', '.xml', '.txt'):
+                  continue
+              try:
+                  s = p.read_text(encoding='utf-8')
+              except UnicodeDecodeError:
+                  continue
+              t = s.translate(tbl)
+              if t != s:
+                  p.write_text(t, encoding='utf-8')
+                  n += 1
+          print('normalized files:', n)
+          PY
+
       - name: Commit the regenerated files
         if: always()
         run: |
