@@ -876,8 +876,10 @@ def main():
         # 2026-12-30 (main): a product that only left the feed is HIDDEN, not finished. Only a
         # product Amazon itself says is gone gets the "العرض خلص" page; a hidden one keeps its
         # normal page and can come back with a real discount.
+        # only a HARD end earns the "العرض خلص" page. soft AND unknown both keep the page:
+        # an unreadable state must never become a claim that the offer finished.
         st = worker_state(a)
-        if st == 'soft':
+        if st != 'hard':
             soft_kept += 1
             continue
         first_ended = ended_at.setdefault(a, TODAY)
