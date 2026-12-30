@@ -528,6 +528,16 @@
 
 
   function updateStatus(start, end) {
+    // 2026-12-30 (main): the 60-second refresh calls this with no arguments, and the line read
+    // "بيتم عرض NaN–undefined من 745 عرض". The range is derived from the page state here, so
+    // every caller prints a real range and the last page clamps to the real end.
+    if (start == null || end == null || !isFinite(start) || !isFinite(end)) {
+      var tp = totalPages();
+      if (page > tp) page = tp;
+      if (page < 1) page = 1;
+      start = (page - 1) * PAGE;
+      end = Math.min(start + PAGE, view.length);
+    }
     statusEl.textContent = '';
     statusEl.hidden = false;
     if (view.length === 0) {
