@@ -86,6 +86,21 @@ def read_urls(path):
     return out
 
 
+def dedupe(rows, seen=None):
+    """سطر واحد لكل رابط في الخريطة، وأحدث lastmod هو اللي بيفضل."""
+    seen = set() if seen is None else seen
+    out, at = [], {}
+    for url, lastmod in rows:
+        if url in seen:
+            if url in at and lastmod > out[at[url]][1]:
+                out[at[url]] = (url, lastmod)
+            continue
+        seen.add(url)
+        at[url] = len(out)
+        out.append((url, lastmod))
+    return out
+
+
 def urlset(items):
     body = ''.join('<url><loc>%s</loc><lastmod>%s</lastmod></url>\n' % (u, d) for u, d in items)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -154,6 +169,26 @@ def local_file(url):
     return None
 
 
+# خطوات التطبيع اللي بتعدّل الصفحات بعد توليدها في نفس البيلد: توحيد الدومين،
+# الأرقام الهندية، وخلايا bidi. الهاش بيتحسب على الشكل النهائي ده، فترتيب
+# الخطوات في الوركفلو مش فارق: الصفحة اللي محتواها ما اتغيّرش بيفضل نفس الهاش.
+AR_DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
+TD_CELL = re.compile(r'(<td[^>]*>)((?:(?!</td>)[\s\S])*?)(</td>)')
+
+
+def normalize_page(blob):
+    blob = blob.replace('takhfidaty.pages.dev', 'takhfidaty.com').translate(AR_DIGITS)
+
+    def _cell(m):
+        pre, cell, post = m.groups()
+        plain = re.sub(r'<[^>]+>', '', cell).strip()
+        if plain and len(plain) > 2 and plain.isascii() and 'dir="ltr"' not in cell:
+            return pre + '<span dir="ltr">' + cell + '</span>' + post
+        return m.group(0)
+
+    return TD_CELL.sub(_cell, blob)
+
+
 def stable_digest(path):
     """A hash of the page's own content: title plus <main>, chrome stripped out."""
     try:
@@ -166,6 +201,7 @@ def stable_digest(path):
     blob = (title.group(1) if title else '') + (main.group(0) if main else text)
     for pattern, repl in VOLATILE:
         blob = pattern.sub(repl, blob)
+    blob = normalize_page(blob)
     return hashlib.sha256(blob.encode('utf-8')).hexdigest()
 
 
@@ -624,12 +660,20 @@ def main():
         feed_asins = set()
     if feed_asins:
         print('sitemap-split: feed asins=%d' % len(feed_asins))
+    # صفحات الأسئلة والمواسم ملكها ملف sitemap-questions، فمش بتتكتب في
+    # الملف الأساسي كمان (كانت بتطلع في الاتنين).
+    def _is_question(u):
+        return u.startswith(BASE + '/q/') or u == BASE + '/q' or \
+            u == BASE + '/seasons' or u.startswith(BASE + '/seasons/')
+
+    q_source = [(u, d) for u, d in urls if _is_question(u)]
     products = [(u, d) for u, d in urls
                 if '/p/' in u
                 and not _is_ended(SITE, u)
                 and not _noindex_page(SITE, u)
                 and (not feed_asins or u.rstrip('/').rsplit('/', 1)[-1] in feed_asins)]
-    core = [(u, d) for u, d in urls if '/p/' not in u and not _thin_article(SITE, u)]
+    core = [(u, d) for u, d in urls
+            if '/p/' not in u and not _is_question(u) and not _thin_article(SITE, u)]
     extra = [(u, d) for u, d in extra_pages({u for u, _ in core})
              if not _thin_article(SITE, u)]
     core += extra
@@ -668,6 +712,12 @@ def main():
         newest = max((d for _, d in core), default='')
         core.append((map_url, newest))
 
+    # سطر واحد لكل رابط: القايمة الموروثة من update.py ومولّد الترقيم كانوا
+    # بيضيفوا /page/N مرتين، و/seasons كان في الملفين. الفلترة هنا على مستوى
+    # الخريطة كلها قبل الكتابة.
+    seen = set()
+    core = dedupe(core, seen)
+    rest = dedupe(rest, seen)
     core.sort(key=lambda row: row[0])
     state = load_state()
     core = dated(core, state)
@@ -686,9 +736,12 @@ def main():
                    + '</sitemapindex>\n')
     qualified = []
 
-    questions = read_urls(QUESTIONS)
-    if questions:
-        write(QUESTIONS, urlset(questions))
+    # ملف الأسئلة = اللي فيه + أي صفحة سؤال/موسم ظهرت في المصدر ولسه مش فيه.
+    _q_rows = read_urls(QUESTIONS)
+    _have = {u for u, _ in _q_rows}
+    _q_rows += [(u, d) for u, d in q_source if u not in _have]
+    questions = dedupe(_q_rows, seen)
+    write(QUESTIONS, urlset(questions))
 
     write(ROBOTS, '# split-build v9\n'
                   'User-agent: *\n'

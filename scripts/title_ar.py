@@ -127,7 +127,10 @@ def bidi(text):
     Without the isolates a brand inside an Arabic name gets reordered by the
     browser's bidi algorithm and the words come out scrambled.
     """
-    return _LATIN_RUN.sub(lambda m: '\u2066' + m.group(0) + '\u2069', str(text or ''))
+    # idempotent: العلامات القديمة بتتشال قبل اللف، وإلا كل بيلد بيلفّ اللفة
+    # اللي قبلها تاني (⁦X⁩ -> ⁦⁦X⁩⁩) والنص بيتغيّر كل يوم من غير سبب.
+    plain = re.sub(r'[\u2066\u2069]', '', str(text or ''))
+    return _LATIN_RUN.sub(lambda m: '\u2066' + m.group(0) + '\u2069', plain)
 
 
 BY_ASIN = {

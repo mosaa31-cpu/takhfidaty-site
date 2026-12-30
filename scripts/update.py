@@ -331,8 +331,18 @@ def save_hashes(hashes):
 def rebuild_sitemap(pages, archive_ok=True, lastmod_for=None):
     path = os.path.join(SITE, 'sitemap.xml')
     old = open(path, encoding='utf-8').read()
-    keep = [u for u in re.findall(r'<url>(.*?)</url>', old, re.S)
-            if '/p/' not in u and '/c/' not in u and '/archive' not in u]
+    # سطر واحد لكل رابط: القايمة الموروثة بتيجي من خريطة الأمس، و/صفحة/ن
+    # بيضيفها مولّد الترقيم تحت، فلو سابناها في keep بتتكتب مرتين.
+    keep, _seen = [], set()
+    for _u in re.findall(r'<url>(.*?)</url>', old, re.S):
+        if '/p/' in _u or '/c/' in _u or '/archive' in _u:
+            continue
+        _loc = re.search(r'<loc>([^<]+)</loc>', _u)
+        _key = _loc.group(1).strip() if _loc else _u.strip()
+        if re.search(r'/page/[0-9]+$', _key) or _key in _seen:
+            continue
+        _seen.add(_key)
+        keep.append(_u)
     if archive_ok:
         names = ['archive'] + sorted(f[:-5] for f in os.listdir(SITE)
             if re.fullmatch(r'archive-[0-9]{4}-w[0-9]{2}(?:-page-[0-9]+)?\.html', f))
