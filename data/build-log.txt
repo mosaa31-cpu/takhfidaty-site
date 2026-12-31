@@ -9,20 +9,22 @@ seeded ended pages from data/ended-seed.json: 0
 static feed snapshot: 861 deals, 286677 bytes
 best.html picks refreshed: 18 products
 deal-of-day: same B0GSRM9LQN
-best.html layer failed: main() takes 0 positional arguments but 1 was given
-pages: 2002 (added 0, removed 0) - rewrote 1000, skipped 0 unchanged
+best-picks: 10 picks for 2026-12-31 (1000 priced asins today)
+best.html layer refreshed
+pages: 2002 (added 0, removed 0) - rewrote 161, skipped 839 unchanged
 sitemap: 1334 urls (85 static + 23 /c/ + 1226 /p/)
 category pages: 23; footer strip updated on 0 files
-articles updated: 67
+articles updated: 54
 articles index rebuilt: False
 notify tags injected: 2241 pages
 structured data cleaned on 0 pages
 feed.xml changed: True
 archive: 5 weeks, 3864 deals
-deals.html link block changed: 16
+deals.html link block changed: 14
 deals.js KNOWN changed: False
 dead product cards pruned on 90 article files
 clean-URL links fixed on 98 files
 homepage prerender changed: True
 asset version stamped on 2241 files
+OPTIONAL-SKIP-TOTAL 0
 update_exit=0
