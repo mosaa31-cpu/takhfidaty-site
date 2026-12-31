@@ -13,7 +13,10 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, 'site')
-TPL = os.path.join(SITE, 'q', 'real-discount-check.html')
+# 2026-12-31 (main): القالب كان مربوط بصفحة حقيقية (/q/real-discount-check) — وهي نفسها
+# صفحة المفروض تتحول 301 في بند التكرار. فصلت القالب في scripts/templates/q.html (بره site/
+# فمش بيتنشر) عشان أي تغيير في المولّد ميقدرش يكسر ٢٢ صفحة.
+TPL = os.path.join(ROOT, 'scripts', 'templates', 'q.html')
 BASE = 'https://takhfidaty.com'
 
 FILES = ['/downloads/aeo-15-8576ea98.md', '/downloads/aeo-8-more-9e28d7f7.md']
@@ -46,6 +49,18 @@ SLUGS = [
 ]
 # pages that already exist under another slug - do not create a second page for one question
 SKIP = {'amazon-eg-real-discount', 'amazon-eg-coupon-code'}
+
+# المرحلة ٢أ: الأسئلة اللي ليها صفحة أقوى (المقالة) ومسجّلة هنا، لكن التوليد لسه شغال زي ما هو.
+# المرحلة ٢ب (رفعة لوحدها) هي اللي بتتخطى التوليد وتضيف الـ301 وتحذف الملفات.
+REDIRECTED = {
+    'real-discount-check': '/articles/real-discount',
+    'best-time-to-buy-online-egypt': '/articles/best-time-to-buy',
+    'clothing-size-online': '/articles/clothing-size-guide',
+    'phone-budget-guide': '/articles/phone-budget-guide',
+    'amazon-eg-seller-trust': '/articles/seller-trust',
+    'amazon-eg-original-vs-fake': '/articles/original-vs-fake',
+    'amazon-eg-cash-on-delivery': '/articles/amazon-cash-on-delivery',
+}
 
 esc = lambda s: html.escape(str(s or ''), quote=True)
 AR_NUM = re.compile(r'^[\u0660-\u0669\d]+\.\s*')
