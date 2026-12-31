@@ -157,14 +157,34 @@ CAT_OVERRIDES = (
     ('grocery', ('knorr', 'seasoning mix', 'شوربة', 'توابل', 'بهارات')),
     ('electronics', ('kindle', 'e-reader', 'قارئ إلكتروني', 'ميكروفون', 'microphone',
                      'لابتوب', 'تابلت', 'هيدفون')),
+    ('care', ('جيليت', 'شفرات', 'شفرة', 'فينوس', 'gillette', 'razor', 'venus', 'فرشاة أسنان',
+              'toothbrush', 'معجون', 'deodorant', 'مزيل عرق')),
+    ('electronics', ('كاميرا', 'camera', 'لوجيتك', 'logitech', 'لوح رسم', 'graphic', 'حامل',
+                     'stand', 'holder', 'شاحن', 'charger', 'كابل', 'cable', 'بطارية', 'battery',
+                     'سماعة', 'headset', 'شاشة', 'monitor', 'كيبورد', 'keyboard', 'ماوس', 'mouse',
+                     'راوتر', 'router', 'تلفزيون', 'tv')),
+    ('home', ('موقد', 'خلاط', 'blender', 'تسخين', 'غسول الأطباق', 'مكنسة', 'vacuum', 'مروحة',
+              'fan', 'مصباح', 'lamp', 'ملاية', 'أكواب', 'صينية', 'طقم', 'منظم', 'organizer',
+              'مولينكس', 'moulinex', 'فرن', 'oven', 'قلاية', 'air fryer', 'مكواة', 'iron')),
+    ('fashion', ('أساور', 'سلسلة', 'خاتم', 'حقيبة', 'bag', 'ساعة', 'watch', 'نظارة', 'sunglass',
+                 'محفظة', 'wallet', 'حزام', 'belt')),
+    ('kids', ('لعبة', 'toy', 'أطفال', 'kids', 'بيبي', 'baby')),
+    ('sports', ('دمبل', 'dumbbell', 'yoga', 'يوجا', 'رياضة', 'fitness', 'كاوتش', 'mat')),
 )
 
 
 
 
+# منتجات خرجت من الفيد وفضلت صفحاتها، وأحمد حدد قسمها بنفسه (٣١/١٢).
+ASIN_CAT = {'B0GXQ16TN3': 'home', 'B0BBVHBNVT': 'kids'}
+
+
 def effective_cat(d):
     """The category a product is published under (never the unlinked 'other' bucket
     when a keyword rule can place it)."""
+    asin = (d.get('asin') or '').strip().upper()
+    if asin in ASIN_CAT:
+        return ASIN_CAT[asin]
     cat = d.get('cat') or 'other'
     if cat != 'other':
         return cat
@@ -172,7 +192,8 @@ def effective_cat(d):
     for slug, keys in CAT_OVERRIDES:
         if any(k in t for k in keys):
             return slug
-    return 'other'
+    # ولا قسم؟ الباب العام بيضمن إن الصفحة متربطة من صفحة قسم، بدل ما تفضل يتيمة.
+    return 'home'
 
 
 
