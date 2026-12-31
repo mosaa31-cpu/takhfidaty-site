@@ -154,6 +154,9 @@ def main():
         print('!! count mismatch: %d questions vs %d slugs' % (len(items), len(SLUGS)))
     made = []
     for item, slug in zip(items, SLUGS):
+        if slug in REDIRECTED:
+            print('  skip (301 in _redirects): %s -> %s' % (slug, REDIRECTED[slug]))
+            continue
         if slug in SKIP:
             print('  skip (page exists): %s  <- %s' % (slug, item['q'][:50]))
             continue

@@ -57,3 +57,15 @@
 # auto: أقسام اتشالت — 301 (قاعدة ٣ منتجات حية)
 
 # auto: أقسام اتشالت — 301 (قاعدة ٣ منتجات حية)
+
+# 2026-12-31 (main): ٧ أسئلة /q/ كان ليها نسخة أقوى في /articles/ — جوجل كان شايف صفحتين
+# لكل سؤال فمبيختارش ولا واحدة. الصفحة الأقوى تعيش، والتانية ٣٠١ ليها. ومقالة
+# today-amazon-deals اتحولت للـ/q/ لأنها الأقوى في الحالة دي.
+/q/real-discount-check              /articles/real-discount            301
+/q/best-time-to-buy-online-egypt    /articles/best-time-to-buy         301
+/q/clothing-size-online             /articles/clothing-size-guide      301
+/q/phone-budget-guide               /articles/phone-budget-guide       301
+/q/amazon-eg-seller-trust           /articles/seller-trust             301
+/q/amazon-eg-original-vs-fake       /articles/original-vs-fake         301
+/q/amazon-eg-cash-on-delivery       /articles/amazon-cash-on-delivery  301
+/articles/today-amazon-deals        /q/amazon-eg-deals-today           301
