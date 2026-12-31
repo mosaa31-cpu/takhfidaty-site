@@ -678,11 +678,20 @@ def main():
             u == BASE + '/seasons' or u.startswith(BASE + '/seasons/')
 
     q_source = [(u, d) for u, d in urls if _is_question(u)]
+    # 2026-12-31 (main): كان فيه شرط إن المنتج لازم يكون في `site/data/deals.json` —
+    # وده سناپشوت البيلد، وكان فيه ٨٦٠ منتج بينما الفيد الحي فيه ١٠٠٠. النتيجة: ١٤٠ منتج
+    # حي، صفحته موجودة وبترجع 200 وindex,follow، ومش معلن في أي سايت ماب.
+    # الحقيقة عن الصفحة نفسها كفاية: الصفحة موجودة، ولسه مش «العرض خلص»، ومش noindex.
+    def _page_live(u):
+        slug = u.rstrip('/').rsplit('/', 1)[-1]
+        return os.path.isfile(os.path.join(SITE, 'p', slug + '.html'))
+
     products = [(u, d) for u, d in urls
                 if '/p/' in u
                 and not _is_ended(SITE, u)
                 and not _noindex_page(SITE, u)
-                and (not feed_asins or u.rstrip('/').rsplit('/', 1)[-1] in feed_asins)]
+                and (_page_live(u) or not feed_asins
+                     or u.rstrip('/').rsplit('/', 1)[-1] in feed_asins)]
     core = [(u, d) for u, d in urls
             if '/p/' not in u and not _is_question(u) and not _thin_article(SITE, u)]
     extra = [(u, d) for u, d in extra_pages({u for u, _ in core})
