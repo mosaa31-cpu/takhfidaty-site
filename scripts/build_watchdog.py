@@ -214,6 +214,65 @@ def d1_present(day: str) -> bool:
 D1_REPO = os.environ.get("D1_BACKUPS_REPO") or "mosaa31-cpu/takhfidaty-d1-backups"
 D1_TOKEN = os.environ.get("D1_BACKUPS_TOKEN") or ""
 
+# 2026-12-31 (main): النسخ اليومية بقت في قاعدة D1 منفصلة (takhfidaty-backups) بيكتبها الوركر،
+# مش في ريبو خاص. الفحص بقى من /health العام للوركر — مفيش توكن ومفيش سر، والحقول أرقام مش أسرار.
+# النسخة اللي عمرها أكبر من ٢٤ ساعة، أو اللي مش قادر أتأكد منها، بتفشل التشغيل.
+BACKUP_HEALTH_URL = (os.environ.get("BACKUP_HEALTH_URL") or "https://amazon-eg-price-tracker.mosaa31.workers.dev/health").strip()
+BACKUP_MAX_AGE_HOURS = 24
+BACKUP_DBS = ("deals", "clicks")
+
+
+def backup_db_rows():
+    """صفوف النسخ من /health، أو None لو مش قادر أقرا."""
+    sep = "&" if "?" in BACKUP_HEALTH_URL else "?"
+    req = urllib.request.Request(
+        "%s%snc=%d" % (BACKUP_HEALTH_URL, sep, int(time.time())), method="GET"
+    )
+    req.add_header("User-Agent", "takhfidaty-build-watchdog")
+    try:
+        with urllib.request.urlopen(req, timeout=40) as resp:
+            data = json.loads(resp.read() or b"{}")
+    except Exception as exc:
+        log("::warning::مش قادر أقرا /health (%s)" % exc)
+        return None
+    rows = data.get("backup")
+    if not isinstance(rows, list):
+        return None
+    return rows
+
+
+def backup_db_state():
+    """("ok"/"missing"/"stale"/"partial"/"unknown", تفاصيل) من قاعدة النسخ نفسها."""
+    rows = backup_db_rows()
+    if not rows:
+        return "unknown", {}
+    newest = max(rows, key=lambda r: str(r.get("at") or ""))
+    at = str(newest.get("at") or "")
+    ts = None
+    for fmt in ("%Y-%m-%dT%H:%M:%S.%fZ", "%Y-%m-%dT%H:%M:%SZ"):
+        try:
+            ts = datetime.strptime(at, fmt).replace(tzinfo=timezone.utc)
+            break
+        except ValueError:
+            continue
+    if ts is None:
+        return "unknown", {"at": at}
+    age_h = (datetime.now(timezone.utc) - ts).total_seconds() / 3600.0
+    day = str(newest.get("day") or "")
+    today = [r for r in rows if str(r.get("day") or "") == day and int(r.get("bytes") or 0) > 0]
+    dbs = sorted({str(r.get("db") or "") for r in today})
+    size = sum(int(r.get("bytes") or 0) for r in today)
+    info = {"day": day, "at": at, "age_h": age_h, "dbs": dbs, "bytes": size}
+    log("backup: أحدث نسخة %s (%s) — عمرها %.1f ساعة — %d بايت — قواعد: %s"
+        % (day, at, age_h, size, ",".join(dbs) or "مفيش"))
+    if age_h > BACKUP_MAX_AGE_HOURS:
+        return "stale", info
+    missing = [d for d in BACKUP_DBS if d not in dbs]
+    if missing:
+        info["missing"] = missing
+        return "partial", info
+    return "ok", info
+
 
 def d1_present(day: str):
     """True / False / None: فيه ملف D1 لليوم في الريبو الخاص؟ None = مش قادر أتأكد.
@@ -257,67 +316,31 @@ def d1_present(day: str):
 
 
 def d1_ok(day: str) -> str:
-    """"ok" / "missing" / "unknown" لحالة نسخة D1 بتاعة <day>."""
-    got = d1_present(day)
-    if got is True:
+    """"ok" / "missing" / "unknown" لحالة النسخة اليومية — من قاعدة النسخ نفسها."""
+    state, _ = backup_db_state()
+    if state == "ok":
         return "ok"
-    if got is None:
+    if state == "unknown":
         return "unknown"
     return "missing"
 
 
 def ensure_backup(day: str):
-    """Make sure there is a snapshot for <day>. Returns (present, report_lines).
+    """Returns (present, report_lines) — من قاعدة النسخ، من غير أي تشغيل workflows.
 
-    الفحص بالعمر مش بوجود مجلد النهاردة: بنقرا أحدث نسخة في الريبو وبنحسب
-    عمرها بالنسبة لليوم المطلوب، فالنسخة القديمة بتظهر قديمة مش «موجودة».
+    الوركر هو اللي بيكتب النسخة كل يوم من استدعاء الصيانة، فالواتش دوج مالوش حاجة يشغّلها:
+    وظيفته يقرا أحدث صف ويقول موجود ولا لأ، ويفشل لو مش موجود أو مش متحقق.
     """
-    newest, age = backup_age(day)
-    if newest is None:
-        log("backup: مفيش أي مجلد نسخة في backups/")
-    else:
-        log("backup: آخر نسخة %s — العمر %d يوم (المرجع %s)" % (newest, age, day))
-        if age > BACKUP_MAX_AGE_DAYS:
-            log("::warning::النسخة الاحتياطية قديمة: %s بعمر %d يوم" % (newest, age))
-    d1_state = d1_ok(day)
-    have_d1 = d1_state == "ok"
-    if newest == day and have_d1:
-        log("backup for %s is present (snapshot + D1 dump), nothing to do" % day)
+    state, info = backup_db_state()
+    if state == "ok":
         return True, []
-    if newest == day and d1_state == "unknown":
-        log("::warning::مش قادر أتأكد من نسخة D1 ل%s (مفيش D1_BACKUPS_TOKEN)" % day)
-        return True, []
-    if newest == day and d1_state == "missing":
-        log("::warning::snapshot for %s exists but the D1 dump is missing" % day)
-    else:
-        log("backup for %s is missing" % day)
-
-    todo = []
-    if d1_state == "missing":
-        todo.append(D1_WORKFLOW)
-    if newest != day:
-        todo.append(BACKUP_WORKFLOW)
-    for workflow in todo:
-        if any((r.get("status") or "") in ACTIVE for r in runs_of(workflow, day)):
-            log("%s is already running today, leaving it alone" % workflow)
-            return have_d1 and newest == day, []
-    if DRY:
-        log("DRY RUN, would dispatch %s" % " then ".join(todo))
-        return False, ["%s (تجربة، مفيش تشغيل)" % " ثم ".join(todo)]
-
-    lines = []
-    for workflow in todo:
-        line, ok = run_and_wait(workflow)
-        lines.append(line)
-        if not ok:
-            log("%s did not succeed, stopping here" % workflow)
-            break
-    newest_after, age_after = backup_age(day)
-    present = newest_after == day and d1_ok(day) != "missing"
-    log("backup for %s after the run: %s (آخر نسخة %s، العمر %s، D1 %s)" % (
-        day, "present" if present else "still missing", newest_after, age_after,
-        d1_ok(day)))
-    return present, lines
+    if state == "stale":
+        return False, ["آخر نسخة عمرها %.1f ساعة (> %d) — الوركر مبيعملش نسخة" % (info.get("age_h", 0), BACKUP_MAX_AGE_HOURS)]
+    if state == "partial":
+        return False, ["نسخة %s ناقصة قواعد: %s" % (info.get("day"), ",".join(info.get("missing") or []))]
+    if state == "unknown":
+        return False, ["مش قادر أتأكد من النسخة — /health مردّش صفوف نسخ"]
+    return False, ["مفيش نسخة متحققة ل%s" % day]
 
 
 def find_issue(day: str):
@@ -388,17 +411,18 @@ def main() -> int:
     # read the private backups repo; without it d1_ok() says "unknown" and this script used to
     # log a warning and exit 0, so six backups went missing while every run stayed green.
     # A backup that cannot be confirmed is now a failure, with the reason spelled out.
-    d1_state = d1_ok(day)
-    newest, age = backup_age(day)
+    d1_state, d1_info = backup_db_state()
     if d1_state != "ok":
         notes.append(
-            "**نسخة D1:** %s.\n- آخر نسخة متأكدة في الريبو العام: %s\n- عمرها: %s يوم\n"
-            "- السبب المعتاد: الـsecret `D1_BACKUPS_TOKEN` مش موجود أو مش شايف الريبو الخاص، "
-            "فالفحص بيرجع `unknown` بدل `ok`."
+            "**نسخة D1:** %s.\n- أحدث صف: %s (%s)\n- عمره: %.1f ساعة\n- الحجم: %s بايت\n- القواعد: %s\n"
+            "- الفحص من `/health` بتاع الوركر، والقاعدة `takhfidaty-backups`."
             % (
-                "متأكد منها" if d1_state == "ok" else ("مش موجودة" if d1_state == "missing" else "مش قادر أتأكد منها"),
-                newest or "مفيش",
-                age if age is not None else "؟",
+                {"missing": "مش موجودة", "stale": "قديمة", "partial": "ناقصة", "unknown": "مش قادر أتأكد منها"}.get(d1_state, d1_state),
+                d1_info.get("day") or "مفيش",
+                d1_info.get("at") or "؟",
+                float(d1_info.get("age_h") or 0),
+                d1_info.get("bytes") or 0,
+                ",".join(d1_info.get("dbs") or []) or "مفيش",
             )
         )
 
