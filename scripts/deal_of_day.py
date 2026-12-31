@@ -9,6 +9,7 @@
 الفيد العام مافيهوش سعر ولا نسبة (بقرار: مفيش سعر ولا نسبة في أي حاجة عامة)، فالاختيار
 بياخد ترتيبه من data/prices.json اللي البوت بيرصده، والبلوك نفسه بيتكتب بلا سعر وبلا نسبة.
 """
+import hashlib
 import html
 import json
 import os
@@ -33,7 +34,12 @@ def pick():
         picked = bp.rank(days, deals)
         if not picked:
             return None, {}
-        return picked[0], deals
+        # 2026-12-31 (main): «عرض اليوم» لازم يتغير. الترتيب ثابت (أعلى نسبة مؤكدة)، فلو
+        # خدنا الأول كل يوم الصفحة بتتجمّد على نفس المنتج. بنختار من أعلى 3 ببذرة من تاريخ
+        # آخر قراءة — نفس اليوم = نفس المنتج لكل الزوار، ويوم جديد = منتج تاني.
+        top = picked[:3]
+        seed = int(hashlib.sha256(str(sorted(days)[-1]).encode()).hexdigest()[:8], 16)
+        return top[seed % len(top)], deals
     except Exception:
         return None, {}
 

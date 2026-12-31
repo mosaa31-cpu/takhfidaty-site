@@ -17,6 +17,10 @@ TITLES_AR = os.path.join(ROOT, 'data', 'title_ar_asin.json')
 
 START, END = '<!--BESTLAYER:START-->', '<!--BESTLAYER:END-->'
 PER_CAT = 3
+# 2026-12-31 (main): عتبة الانخفاض غير المعقول — نسبة أكبر من 70% والفرق في 3 قراءات أو أقل.
+IMPLAUSIBLE_DROP = 0.70
+IMPLAUSIBLE_GAP = 3
+
 TOP = 10
 
 AR = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
@@ -101,6 +105,16 @@ def rank(days, deals):
         if peak <= price:
             continue
         disc = (peak - price) / peak
+        # 2026-12-31 (main): حاجز الانخفاض غير المعقول. قفزة > 70% خلال 3 قراءات أو أقل
+        # مش تخفيض — دي على الأغلب نسخة أو بائع تاني تحت نفس الـASIN. الرقم لو ظهر في
+        # الرئيسية أو القناة يبقى رقم كذّاب. بنستبعدها من الترتيب ونسجّلها في اللوج.
+        # آخر ظهور للقمة، مش أول ظهور: القمة ممكن تتكرر قراءتين ورا بعض، و`index()`
+        # بيرجّع أول واحدة — وده كان بيحسب الفارق أكبر من الحقيقة ويعدّي المنتج.
+        peak_at = max(i for i, v in enumerate(hist) if v == peak)
+        if disc > IMPLAUSIBLE_DROP and (len(hist) - 1 - peak_at) <= IMPLAUSIBLE_GAP:
+            print('implausible drop skipped: %s %.1f%% in %d reads (%.0f -> %.0f)'
+                  % (asin, disc * 100, len(hist) - 1 - peak_at, peak, price), flush=True)
+            continue
         scored.append((disc, len(hist), asin))
     scored.sort(key=lambda r: (-r[0], -r[1], r[2]))
     picked, per = [], {}
