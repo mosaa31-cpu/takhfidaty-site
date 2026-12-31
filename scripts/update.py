@@ -954,8 +954,12 @@ def main():
         # normal page and can come back with a real discount.
         # only a HARD end earns the "العرض خلص" page. soft AND unknown both keep the page:
         # an unreadable state must never become a claim that the offer finished.
+        # ٣١/١٢ (أحمد ٢٥/١٢): العرض اللي خلص ميتعرضش. منتج خرج من الفيد عرضه مش
+        # شغال، فصفحته بتتحول لصفحة «العرض خلص» + noindex + بره السايت ماب، وبتفضل
+        # شغالة 200 لأي لينك قديم. الحالة الوحيدة اللي بتفضل زي ما هي هي إن الوركر
+        # مقروش (None): ساعتها منقولش إن العرض خلص لأن ده ممكن يكون كدب.
         st = worker_state(a)
-        if st != 'hard':
+        if st not in ('soft', 'hard'):
             soft_kept += 1
             continue
         first_ended = ended_at.setdefault(a, TODAY)
