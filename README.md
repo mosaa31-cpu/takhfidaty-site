@@ -25,3 +25,7 @@ blind:
   every column the migration adds (`referer`, `country` confirmed by `pragma_table_info`), and the
   token returns `code 7403` (account not authorized) for D1 writes from CI. Re-running it is a
   no-op that can only fail.
+- `clicks-report.yml` — **disabled 31/12**. The script now reads the go worker's `/stats` (the dumps
+  in `backups/` stopped on 27/12), but the workflow never passes `STATS_KEY` to the step, so it
+  exits with `STATS_KEY is not set`. Adding that one line needs a token with `workflow` scope,
+  which the repo's token does not have. Re-enable it as soon as the secret reaches the step.
