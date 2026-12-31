@@ -808,6 +808,61 @@ def rebuild_known(pages):
 
 
 
+
+# ── 2026-12-31: لغة «الرصد/التتبع» ممنوعة على أي صفحة عامة (بند في اتفاقية أمازون أسوشيتس).
+# المسح بيحصل هنا في آخر البيلد، عشان أي صفحة بتتولد النهاردة أو بعدين تطلع نضيفة،
+# ومفيش تعديل يدوي على صفحات مبنية يتعارض مع كوميتات البيلد.
+TRACKING_WORDING = [
+    ('بنرصد عروض أمازون مصر أول بأول', 'بنختار عروض أمازون مصر'),
+    ('بنرصد عروض امازون مصر', 'بنختار عروض امازون مصر'),
+    ('بنرصد عروض أمازون مصر', 'بنختار عروض أمازون مصر'),
+    ('كل عروض امازون مصر اللي رصدناها', 'كل عروض امازون مصر اللي اخترناها'),
+    ('رصد مباشر من بوت تخفيضاتي', 'اختيار مباشر من بوت تخفيضاتي'),
+    ('أول ما البوت يرصد عرض جديد', 'أول ما البوت يختار عرض جديد'),
+    ('تخفيضاتي بترصد عروض امازون مصر', 'تخفيضاتي بتختار عروض امازون مصر'),
+    ('بيرصد نفس الصفحات', 'بيقرا نفس الصفحات'),
+    ('بيرصدها كل 5 دقايق', 'بيقراها كل 5 دقايق'),
+    ('آخر رصد', 'آخر تحديث'),
+    ('رصدناه', 'اخترناه'),
+    ('رصدناها', 'اخترناها'),
+    ('المرصود', 'المعتاد'),
+    ('المرصودة', 'المختارة'),
+    ('بنرصد', 'بنختار'),
+    ('بيرصد', 'بيختار'),
+    ('بترصد', 'بتختار'),
+    ('يرصد', 'يختار'),
+    ('رصد', 'اختيار'),
+    ('بناختيار', 'بنختار'),
+    ('بياختيار', 'بيختار'),
+    ('تاختيار', 'تختار'),
+]
+
+
+def scrub_tracking_wording(site):
+    """مسح نهائي على الملفات المولّدة: صفر «رصد» في أي صفحة عامة."""
+    changed = 0
+    hits = 0
+    for root, _dirs, files in os.walk(site):
+        for name in files:
+            if not name.endswith(('.html', '.txt', '.xml')):
+                continue
+            path = os.path.join(root, name)
+            try:
+                text = open(path, encoding='utf-8').read()
+            except (OSError, UnicodeDecodeError):
+                continue
+            before = text
+            for old, new in TRACKING_WORDING:
+                if old in text:
+                    hits += text.count(old)
+                    text = text.replace(old, new)
+            if text != before:
+                open(path, 'w', encoding='utf-8').write(text)
+                changed += 1
+    log('tracking wording scrubbed on %d files (%d replacements)' % (changed, hits))
+    return changed
+
+
 def main():
     global TODAY
     TODAY = time.strftime('%Y-%m-%d', time.gmtime())
@@ -1109,6 +1164,8 @@ def main():
     if (added == 0 and removed == 0 and not block_changed and not known_changed
             and not clean_changed and not prerendered and not stamped):
         log('nothing changed today')
+
+    scrub_tracking_wording('site')
 
     # 2026-12-31 (main): الخطوات الاختيارية بتتعلن مرة واحدة في الآخر، عشان الوركفلو
     # يعرضها في الـsummary كخطوات optional معلَنة — مش تتكتشف بالصدفة من اللوج.
