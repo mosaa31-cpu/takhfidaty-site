@@ -8,7 +8,7 @@ ended pages: 0 expired after 30d -> 301 (0 new rule), 777 still tracked
 seeded ended pages from data/ended-seed.json: 0
 static feed snapshot: 860 deals, 286461 bytes
 best.html picks refreshed: 18 products
-pages: 2002 (added 0, removed 0) - rewrote 241, skipped 759 unchanged
+pages: 2002 (added 0, removed 0) - rewrote 99, skipped 901 unchanged
 sitemap: 1333 urls (85 static + 23 /c/ + 1225 /p/)
 category pages: 23; footer strip updated on 0 files
 articles updated: 29
@@ -17,7 +17,7 @@ notify tags injected: 2248 pages
 structured data cleaned on 0 pages
 feed.xml changed: True
 archive: 5 weeks, 3863 deals
-deals.html link block changed: 16
+deals.html link block changed: 14
 deals.js KNOWN changed: False
 dead product cards pruned on 66 article files
 clean-URL links fixed on 99 files
