@@ -565,6 +565,12 @@ def fix_brand_suffix(site):
 
 
 GO_WORKER = 'https://takhfidaty-go.mosaa31.workers.dev/go/'
+AMZ_DP = 'https://www.amazon.eg/dp/'
+AFF_TAG = 'takhfidaty00-21'
+
+
+def amz_link(asin):
+    return '%s%s?tag=%s' % (AMZ_DP, asin, AFF_TAG)
 
 
 def add_amazon_cta(site):
@@ -585,7 +591,7 @@ def add_amazon_cta(site):
             html = open(path, encoding='utf-8').read()
         except OSError:
             continue
-        if GO_WORKER in html:
+        if AMZ_DP in html:
             continue
 
         def card(m):
@@ -597,10 +603,10 @@ def add_amazon_cta(site):
             old = '<a class="btn btn-deal" href="/p/%s">' % asin
             if old not in blk:
                 return blk
-            new = ('<a class="btn btn-deal" href="%s%s" target="_blank" '
+            new = ('<a class="btn btn-deal" href="%s" target="_blank" '
                    'rel="nofollow sponsored noopener">شوف السعر على أمازون</a>'
                    '<a class="btn btn-outline" href="/p/%s">التفاصيل</a>'
-                   % (GO_WORKER, asin, asin))
+                   % (amz_link(asin), asin))
             return re.sub(re.escape(old) + r'[^<]*</a>', new, blk, count=1)
 
         new_html = re.sub(r'<article class="deal" data-asin="[A-Z0-9]{10}">.*?</article>',

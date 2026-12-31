@@ -103,6 +103,14 @@ def clean(deals):
 
 
 GO_WORKER = 'https://takhfidaty-go.mosaa31.workers.dev/go/'
+# 2026-12-31 (main/Ahmed): اللينك المباشر بالتاج. أي وسيط = Redirecting Link
+# ومخالف لسياسة أمازون (بند 2(e)) — الشراء اللي بيعدي عليه بيبقى غير مؤهل.
+AMZ_DP = 'https://www.amazon.eg/dp/'
+AFF_TAG = 'takhfidaty00-21'
+
+
+def amz_link(asin):
+    return '%s%s?tag=%s' % (AMZ_DP, asin, AFF_TAG)
 
 
 def card(d, known, eager):
@@ -111,10 +119,10 @@ def card(d, known, eager):
     img = esc(d.get('img') or '')
     chip = esc(CAT_LABEL.get(d.get('cat'), CAT_LABEL['other']))
     load = ' loading="eager"' if eager else ' loading="lazy"'
-    # الزر يدوس أمازون مباشرة عن طريق الووركر (متسجّل)
-    btn = ('<a class="btn btn-deal" href="%s%s" target="_blank" '
+    # الزر يدوس أمازون مباشرة بالتاج (مفيش وسيط)
+    btn = ('<a class="btn btn-deal" href="%s" target="_blank" '
            'rel="nofollow sponsored noopener">شوف السعر على أمازون</a>'
-           % (GO_WORKER, a))
+           % amz_link(a))
     if a in known:
         btn += '<a class="btn btn-outline" href="/p/%s">التفاصيل</a>' % a
     guide = GUIDE.get(d.get('cat')) or GUIDE['other']
