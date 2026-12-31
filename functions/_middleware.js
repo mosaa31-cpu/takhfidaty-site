@@ -241,6 +241,13 @@ function withDisclosure(html) {
 
 
 const FEED = "https://takhfidaty-deals-api.mosaa31.workers.dev/deals.json";
+// 2026-12-31 (main/Ahmed): الزواحف بتضرب /go/<ASIN> من لينكات قديمة، والـ302 كان بيروح
+// أمازون بالتاج لأي UA — يعني نقرة آلية على حساب الأفلييت. الزاحف بياخد صفحة المنتج عندنا،
+// والإنسان بس هو اللي بيتحوّل لأمازون. نفس قاعدة r3-botguard على الـgo worker.
+const CRAWLER_UA = /bot|crawl|spider|slurp|externalhit|facebookexternalhit|claudebot|anthropic|gptbot|chatgpt|googlebot|bingbot|yandex|duckduck|baiduspider|semrush|ahrefs|mj12|dotbot|petalbot|applebot|python-requests|curl|wget|headless|phantom|scrapy|preview|monitor|uptime|pingdom|lighthouse|axios|node-fetch|go-http-client/i;
+function isCrawler(ua) {
+  return CRAWLER_UA.test(String(ua || ""));
+}
 const AFF_TAG = "takhfidaty00-21";
 const ASIN_RE = /^\/p\/([A-Z0-9]{10})\/?$/;
 
@@ -1120,6 +1127,13 @@ export async function onRequest(context) {
     // 302 لا 301 (main, 2026-12-31): الـ301 بيتكاش للأبد في المتصفح، فالزائر اللي داس مرة
     // بيفضل يروح أمازون من الكاش ونبقة الكليك بعد كده مش هتشوفه. الـ302 مع no-store
     // بتخلي كل نقرة تعدي على الوسيط، فالنقرة تتحسب والتحويل لسه في خطوة واحدة.
+    const goUa = context.request.headers.get("user-agent") || "";
+    if (isCrawler(goUa)) {
+      return new Response(null, { status: 302, headers: {
+        location: "https://takhfidaty.com/p/" + go[1].toUpperCase(),
+        "cache-control": "no-store",
+      }});
+    }
     return new Response(null, { status: 302, headers: {
       location: "https://www.amazon.eg/dp/" + go[1].toUpperCase() + "?tag=" + AFF_TAG,
       "cache-control": "no-store",
