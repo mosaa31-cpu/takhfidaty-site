@@ -37,7 +37,7 @@ DANGLING = {'لأن', 'وإن', 'إن', 'لو', 'اللي', 'شوف', 'قارن'
 
 
 
-def serp_title(title, limit=55, extra=''):
+def serp_title(title, limit=65, extra=''):
     """A clean <title>: no mid-word cuts, no trailing ellipsis.
 
 
@@ -49,7 +49,9 @@ def serp_title(title, limit=55, extra=''):
     t = re.sub(r'\s*[…]\s*$', '', t).strip()
     room = limit - len(SUFFIX) - len(extra)
     if len(t) > room:
-        for sep in ('، ', ' - ', ' – ', ' | ', ' ('):
+        # 2026-12-31 (main): الشرطة الطويلة « — » هي الفاصل اللي بنكتب بيه اسم المنتج — الموديل،
+        # وكانت مش في القايمة فالقص بياكل الموديل اللاتيني (LM4358EG / DD1001EG).
+        for sep in (' — ', '، ', ' - ', ' – ', ' | ', ' ('):
             i = t.find(sep)
             if 18 <= i <= room:
                 t = t[:i].strip(' ،-|(')
@@ -414,12 +416,16 @@ STYLE = """<style>
 
 try:                                  # scripts/title_ar.py: bot API, then the repo cache, then a keyless translator
     from title_ar import title_ar as ar_name, bidi
+    from title_ar import BY_ASIN as _BY_ASIN
+    BY_ASIN_KEYS = set(_BY_ASIN.keys())
 except Exception:                     # a product name must never stop the build
     def ar_name(asin, title, cat_label=''):
         return title
 
     def bidi(text):
         return text
+
+    BY_ASIN_KEYS = set()
 
 
 AUTO_LABELS = (('brand', 'العلامة التجارية'), ('model', 'الموديل'), ('material', 'الخامة'),
@@ -447,7 +453,7 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
     use_specs = bool(specs) and all((specs.get(k) or '').strip() for k in SPEC_KEYS)
     auto = None if use_specs else auto_specs(d)
     asin = d['asin']
-    if dup:
+    if dup and str(asin).upper() not in BY_ASIN_KEYS:
         model = d.get('model') if isinstance(d.get('model'), str) else ''
         model = (model or '').strip()
         if model and len(model) <= 20 and re.search(r'[0-9]', model):
