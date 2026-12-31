@@ -87,12 +87,44 @@ def parse():
                     line = line.strip()
                     if line.startswith('- '):
                         details.append(line[2:].strip())
-            out.append({'q': title, 'a': ans, 'details': details})
+            # 2026-12-31 (main): الصفحات الرقيقة محتاجة أكتر من لستة نقط. بنقرا هنا أقسام
+            # اختيارية: كل «### عنوان» بعده فقرات و/أو نقط، وسطر مصدر اختياري.
+            sections = []
+            sec = re.search(r'\*\*أقسام:\*\*(.+?)(?:\n\*\*المصدر|\n---|\n## |\Z)', b, re.S)
+            if sec:
+                for chunk in re.split(r'^### ', sec.group(1), flags=re.M)[1:]:
+                    lines = chunk.split('\n')
+                    head = lines[0].strip()
+                    paras, bullets = [], []
+                    buf = []
+                    for line in lines[1:]:
+                        t = line.strip()
+                        if not t:
+                            if buf:
+                                paras.append(' '.join(buf)); buf = []
+                            continue
+                        if t.startswith('- '):
+                            if buf:
+                                paras.append(' '.join(buf)); buf = []
+                            bullets.append(t[2:].strip())
+                        else:
+                            buf.append(t)
+                    if buf:
+                        paras.append(' '.join(buf))
+                    if head:
+                        sections.append({'h': head, 'p': paras, 'ul': bullets})
+            src = ''
+            sm = re.search(r'\*\*المصدر:\*\*\s*(.+?)(?:\n---|\n## |\Z)', b, re.S)
+            if sm:
+                src = ' '.join(sm.group(1).split())
+            out.append({'q': title, 'a': ans, 'details': details, 'sections': sections, 'src': src})
     return out
 
 
 def build(item, slug, tpl):
     q, a, details = item['q'], item['a'], item['details']
+    sections = item.get('sections') or []
+    src = item.get('src') or ''
     url = '%s/q/%s' % (BASE, slug)
     title = q if q.endswith(('؟', '?')) else q + '؟'
     desc = a[:155] if a else title
@@ -152,6 +184,17 @@ def build(item, slug, tpl):
         for d in details:
             body.append('        <li>%s</li>\n' % esc(d))
         body.append('      </ul>\n')
+    for sec in sections:
+        body.append('      <h2>%s</h2>\n' % esc(sec['h']))
+        for para in sec['p']:
+            body.append('      <p>%s</p>\n' % esc(para))
+        if sec['ul']:
+            body.append('      <ul>\n')
+            for it in sec['ul']:
+                body.append('        <li>%s</li>\n' % esc(it))
+            body.append('      </ul>\n')
+    if src:
+        body.append('      <p class="src"><small>%s</small></p>\n' % esc(src))
     body.append('''      <p><a class="btn btn-deal" style="color:#fff" href="/">شوف العروض الحالية</a></p>
     </div>
   </div>
