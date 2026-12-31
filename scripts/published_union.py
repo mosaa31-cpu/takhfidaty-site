@@ -142,6 +142,9 @@ def rename_nav_and_price_line(site):
             m = re.search(r'(<span class="aff-ar">.*?</span>)', new, re.S)
             if m:
                 new = new[:m.end()] + '\n' + line + new[m.end():]
+        # 2026-12-31 (main): رابط سياسة الكوكيز في الفوتر — الموقع فيه GA4 فلازم إفصاح.
+        if 'href="/cookies"' not in new and '<a href="/privacy">' in new:
+            new = new.replace('<a href="/privacy">', '<a href="/cookies">سياسة الكوكيز</a><a href="/privacy">')
         if new != body:
             with open(path, 'w', encoding='utf-8') as f:
                 f.write(new)
