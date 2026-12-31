@@ -12,7 +12,7 @@ pages: 1974 (added 0, removed 0) - rewrote 99, skipped 901 unchanged
 sitemap: 1304 urls (84 static + 24 /c/ + 1196 /p/)
 category pages: 24; footer strip updated on 0 files
 articles updated: 29
-articles index rebuilt: True
+articles index rebuilt: False
 notify tags injected: 2220 pages
 structured data cleaned on 0 pages
 feed.xml changed: True
