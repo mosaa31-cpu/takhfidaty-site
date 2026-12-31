@@ -384,6 +384,24 @@ def main() -> int:
             % (day, "\n".join("- " + l for l in backup_lines), "موجود" if present else "لسه ناقص")
         )
 
+    # 2026-12-31 (main): "I could not check" is not "fine". The D1 check needs a token that can
+    # read the private backups repo; without it d1_ok() says "unknown" and this script used to
+    # log a warning and exit 0, so six backups went missing while every run stayed green.
+    # A backup that cannot be confirmed is now a failure, with the reason spelled out.
+    d1_state = d1_ok(day)
+    newest, age = backup_age(day)
+    if d1_state != "ok":
+        notes.append(
+            "**نسخة D1:** %s.\n- آخر نسخة متأكدة في الريبو العام: %s\n- عمرها: %s يوم\n"
+            "- السبب المعتاد: الـsecret `D1_BACKUPS_TOKEN` مش موجود أو مش شايف الريبو الخاص، "
+            "فالفحص بيرجع `unknown` بدل `ok`."
+            % (
+                "متأكد منها" if d1_state == "ok" else ("مش موجودة" if d1_state == "missing" else "مش قادر أتأكد منها"),
+                newest or "مفيش",
+                age if age is not None else "؟",
+            )
+        )
+
     if notes:
         body = (
             "الواتش دوج شاف مشكلة في %s وتصرف.\n\n%s\n\n"
@@ -393,6 +411,9 @@ def main() -> int:
         report(day, body)
     else:
         log("everything is in place, nothing reported")
+    if d1_state != "ok":
+        log("::error::D1 backup is %s - failing instead of warning" % d1_state)
+        return 1
     return 0
 
 
