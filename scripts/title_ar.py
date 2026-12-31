@@ -176,6 +176,7 @@ def _store_asin(asin, ar):
 # لا يقول أي منتج. جوجل بيشوفه صفحة رقيقة. البديل بلا ترجمة ولا AI: براند + موديل من العنوان
 # الإنجليزي نفسه + نوع المنتج من القسم. لو مفيش براند ولا موديل، بيرجع للعنوان العام زي الأول.
 _NOISE = re.compile(r'\b(pack of|with|for|and|the|set|pcs|piece|color|colour)\b', re.I)
+_JUNK = {'no', 'other', 'generic', 'new', 'item', 'pieces', 'unbranded', 'various', 'assorted', 'multi', 'combo', 'style', 'model', 'series'}
 _UNIT = re.compile(r'^\d+(\.\d+)?(gb|tb|mb|ml|l|kg|g|w|v|mah|cm|mm|inch|in|ft|hz|mp|k)$', re.I)
 
 
@@ -184,11 +185,19 @@ def _brand_model(title):
     words = [w for w in re.findall(r"[A-Za-z0-9][A-Za-z0-9+\-\.']*", str(title or '')) if len(w) >= 2]
     clean = []
     for w in words:
-        if _NOISE.match(w) or _UNIT.match(w):
+        if _NOISE.match(w) or _UNIT.match(w) or w.strip('.').lower() in _JUNK:
             continue
         clean.append(w)
     if not clean:
         return '', ''
+    # لو أول كلمة فيها رقم فهي موديل مش براند (DD1001EG / JQ358) — البراند هو أول كلمة حروف بعدها
+    if re.search(r'\d', clean[0]):
+        brand = ''
+        for w in clean[1:4]:
+            if re.search(r'[A-Za-z]', w) and len(w) >= 3:
+                brand = w
+                break
+        return brand, clean[0]
     brand = clean[0] if len(clean[0]) >= 3 else ''
     rest = clean[1:] if brand else clean
     # الموديل: أول كلمة فيها رقم (A15 / Dpa241 / 4L)، وإلا أول كلمة حروف (Redmi / Air)
