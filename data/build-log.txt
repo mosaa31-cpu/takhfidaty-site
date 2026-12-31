@@ -1,5 +1,26 @@
-feed attempt 1 failed: HTTP Error 503: Service Unavailable
-feed attempt 2 failed: HTTP Error 503: Service Unavailable
-feed attempt 3 failed: HTTP Error 503: Service Unavailable
-ABORT: could not read the deals feed (HTTP Error 503: Service Unavailable)
-update_exit=1
+skipped 68 products with no real title / no category / no image
+cards: collapsed 52 duplicate listing(s) - same product under another ASIN
+pages: 947 product (منهم 120 مش ظاهرين في الكروت)
+feed: 827 deals, 827 unique ASINs; pages before: 1876
+generated specs available for 76 products (32 من data/specs.json)
+stale pages: 0 kept alive as "العرض خلص", 929 left alone (soft-hidden), 0 removed (unparseable)
+ended pages: 0 expired after 30d -> 301 (0 new rule), 783 still tracked
+seeded ended pages from data/ended-seed.json: 0
+static feed snapshot: 827 deals, 277616 bytes
+best.html picks refreshed: 18 products
+pages: 1876 (added 0, removed 0) - rewrote 702, skipped 245 unchanged
+sitemap: 1200 urls (83 static + 24 /c/ + 1093 /p/)
+category pages: 24; footer strip updated on 0 files
+articles updated: 29
+articles index rebuilt: True
+notify tags injected: 2127 pages
+structured data cleaned on 0 pages
+feed.xml changed: True
+archive: 5 weeks, 3761 deals
+deals.html link block changed: 17
+deals.js KNOWN changed: False
+dead product cards pruned on 79 article files
+clean-URL links fixed on 81 files
+homepage prerender changed: True
+asset version stamped on 2127 files
+update_exit=0
