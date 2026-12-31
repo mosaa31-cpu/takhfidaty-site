@@ -445,6 +445,15 @@ except Exception:                     # a product name must never stop the build
     BY_ASIN_KEYS = set()
 
 
+# 2026-12-31 (main): بلوك محتوى فريد لكل صفحة منتج — ٢٥ صفحة، نص جاهز من وكيل النمو.
+# بيظهر قبل أي بلوك محتوى تاني في الصفحة، وفي HTML عادي مش JS، والنص حرفي بدون أي تعديل.
+try:
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'content_blocks.json'), encoding='utf-8') as _cb:
+        CONTENT_BLOCKS = json.load(_cb) or {}
+except Exception:
+    CONTENT_BLOCKS = {}
+
+
 AUTO_LABELS = (('brand', 'العلامة التجارية'), ('model', 'الموديل'), ('material', 'الخامة'),
                ('color', 'اللون'), ('size', 'المقاس'), ('weight', 'الوزن'),
                ('power', 'القدرة'), ('capacity', 'السعة'), ('pieces', 'عدد القطع'))
@@ -682,6 +691,11 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
         if check:
             lis.append('<li><b>قبل ما تشتري:</b> %s</li>' % check)
     LIS = '\n          '.join(lis)
+    # بلوك المحتوى الفريد: أول حاجة تحت العنوان، قبل أي بلوك تاني
+    UNIQ = ''
+    _blk = CONTENT_BLOCKS.get(asin)
+    if _blk:
+        UNIQ = '<p class="uniq-about">%s</p>' % esc(_blk)
     # 2026-12-31 (main): صفحات المنتج كانت ~١٥٣ كلمة، وده أقل من إن جوجل يعتبرها محتوى.
     # الأقسام دي بتضيف شرح استخدام ومقارنة وإرجاع — كله من بيانات الفيد ومن أدلة الموقع
     # نفسه، بلا سعر وبلا نسبة وبلا أي ادعاء تجربة. مفيش هنا ولا رقم سعر ولا مدة توصيل.
@@ -790,6 +804,7 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
         <h1>{esc(bidi(title))}</h1>
         <a class="btn btn-deal" href="https://www.amazon.eg/dp/{asin}?tag=takhfidaty00-21" target="_blank" rel="nofollow sponsored noopener">شوف السعر على أمازون</a>
         {tg_block}
+        {UNIQ}
         <ul class="deal-points">
           {LIS}
         </ul>
