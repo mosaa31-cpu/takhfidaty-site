@@ -714,9 +714,11 @@ def main():
         if _u in top_urls or _u in {x for x, _ in core}:
             continue
         _arch.append((_u, TODAY))
+    # 2026-12-31 (main): صفحات الأرشيف الأسبوعي (82) كانت بتتعلن في ملف المنتجات وهي صفحات
+    # قوائم رقيقة — البريف طلب شيلها من السايت ماب. الصفحة الأم /archive لسه معلنة في الملف
+    # الأساسي، والملفات نفسها لسه شغالة ومربوطة من الفوتر.
     if _arch:
-        rest += _arch
-        print('sitemap: %d weekly archive page(s) declared in the products file' % len(_arch))
+        print('sitemap: %d weekly archive page(s) kept out of the products file' % len(_arch))
 
     map_url = BASE + '/sitemap'
     if build_html_map() and not any(u == map_url for u, _ in core):
