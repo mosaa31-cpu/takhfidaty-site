@@ -59,6 +59,15 @@ def log(msg):
     print(msg, flush=True)
 
 
+# 2026-12-31 (main): أي خطوة اختيارية لازم تتعلن، مش تتكتشف من اللوج.
+OPTIONAL_STEPS = []
+
+
+def optional_skip(name, err):
+    OPTIONAL_STEPS.append('%s: %s' % (name, err))
+    log('OPTIONAL-SKIP %s: %s' % (name, err))
+
+
 
 
 def fetch_feed():
@@ -88,8 +97,8 @@ def fetch_specs():
         req = urllib.request.Request(SPECS, headers={'User-Agent': 'takhfidaty-daily/1.0'})
         with urllib.request.urlopen(req, timeout=45) as r:
             return (json.loads(r.read().decode('utf-8')) or {}).get('specs') or {}
-    except Exception as e:  # noqa: BLE001 - the daily job must still run
-        log('specs endpoint unavailable, using template bullets: %s' % e)
+    except Exception as e:  # noqa: BLE001 - declared optional, reported as OPTIONAL-SKIP
+        optional_skip('specs-endpoint', e)
         return {}
 
 
@@ -106,8 +115,8 @@ def load_local_specs():
         path = os.path.join(HERE, '..', 'data', 'specs.json')
         with open(path, encoding='utf-8') as f:
             return (json.load(f) or {}).get('specs') or {}
-    except Exception as e:  # noqa: BLE001 - never block the daily job
-        log('local specs unavailable: %s' % e)
+    except Exception as e:  # noqa: BLE001 - declared optional, reported as OPTIONAL-SKIP
+        optional_skip('specs-local', e)
         return {}
 
 
@@ -195,6 +204,7 @@ def write_ended_page(asin, e, alts, outdir):
     crumb_cat = ('<a href="%s">%s</a><span>›</span>' % (cat_url, esc(label))) if cat_url else ''
     allcat = ('<a href="%s">كل %s</a>' % (cat_url, esc(label))) if cat_url else ''
     html = f"""<!DOCTYPE html>
+
 <html lang="ar-EG" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -969,73 +979,64 @@ def main():
     log('static feed snapshot: %d deals, %d bytes' % (len(deals), os.path.getsize(snap_path)))
 
     # /best: بلوك «مختارات» مكتوب في الـHTML بيتجدد مع كل بيلد — الصفحة مش جافاسكريبت بس
-    try:
-        best_path = os.path.join(SITE, 'best.html')
-        with open(best_path, encoding='utf-8') as _bf:
-            best_html = _bf.read()
-        if '<!-- PICKS:START -->' in best_html and '<!-- PICKS:END -->' in best_html:
-            picks = []
-            for d in page_deals:
-                a = str(d.get('asin') or '').strip().upper()
-                if not a or not (d.get('title') or '').strip():
-                    continue
-                picks.append((a, (d.get('title') or '').strip(), d.get('img') or '',
-                              gen_pages.effective_cat(d)))
-                if len(picks) >= 18:
-                    break
-            cards = []
-            for a, t, img, cat in picks:
-                label = gen_pages.CAT.get(cat, gen_pages.CAT['other'])[0]
-                if img:
-                    media = ('<img crossorigin="anonymous" src="%s" alt="" width="56" height="56"'
-                             ' loading="lazy" style="width:56px;height:56px;object-fit:contain;'
-                             'border-radius:10px;background:#faf7f0;flex:0 0 56px">' % gen_pages.esc(img))
-                else:
-                    media = ('<span aria-hidden="true" style="width:56px;height:56px;border-radius:10px;'
-                             'background:#f3efe6;flex:0 0 56px;display:block"></span>')
-                cards.append(
-                    '    <a class="pick-card" href="/p/%s" style="display:flex;align-items:center;gap:12px;'
-                    'border:1px solid #e8e0d1;border-radius:14px;padding:10px 12px;text-decoration:none;'
-                    'color:inherit;background:#fff">%s<span style="display:flex;flex-direction:column;'
-                    'gap:2px;min-width:0"><b style="font-size:15px;font-weight:700">%s</b>'
-                    '<span style="font-size:13px;opacity:.65">%s</span></span></a>'
-                    % (a, media, gen_pages.esc(t[:70]), gen_pages.esc(label)))
-            new_block = ('<!-- PICKS:START -->\n  <section class="best-head" style="margin-top:34px">\n'
-                         '    <h2>مختارات من الأقسام</h2>\n'
-                         '    <p>منتجات من الأقسام اللي بنغطيها — كل صفحة فيها المواصفات اللي تفرق'
-                         ' قبل ما تشتري.</p>\n  </section>\n'
-                         '  <div class="picks-grid" style="display:grid;grid-template-columns:'
-                         'repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px">\n'
-                         + '\n'.join(cards) + '\n  </div>\n  <!-- PICKS:END -->')
-            new_best = re.sub(r'<!-- PICKS:START -->.*?<!-- PICKS:END -->',
-                              lambda m: new_block, best_html, flags=re.S)
-            if new_best != best_html:
-                with open(best_path, 'w', encoding='utf-8') as _bf:
-                    _bf.write(new_best)
-            log('best.html picks refreshed: %d products' % len(picks))
-        else:
-            log('best.html picks markers missing - skipped')
-    except Exception as e:
-        log('best.html picks refresh failed: %s' % e)
+    best_path = os.path.join(SITE, 'best.html')
+    with open(best_path, encoding='utf-8') as _bf:
+        best_html = _bf.read()
+    if '<!-- PICKS:START -->' in best_html and '<!-- PICKS:END -->' in best_html:
+        picks = []
+        for d in page_deals:
+            a = str(d.get('asin') or '').strip().upper()
+            if not a or not (d.get('title') or '').strip():
+                continue
+            picks.append((a, (d.get('title') or '').strip(), d.get('img') or '',
+                          gen_pages.effective_cat(d)))
+            if len(picks) >= 18:
+                break
+        cards = []
+        for a, t, img, cat in picks:
+            label = gen_pages.CAT.get(cat, gen_pages.CAT['other'])[0]
+            if img:
+                media = ('<img crossorigin="anonymous" src="%s" alt="" width="56" height="56"'
+                         ' loading="lazy" style="width:56px;height:56px;object-fit:contain;'
+                         'border-radius:10px;background:#faf7f0;flex:0 0 56px">' % gen_pages.esc(img))
+            else:
+                media = ('<span aria-hidden="true" style="width:56px;height:56px;border-radius:10px;'
+                         'background:#f3efe6;flex:0 0 56px;display:block"></span>')
+            cards.append(
+                '    <a class="pick-card" href="/p/%s" style="display:flex;align-items:center;gap:12px;'
+                'border:1px solid #e8e0d1;border-radius:14px;padding:10px 12px;text-decoration:none;'
+                'color:inherit;background:#fff">%s<span style="display:flex;flex-direction:column;'
+                'gap:2px;min-width:0"><b style="font-size:15px;font-weight:700">%s</b>'
+                '<span style="font-size:13px;opacity:.65">%s</span></span></a>'
+                % (a, media, gen_pages.esc(t[:70]), gen_pages.esc(label)))
+        new_block = ('<!-- PICKS:START -->\n  <section class="best-head" style="margin-top:34px">\n'
+                     '    <h2>مختارات من الأقسام</h2>\n'
+                     '    <p>منتجات من الأقسام اللي بنغطيها — كل صفحة فيها المواصفات اللي تفرق'
+                     ' قبل ما تشتري.</p>\n  </section>\n'
+                     '  <div class="picks-grid" style="display:grid;grid-template-columns:'
+                     'repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px">\n'
+                     + '\n'.join(cards) + '\n  </div>\n  <!-- PICKS:END -->')
+        new_best = re.sub(r'<!-- PICKS:START -->.*?<!-- PICKS:END -->',
+                          lambda m: new_block, best_html, flags=re.S)
+        if new_best != best_html:
+            with open(best_path, 'w', encoding='utf-8') as _bf:
+                _bf.write(new_best)
+        log('best.html picks refreshed: %d products' % len(picks))
+    else:
+        log('best.html picks markers missing - skipped')
 
 
     cat_pages = categories.build(SITE, deals, gen_pages.HEADER, gen_pages.FOOTER)
     # 2026-12-31 (main): بلوك «عرض اليوم» كان مكتوب بإيد في index.html ومفيش حاجة بتحدّثه،
     # فبقى يعرض منتج مبيعاته خلصت. بقى بيتولّد هنا من أعلى عرض متحقق، ولو مفيش عرض صالح بيتشال.
-    try:
-        dod_state, dod_asin = deal_of_day.inject(SITE)
-        log('deal-of-day: %s %s' % (dod_state, dod_asin or '-'))
-    except Exception as e:
-        log('deal-of-day failed: %s' % e)
+    dod_state, dod_asin = deal_of_day.inject(SITE)
+    log('deal-of-day: %s %s' % (dod_state, dod_asin or '-'))
     # 2026-12-31 (main): /best كان بيقول «الاختيارات بتتغير لوحدها» ومفيش حاجة بتعيد توليده —
     # `best_picks` مكانش بيتنادى من أي سكربت ولا وركفلو. فالقايمة وسطر «آخر تحديث» واقفين على
     # آخر مرة اتشغّل فيها بإيد. بقى جزء من البيلد.
-    try:
-        import best_picks
-        best_picks.main(SITE)
-        log('best.html layer refreshed')
-    except Exception as e:
-        log('best.html layer failed: %s' % e)
+    import best_picks
+    best_picks.main()
+    log('best.html layer refreshed')
     hist_path = os.path.join(os.path.dirname(HERE), 'data', 'archive.json')
     history = archive.load(hist_path)
     archive.merge(history, deals)
@@ -1108,6 +1109,13 @@ def main():
     if (added == 0 and removed == 0 and not block_changed and not known_changed
             and not clean_changed and not prerendered and not stamped):
         log('nothing changed today')
+
+    # 2026-12-31 (main): الخطوات الاختيارية بتتعلن مرة واحدة في الآخر، عشان الوركفلو
+    # يعرضها في الـsummary كخطوات optional معلَنة — مش تتكتشف بالصدفة من اللوج.
+    if OPTIONAL_STEPS:
+        log('OPTIONAL-SKIP-TOTAL %d: %s' % (len(OPTIONAL_STEPS), ' | '.join(OPTIONAL_STEPS)))
+    else:
+        log('OPTIONAL-SKIP-TOTAL 0')
 
 
 

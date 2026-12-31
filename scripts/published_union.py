@@ -747,24 +747,12 @@ if __name__ == '__main__':
     # 2026-12-31 (main): آخر حاجة بتتكتب هي صفحات «العرض خلص»، وعنوانها محسوب لوحده،
     # فالتكرار بيظهر بعد الكتابة. الفحص الأخير بيمشي على الناتج نفسه وبيضمن
     # COUNT(*) == COUNT(DISTINCT title) على مستوى الموقع كله.
-    try:
-        import dedupe_titles
-        dedupe_titles.run(sys.argv[1] if len(sys.argv) > 1 else 'site')
-    except Exception as e:  # noqa: BLE001 — البيلد مايقفش عشان فحص عناوين
-        print('dedupe_titles failed: %s' % e)
+    import dedupe_titles
+    dedupe_titles.run(sys.argv[1] if len(sys.argv) > 1 else 'site')
     # 2026-12-31 (main): آخر باس — بعد كل المولّدات — يشيل تكرار علامات العزل.
-    try:
-        collapse_isolates(sys.argv[1] if len(sys.argv) > 1 else 'site')
-    except Exception as e:  # noqa: BLE001
-        print('collapse_isolates failed: %s' % e)
+    collapse_isolates(sys.argv[1] if len(sys.argv) > 1 else 'site')
     # 2026-12-31 (main): /q/ و llms.txt بيتولّدوا من data/questions.json — مصدر واحد.
-    try:
-        import q_index
-        q_index.run()
-    except Exception as e:  # noqa: BLE001
-        print('q_index failed: %s' % e)
+    import q_index
+    q_index.run()
     # 2026-12-31 (main): ١٩٦ صفحة قديمة لسه شايلة offers ناقص السعر — بتتشال من الناتج.
-    try:
-        strip_invalid_offers(sys.argv[1] if len(sys.argv) > 1 else 'site')
-    except Exception as e:  # noqa: BLE001
-        print('strip_invalid_offers failed: %s' % e)
+    strip_invalid_offers(sys.argv[1] if len(sys.argv) > 1 else 'site')
