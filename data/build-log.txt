@@ -28,6 +28,6 @@ dead product cards pruned on 90 article files
 clean-URL links fixed on 98 files
 homepage prerender changed: True
 asset version stamped on 2246 files
-tracking wording scrubbed on 2247 files (3356 replacements)
+tracking wording scrubbed on 3 files (14 replacements)
 OPTIONAL-SKIP-TOTAL 0
 update_exit=0
