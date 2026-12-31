@@ -1,26 +1,26 @@
-skipped 72 products with no real title / no category / no image
-cards: collapsed 52 duplicate listing(s) - same product under another ASIN
-pages: 946 product (منهم 124 مش ظاهرين في الكروت)
-feed: 822 deals, 822 unique ASINs; pages before: 1876
+skipped 75 products with no real title / no category / no image
+cards: collapsed 55 duplicate listing(s) - same product under another ASIN
+pages: 1000 product (منهم 130 مش ظاهرين في الكروت)
+feed: 870 deals, 870 unique ASINs; pages before: 1882
 generated specs available for 76 products (32 من data/specs.json)
-stale pages: 0 kept alive as "العرض خلص", 936 left alone (soft-hidden), 0 removed (unparseable)
-ended pages: 0 expired after 30d -> 301 (0 new rule), 783 still tracked
+stale pages: 0 kept alive as "العرض خلص", 945 left alone (soft-hidden), 0 removed (unparseable)
+ended pages: 0 expired after 30d -> 301 (0 new rule), 782 still tracked
 seeded ended pages from data/ended-seed.json: 0
-static feed snapshot: 822 deals, 275179 bytes
+static feed snapshot: 870 deals, 290129 bytes
 best.html picks refreshed: 18 products
-pages: 1882 (added 6, removed 0) - rewrote 100, skipped 846 unchanged
-sitemap: 1206 urls (83 static + 24 /c/ + 1099 /p/)
-category pages: 24; footer strip updated on 0 files
+pages: 1945 (added 63, removed 0) - rewrote 289, skipped 711 unchanged
+sitemap: 1271 urls (84 static + 24 /c/ + 1163 /p/)
+category pages: 24; footer strip updated on 2133 files
 articles updated: 29
 articles index rebuilt: False
-notify tags injected: 2133 pages
+notify tags injected: 2199 pages
 structured data cleaned on 0 pages
 feed.xml changed: True
-archive: 5 weeks, 3763 deals
-deals.html link block changed: 15
+archive: 5 weeks, 3819 deals
+deals.html link block changed: 16
 deals.js KNOWN changed: True
-dead product cards pruned on 68 article files
+dead product cards pruned on 70 article files
 clean-URL links fixed on 86 files
 homepage prerender changed: True
-asset version stamped on 2133 files
+asset version stamped on 2199 files
 update_exit=0
