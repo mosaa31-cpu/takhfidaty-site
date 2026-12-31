@@ -118,7 +118,7 @@
     line-height: 1.5;
     margin: 8px 0 10px;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -309,4 +309,19 @@ body .post h2 { font-size: 19px; font-weight: 800; line-height: 1.5; }
   .pdp .pdp-body > .tk-ended-alt { order: 6; }
   .pdp .pdp-body > * { order: 7; }
 }
+}
+
+/* 2026-12-31 (main): قسم الشرح في صفحة المنتج. عناوين الأقسام كانت متوسّطة والمحتوى
+   يمين — اتوحّدوا على بداية السطر في RTL. والجدول بقى له شكل مقروء على الموبايل. */
+.pdp-about h2, .pdp-about h3 { text-align: start; }
+.pdp-about { margin-top: 26px; }
+.pdp-about ul { padding-inline-start: 18px; }
+.spec-table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0 2px; background: #fff; border-radius: 12px; overflow: hidden; }
+.spec-table th, .spec-table td { text-align: start; padding: 9px 12px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
+.spec-table th { background: #f4eee2; font-weight: 800; width: 40%; }
+.spec-table tr:last-child th, .spec-table tr:last-child td { border-bottom: 0; }
+@media (max-width: 720px) {
+  .spec-table { font-size: 13px; }
+  .spec-table th, .spec-table td { padding: 8px 10px; }
+  .spec-table th { width: 44%; }
 }

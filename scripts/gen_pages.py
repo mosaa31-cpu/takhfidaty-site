@@ -444,6 +444,64 @@ AUTO_LABELS = (('brand', 'العلامة التجارية'), ('model', 'المو
                ('power', 'القدرة'), ('capacity', 'السعة'), ('pieces', 'عدد القطع'))
 
 
+# 2026-12-31 (main): الجدول يعرض اللي إحنا واثقين فيه بس. الوزن الغلط أسوأ من مفيش وزن:
+# «٢٤٩ جرام» لبوتاجاز ٩٠ سم بيخلي الزائر يفقد الثقة في الجدول كله. فبنشيل أي وزن برّه
+# النطاق المعقول لنوع المنتج، وبنشيل أي قيمة فاضية أو مكررة.
+ATTR_AR = {
+    'glass': 'زجاج', 'stainless steel': 'ستانلس ستيل', 'steel': 'ستانلس ستيل',
+    'plastic': 'بلاستيك', 'cotton': 'قطن', 'polyester': 'بوليستر', 'leather': 'جلد',
+    'wood': 'خشب', 'aluminium': 'ألومنيوم', 'aluminum': 'ألومنيوم', 'silicone': 'سيليكون',
+    'ceramic': 'سيراميك', 'rubber': 'مطاط', 'metal': 'معدن', 'fabric': 'قماش',
+    'black': 'أسود', 'white': 'أبيض', 'silver': 'فضي', 'grey': 'رمادي', 'gray': 'رمادي',
+    'red': 'أحمر', 'blue': 'أزرق', 'green': 'أخضر', 'gold': 'ذهبي', 'beige': 'بيج',
+    'pink': 'وردي', 'brown': 'بني', 'multicolor': 'متعدد الألوان',
+}
+WEIGHT_RULES = (
+    (('بوتاجاز', 'ثلاجة', 'غسالة', 'تكييف', 'فريزر', 'سخان', 'فرن', 'مكيف', 'بوتجاز'), 8000, 250000),
+    (('لاب توب', 'لابتوب', 'شاشة', 'تلفزيون', 'طابعة', 'مونيتور'), 300, 30000),
+    (('موبايل', 'هاتف', 'تابلت', 'سماعة', 'ساعة', 'باد'), 30, 3000),
+    (('مكنسة', 'خلاط', 'مفرمة', 'مضرب', 'مكواة'), 300, 15000),
+)
+
+
+def _weight_g(v):
+    """الوزن بالجرام، أو None لو مش مفهوم."""
+    s = str(v or '').lower().replace(',', ' ').strip()
+    m = re.search(r'([\d.]+)\s*(كجم|كيلو|كج|kg|جم|جرام|غرام|g)?', s)
+    if not m:
+        return None
+    try:
+        n = float(m.group(1))
+    except ValueError:
+        return None
+    unit = (m.group(2) or '').strip()
+    if unit in ('كجم', 'كيلو', 'كج', 'kg'):
+        n *= 1000
+    return n if n > 0 else None
+
+
+def _weight_ok(name, v):
+    g = _weight_g(v)
+    if g is None:
+        return False
+    low = str(name or '').lower()
+    for keys, lo, hi in WEIGHT_RULES:
+        if any(k in low for k in keys):
+            return lo <= g <= hi
+    return False          # نوع مش معروف: منعرضش وزن، أحسن من وزن مش متحقق منه
+
+
+def _attr_value(key, lab, val, name):
+    """قيمة الأتريبوت جاهزة للعرض، أو '' لو مش واثقين فيها."""
+    v = str(val or '').strip()
+    if not v or v.lower() in ('nan', 'none', 'null', '-', 'غير محدد'):
+        return ''
+    if key == 'weight':
+        return v if _weight_ok(name, v) else ''
+    ar = ATTR_AR.get(v.lower())
+    return ar if ar else v
+
+
 def auto_specs(d):
     """بلوك مواصفات من أتريبيوت الفيد زي ما هي — صفر تأليف."""
     attrs = [(lab, str(d[k]).strip()) for k, lab in AUTO_LABELS if d.get(k)]
@@ -607,7 +665,13 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
     # 2026-12-31 (main): صفحات المنتج كانت ~١٥٣ كلمة، وده أقل من إن جوجل يعتبرها محتوى.
     # الأقسام دي بتضيف شرح استخدام ومقارنة وإرجاع — كله من بيانات الفيد ومن أدلة الموقع
     # نفسه، بلا سعر وبلا نسبة وبلا أي ادعاء تجربة. مفيش هنا ولا رقم سعر ولا مدة توصيل.
-    _attrs = [(lab, str(d[k]).strip()) for k, lab in AUTO_LABELS if d.get(k)]
+    _attrs = []
+    for _k, _lab in AUTO_LABELS:
+        if not d.get(_k):
+            continue
+        _v = _attr_value(_k, _lab, d.get(_k), title)
+        if _v and all(_v != _prev for _p, _prev in _attrs):
+            _attrs.append((_lab, _v))
     ATTRS = ''
     if _attrs:
         ATTRS = '<table class="spec-table"><tbody>' + ''.join(
