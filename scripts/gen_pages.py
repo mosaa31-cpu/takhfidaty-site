@@ -691,6 +691,10 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
             '<tr><th>%s</th><td>%s</td></tr>' % (esc(lab), esc(val)) for lab, val in _attrs) + '</tbody></table>'
     # 2026-12-31 (main): قسم «إيه اللي يميّزه» كان بيطلع عنوان من غير كلام لما المنتج
     # ماعندوش أتريبيات. عنوان فاضي أسوأ من قسم مش موجود، فبنخفيه بدل ما نسيبه.
+    # 2026-12-31 (main): قاعدة عامة — أي قسم مخرجوش محتوى حقيقي يتشال، مش يظهر فاضي.
+    SUITS = ''
+    if suits:
+        SUITS = '<h2>لمين مناسب</h2><p>%s</p>' % esc(' '.join(suits))
     _feat = (product_fact or (auto['specs'] if auto else '') or '').strip()
     FEATURE = ''
     if _feat or ATTRS:
@@ -699,8 +703,7 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
             FEATURE += '<p>%s</p>' % esc(_feat)
         FEATURE += ATTRS
     ABOUT = f'''<div class="pdp-about">
-        <h2>لمين مناسب</h2>
-        <p>{esc(' '.join(suits) if suits else '')}</p>
+        {SUITS}
         {FEATURE}
         <h2>قبل ما تدفع</h2>
         <ul>
