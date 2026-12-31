@@ -192,6 +192,36 @@ def externalize_inline_css(site):
             moved += 1
     log('inline css externalised on %d page(s)' % moved)
 
+ART_BY_CAT = {
+    'kids': [('kids-gear-1-to-3', 'مستلزمات الطفل من سنة لـ٣ سنين')],
+    'beauty': [('sunscreen-guide', 'واقي الشمس: إزاي تختار وتستخدم صح'),
+               ('body-care-routine', 'روتين العناية بالجسم')],
+}
+
+
+def link_articles_in_categories(site):
+    """2026-12-31 (main): كل قسم عنده منتجات كتير ومحتوى قليل — لينك دليل من صفحة القسم."""
+    touched = 0
+    for cat, arts in ART_BY_CAT.items():
+        path = os.path.join(site, 'c', cat + '.html')
+        if not os.path.isfile(path):
+            continue
+        with open(path, encoding='utf-8') as f:
+            body = f.read()
+        links = ''.join('<li><a href="/articles/%s">%s</a></li>' % (slug, title) for slug, title in arts)
+        block = '<div class="cat-guides"><h2>أدلة شراء في القسم ده</h2><ul>%s</ul></div>' % links
+        if 'class="cat-guides"' in body:
+            body = re.sub(r'<div class="cat-guides">.*?</div>', block, body, count=1, flags=re.S)
+        else:
+            m = re.search(r'</h1>', body)
+            if not m:
+                continue
+            body = body[:m.end()] + '\n' + block + body[m.end():]
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(body)
+        touched += 1
+    log('category guides linked on %d page(s)' % touched)
+
 def main():
     if not os.path.isdir(PAGES):
         raise SystemExit('ABORT: %s has no /p/ directory' % SITE)
@@ -836,3 +866,4 @@ if __name__ == '__main__':
     strip_invalid_offers(sys.argv[1] if len(sys.argv) > 1 else 'site')
     rename_nav_and_price_line(sys.argv[1] if len(sys.argv) > 1 else 'site')
     externalize_inline_css(sys.argv[1] if len(sys.argv) > 1 else 'site')
+    link_articles_in_categories(sys.argv[1] if len(sys.argv) > 1 else 'site')

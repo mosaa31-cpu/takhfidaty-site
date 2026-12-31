@@ -111,7 +111,22 @@ window.tkModalFocus = (function () {
 
 
   // --- share ---------------------------------------------------------------
+  // 2026-12-31 (main): أي لينك بيطلع من الموقع لازم يكون موسوم، وإلا الزيارة بتتحسب
+  // «مباشر» والمصدر بيضيع. بنوسم لينكاتنا بس — أمازون وتليجرام مبتتلمسش.
+  function withUtm(u) {
+    try {
+      var x = new URL(u, location.href);
+      if (x.hostname !== location.hostname) return u;
+      var m = location.pathname.match(/^\/p\/([A-Z0-9]{10})/);
+      x.searchParams.set('utm_source', 'share');
+      x.searchParams.set('utm_medium', 'social');
+      x.searchParams.set('utm_campaign', m ? m[1] : '');
+      return x.toString();
+    } catch (e) { return u; }
+  }
+
   function shareUrl(u, t) {
+    u = withUtm(u);
     return {
       wa: 'https://wa.me/?text=' + encodeURIComponent(t + ' ' + u),
       fb: 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(u),
@@ -132,7 +147,7 @@ window.tkModalFocus = (function () {
       mobile = window.matchMedia('(max-width: 720px)').matches || window.matchMedia('(pointer: coarse)').matches;
     } catch (e) {}
     if (mobile && navigator.share) {
-      try { navigator.share({ title: t, url: u }).catch(function () {}); return; } catch (e) {}
+      try { navigator.share({ title: t, url: withUtm(u) }).catch(function () {}); return; } catch (e) {}
     }
     closeSharePop();
     var L = shareUrl(u, t);
