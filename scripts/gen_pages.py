@@ -53,7 +53,9 @@ def serp_title(title, limit=65, extra=''):
     # بدري («خلاط نينجا 2»). بنقيس اللي القارئ شايفه، والعلامات بترجع في الآخر.
     t = _INVIS.sub('', t).strip()
     t = re.sub(r'\s*[…]\s*$', '', t).strip()
-    room = limit - len(SUFFIX) - len(extra)
+    # 2026-12-31 (main): ٣٥٩ عنوان عدّى ٦٠ حرف و٣٥٨ منهم بيتصلحوا بشيل اللاحقة.
+    # العنوان الكامل أهم من «| تخفيضاتي»: بنشيل اللاحقة الأولى، وبعدها بس نقصّ النص.
+    room = limit - len(extra)
     if len(t) > room:
         # 2026-12-31 (main): الشرطة الطويلة « — » هي الفاصل اللي بنكتب بيه اسم المنتج — الموديل،
         # وكانت مش في القايمة فالقص بياكل الموديل اللاتيني (LM4358EG / DD1001EG).
@@ -68,7 +70,13 @@ def serp_title(title, limit=65, extra=''):
     while len(words) > 2 and words[-1] in TAIL_WORDS:
         words.pop()
     t = ' '.join(words).rstrip(' ،-|(')
-    return bidi(t + extra) + SUFFIX
+    out = t + extra
+    if not out:
+        return bidi(str(title or '').strip()[:limit])
+    # 2026-12-31 (main): القياس على النص النهائي بعلامات العزل (زي ما المسوق قاسه في الـTSV)،
+    # واللاحقة بترجع بس لو العنوان + اللاحقة في حدود ٦٠ حرف.
+    _rendered = bidi(out)
+    return _rendered + (SUFFIX if len(_rendered) + len(SUFFIX) <= 60 else '')
 
 
 
@@ -639,8 +647,14 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
     product_fact = '، '.join(f'{n} {u}' for n, u in sp)
     meta_desc = product_summary(title, label, sp, asin if dup_meta else None, suits)
     desc = (f"{specs['khulasa'].strip()} {specs['specs'].strip()}" if use_specs else meta_desc)
+    # 2026-12-31 (main): الفيد بيدي صورة واحدة بمقاس 320. نفس اللينك بيخدم مقاس 800 من
+    # سيرفرات أمازون (اختُبر على ٣٠ منتج: 30/30 بيرجع 200) — مش صورة جديدة ومش تخزين عندنا.
     img_src = d.get('img') or 'https://takhfidaty.com/assets/img/earbuds.jpg'
-    og_card = 'https://takhfidaty.com/assets/img/og/cat-%s.png' % (cat if cat in CAT_SLUGS else 'other')
+    if '_AC_UL320_' in img_src:
+        img_src = img_src.replace('_AC_UL320_', '_AC_SL800_')
+    # 2026-12-31 (main): كارت الشير كان صورة القسم، فأي شير منتج بيطلع كارت قسم.
+    # og:image بقى نفس صورة المنتج (نفس اللي في primaryImageOfPage) — سطر واحد، أثر يومي.
+    og_card = img_src
     url = f"https://takhfidaty.com/p/{asin}"
     amz_url = 'https://www.amazon.eg/dp/%s%s' % (asin, TAGQ)
     # 2026-12-31 (main): «بيانات التاجر» في Search Console كانت بتقول عنصر غير صالح.
@@ -650,7 +664,9 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
     product = {"@type":"Product","name":title,"image":[img_src],"sku":asin,"url":url,
                "description":desc[:300],"category":label,"inLanguage":"ar-EG",
                "sameAs":[amz_url]}
-    if brand: product["brand"] = {"@type":"Brand","name":brand}
+    # 2026-12-31 (main): brand من الفيد لو موجود، وإلا اللي اتطلّع من العنوان.
+    _brand = (d.get('brand') or '').strip() or (brand or '').strip()
+    if _brand: product["brand"] = {"@type":"Brand","name":_brand}
     ld1 = {"@context":"https://schema.org","@type":"ItemPage","name":title,"url":url,
            "inLanguage":"ar-EG",
            "primaryImageOfPage":{"@type":"ImageObject","url":img_src},
