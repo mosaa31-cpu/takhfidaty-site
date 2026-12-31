@@ -10,7 +10,7 @@ static feed snapshot: 861 deals, 286677 bytes
 best.html picks refreshed: 18 products
 deal-of-day: same B0GSRM9LQN
 best.html layer failed: main() takes 0 positional arguments but 1 was given
-pages: 2002 (added 0, removed 0) - rewrote 157, skipped 843 unchanged
+pages: 2002 (added 0, removed 0) - rewrote 1000, skipped 0 unchanged
 sitemap: 1334 urls (85 static + 23 /c/ + 1226 /p/)
 category pages: 23; footer strip updated on 0 files
 articles updated: 54
