@@ -249,9 +249,11 @@ body :focus-visible {
 
 /* F5 · Reading measure. Lines ran 95–155 characters on desktop; cap at 62ch. */
 body .page p, body .page li, body .section-head p, body .lead, body .band p { max-width: 62ch; }
-/* F6 · Article column: 68ch measure, centred in the 760px prose container. */
-body .prose p, body .prose li, body .prose blockquote, body .prose table { max-width: 68ch; }
-body .prose > * { margin-inline: auto; }
+/* F7 · Article column: the container owns the measure so headings, paragraphs
+   and tables share one left edge; centring the children individually broke that. */
+body .prose { max-width: 68ch; margin-inline: auto; }
+body .prose p, body .prose li, body .prose blockquote, body .prose table { max-width: none; }
+body .prose > * { margin-inline: 0; }
 
 /* F6 · Tap targets. AA 2.5.8 needs 24x24; card actions get 44 on phones. */
 body .deal-guide { display: inline-flex; align-items: center; min-height: 26px; }
