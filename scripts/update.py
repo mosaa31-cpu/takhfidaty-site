@@ -38,6 +38,7 @@ import quality  # noqa: E402
 import feed as rss  # noqa: E402
 import articles  # noqa: E402
 import categories  # noqa: E402
+import deal_of_day  # noqa: E402
 import dedupe  # noqa: E402
 import gen_pages  # noqa: E402
 import prerender  # noqa: E402
@@ -1019,6 +1020,13 @@ def main():
 
 
     cat_pages = categories.build(SITE, deals, gen_pages.HEADER, gen_pages.FOOTER)
+    # 2026-12-31 (main): بلوك «عرض اليوم» كان مكتوب بإيد في index.html ومفيش حاجة بتحدّثه،
+    # فبقى يعرض منتج مبيعاته خلصت. بقى بيتولّد هنا من أعلى عرض متحقق، ولو مفيش عرض صالح بيتشال.
+    try:
+        dod_state, dod_asin = deal_of_day.inject(SITE)
+        log('deal-of-day: %s %s' % (dod_state, dod_asin or '-'))
+    except Exception as e:
+        log('deal-of-day failed: %s' % e)
     hist_path = os.path.join(os.path.dirname(HERE), 'data', 'archive.json')
     history = archive.load(hist_path)
     archive.merge(history, deals)
@@ -1067,7 +1075,7 @@ def main():
         warm_names(deals)
     except Exception:
         pass
-    prerendered = prerender.inject(SITE, deals, pages, feed.get('generated_at'))
+    prerendered = prerender.inject(SITE, deals, pages, feed.get('data_as_of'))
     stamped = stamp_assets(SITE)
 
 

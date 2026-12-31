@@ -201,9 +201,15 @@ def inject(site_dir, deals, known, generated_at=None):
                  lambda m: m.group(1) + ar(len(rows)) + m.group(2), out, count=1)
     out = re.sub(r'(<b id="stat-cats">).*?(</b>)',
                  lambda m: m.group(1) + ar(len(cats)) + m.group(2), out, count=1)
+    # 2026-12-31 (main): «آخر تحديث» كان بياخد وقت البيلد (generated_at = وقت الطلب في الفيد)،
+    # فبقى يقول 02:52 والصفحة آخرها اتحدثت 08:07. المصدر الصح هو data_as_of. ولو مش موجود،
+    # الخانة بتتشال خالص بدل ما تفضل رقم قديم ثابت.
     if clock:
         out = re.sub(r'(<b id="stat-updated">).*?(</b>)',
                      lambda m: m.group(1) + clock + m.group(2), out, count=1)
+    else:
+        out = re.sub(r'\s*<div class="fact"><b id="stat-updated">.*?</b><span>[^<]*</span></div>',
+                     '', out, count=1, flags=re.S)
     il = itemlist_html(rows, known)
     if '<!--TKITEMLIST:START-->' in out:
         out = re.sub(r'<!--TKITEMLIST:START-->.*?<!--TKITEMLIST:END-->',

@@ -77,7 +77,10 @@ def live_deals():
         a = (d.get('asin') or '').strip().upper()
         if a:
             out[a] = d
-    return out, feed.get('generated_at')
+    # 2026-12-31 (main): `generated_at` في الفيد = وقت الطلب مش وقت المسح، فالسطر على /best
+    # كان بيقول «آخر تحديث» بوقت البيلد ويبقى كذب بعد ساعات. `data_as_of` هو وقت آخر مسح
+    # حقيقي للعروض، ولو مش موجود السطر بيتشال خالص بدل ما نكتب رقم ثابت.
+    return out, feed.get('data_as_of')
 
 
 def rank(days, deals):
