@@ -62,11 +62,25 @@ jobs:
           cd "$RUNNER_TEMP/repo"
           ls -1 takhfidaty-d1-snapshot-*.sql.gz | sort | head -n -7 | xargs -r rm -f
           git add -A
-          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          # 2026-12-31 (main): a fresh timestamped snapshot is always a change. "no change"
+          # here used to exit 0 and report success while nothing was committed.
+          if git diff --cached --quiet; then echo "::error::nothing staged after copying the snapshot"; ls -l; exit 1; fi
           git -c user.name="takhfidaty-bot" \
               -c user.email="takhfidaty-bot@users.noreply.github.com" \
               commit -q -m "d1 snapshot $ts"
-          git push -q origin HEAD:main
+          branch=$(git rev-parse --abbrev-ref origin/HEAD 2>/dev/null | sed 's|^origin/||')
+          [ -n "$branch" ] || branch=main
+          echo "pushing to branch: $branch"
+          git push -q origin "HEAD:$branch"
+          # 2026-12-31 (main): "success" is not proof a file exists. Read it back from the remote.
+          git fetch -q origin
+          if ! git ls-tree -r --name-only "origin/$branch" | grep -qx "$(basename "$f" 2>/dev/null || echo)" 2>/dev/null; then :; fi
+          snap=$(git diff --cached --name-only | head -1)
+          if ! git cat-file -e "origin/$branch:$snap" 2>/dev/null; then
+            echo "::error::snapshot $snap is not in origin/$branch after push"
+            exit 1
+          fi
+          echo "verified in remote: $snap"
           echo "kept: $(ls -1 takhfidaty-d1-snapshot-*.sql.gz | wc -l)"
 
       - name: Wipe the dump and the key from the runner
