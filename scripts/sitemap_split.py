@@ -142,6 +142,37 @@ def listing(subdir, prefix):
     return rows
 
 
+
+def product_listing():
+    """[(label, [(href, title)])] — كل صفحة منتج منشورة، مجمّعة بالقسم.
+
+    صفحات «العرض خلص» والصفحات الـnoindex مش بتتعلن هنا: الخريطة دي مسار زحف
+    ولينك داخلي، والاتنين لازم يودّوا على صفحات بتتعرض فعلًا.
+    """
+    folder = os.path.join(SITE, 'p')
+    if not os.path.isdir(folder):
+        return []
+    groups = {}
+    for name in sorted(os.listdir(folder)):
+        if not name.endswith('.html'):
+            continue
+        path = os.path.join(folder, name)
+        try:
+            with open(path, encoding='utf-8') as fh:
+                body = fh.read()
+        except OSError:
+            continue
+        if 'ended-box' in body or 'noindex' in body[:20000]:
+            continue
+        h1 = re.search(r'<h1[^>]*>(.*?)</h1>', body, re.S)
+        title = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', h1.group(1))).strip() if h1 else ''
+        title = html.unescape(title) or name[:-5]
+        cats = re.findall(r'القسم:\s*([^<]+)</span>', body)
+        label = re.sub(r'\s+', ' ', html.unescape(cats[-1])).strip() if cats else 'منتجات'
+        groups.setdefault(label, []).append(('/p/' + name[:-5], title))
+    return sorted(groups.items())
+
+
 def block(heading, rows):
     if not rows:
         return ''
@@ -318,7 +349,8 @@ def build_html_map():
             + block('صفحات الموقع', fixed)
             + block('الأقسام', listing('c', '/c/'))
             + block('المقالات وأدلة الشراء', listing('articles', '/articles/'))
-            + block('أسئلة عن الشراء من أمازون مصر', listing('q', '/q/')))
+            + block('أسئلة عن الشراء من أمازون مصر', listing('q', '/q/'))
+            + ''.join(block('منتجات %s' % _lbl, _rows) for _lbl, _rows in product_listing()))
 
     doc = ('<!doctype html>\n<html lang="ar" dir="rtl">\n' + head + '\n' + header
            + '<main id="main">\n<section class="page wrap">\n' + body
