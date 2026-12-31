@@ -375,6 +375,11 @@ def arn(n): return str(n)  # أرقام غربية — خطوة التطبيع �
 LATN = str.maketrans('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹', '01234567890123456789')
 def latn(s): return str(s or '').translate(LATN)
 
+# 2026-12-31 (أحمد، عبر main): صفر عنوانين متطابقين في الموقع كله. الحساب بيتم مرة واحدة
+# على كل الصفحات قبل الكتابة، والنتيجة بتتحط هنا فيقراها page(). الفاصل: الموديل، وبعده
+# اللون، وبعده أول كلمة بتفرّق المنتج عن اللي زيه.
+TITLE_EXTRA = {}
+
 
 CAIRO = ZoneInfo('Africa/Cairo')
 MONTHS_AR = ('يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
@@ -451,6 +456,77 @@ def auto_specs(d):
     }
 
 
+def _page_name(d):
+    """الاسم العربي النهائي لصفحة منتج — نفس اللي page() بيحسبه."""
+    label = CAT.get(effective_cat(d), CAT['other'])[0]
+    return latn(ar_name(d.get('asin'), d.get('title') or '', label)).strip()
+
+
+def _model_token(d, name):
+    """أوضح حاجة تفرّق المنتج: الموديل، وإلا أول توكن لاتيني/رقمي في الاسم."""
+    m = (d.get('model') if isinstance(d.get('model'), str) else '') or ''
+    m = m.strip()
+    if len(m) >= 3:
+        return m
+    for tok in re.findall(r'[A-Za-z0-9][A-Za-z0-9\-]{2,}', name):
+        if re.search(r'\d', tok) and (re.search(r'[A-Za-z]', tok) or len(tok) >= 4):
+            return tok
+    return ''
+
+
+def _dedupe_titles(deals):
+    """كل عنوان لازم يبقى فريد على مستوى الموقع.
+
+    الترتيب: الموديل، وبعده أول كلمة بتفرّق المنتج عن اللي زيه (اللون غالبًا)،
+    وبعدها رقم الصفحة كحل أخير. الفاصل « · » وبمسافة قبله، عشان العنوان يفضل مقروء.
+    """
+    TITLE_EXTRA.clear()
+    names, models = {}, {}
+    for d in deals:
+        a = (d.get('asin') or '').strip().upper()
+        if not re.fullmatch(r'[A-Z0-9]{10}', a) or a in names:
+            continue
+        names[a] = _page_name(d)
+        models[a] = _model_token(d, names[a])
+
+    def _final(a):
+        return serp_title(names[a], extra=TITLE_EXTRA.get(a, ''))
+
+    def _dups():
+        g = {}
+        for a in names:
+            g.setdefault(_final(a), []).append(a)
+        return {t: v for t, v in g.items() if len(v) > 1}
+
+    groups = _dups()
+    if not groups:
+        return
+
+    # 1) الموديل
+    for _t, group in groups.items():
+        for a in group:
+            if models[a]:
+                TITLE_EXTRA[a] = ' · ' + models[a]
+
+    # 2) أول كلمة بتفرّق المنتج عن الباقيين
+    for _t, group in _dups().items():
+        for a in group:
+            others = [names[b] for b in group if b != a]
+            pick = ''
+            for w in names[a].split():
+                w = w.strip('،,.·')
+                if len(w) >= 3 and not re.fullmatch(r'[\d.,]+', w) and not any(w in o for o in others):
+                    pick = w
+                    break
+            if pick:
+                TITLE_EXTRA[a] = (TITLE_EXTRA.get(a, '') + ' · ' + pick).rstrip()
+
+    # 3) رقم الصفحة لو لسه فيه تطابق
+    for _t, group in _dups().items():
+        for i, a in enumerate(group):
+            TITLE_EXTRA[a] = (TITLE_EXTRA.get(a, '') + ' · ' + str(i + 1)).rstrip()
+
+
 def page(d, rel=None, specs=None, dup=False, dup_meta=False):
     cat = effective_cat(d)
     label, noun, suits, check, flaw, guide = CAT.get(cat, CAT['other'])
@@ -459,7 +535,9 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
     use_specs = bool(specs) and all((specs.get(k) or '').strip() for k in SPEC_KEYS)
     auto = None if use_specs else auto_specs(d)
     asin = d['asin']
-    if dup and str(asin).upper() not in BY_ASIN_KEYS:
+    if TITLE_EXTRA.get(str(asin).upper()):
+        extra = TITLE_EXTRA[str(asin).upper()]
+    elif dup and str(asin).upper() not in BY_ASIN_KEYS:
         model = d.get('model') if isinstance(d.get('model'), str) else ''
         model = (model or '').strip()
         if model and len(model) <= 20 and re.search(r'[0-9]', model):
@@ -710,6 +788,7 @@ def render_all(deals, outdir, specs_map=None):
 
 
     from collections import Counter
+    _dedupe_titles(deals)
     tc = Counter(serp_title(d.get('title') or '') for d in deals)
     mc = Counter(product_summary((d.get('title') or ''), CAT.get(effective_cat(d), CAT['other'])[0],
                                   specs_of(d.get('title') or '')) for d in deals)
