@@ -537,6 +537,9 @@ def _thin_article(site, url):
     if not asins and 'href="/p/' not in body:
         return True
     live = sum(1 for a in asins if not _is_ended(site, '/p/' + a))
+    # صفحات المقالات بتحط لينك منتج مضمّن بدل كارت: نحسبهم برضه.
+    inline = set(re.findall(r'href="/p/([A-Z0-9]{10})"', body))
+    live += sum(1 for a in inline if not _is_ended(site, '/p/' + a))
     return live < THIN_MIN
 
 
