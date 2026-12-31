@@ -1119,6 +1119,15 @@ export async function onRequest(context) {
 
 
 
+  // 2026-12-31 (main): /q/track-price-before-buying بقى /q/good-deal-before-buying.
+  // الصفحة القديمة مفهرسة، فتحويل 301 دائم من المسار القديم للمسار الجديد بنفس الكويري.
+  if (path === "/q/track-price-before-buying") {
+    return new Response(null, { status: 301, headers: {
+      location: "https://takhfidaty.com/q/good-deal-before-buying" + url.search,
+      "cache-control": "public, max-age=3600",
+    }});
+  }
+
   // 2026-12-31 (Ahmed): an old /go/<ASIN> link still works, but in ONE hop: straight to
   // Amazon with the tag. No worker, no second redirect. A Redirecting Link in the middle is
   // an Associates violation (2(e)) and the purchase stops qualifying, so the chain is gone.

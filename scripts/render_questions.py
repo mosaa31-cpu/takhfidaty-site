@@ -45,7 +45,7 @@ SLUGS = [
     'amazon-eg-cheaper-other-seller',   # 20
     'amazon-eg-third-party-seller',     # 21
     'amazon-eg-damaged-item',           # 22
-    'track-price-before-buying',        # 23
+    'good-deal-before-buying',          # 23
 ]
 # pages that already exist under another slug - do not create a second page for one question
 SKIP = {'amazon-eg-real-discount', 'amazon-eg-coupon-code'}
