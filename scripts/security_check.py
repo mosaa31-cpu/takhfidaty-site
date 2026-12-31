@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Security invariants for https://takhfidaty.pages.dev.
+"""Security invariants for https://takhfidaty.com.
 
 One read-only pass over the live site, run hourly by .github/workflows/health.yml.
 It exits 1 when a control the OWASP Top 10 (2025) review relies on has
@@ -28,7 +28,10 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 
-BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://takhfidaty.pages.dev").rstrip("/")
+# 2026-12-31 (main): the default was the old pages.dev host. That host answers 301 to
+# takhfidaty.com and this fetcher does not follow redirects, so every run read an empty body and
+# failed for five runs while the site itself was fine. The default is the live domain.
+BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://takhfidaty.com").rstrip("/")
 GATE = "https://takhfidaty-site-rate-limit.mosaa31.workers.dev"
 LOGIN_ALERT_PER_DAY = 200
 TIMEOUT = 25
