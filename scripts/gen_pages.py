@@ -634,12 +634,13 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
     og_card = 'https://takhfidaty.com/assets/img/og/cat-%s.png' % (cat if cat in CAT_SLUGS else 'other')
     url = f"https://takhfidaty.com/p/{asin}"
     amz_url = 'https://www.amazon.eg/dp/%s%s' % (asin, TAGQ)
+    # 2026-12-31 (main): «بيانات التاجر» في Search Console كانت بتقول عنصر غير صالح.
+    # السبب: Offer بدون price و priceCurrency (وavailability) — ودي حقول إلزامية عند جوجل.
+    # والسعر ممنوع يظهر في أي حاجة عامة (قرار أحمد)، فمفيش Offer صالح ممكن يطلع من غير سعر.
+    # الحل: نشيل offers خالص. المقتطف بيفضل مؤهل بصورة المنتج + الاسم، ومفيش عرض مكسور نعلنه.
     product = {"@type":"Product","name":title,"image":[img_src],"sku":asin,"url":url,
                "description":desc[:300],"category":label,"inLanguage":"ar-EG",
-               "sameAs":[amz_url],
-               "offers":{"@type":"Offer","url":amz_url,
-                         "itemCondition":"https://schema.org/NewCondition",
-                         "seller":{"@type":"Organization","name":"Amazon.eg"}}}
+               "sameAs":[amz_url]}
     if brand: product["brand"] = {"@type":"Brand","name":brand}
     ld1 = {"@context":"https://schema.org","@type":"ItemPage","name":title,"url":url,
            "inLanguage":"ar-EG",
