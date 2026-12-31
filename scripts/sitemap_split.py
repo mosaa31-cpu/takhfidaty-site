@@ -152,7 +152,7 @@ def block(heading, rows):
 VOLATILE = (
     (re.compile(r'(/assets/[\w./-]+\.(?:css|js))\?v=[0-9A-Za-z]+'), r'\1'),
     (re.compile(r'<div class="pdp-related">.*?</div>', re.S), ''),
-    (re.compile(r'<span data-last-seen="\d+">آخر رصد:[^<]*</span>'), ''),
+    (re.compile(r'<span data-last-seen="\d+">آخر (?:رصد|تحديث):[^<]*</span>'), ''),
     (re.compile(r'data-last-seen="\d+"'), 'data-last-seen=""'),
     (re.compile(r'(<b id="stat-updated">)[^<]*(</b>)'), r'\1\2'),
 )

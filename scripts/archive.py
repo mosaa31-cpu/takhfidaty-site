@@ -252,7 +252,7 @@ def _write(site, path, heading, body, rows, header, footer, pages, total, head_n
   <h1>{html.escape(heading)}</h1>
   <p>بنحفظ هنا كل عرض اتنشر، من غير أسعار. السعر القديم مش دليل على حاجة، واللينكات بتفتح صفحات المنتجات اللي لسه موجودة على تخفيضاتي.
   الأرشيف بيتحدّث لوحده كل يوم.</p>
-  <p><strong>إجمالي العروض المرصودة من بداية الأرشيف:</strong> <bdi dir="ltr" style="font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums">{total:,}</bdi> عرض.</p>
+  <p><strong>إجمالي العروض المختارة من بداية الأرشيف:</strong> <bdi dir="ltr" style="font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums">{total:,}</bdi> عرض.</p>
   {body}
 </section>
 </main>
@@ -298,7 +298,7 @@ def build(site, history, header, footer, pages=None):
             heading = f'أرشيف أسبوع {week_label(k)}' + (f'، صفحة {ar(n)}' if n > 1 else '')
             page_part = f'، صفحة {ar(n)}' if n > 1 else ''
             page_title = f'أرشيف {week_label(k)}{page_part}'
-            page_desc = meta_text(f'أرشيف عروض أسبوع {week_label(k)}{page_part}: كل العروض اللي رصدناها في الأسبوع ده، بروابط لصفحات المنتجات اللي لسه موجودة.')
+            page_desc = meta_text(f'أرشيف عروض أسبوع {week_label(k)}{page_part}: كل العروض اللي اخترناها في الأسبوع ده، بروابط لصفحات المنتجات اللي لسه موجودة.')
             body = f'<p><a href="/archive">كل أسابيع الأرشيف</a> · {ar(len(rows))} عرض في الأسبوع ده</p>'
             body += _list(page_rows, pages) + nav
             _write(site, path, heading, body, page_rows, header, footer, pages, total, head_nav,

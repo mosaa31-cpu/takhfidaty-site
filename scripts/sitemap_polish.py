@@ -141,7 +141,7 @@ def content_hash(data):
     text = data.decode('utf-8', 'replace')
     text = re.sub(r'(/assets/[\w./-]+\.(?:css|js))\?v=[0-9A-Za-z]+', r'\1', text)
     text = re.sub(r'<div class="pdp-related">.*?</div>', '', text, flags=re.S)
-    text = re.sub(r'<span data-last-seen="\d+">آخر رصد:[^<]*</span>', '', text)
+    text = re.sub(r'<span data-last-seen="\d+">آخر (?:رصد|تحديث):[^<]*</span>', '', text)
     text = re.sub(r'data-last-seen="\d+"', 'data-last-seen=""', text)
     text = re.sub(r'(<b id="stat-updated">)[^<]*(</b>)', r'\1\2', text)
     return hashlib.sha256(text.encode('utf-8')).hexdigest()

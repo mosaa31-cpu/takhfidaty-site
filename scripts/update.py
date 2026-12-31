@@ -549,7 +549,7 @@ def paginate_products(rows):
         page_url = "https://takhfidaty.com/page/%d" % n
         h = re.sub(r'(<meta property="og:url" content=")[^"]*(")', lambda m: m.group(1) + page_url + m.group(2), h, count=1)
         h = re.sub(r'(<meta property="og:title" content=")[^"]*(")', lambda m: m.group(1) + "كل المنتجات — صفحة %d" % n + m.group(2), h, count=1)
-        h = re.sub(r'(<meta name="description" content=")[^"]*(")', lambda m: m.group(1) + "صفحة %d من عروض امازون مصر اللي رصدناها، محدّثة أول بأول. من غير أسعار محفوظة — السعر والحالة على أمازون." % n + m.group(2), h, count=1)
+        h = re.sub(r'(<meta name="description" content=")[^"]*(")', lambda m: m.group(1) + "صفحة %d من عروض امازون مصر اللي اخترناها، محدّثة أول بأول. من غير أسعار محفوظة — السعر والحالة على أمازون." % n + m.group(2), h, count=1)
         # الرئيسية جاية بـrel=next لصفحة 2؛ لازم تتشال قبل ما نحط prev/next الصح للصفحة دي
         h = h.replace('<link rel="next" href="/page/2">\n', '', 1)
         if n < total:
@@ -588,7 +588,7 @@ def rebuild_link_block(rows):
                '    <details>\n'
                '      <summary style="cursor:pointer;font-weight:800;font-size:15px">كل المنتجات (%d)</summary>\n'
                '      <p style="margin:10px 0 0;font-size:13px;line-height:1.7">مرتّبين بالاسم، وكل واحد ليه صفحة على الموقع. '
-               'الأحدث أول بأول في <a href="/">الصفحة الرئيسية</a>، وكل اللي رصدناه مقسّم بالأسابيع في '
+               'الأحدث أول بأول في <a href="/">الصفحة الرئيسية</a>، وكل اللي اخترناه مقسّم بالأسابيع في '
                '<a href="/archive">أرشيف العروض</a>.</p>\n'
                '      <div style="display:flex;flex-wrap:wrap;gap:9px 16px;margin-top:16px;font-size:13.5px;line-height:1.6">\n'
                '%s\n'

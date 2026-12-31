@@ -419,7 +419,7 @@ async function dealPage(deal, ended) {
   const footer =
     '<footer class="site-footer"><div class="wrap"><div class="footer-grid">' +
     '<div><a class="brand" href="/"><span class="brand-mark">٪</span><span class="brand-name">تخفيضاتي</span></a>' +
-    "<p>موقع عروض تحريري لمصر. بنرصد عروض أمازون مصر أول بأول، وبنقسّمها صفحات، وبنشرح إزاي تختار الحاجة الصح قبل ما تدفع.</p></div>" +
+    "<p>موقع عروض تحريري لمصر. بنختار عروض أمازون مصر، وبنقسّمها صفحات، وبنشرح إزاي تختار الحاجة الصح قبل ما تدفع.</p></div>" +
     '<div class="footer-col"><h3>الموقع</h3><a href="/">الرئيسية</a><a href="/articles">المقالات</a>' +
     '<a href="' + catHref + '">' + esc(catLabel) + "</a></div>" +
     '<div class="footer-col"><h3>عن الموقع</h3><a href="/about">إزاي بنختار العروض</a>' +

@@ -351,7 +351,7 @@ def product_summary(title, label, measured, asin=None, suits=''):
         variants.append(lambda n: '%s — %s و%s.' % (n, feats[0], feats[1]))
     if feats:
         variants.append(lambda n: '%s — %s.' % (n, feats[0]))
-    variants.append(lambda n: ('%s — رصدناه في قسم %s. الصفحة فيها صور ومواصفات وملخص، '
+    variants.append(lambda n: ('%s — اخترناه من قسم %s. الصفحة فيها صور ومواصفات وملخص، '
                                'والسعر والشحن والمرتجع بتشوفهم على أمازون.' % (n, label)))
     has_tail = {len(variants) - 1}
 
@@ -408,7 +408,7 @@ def seen_badge(value):
     except (ValueError, TypeError, OverflowError, OSError):
         return ''
     label = f'{arn(d.day)} {MONTHS_AR[d.month - 1]} {arn(d.year)}'
-    return f'<span data-last-seen="{int(value)}">آخر رصد: {label}</span>'
+    return f'<span data-last-seen="{int(value)}">آخر تحديث: {label}</span>'
 
 
 
@@ -759,7 +759,7 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
         <h2>إزاي تقارن نفس المنتج عند بائع تاني</h2>
         <p>ابحث برقم الموديل مش باسم المنتج، وقارن الرقم النهائي شامل الشحن، وبص على مين بيستقبل الإرجاع. التفاصيل في <a href="/q/amazon-eg-cheaper-other-seller">إزاي ألاقي نفس المنتج أرخص من بائع تاني</a>.</p>
         <h2>السعر والحالة</h2>
-        <p>الصفحة دي بتشرح المنتج، مش بتحفظ سعره. السعر والحالة بيتغيروا على أمازون على مدار اليوم، والرقم المعتمد هو اللي بتشوفه في صفحة المنتج نفسها. لو عايز تتابع السعر قبل ما تشتري، الخطوات في <a href="/q/track-price-before-buying">إزاي أتابع سعر منتج</a>.</p>
+        <p>الصفحة دي بتشرح المنتج، مش بتحفظ سعره. السعر والحالة بيتغيروا على أمازون على مدار اليوم، والرقم المعتمد هو اللي بتشوفه في صفحة المنتج نفسها. لو عايز تعرف السعر قبل ما تشتري، الخطوات في <a href="/q/good-price-before-buying">إزاي تعرف إن السعر ده كويس</a>.</p>
       </div>'''
 
     crumb_cat = ('<a href="/c/%s">%s</a><span>›</span>' % (cat_slug, label)) if cat_slug else ''
