@@ -750,7 +750,17 @@ def main():
     qualified = []
 
     # ملف الأسئلة = اللي فيه + أي صفحة سؤال/موسم ظهرت في المصدر ولسه مش فيه.
-    _q_rows = read_urls(QUESTIONS)
+    # 2026-12-31 (main): الملف كان بيقرا نفسه ويضيف بس — أي صفحة اتشالت (٣٠١) كانت تفضل
+    # معلنة للأبد. ٧ صفحات /q/ اتحولت ٣٠١ وفضلوا في السايت ماب. الفلتر: الرابط يفضل بس لو
+    # ملفه لسه موجود على القرص.
+    def _page_on_disk(u):
+        if not u.startswith(BASE + '/'):
+            return True
+        rel = u[len(BASE) + 1:].strip('/')
+        if not rel:
+            return True
+        return os.path.isfile(os.path.join(SITE, rel + '.html')) or os.path.isfile(os.path.join(SITE, rel, 'index.html'))
+    _q_rows = [(u, d) for u, d in read_urls(QUESTIONS) if _page_on_disk(u)]
     _have = {u for u, _ in _q_rows}
     _q_rows += [(u, d) for u, d in q_source if u not in _have]
     questions = dedupe(_q_rows, seen)
