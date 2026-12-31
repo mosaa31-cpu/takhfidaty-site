@@ -604,6 +604,40 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
         if check:
             lis.append('<li><b>قبل ما تشتري:</b> %s</li>' % check)
     LIS = '\n          '.join(lis)
+    # 2026-12-31 (main): صفحات المنتج كانت ~١٥٣ كلمة، وده أقل من إن جوجل يعتبرها محتوى.
+    # الأقسام دي بتضيف شرح استخدام ومقارنة وإرجاع — كله من بيانات الفيد ومن أدلة الموقع
+    # نفسه، بلا سعر وبلا نسبة وبلا أي ادعاء تجربة. مفيش هنا ولا رقم سعر ولا مدة توصيل.
+    _attrs = [(lab, str(d[k]).strip()) for k, lab in AUTO_LABELS if d.get(k)]
+    ATTRS = ''
+    if _attrs:
+        ATTRS = '<table class="spec-table"><tbody>' + ''.join(
+            '<tr><th>%s</th><td>%s</td></tr>' % (esc(lab), esc(val)) for lab, val in _attrs) + '</tbody></table>'
+    ABOUT = f'''<div class="pdp-about">
+        <h2>لمين مناسب</h2>
+        <p>{esc(' '.join(suits) if suits else '')}</p>
+        <h2>إيه اللي يميّزه</h2>
+        <p>{esc(product_fact or auto['specs'] if auto else product_fact or '')}</p>
+        {ATTRS}
+        <h2>قبل ما تدفع</h2>
+        <ul>
+          <li><b>العنوان:</b> راجع العنوان والتليفون في صفحة الدفع قبل الشراء، لأن الشحنة بتمشي عليه.</li>
+          <li><b>البائع:</b> شوف مين بيبيع ومين بيشحن من سطر البائع في صفحة المنتج، لأن ده اللي بيحدد الإرجاع والضمان.</li>
+          <li><b>النسخة:</b> اتأكد من السعة أو المقاس أو اللون في اسم العرض، لأن نفس المنتج بيتكرر بأكتر من نسخة.</li>
+          <li><b>السعر:</b> الرقم المعتمد هو اللي في صفحة أمازون وقت الشراء، والصفحة عندنا مش بتحفظ سعر.</li>
+        </ul>
+        <h2>إيه اللي تراعيه قبل الشراء</h2>
+        <ul>
+          <li><b>المواصفات:</b> {esc(check)}</li>
+          <li><b>التقييمات:</b> {esc(flaw)}</li>
+          <li><b>الإرجاع:</b> سياسة الإرجاع بتتحدد حسب المنتج والبائع، والخطوات مشروحة في <a href="/q/amazon-eg-returns">إزاي أرجّع منتج من أمازون</a>.</li>
+          <li><b>المتابعة:</b> بعد الشراء بتتابع الطلب من حسابك، والخطوات في <a href="/q/amazon-eg-order-tracking">إزاي أتابع طلبي</a>.</li>
+        </ul>
+        <h2>إزاي تقارن نفس المنتج عند بائع تاني</h2>
+        <p>ابحث برقم الموديل مش باسم المنتج، وقارن الرقم النهائي شامل الشحن، وبص على مين بيستقبل الإرجاع. التفاصيل في <a href="/q/amazon-eg-cheaper-other-seller">إزاي ألاقي نفس المنتج أرخص من بائع تاني</a>.</p>
+        <h2>السعر والحالة</h2>
+        <p>الصفحة دي بتشرح المنتج، مش بتحفظ سعره. السعر والحالة بيتغيروا على أمازون على مدار اليوم، والرقم المعتمد هو اللي بتشوفه في صفحة المنتج نفسها. لو عايز تتابع السعر قبل ما تشتري، الخطوات في <a href="/q/track-price-before-buying">إزاي أتابع سعر منتج</a>.</p>
+      </div>'''
+
     crumb_cat = ('<a href="/c/%s">%s</a><span>›</span>' % (cat_slug, label)) if cat_slug else ''
     chip_html = ('<a class="chip" style="text-decoration:none" href="/c/%s">%s</a>' % (cat_slug, label)) if cat_slug else '<span class="chip">%s</span>' % label
     allcat_html = ('<a href="/c/%s">كل عروض %s</a>' % (cat_slug, label)) if cat_slug else '<a href="/deals">كل العروض</a>'
@@ -665,6 +699,7 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
         <ul class="deal-points">
           {LIS}
         </ul>
+        {ABOUT}
         <div class="price-block">
           <div class="price-on-amazon"><b>السعر على أمازون</b><span>السعر والحالة بيتغيروا على أمازون، فالسعر المعتمد هو اللي بتشوفه في صفحة المنتج. الموقع مش بيحفظ أسعار.</span></div>
         </div>
