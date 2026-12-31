@@ -664,6 +664,37 @@ def sync_article_indexability(site):
     return thin, back
 
 
+def collapse_isolates(site):
+    """2026-12-31 (main): علامات العزل المخفية بتتراكم كل بيلد (⁦⁦X⁩⁩) وبتتحسب في الطول،
+    فالعنوان بيتقصّ بدري («خلاط نينجا 2»). الباس ده بيخلي كل مقطع لاتيني ملفوف مرة واحدة،
+    وبيمشي على الناتج النهائي بعد كل المولّدات — فالتراكم ميقدرش يرجع."""
+    pdir = os.path.join(site, 'p')
+    if not os.path.isdir(pdir):
+        return 0
+    fixed = 0
+    for name in sorted(os.listdir(pdir)):
+        if not name.endswith('.html'):
+            continue
+        path = os.path.join(pdir, name)
+        try:
+            with open(path, encoding='utf-8') as fh:
+                body = fh.read()
+        except OSError:
+            continue
+        if '\u2066' not in body and '\u2069' not in body:
+            continue
+        new = re.sub('\u2066+', '\u2066', body)
+        new = re.sub('\u2069+', '\u2069', new)
+        new = new.replace('\u2066\u2069', '')
+        if new == body:
+            continue
+        with open(path, 'w', encoding='utf-8') as fh:
+            fh.write(new)
+        fixed += 1
+    log('isolate marks collapsed on %d page(s)' % fixed)
+    return fixed
+
+
 if __name__ == '__main__':
     main()
     # 2026-12-31 (main): آخر حاجة بتتكتب هي صفحات «العرض خلص»، وعنوانها محسوب لوحده،
@@ -674,3 +705,8 @@ if __name__ == '__main__':
         dedupe_titles.run(sys.argv[1] if len(sys.argv) > 1 else 'site')
     except Exception as e:  # noqa: BLE001 — البيلد مايقفش عشان فحص عناوين
         print('dedupe_titles failed: %s' % e)
+    # 2026-12-31 (main): آخر باس — بعد كل المولّدات — يشيل تكرار علامات العزل.
+    try:
+        collapse_isolates(sys.argv[1] if len(sys.argv) > 1 else 'site')
+    except Exception as e:  # noqa: BLE001
+        print('collapse_isolates failed: %s' % e)
