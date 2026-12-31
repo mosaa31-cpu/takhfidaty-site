@@ -39,6 +39,7 @@ import html
 import json
 import os
 import re
+import subprocess
 import sys
 from zoneinfo import ZoneInfo
 
@@ -102,7 +103,7 @@ def dedupe(rows, seen=None):
 
 
 def urlset(items):
-    body = ''.join('<url><loc>%s</loc><lastmod>%s</lastmod></url>\n' % (u, d) for u, d in items)
+    body = ''.join('<url><loc>%s</loc><lastmod>%s</lastmod></url>\n' % (u, _iso(d)) for u, d in items)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + body + '</urlset>\n')
@@ -642,6 +643,100 @@ def pick_products(site, products, limit):
     return picked
 
 
+
+# ── lastmod حقيقي من مصدره (٣١/١٢) ───────────────────────────────────────────
+# كان كل رابط في sitemap-products.xml بياخد نفس تاريخ البيلد، والقيمة دي مش
+# إشارة، فهي بتعلّم جوجل إن السايت بيتغير كله كل يوم. المصدر بقى لكل صفحة
+# حاجتها: المنتج من الفيد، والمقال والسؤال والقسم من آخر كوميت عدّل ملفهم.
+TZ = ZoneInfo('Africa/Cairo')
+
+
+def _iso(value):
+    """lastmod بصيغة ISO 8601 كاملة بالتايم زون (مش تاريخ مجرد)."""
+    if value is None:
+        return None
+    s = str(value).strip()
+    if not s:
+        return None
+    if re.fullmatch(r'\d{9,11}', s):
+        return datetime.datetime.fromtimestamp(int(s), TZ).replace(microsecond=0).isoformat()
+    if re.fullmatch(r'\d{4}-\d{2}-\d{2}', s):
+        return s + 'T00:00:00+02:00'
+    return s
+
+
+def _git_dates(paths):
+    """{مسار نسبي: ISO} — آخر كوميت عدّل كل ملف، من نداء git واحد."""
+    out = {}
+    try:
+        r = subprocess.run(['git', 'log', '--since=2026-09-01', '--format=%cI', '--name-only', '--']
+                           + list(paths), cwd=ROOT, capture_output=True, text=True)
+    except OSError:
+        return out
+    cur = None
+    for line in r.stdout.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if re.fullmatch(r'\d{4}-\d{2}-\d{2}T[0-9:]{8}[+-][0-9]{2}:[0-9]{2}', line):
+            cur = line
+        elif cur:
+            out.setdefault(line, cur)
+    return out
+
+
+def _feed_seen():
+    """{ASIN: unix ts} — آخر مرة الفيد شاف المنتج ببياناته الحقيقية."""
+    out = {}
+    try:
+        with open(os.path.join(SITE, 'data', 'deals.json'), encoding='utf-8') as fh:
+            for row in (json.load(fh).get('deals') or []):
+                a = (row.get('asin') or '').strip().upper()
+                if a and row.get('seen'):
+                    out[a] = row['seen']
+    except (OSError, ValueError):
+        return {}
+    return out
+
+
+_GITMAP = None
+
+
+def real_lastmods(items):
+    """lastmod من المصدر الحقيقي لكل صفحة، مش تاريخ البيلد.
+
+    /p/<ASIN>          آخر مرة الفيد شاف المنتج (seen)، وإلا آخر كوميت عدّل صفحته.
+    /articles و /q     آخر كوميت عدّل ملف الصفحة.
+    /c/<slug>          آخر كوميت عدّل صفحة القسم (بيانات القسم بتتبني فيها).
+    اللي مالوش مصدر بيفضل على قيمته من dated().
+    """
+    buckets = {'/articles/': [], '/q/': [], '/c/': [], '/p/': []}
+    for url, _ in items:
+        for prefix in buckets:
+            if url.startswith(BASE + prefix):
+                buckets[prefix].append(url)
+                break
+    if not any(buckets.values()):
+        return {}
+    global _GITMAP
+    if _GITMAP is None:
+        _GITMAP = _git_dates(['site/articles', 'site/q', 'site/c', 'site/p'])
+    gitmap = _GITMAP
+    seen = _feed_seen()
+    out = {}
+    for prefix, urls in buckets.items():
+        for url in urls:
+            rel = 'site/%s.html' % url[len(BASE) + 1:]
+            val = None
+            if prefix == '/p/':
+                val = _iso(seen.get(url.rsplit('/', 1)[-1].upper())) or gitmap.get(rel)
+            else:
+                val = gitmap.get(rel)
+            if val:
+                out[url] = val
+    return out
+
+
 def main():
     # بوابة اللينكات أول حاجة: السكربت ده آخر سكربت في الريبو بيشتغل قبل خطوة
     # النشر في الوركفلو، فالفشل هنا بيمنع النشر. الوسيط (/go/) ممنوع في الأفلييت
@@ -765,6 +860,14 @@ def main():
     core = dated(core, state)
     rest = dated(rest, state)
     save_state(state)
+    # آخر خطوة قبل الكتابة: القيمة من مصدرها الحقيقي بدل تاريخ البيلد.
+    _real = real_lastmods(core + rest)
+    core = [(u, _real.get(u) or d) for u, d in core]
+    rest = [(u, _real.get(u) or d) for u, d in rest]
+    print('sitemap: real lastmod %d/%d core, %d/%d products, %d distinct product dates'
+          % (sum(1 for u, _ in core if u in _real), len(core),
+             sum(1 for u, _ in rest if u in _real), len(rest),
+             len({d for _, d in rest})))
     write(CORE, urlset(core))
     # ملف المنتجات اتشال: قاعدة واحدة وملف واحد. أي صفحة عدّت CORE_MIN بتدخل
     # sitemap-core، والباقي بيفضل حي ومترابط من الموقع من غير إعلان.
@@ -772,7 +875,7 @@ def main():
     write(SITEMAP, '<?xml version="1.0" encoding="UTF-8"?>\n'
                    '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                    + ''.join('<sitemap><loc>%s/%s</loc><lastmod>%s</lastmod></sitemap>\n'
-                             % (BASE, name, TODAY)
+                             % (BASE, name, datetime.datetime.now(TZ).replace(microsecond=0).isoformat())
                              for name in ('sitemap-core.xml', 'sitemap-products.xml',
                                           'sitemap-questions.xml'))
                    + '</sitemapindex>\n')
@@ -795,6 +898,11 @@ def main():
     _have = {u for u, _ in _q_rows}
     _q_rows += [(u, d) for u, d in q_source if u not in _have]
     questions = dedupe(_q_rows, seen)
+    _qreal = real_lastmods(questions)
+    questions = [(u, _qreal.get(u) or d) for u, d in questions]
+    print('sitemap: real lastmod %d/%d questions, %d distinct'
+          % (sum(1 for u, _ in questions if u in _qreal), len(questions),
+             len({d for _, d in questions})))
     write(QUESTIONS, urlset(questions))
 
     write(ROBOTS, '# split-build v9\n'
