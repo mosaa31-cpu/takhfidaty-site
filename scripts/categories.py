@@ -106,7 +106,7 @@ CATS = {
          'قبل ما تشتري، اتأكد من الموديل بالكود بالظبط: نفس الاسم ممكن يتكرر بأكثر من نسخة، والفرق بينهم في الذاكرة أو المنفذ أو الضمان.',
          'راجع برضه التوافق مع اللي عندك: الشاحن والكابل والسماعة لازم يشتغلوا مع الأجهزة اللي في إيدك، '
          'ومهم تعرف الضمان محلي ولا دولي لأن ده اللي بيحدد حاجتك لخدمة الصيانة بعد كده.'],
-        ['charger-guide', 'earbuds-guide', 'powerbank-guide', 'phone-online-buying'],
+        ['amazon-best-sellers', 'amazon-cash-on-delivery', 'amazon-coupon-how', 'amazon-coupons-guide', 'amazon-disadvantages', 'amazon-egypt-guide', 'amazon-installments', 'amazon-sale-months', 'amazon-shipping-fees', 'best-time-to-buy', 'bluetooth-cutting', 'charger-guide', 'delivery-tracking', 'earbuds-guide', 'fake-reviews', 'first-amazon-order', 'how-to-use-amazon-deals', 'laptop-for-university', 'latest-amazon-discounts', 'original-vs-fake', 'phone-budget-guide', 'phone-online-buying', 'powerbank-flight', 'powerbank-guide', 'redmi-accessories-guide', 'renewed-mobiles', 'seller-trust', 'tv-size-guide', 'warranty-guide', 'xiaomi-phones-guide'],
     ),
     'home': (
         'المنزل',
@@ -114,7 +114,7 @@ CATS = {
         ['أدوات المطبخ والأجهزة المنزلية بتتشرى عشان تفضل سنين، فالمقاس والاستهلاك وقطع الغيار أهم من الشكل. '
          'قبل ما تختار، شوف المساحة اللي عندك بالظبط، ومحتاج الحاجة تشتغل بكهربا عادية ولا خط مباشر.',
          'واقرا التقييمات السلبية الأول: هي اللي بتوضح العيوب اللي بتتكرر مع الاستخدام اليومي، زي الصوت أو التنضيف أو قوة الشفط.'],
-        ['cookware-granite', 'airfryer-guide', 'vacuum-guide', 'water-heater'],
+        ['ac-guide', 'airfryer-guide', 'blender-guide', 'coffee-guide', 'cookware-granite', 'cookware-set-size', 'dough-kneading-guide', 'energy-label', 'food-processor-guide', 'fridge-guide', 'gas-cooker-guide', 'kitchen-machine-guide', 'kitchen-small-appliances', 'microwave-guide', 'real-discount', 'towels-guide', 'vacuum-guide', 'water-heater'],
     ),
     'fashion': (
         'أزياء',
@@ -122,7 +122,7 @@ CATS = {
         ['اللبس أونلاين بيعتمد على المقاس أكتر من أي حاجة. افتح جدول المقاسات في صفحة المنتج وقارنه بمقاسك '
          'في قطعة عندك بتقيس كويس، لأن نفس المقاس ممكن يفرق بين ماركة والتانية.',
          'وشوف سياسة الاستبدال قبل الدفع: بعض القطع بترجع مجانًا وبعضها لأ، والمقاس الغلط هو أشهر سبب للإرجاع.'],
-        ['clothing-size-guide', 'fake-reviews', 'online-returns', 'real-discount'],
+        ['adidas-shoes-guide', 'bags-guide', 'clothing-size-guide', 'men-sneakers-guide', 'online-returns', 'shoe-size-conversion', 'tshirts-guide', 'watches-guide', 'women-sneakers-guide'],
     ),
     'grocery': (
         'بقالة',
@@ -130,7 +130,7 @@ CATS = {
         ['البقالة أونلاين بتوفر لما تشتري كميات وتاريخ الصلاحية طويل. قارن سعر الوحدة مش سعر العبوة: '
          'العبوة الكبيرة أرخص في الكيلو بس ممكن تبوظ لو الاستهلاك بطيء.',
          'واتأكد من تكلفة الشحن لو الوزن تقيل، ومن تاريخ الصلاحية في الصور أو الوصف قبل ما تطلب.'],
-        ['grocery-online', 'real-discount'],
+        ['bulk-household', 'grocery-online'],
     ),
     'beauty': (
         'تجميل وعناية',
@@ -138,7 +138,7 @@ CATS = {
         ['القسم ده فيه حاجتين مختلفين: أجهزة (ماكينات حلاقة وسشوار وفرشاة) ومستحضرات. لكل واحدة طريقة اختيار مختلفة، '
          'فابدأ من مواصفات المنتج نفسه: الموديل والاستخدام والحجم.',
          'واقرا التقييمات من مشترين استخدموا المنتج فترة مش مرة واحدة، لأن الانطباع الأول بيفرق عن النتيجة بعد شهر.'],
-        ['online-returns', 'fake-reviews'],
+        ['hair-care-guide', 'skincare-guide'],
     ),
     'sports': (
         'رياضة',
@@ -146,7 +146,7 @@ CATS = {
         ['الحاجات الرياضية بتتحدد بالمقاس والاستخدام: حاجة للجيم غير حاجة للمشي اليومي، والمقاس بيفرق كتير في الأداء. '
          'شوف الوزن اللي الحاجة بتتحمله والمقاس المناسب لطولك أو وزنك.',
          'وراجع تجارب المشترين بعد فترة استخدام، لأن الثبات والخامة بيتضحوا مع الوقت مش من الصور.'],
-        ['warranty-guide', 'fake-reviews'],
+        ['home-gym-guide', 'travel-gear-guide'],
     ),
     'kids': (
         'أطفال',
@@ -154,7 +154,7 @@ CATS = {
         ['لما تشتري حاجة لطفل، السن المكتوب على العلبة وحجم القطع الصغيرة أهم من الصورة. '
          'اتأكد إن السن مناسب، وإن الخامة سهلة التنضيف وبتستحمل الغسيل.',
          'وقارن المقاسات بالصور: الحاجات الصغيرة بتبان أكبر على الشاشة.'],
-        ['fake-reviews', 'online-returns'],
+        ['baby-essentials-guide', 'kids-shoes-guide', 'school-bag-guide'],
     ),
     'office': (
         'مكتبية',
@@ -218,7 +218,7 @@ CATS = {
         ['في العناية اليومية، الحجم والاستخدام المتكرر هما اللي بيفرقوا. شوف حجم العبوة أو المقاس، '
          'وقارن سعر الوحدة مش سعر العبوة.',
          'واقرا التقييمات من ناس استخدموا المنتج لفترة، لأن النتيجة بتختلف من شخص للتاني.'],
-        ['online-returns', 'fake-reviews'],
+        ['hand-care-guide'],
     ),
     'other': (
         'أقسام تانية',
