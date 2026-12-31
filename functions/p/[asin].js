@@ -145,7 +145,7 @@ ${img ? `<meta property="og:image" content="${img}">` : ""}
   <a class="brand" href="/">تخفيضاتي ٪</a>
   <nav>
     <a href="/">الرئيسية</a>
-    <a href="/deals">عروض الأسبوع</a>
+    <a href="/deals">عرض النهاردة</a>
     <a href="/articles">المقالات</a>
     <a href="/about">إزاي بنختار</a>
     <a href="/contact">تواصل</a>
@@ -158,6 +158,7 @@ ${img ? `<meta property="og:image" content="${img}">` : ""}
     <div>
       <span class="badge">${cat}</span>
       <h1>${title}</h1>
+      <p class="price-line"><span class="pl-d">السعر بيتغير على أمازون كل يوم. إحنا بنعرض اللي مابيتغير: المنتج.</span><span class="pl-m">السعر على أمازون، لأنه بيتغير.</span></p>
       <div class="pricebox">
         <p class="price">السعر بيتشوف على أمازون</p>
       </div>
@@ -172,7 +173,7 @@ ${img ? `<meta property="og:image" content="${img}">` : ""}
   </div>
 </div></main>
 <footer><div class="wrap foot">
-  <a href="/">الرئيسية</a><a href="/deals">عروض الأسبوع</a><a href="/articles">المقالات</a><a href="/about">إزاي بنختار</a><a href="/contact">تواصل</a>
+  <a href="/">الرئيسية</a><a href="/deals">عرض النهاردة</a><a href="/articles">المقالات</a><a href="/about">إزاي بنختار</a><a href="/contact">تواصل</a>
   <span>· ASIN ${esc(p.asin)}</span>
 </div></footer>
 <script src="/assets/site.js" defer></script>

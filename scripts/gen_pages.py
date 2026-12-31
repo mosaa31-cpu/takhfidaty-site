@@ -818,6 +818,7 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
       <div class="pdp-body">
         {chip_html}
         <h1>{esc(bidi(title))}</h1>
+        <p class="price-line"><span class="pl-d">السعر بيتغير على أمازون كل يوم. إحنا بنعرض اللي مابيتغير: المنتج.</span><span class="pl-m">السعر على أمازون، لأنه بيتغير.</span></p>
         <a class="btn btn-deal" href="https://www.amazon.eg/dp/{asin}?tag=takhfidaty00-21" target="_blank" rel="nofollow sponsored noopener">شوف السعر على أمازون</a>
         {tg_block}
         {UNIQ}
@@ -829,7 +830,7 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
           <div class="price-on-amazon"><b>السعر على أمازون</b><span>السعر والحالة بيتغيروا على أمازون، فالسعر المعتمد هو اللي بتشوفه في صفحة المنتج. الموقع مش بيحفظ أسعار.</span></div>
         </div>
         <div class="pdp-links">
-          <a href="{guide}">اقرا الدليل اللي يساعدك تقرر</a>
+          <a href="{guide}">اقرا قبل ما تقرر</a>
           {allcat_html}
           <a href="/">كل العروض الحية</a>
         </div>

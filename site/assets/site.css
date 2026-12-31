@@ -325,3 +325,8 @@ body .post h2 { font-size: 19px; font-weight: 800; line-height: 1.5; }
   .spec-table th, .spec-table td { padding: 8px 10px; }
   .spec-table th { width: 44%; }
 }
+
+/* 2026-12-31 (main): سطر «فين السعر» — ديسكتوب تحت العنوان، موبايل بعد الصورة. */
+.price-line{margin:10px 0 14px;font-size:15px;line-height:1.6;color:#5d564c;background:#fdf8ec;border:1px solid #eadfc4;border-radius:10px;padding:10px 12px;display:block}
+.price-line .pl-m{display:none}
+@media (max-width:640px){.price-line{margin:12px 0}.price-line .pl-d{display:none}.price-line .pl-m{display:inline}}

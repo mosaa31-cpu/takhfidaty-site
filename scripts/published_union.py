@@ -22,6 +22,7 @@ builds is the state inside the page (live / ended), never the page set.
 Usage: python3 scripts/published_union.py [site_dir]
 """
 
+import glob
 import json
 import urllib.request
 import os
@@ -113,6 +114,39 @@ def entry(e):
             'img': e.get('img') or '',
             'cat': e.get('cat') or slug_for(e.get('cat_ar'))}
 
+
+def rename_nav_and_price_line(site):
+    """2026-12-31 (main): «عروض الأسبوع» -> «عرض النهاردة» في كل صفحة، وسطر «فين السعر» على الرئيسية.
+
+    الناف بار مكتوب بإيد في كل صفحة HTML، مش مولّد من مكان واحد، فالتغيير باس على الناتج.
+    """
+    nav_old = '<a href="/">عروض الأسبوع</a>'
+    nav_new = '<a href="/">عرض النهاردة</a>'
+    nav_old2 = '<a href="/deals">عروض الأسبوع</a>'
+    nav_new2 = '<a href="/deals">عرض النهاردة</a>'
+    line = ('<p class="price-line"><span class="pl-d">السعر بيتغير على أمازون كل يوم. '
+            'إحنا بنعرض اللي مابيتغير: المنتج.</span>'
+            '<span class="pl-m">السعر على أمازون، لأنه بيتغير.</span></p>')
+    changed = 0
+    for path in glob.glob(os.path.join(site, '**', '*.html'), recursive=True):
+        try:
+            with open(path, encoding='utf-8') as f:
+                body = f.read()
+        except OSError:
+            continue
+        new = body.replace(nav_old, nav_new).replace(nav_old2, nav_new2)
+        # أي شكل تاني للناف بار (زي aria-current="page")
+        new = re.sub(r'(<a [^>]*>)عروض الأسبوع(</a>)', r'\1عرض النهاردة\2', new)
+        # الرئيسية: السطر بعد سطر الإفصاح، فوق شبكة المنتجات — مرة واحدة بس
+        if os.path.basename(path) == 'index.html' and 'class="price-line"' not in new:
+            m = re.search(r'(<span class="aff-ar">.*?</span>)', new, re.S)
+            if m:
+                new = new[:m.end()] + '\n' + line + new[m.end():]
+        if new != body:
+            with open(path, 'w', encoding='utf-8') as f:
+                f.write(new)
+            changed += 1
+    log('nav renamed / price line added on %d page(s)' % changed)
 
 def main():
     if not os.path.isdir(PAGES):
@@ -756,3 +790,4 @@ if __name__ == '__main__':
     q_index.run()
     # 2026-12-31 (main): ١٩٦ صفحة قديمة لسه شايلة offers ناقص السعر — بتتشال من الناتج.
     strip_invalid_offers(sys.argv[1] if len(sys.argv) > 1 else 'site')
+    rename_nav_and_price_line(sys.argv[1] if len(sys.argv) > 1 else 'site')
