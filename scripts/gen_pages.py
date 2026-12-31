@@ -456,18 +456,31 @@ ATTR_AR = {
     'red': 'أحمر', 'blue': 'أزرق', 'green': 'أخضر', 'gold': 'ذهبي', 'beige': 'بيج',
     'pink': 'وردي', 'brown': 'بني', 'multicolor': 'متعدد الألوان',
 }
+# 2026-12-31 (main): أسماء المنتجات في الفيد إنجليزي كتير، فالقواعد لازم تشمل الاتنين،
+# وإلا الوزن السليم بيتشال. والوحدات مكتوبة «3 Kilograms» مش «3 kg».
 WEIGHT_RULES = (
-    (('بوتاجاز', 'ثلاجة', 'غسالة', 'تكييف', 'فريزر', 'سخان', 'فرن', 'مكيف', 'بوتجاز'), 8000, 250000),
-    (('لاب توب', 'لابتوب', 'شاشة', 'تلفزيون', 'طابعة', 'مونيتور'), 300, 30000),
-    (('موبايل', 'هاتف', 'تابلت', 'سماعة', 'ساعة', 'باد'), 30, 3000),
-    (('مكنسة', 'خلاط', 'مفرمة', 'مضرب', 'مكواة'), 300, 15000),
+    (('بوتاجاز', 'ثلاجة', 'غسالة', 'تكييف', 'فريزر', 'سخان', 'فرن', 'مكيف', 'بوتجاز',
+      'cooker', 'oven', 'fridge', 'refrigerator', 'washing machine', 'air conditioner',
+      'freezer', 'water heater', 'microwave', 'dishwasher', 'dryer'),
+     8000, 250000),
+    (('لاب توب', 'لابتوب', 'شاشة', 'تلفزيون', 'طابعة', 'مونيتور',
+      'laptop', 'monitor', 'printer', 'television', 'smart tv'),
+     300, 30000),
+    (('موبايل', 'هاتف', 'تابلت', 'سماعة', 'ساعة', 'باد',
+      'phone', 'tablet', 'headphone', 'earbud', 'smartwatch', 'smart watch'),
+     30, 3000),
+    (('مكنسة', 'خلاط', 'مفرمة', 'مضرب', 'مكواة',
+      'vacuum', 'blender', 'mixer', 'chopper', 'grill', 'toaster', 'kettle',
+      'food processor', 'shaver', 'hair dryer', 'fan'),
+     100, 15000),
 )
 
 
 def _weight_g(v):
     """الوزن بالجرام، أو None لو مش مفهوم."""
     s = str(v or '').lower().replace(',', ' ').strip()
-    m = re.search(r'([\d.]+)\s*(كجم|كيلو|كج|kg|جم|جرام|غرام|g)?', s)
+    m = re.search(r'([\d.]+)\s*(kilograms|kilogram|kilos|kilo|kgs|kg|grams|gramme|gram|g|'
+                  r'كجم|كيلوجرام|كيلو|كج|جرام|غرام|جم)?', s)
     if not m:
         return None
     try:
@@ -475,7 +488,7 @@ def _weight_g(v):
     except ValueError:
         return None
     unit = (m.group(2) or '').strip()
-    if unit in ('كجم', 'كيلو', 'كج', 'kg'):
+    if unit in ('كجم', 'كيلو', 'كج', 'كيلوجرام', 'kg', 'kgs', 'kilo', 'kilos', 'kilogram', 'kilograms'):
         n *= 1000
     return n if n > 0 else None
 
@@ -676,12 +689,19 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
     if _attrs:
         ATTRS = '<table class="spec-table"><tbody>' + ''.join(
             '<tr><th>%s</th><td>%s</td></tr>' % (esc(lab), esc(val)) for lab, val in _attrs) + '</tbody></table>'
+    # 2026-12-31 (main): قسم «إيه اللي يميّزه» كان بيطلع عنوان من غير كلام لما المنتج
+    # ماعندوش أتريبيات. عنوان فاضي أسوأ من قسم مش موجود، فبنخفيه بدل ما نسيبه.
+    _feat = (product_fact or (auto['specs'] if auto else '') or '').strip()
+    FEATURE = ''
+    if _feat or ATTRS:
+        FEATURE = '<h2>إيه اللي يميّزه</h2>'
+        if _feat:
+            FEATURE += '<p>%s</p>' % esc(_feat)
+        FEATURE += ATTRS
     ABOUT = f'''<div class="pdp-about">
         <h2>لمين مناسب</h2>
         <p>{esc(' '.join(suits) if suits else '')}</p>
-        <h2>إيه اللي يميّزه</h2>
-        <p>{esc(product_fact or auto['specs'] if auto else product_fact or '')}</p>
-        {ATTRS}
+        {FEATURE}
         <h2>قبل ما تدفع</h2>
         <ul>
           <li><b>العنوان:</b> راجع العنوان والتليفون في صفحة الدفع قبل الشراء، لأن الشحنة بتمشي عليه.</li>
