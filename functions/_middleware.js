@@ -1117,9 +1117,12 @@ export async function onRequest(context) {
   // an Associates violation (2(e)) and the purchase stops qualifying, so the chain is gone.
   const go = /^\/go\/([A-Z0-9]{10})$/i.exec(path);
   if (go && (context.request.method === "GET" || context.request.method === "HEAD")) {
-    return new Response(null, { status: 301, headers: {
+    // 302 لا 301 (main, 2026-12-31): الـ301 بيتكاش للأبد في المتصفح، فالزائر اللي داس مرة
+    // بيفضل يروح أمازون من الكاش ونبقة الكليك بعد كده مش هتشوفه. الـ302 مع no-store
+    // بتخلي كل نقرة تعدي على الوسيط، فالنقرة تتحسب والتحويل لسه في خطوة واحدة.
+    return new Response(null, { status: 302, headers: {
       location: "https://www.amazon.eg/dp/" + go[1].toUpperCase() + "?tag=" + AFF_TAG,
-      "cache-control": "public, max-age=300",
+      "cache-control": "no-store",
     }});
   }
 
