@@ -18,9 +18,12 @@ FOOTER = ''
 
 
 
+_INVIS = re.compile(r'[\u2066-\u2069\u202a-\u202e]')
+
+
 def clip(text, n):
     """Shorten to n chars without cutting a word in half."""
-    text = (text or '').strip()
+    text = _INVIS.sub('', (text or '')).strip()
     if len(text) <= n:
         return text
     cut = text[:n].rsplit(' ', 1)[0].rstrip(' ،,.')
@@ -46,6 +49,9 @@ def serp_title(title, limit=65, extra=''):
     or conjunction left over from the cut is dropped.
     """
     t = ' '.join((title or '').split()).strip()
+    # 2026-12-31 (main/Ahmed): علامات العزل مخفية بس بتتحسب من len، فالعنوان كان بيتقصّ
+    # بدري («خلاط نينجا 2»). بنقيس اللي القارئ شايفه، والعلامات بترجع في الآخر.
+    t = _INVIS.sub('', t).strip()
     t = re.sub(r'\s*[…]\s*$', '', t).strip()
     room = limit - len(SUFFIX) - len(extra)
     if len(t) > room:
@@ -62,7 +68,7 @@ def serp_title(title, limit=65, extra=''):
     while len(words) > 2 and words[-1] in TAIL_WORDS:
         words.pop()
     t = ' '.join(words).rstrip(' ،-|(')
-    return t + extra + SUFFIX
+    return bidi(t + extra) + SUFFIX
 
 
 
