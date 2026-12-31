@@ -526,7 +526,7 @@ const SEEN_DATE = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
 function lastSeenBadge(value) {
   const ts = Number(value);
   if (!Number.isSafeInteger(ts) || ts <= 0 || ts > Date.now() / 1000 + 300) return "";
-  return '<span data-last-seen="' + ts + '">آخر رصد: ' + SEEN_DATE.format(new Date(ts * 1000)) + '</span>';
+  return '<span data-last-seen="' + ts + '">آخر تحديث: ' + SEEN_DATE.format(new Date(ts * 1000)) + '</span>';
 }
 const TG_BLOCK_STATIC = '<div class="tg-cta"><p class="tg-cta-l1">العرض ده ممكن يخلص في أي وقت</p><p>العروض الجديدة بتنزل على القناة الأول، واللي بيخلص بسرعة بنبعته هناك قبل الموقع.</p><a class="tg-cta-btn" href="' + TG_INVITE + '" target="_blank" rel="noopener">' + TG_ICON + 'انضم للقناة على تليجرام</a></div>';
 
@@ -552,7 +552,7 @@ function withTelegramCta(html, path) {
 function withLastSeen(html, value) {
   const badge = lastSeenBadge(value);
   if (!badge) return html;
-  const re = /<span(?: data-last-seen="[0-9]+")?>آخر رصد:[^<]*<\/span>/;
+  const re = /<span(?: data-last-seen="[0-9]+")?>آخر (?:رصد|تحديث):[^<]*<\/span>/;
   if (re.test(html)) return html.replace(re, badge);
   return html.replace('<div class="pdp-meta">', '<div class="pdp-meta">' + badge);
 }
