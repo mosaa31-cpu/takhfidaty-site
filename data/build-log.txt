@@ -8,7 +8,9 @@ ended pages: 0 expired after 30d -> 301 (0 new rule), 776 still tracked
 seeded ended pages from data/ended-seed.json: 0
 static feed snapshot: 861 deals, 286677 bytes
 best.html picks refreshed: 18 products
-deal-of-day: same B0GSRM9LQN
+implausible drop skipped: B0GSRM9LQN 87.7% in 3 reads (3240 -> 399)
+deal-of-day: written B0DWLVD4HN
+implausible drop skipped: B0GSRM9LQN 87.7% in 3 reads (3240 -> 399)
 best-picks: 10 picks for 2026-12-31 (1000 priced asins today)
 best.html layer refreshed
 pages: 2002 (added 0, removed 0) - rewrote 161, skipped 839 unchanged
