@@ -436,11 +436,11 @@ async function dealPage(deal, ended) {
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<meta name="robots" content="' + (ended ? "noindex,follow" : "index,follow,max-image-preview:large") + '">' +
     "<title>" + title + " — تخفيضاتي</title>" +
-    '<meta name="description" content="' + title + " — عرض من قسم " + esc(catLabel) + ' رصدناه على أمازون مصر.">' +
+    '<meta name="description" content="' + title + " — عرض من قسم " + esc(catLabel) + ' اخترناه من أمازون مصر.">' +
     '<link rel="canonical" href="' + url + '">' +
     '<meta property="og:type" content="product">' +
     '<meta property="og:title" content="' + title + ' — تخفيضاتي">' +
-    '<meta property="og:description" content="' + title + " — عرض من قسم " + esc(catLabel) + ' رصدناه على أمازون مصر.">' +
+    '<meta property="og:description" content="' + title + " — عرض من قسم " + esc(catLabel) + ' اخترناه من أمازون مصر.">' +
     '<meta property="og:url" content="' + url + '">' +
     (img ? '<meta property="og:image" content="' + img + '">' : '') +
     '<meta name="twitter:card" content="summary_large_image">' +
