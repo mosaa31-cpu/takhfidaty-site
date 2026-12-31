@@ -1145,6 +1145,11 @@ def main():
             continue
         _seen.add(_a)
         _live.append((_a, _titles[_a]))
+    try:
+        import all_products
+        all_products.build(SITE)
+    except Exception as _e:  # الخريطة مش بتوقف البيلد
+        log('all-products page: %s' % _e)
     log('all-products: %d links (%d from the feed, %d live pages outside it)'
         % (len(_live), _feed_n, len(_live) - _feed_n))
     block_changed = paginate_products(_live)
