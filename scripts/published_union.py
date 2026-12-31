@@ -695,6 +695,53 @@ def collapse_isolates(site):
     return fixed
 
 
+def strip_invalid_offers(site):
+    """2026-12-31 (main): Offer بدون price/priceCurrency/availability = عنصر غير صالح عند جوجل.
+    الصفحات اللي مش في فيد النهاردة مابتتولدش، فبتفضل شايلة الـoffers القديم. الباس ده بيمشي
+    على الناتج النهائي وبشيل أي offers ناقص السعر — ويسيب أي offers كامل زي ما هو."""
+    import json as _json
+    pdir = os.path.join(site, 'p')
+    if not os.path.isdir(pdir):
+        return 0
+    fixed = 0
+    for name in sorted(os.listdir(pdir)):
+        if not name.endswith('.html'):
+            continue
+        path = os.path.join(pdir, name)
+        try:
+            with open(path, encoding='utf-8') as fh:
+                body = fh.read()
+        except OSError:
+            continue
+        if '"offers"' not in body:
+            continue
+        changed = False
+        for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', body, re.S):
+            raw = m.group(1)
+            if '"offers"' not in raw:
+                continue
+            try:
+                data = _json.loads(raw)
+            except ValueError:
+                continue
+            prod = data.get('mainEntity') if isinstance(data, dict) else None
+            if not isinstance(prod, dict) or 'offers' not in prod:
+                continue
+            off = prod.get('offers')
+            offs = off if isinstance(off, list) else [off]
+            if all(isinstance(o, dict) and o.get('price') and o.get('priceCurrency') for o in offs):
+                continue
+            prod.pop('offers', None)
+            body = body.replace(raw, _json.dumps(data, ensure_ascii=False))
+            changed = True
+        if changed:
+            with open(path, 'w', encoding='utf-8') as fh:
+                fh.write(body)
+            fixed += 1
+    log('invalid offers removed on %d page(s)' % fixed)
+    return fixed
+
+
 if __name__ == '__main__':
     main()
     # 2026-12-31 (main): آخر حاجة بتتكتب هي صفحات «العرض خلص»، وعنوانها محسوب لوحده،
@@ -716,3 +763,8 @@ if __name__ == '__main__':
         q_index.run()
     except Exception as e:  # noqa: BLE001
         print('q_index failed: %s' % e)
+    # 2026-12-31 (main): ١٩٦ صفحة قديمة لسه شايلة offers ناقص السعر — بتتشال من الناتج.
+    try:
+        strip_invalid_offers(sys.argv[1] if len(sys.argv) > 1 else 'site')
+    except Exception as e:  # noqa: BLE001
+        print('strip_invalid_offers failed: %s' % e)
