@@ -8,7 +8,7 @@ ended pages: 0 expired after 30d -> 301 (0 new rule), 777 still tracked
 seeded ended pages from data/ended-seed.json: 0
 static feed snapshot: 860 deals, 286461 bytes
 best.html picks refreshed: 18 products
-pages: 2002 (added 0, removed 0) - rewrote 99, skipped 901 unchanged
+pages: 2002 (added 0, removed 0) - rewrote 1000, skipped 0 unchanged
 sitemap: 1333 urls (85 static + 23 /c/ + 1225 /p/)
 category pages: 23; footer strip updated on 0 files
 articles updated: 29
