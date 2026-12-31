@@ -381,7 +381,9 @@ async function dealPage(deal, ended) {
   const catLabel = CAT_AR[cat] || CAT_AR.other;
   const img = deal.img ? esc(deal.img) : "";
   const url = "https://takhfidaty.com/p/" + asin;
-  const amazon = GO_WORKER + "/go/" + asin + "?src=site";   // counted by the go worker, which adds the tag
+  // 2026-12-31 (main/Ahmed): لينك أمازون مباشر بالتاج. الوسيط = Redirecting Link
+  // (سياسة الأفلييت 2(e)) والشراء اللي بيعدي عليه بيبقى غير مؤهل.
+  const amazon = "https://www.amazon.eg/dp/" + asin + "?tag=" + AFF_TAG;
   const catHref = "/c/" + esc(cat);
   const CSS =
     ".tkp{max-width:1000px;margin:0 auto;padding:26px 18px 50px}" +
@@ -867,9 +869,8 @@ function withLinkFix(html) {
   // it counts the click, adds the tag, then 302s to Amazon.
   // 2026-12-30 (main): every site click carries src=site so /stats can tell a site click
   // from a channel click instead of lumping them all under "direct".
-  html = String(html)
-    .replace(/href="\/go\/([^"?#]+)"/g, 'href="' + GO_WORKER + '/go/$1?src=site"')
-    .replace(/href="\/go\/([^"]*)"/g, 'href="' + GO_WORKER + '/go/$1"');
+  // 2026-12-31: مفيش تحويل للينكات /go/ القديمة للوركر. القديم يفضل يشتغل
+  // بالـ_redirects، والجديد كله لينك أمازون مباشر.
   // Product links must go through /go/<ASIN>: that is the only place a click is
   // counted, and the worker adds the affiliate tag there. Hand-written article
   // pages and any template that missed the generator still carry raw amazon.eg
@@ -879,9 +880,8 @@ function withLinkFix(html) {
   let out = html
     .replace(/\/articles\/([a-z0-9-]+)\.html(?=["'#?])/g, "/articles/$1")
     .replace(/\/c\/other(?=["'#?\s])/g, "/");
-  if (hasAmazon) {
-    out = out.replace(/href="https?:\/\/(?:www\.)?amazon\.eg\/dp\/([A-Za-z0-9]{10})[^"]*"/g, 'href="/go/$1"');
-  }
+  // 2026-12-31: ممنوع نرجّع لينك أمازون المباشر لـ/go/. ده اللي كان بيلغي أي إصلاح
+  // بنعمله في الملفات، وبيبعت كل زائر على وسيط.
   return out;
 }
 
