@@ -673,9 +673,10 @@ def main():
         print('sitemap-split: feed asins=%d' % len(feed_asins))
     # صفحات الأسئلة والمواسم ملكها ملف sitemap-questions، فمش بتتكتب في
     # الملف الأساسي كمان (كانت بتطلع في الاتنين).
+    # 2026-12-31 (main): المواسم خطط شراء مش أسئلة — مكانها core مش sitemap-questions.
+    # وكانت في ملف الأسئلة بس، فلو اتشالت من غير نقل كانت هتختفي من كل السايت مابات.
     def _is_question(u):
-        return u.startswith(BASE + '/q/') or u == BASE + '/q' or \
-            u == BASE + '/seasons' or u.startswith(BASE + '/seasons/')
+        return u.startswith(BASE + '/q/') or u == BASE + '/q'
 
     q_source = [(u, d) for u, d in urls if _is_question(u)]
     # 2026-12-31 (main): كان فيه شرط إن المنتج لازم يكون في `site/data/deals.json` —

@@ -710,3 +710,9 @@ if __name__ == '__main__':
         collapse_isolates(sys.argv[1] if len(sys.argv) > 1 else 'site')
     except Exception as e:  # noqa: BLE001
         print('collapse_isolates failed: %s' % e)
+    # 2026-12-31 (main): /q/ و llms.txt بيتولّدوا من data/questions.json — مصدر واحد.
+    try:
+        import q_index
+        q_index.run()
+    except Exception as e:  # noqa: BLE001
+        print('q_index failed: %s' % e)
