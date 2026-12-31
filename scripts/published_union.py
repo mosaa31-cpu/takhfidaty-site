@@ -151,6 +151,47 @@ def rename_nav_and_price_line(site):
             changed += 1
     log('nav renamed / price line added on %d page(s)' % changed)
 
+def externalize_inline_css(site):
+    """2026-12-31 (main): الـCSS المكتوب جوه كل صفحة بيتحوّل لملف مشترك قابل للكاش.
+
+    كل بلوك مختلف بياخد ملف باسم البصمة بتاعته، فالصفحات اللي بتشترك في نفس البلوك
+    بتشترك في نفس الملف — والزائر بيحمّله مرة واحدة بدل ما يتكرر في كل HTML.
+    """
+    import hashlib
+    assets = os.path.join(site, 'assets')
+    os.makedirs(assets, exist_ok=True)
+    moved = 0
+    for path in glob.glob(os.path.join(site, '**', '*.html'), recursive=True):
+        try:
+            with open(path, encoding='utf-8') as f:
+                body = f.read()
+        except OSError:
+            continue
+        if '<style' not in body:
+            continue
+        changed = False
+
+        def repl(m):
+            nonlocal changed
+            css = m.group(1)
+            if not css.strip():
+                return m.group(0)
+            h = hashlib.sha256(css.encode('utf-8')).hexdigest()[:10]
+            name = 'inline-%s.css' % h
+            target = os.path.join(assets, name)
+            if not os.path.exists(target):
+                with open(target, 'w', encoding='utf-8') as f:
+                    f.write(css)
+            changed = True
+            return '<link rel="stylesheet" href="/assets/%s">' % name
+
+        new = re.sub(r'<style[^>]*>(.*?)</style>', repl, body, flags=re.S)
+        if changed and new != body:
+            with open(path, 'w', encoding='utf-8') as f:
+                f.write(new)
+            moved += 1
+    log('inline css externalised on %d page(s)' % moved)
+
 def main():
     if not os.path.isdir(PAGES):
         raise SystemExit('ABORT: %s has no /p/ directory' % SITE)
@@ -794,3 +835,4 @@ if __name__ == '__main__':
     # 2026-12-31 (main): ١٩٦ صفحة قديمة لسه شايلة offers ناقص السعر — بتتشال من الناتج.
     strip_invalid_offers(sys.argv[1] if len(sys.argv) > 1 else 'site')
     rename_nav_and_price_line(sys.argv[1] if len(sys.argv) > 1 else 'site')
+    externalize_inline_css(sys.argv[1] if len(sys.argv) > 1 else 'site')
