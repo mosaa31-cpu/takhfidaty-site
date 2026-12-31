@@ -698,6 +698,20 @@ def main():
     extra = [(u, d) for u, d in extra_pages({u for u, _ in core})
              if not _thin_article(SITE, u)]
     core += extra
+    # 2026-12-31 (main): صفحات المواسم خطط شراء — مكانها core. مش في `urls` فبتتضاف هنا
+    # من القرص مباشرة، وإلا كانت هتختفي من كل السايت مابات لما تخرج من ملف الأسئلة.
+    try:
+        _season_dir = os.path.join(SITE, 'seasons')
+        _have_core = {u for u, _ in core}
+        if os.path.isdir(_season_dir):
+            for _n in sorted(os.listdir(_season_dir)):
+                if not _n.endswith('.html') or _n == 'index.html':
+                    continue
+                _u = BASE + '/seasons/' + _n[:-5]
+                if _u not in _have_core:
+                    core.append((_u, TODAY))
+    except OSError:
+        pass
     thin = [u for u, _ in urls if _thin_article(SITE, u)]
     print('sitemap: %d article page(s) under %d live cards kept out of the core file'
           % (len(thin), THIN_MIN))
@@ -770,7 +784,9 @@ def main():
         if not rel:
             return True
         return os.path.isfile(os.path.join(SITE, rel + '.html')) or os.path.isfile(os.path.join(SITE, rel, 'index.html'))
-    _q_rows = [(u, d) for u, d in read_urls(QUESTIONS) if _page_on_disk(u)]
+    # 2026-12-31 (main): الملف ده تراكمي — بيقرا نفسه وبيضيف. فلما المواسم خرجت من
+    # _is_question فضلت جواه للأبد. الفلتر بقى بيمنع أي حاجة مش سؤال من البقاء.
+    _q_rows = [(u, d) for u, d in read_urls(QUESTIONS) if _page_on_disk(u) and _is_question(u)]
     _have = {u for u, _ in _q_rows}
     _q_rows += [(u, d) for u, d in q_source if u not in _have]
     questions = dedupe(_q_rows, seen)
