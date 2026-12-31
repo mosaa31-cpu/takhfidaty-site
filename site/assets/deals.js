@@ -141,8 +141,12 @@
 
 
   function clock(sec) {
+    // 2026-12-31: رقم مش صالح كان بيطبع «Invalid Date» على الصفحة الرئيسية.
+    // الـfeed مابيبعتش generated_at دايمًا — بناخد أول رقم صالح، وغير كده سكوت.
+    var n = Number(sec);
+    if (!isFinite(n) || n <= 0) return '';
     try {
-      return new Date(sec * 1000).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      return new Date(n * 1000).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
     } catch (e) {
       return '';
     }
@@ -618,7 +622,7 @@
         statCount.textContent = ar(deals.length);
         // الرقم لازم يبقى واحد في كل مكان: لو عدد العروض اتغيّر، نعيد الرسم عشان سطر الحالة يتزامن مع الكارت
         if (view.length !== deals.length) signature = '';
-        statUpdated.textContent = clock(data.generated_at) || 'الآن';
+        statUpdated.textContent = clock(data.generated_at || data.served_at || data.data_as_of) || 'الآن';
         if (sig !== signature || first) {
           signature = sig;
           buildFilters();
