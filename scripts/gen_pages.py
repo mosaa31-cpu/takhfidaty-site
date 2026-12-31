@@ -831,6 +831,7 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
         </div>
         <div class="pdp-links">
           <a href="{guide}">اقرا قبل ما تقرر</a>
+          <a href="/articles/amazon-vs-noon">أمازون مصر ولا نون</a>
           {allcat_html}
           <a href="/">كل العروض الحية</a>
         </div>
