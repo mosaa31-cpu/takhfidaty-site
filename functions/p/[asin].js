@@ -162,7 +162,7 @@ ${img ? `<meta property="og:image" content="${img}">` : ""}
         <p class="price">السعر بيتشوف على أمازون</p>
       </div>
       <div class="btns">
-        <a class="btn" href="/go/${esc(p.asin)}?src=site" rel="nofollow sponsored noopener" target="_blank">شوف السعر على أمازون</a>
+        <a class="btn" href="https://www.amazon.eg/dp/${esc(p.asin)}?tag=${AFF_TAG}" rel="nofollow sponsored noopener" target="_blank">شوف السعر على أمازون</a>
         <a class="btn ghost" href="/deals">شوف كل العروض</a>
         ${TG_BLOCK}
       </div>

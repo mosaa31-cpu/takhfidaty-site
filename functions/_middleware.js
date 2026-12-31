@@ -47,8 +47,8 @@ const CSP = [
   "default-src 'self'",
   "script-src 'self' https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' https://m.media-amazon.com https://takhfidaty-go.mosaa31.workers.dev https://www.google-analytics.com https://www.googletagmanager.com data:",
-  "connect-src 'self' https://takhfidaty-go.mosaa31.workers.dev https://takhfidaty-notify.mosaa31.workers.dev https://takhfidaty-deals-api.mosaa31.workers.dev https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
+  "img-src 'self' https://m.media-amazon.com https://www.google-analytics.com https://www.googletagmanager.com data:",
+  "connect-src 'self' https://takhfidaty-notify.mosaa31.workers.dev https://takhfidaty-deals-api.mosaa31.workers.dev https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
   "font-src 'self'",
   "manifest-src 'self'",
   "worker-src 'self'",
@@ -117,7 +117,6 @@ const SECURITY = {
 // Both calls fail open. If the Worker is slow or down the page is served exactly
 // as it is today; a control that can take the site down is worse than none.
 const GATE = "https://takhfidaty-site-rate-limit.mosaa31.workers.dev";
-const GO_WORKER = "https://takhfidaty-go.mosaa31.workers.dev";
 const GATE_TIMEOUT = 800;
 
 async function clientDigest(request) {
@@ -864,24 +863,14 @@ function withQuestionLinks(html, path) {
 // resolves to "other" link to /c/other, which has no page (404). Normalise both at
 // serve time until the generator itself emits canonical hrefs.
 function withLinkFix(html) {
-  // /go/<x> on this domain is answered by an edge redirect rule that never reaches
-  // the go worker, so clicks were invisible. Point the links at the worker itself:
-  // it counts the click, adds the tag, then 302s to Amazon.
-  // 2026-12-30 (main): every site click carries src=site so /stats can tell a site click
-  // from a channel click instead of lumping them all under "direct".
-  // 2026-12-31: مفيش تحويل للينكات /go/ القديمة للوركر. القديم يفضل يشتغل
-  // بالـ_redirects، والجديد كله لينك أمازون مباشر.
-  // Product links must go through /go/<ASIN>: that is the only place a click is
-  // counted, and the worker adds the affiliate tag there. Hand-written article
-  // pages and any template that missed the generator still carry raw amazon.eg
-  // links, so normalise them at serve time.
+  // 2026-12-31 (Ahmed): this function no longer touches product links at all. Product links
+  // are direct amazon.eg links with the tag in the HTML itself; the middleware neither
+  // rewrites them nor routes them through anything. Only two serving fixes are left here.
   const hasAmazon = html.indexOf("amazon.eg/dp/") >= 0;
   if (!hasAmazon && html.indexOf(".html") < 0 && html.indexOf("/c/other") < 0) return html;
   let out = html
     .replace(/\/articles\/([a-z0-9-]+)\.html(?=["'#?])/g, "/articles/$1")
     .replace(/\/c\/other(?=["'#?\s])/g, "/");
-  // 2026-12-31: ممنوع نرجّع لينك أمازون المباشر لـ/go/. ده اللي كان بيلغي أي إصلاح
-  // بنعمله في الملفات، وبيبعت كل زائر على وسيط.
   return out;
 }
 
@@ -1123,17 +1112,14 @@ export async function onRequest(context) {
 
 
 
-  // Preserve the fixed short links in _redirects. This rule is only for an ASIN.
+  // 2026-12-31 (Ahmed): an old /go/<ASIN> link still works, but in ONE hop: straight to
+  // Amazon with the tag. No worker, no second redirect. A Redirecting Link in the middle is
+  // an Associates violation (2(e)) and the purchase stops qualifying, so the chain is gone.
   const go = /^\/go\/([A-Z0-9]{10})$/i.exec(path);
   if (go && (context.request.method === "GET" || context.request.method === "HEAD")) {
-    // 2026-12-30 (main): this branch answered the click itself and never told the go worker,
-    // so /go/<ASIN>?src=tg-groups landed in /stats as "direct" — the src tag was dropped.
-    // Hand the click to the worker the same way _redirects does: it records asin, src, referer
-    // and bot, then redirects to Amazon with the tag. It answers an unknown slug with 404, so
-    // this cannot bounce back here.
-    return new Response(null, { status: 302, headers: {
-      location: GO_WORKER + "/go/" + go[1].toUpperCase() + url.search,
-      "cache-control": "no-store",
+    return new Response(null, { status: 301, headers: {
+      location: "https://www.amazon.eg/dp/" + go[1].toUpperCase() + "?tag=" + AFF_TAG,
+      "cache-control": "public, max-age=300",
     }});
   }
 

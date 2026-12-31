@@ -17,11 +17,11 @@
 /go/bosch  https://www.amazon.eg/dp/B0BBD5F8QX?tag=takhfidaty00-21  302
 /go/heater  https://www.amazon.eg/dp/B0DWT49H2Z?tag=takhfidaty00-21  302
 
-# 2026-12-30 (main): every other /go/* goes through the go worker, which records the click
-# (asin, src, referer, device, bot) and only then sends the visitor to Amazon. The named rules
-# above stay first, so a known slug never depends on the worker. The worker answers an unknown
-# slug with 404 (build go-2026-12-30-r1-404), never a redirect back here, so this cannot loop.
-/go/*  https://takhfidaty-go.mosaa31.workers.dev/go/:splat  302
+# 2026-12-31 (Ahmed): the catch-all that sent every other /go/* to the go worker is gone.
+# A redirect through an intermediary is a Redirecting Link (Associates 2(e)): the click is
+# fine, the purchase stops qualifying. The named slugs above stay because they were already
+# published, and each one lands on Amazon with the tag in a single hop. New links never use
+# /go/ at all. An unknown /go/* slug now answers 404 instead of a second redirect.
 
 # Old sitemap filenames: Google may still hold these from before the 22 Dec
 # split. Keep them resolving to the current index instead of 404.
