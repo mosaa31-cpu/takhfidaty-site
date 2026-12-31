@@ -369,6 +369,12 @@ def esc(s): return html.escape(s, quote=True)
 AR = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
 def arn(n): return str(n)  # أرقام غربية — خطوة التطبيع في الوركفلو بتفرضها على كل صفحة
 
+# 2026-12-31 (أحمد، عبر main): أرقام لاتينية في <title> والـH1 — «1200 واط» مش «١٢٠٠ واط».
+# السبب: عنوان المنتج لازم يتطابق مع بحث المستخدم وعنوان أمازون نفسه. الأرقام الهندية
+# كانت جاية من العناوين المنسوخة في BY_ASIN. نص الصفحة زي ما هو.
+LATN = str.maketrans('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹', '01234567890123456789')
+def latn(s): return str(s or '').translate(LATN)
+
 
 CAIRO = ZoneInfo('Africa/Cairo')
 MONTHS_AR = ('يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
@@ -448,7 +454,7 @@ def auto_specs(d):
 def page(d, rel=None, specs=None, dup=False, dup_meta=False):
     cat = effective_cat(d)
     label, noun, suits, check, flaw, guide = CAT.get(cat, CAT['other'])
-    title = ar_name(d.get('asin'), d['title'], label).strip()
+    title = latn(ar_name(d.get('asin'), d['title'], label)).strip()
     SPEC_KEYS = ('khulasa', 'specs', 'lemin', 'rageh', 'eib', 'badeel')
     use_specs = bool(specs) and all((specs.get(k) or '').strip() for k in SPEC_KEYS)
     auto = None if use_specs else auto_specs(d)
