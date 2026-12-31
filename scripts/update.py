@@ -1027,6 +1027,15 @@ def main():
         log('deal-of-day: %s %s' % (dod_state, dod_asin or '-'))
     except Exception as e:
         log('deal-of-day failed: %s' % e)
+    # 2026-12-31 (main): /best كان بيقول «الاختيارات بتتغير لوحدها» ومفيش حاجة بتعيد توليده —
+    # `best_picks` مكانش بيتنادى من أي سكربت ولا وركفلو. فالقايمة وسطر «آخر تحديث» واقفين على
+    # آخر مرة اتشغّل فيها بإيد. بقى جزء من البيلد.
+    try:
+        import best_picks
+        best_picks.main(SITE)
+        log('best.html layer refreshed')
+    except Exception as e:
+        log('best.html layer failed: %s' % e)
     hist_path = os.path.join(os.path.dirname(HERE), 'data', 'archive.json')
     history = archive.load(hist_path)
     archive.merge(history, deals)
