@@ -26,9 +26,7 @@ def tag():
         return None
 
 
-def main():
-    root = sys.argv[1] if len(sys.argv) > 1 else 'site'
-    fix = '--fix' in sys.argv
+def main_root(root='site', fix=False):
     aff = tag()
     if not aff:
         print('link_gate: no affiliate tag in data/affiliate.json')
@@ -69,6 +67,11 @@ def main():
         return 1
     print('link_gate: OK')
     return 0
+
+
+def main():
+    root = sys.argv[1] if len(sys.argv) > 1 else 'site'
+    return main_root(root, fix='--fix' in sys.argv)
 
 
 if __name__ == '__main__':

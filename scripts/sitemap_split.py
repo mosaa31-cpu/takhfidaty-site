@@ -638,6 +638,17 @@ def pick_products(site, products, limit):
 
 
 def main():
+    # بوابة اللينكات أول حاجة: السكربت ده آخر سكربت في الريبو بيشتغل قبل خطوة
+    # النشر في الوركفلو، فالفشل هنا بيمنع النشر. الوسيط (/go/) ممنوع في الأفلييت
+    # (بند 2(e)) واللينك لازم يكون مباشر على amazon.eg بالتاج. بتتنفذ قبل أي
+    # شرط تاني عشان ما تتخطّاش لو الـsitemap كان مقسوم بالفعل.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import link_gate
+    gate = link_gate.main_root(os.path.dirname(SITEMAP) or 'site')
+    if gate != 0:
+        print('sitemap-split: link gate failed - refusing to finish the build before the deploy')
+        return gate
+
     if not os.path.isfile(SITEMAP):
         print('sitemap-split: no sitemap at %s' % SITEMAP)
         return 1
