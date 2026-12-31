@@ -1128,6 +1128,25 @@ def main():
         if _a in _titles and _a not in _seen:
             _seen.add(_a)
             _live.append((_a, _titles[_a]))
+    # ٣١/١٢: «كل المنتجات» كانت بتتبني من الفيد الحي بس، فصفحات المنتجات الحية اللي
+    # الفيد مش شايلها (٣٦٥ صفحة) مكانش ليها أي لينك داخلي. بتتضاف بعد عروض الفيد،
+    # وبتستثنى منها صفحات «العرض خلص» والـnoindex لأنها مش بتتعرض.
+    for _a in sorted(_titles):
+        if _a in _seen:
+            continue
+        _p = os.path.join(SITE, 'p', _a + '.html')
+        try:
+            with open(_p, encoding='utf-8') as _fh:
+                _body = _fh.read()
+        except OSError:
+            continue
+        if 'ended-box' in _body or 'noindex' in _body[:20000]:
+            continue
+        _seen.add(_a)
+        _live.append((_a, _titles[_a]))
+    log('all-products: %d links (%d from the feed, %d live pages outside it)'
+        % (len(_live), _feed_n, len(_live) - _feed_n))
+    _feed_n = len(_live)
     block_changed = paginate_products(_live)
 
     _ended_pages = {a for a in ended_at if os.path.exists(os.path.join(SITE, 'p', a + '.html'))}
