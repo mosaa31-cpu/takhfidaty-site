@@ -55,9 +55,10 @@ def main():
                 if host not in ('www.amazon.eg', 'amazon.eg'):
                     s = s.replace(m.group(0), 'href="https://www.amazon.eg/dp/%s?tag=%s"' % (m.group(2), aff))
                     amz_bad += 1
+            # العد على الأصل: لو --fix اشتغل، الملف بقى نضيف ومش معنى ده إنه كان نضيف
+            go_left += len(GO_RE.findall(orig))
             if s != orig and fix:
                 open(p, 'w', encoding='utf-8').write(s)
-            go_left += len(GO_RE.findall(s))
             files += 1
     print('link_gate: %d html files | /go/ links left: %d | amazon on a foreign domain: %d | slugs with no asin: %d'
           % (files, go_left, amz_bad, len(unresolved)))
