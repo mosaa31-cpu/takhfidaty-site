@@ -172,9 +172,48 @@ def _store_asin(asin, ar):
             pass
 
 
-def _fallback_ar(cat_label=''):
-    """مفيش ترجمة: عنوان عربي عام بدل ما الصفحة تبقى إنجليزي في موقع عربي."""
+# 2026-12-31 (main): 57 صفحة كانت بعنوان «عرض من قسم … — تفاصيل ومواصفات» — عنوان مكرر
+# لا يقول أي منتج. جوجل بيشوفه صفحة رقيقة. البديل بلا ترجمة ولا AI: براند + موديل من العنوان
+# الإنجليزي نفسه + نوع المنتج من القسم. لو مفيش براند ولا موديل، بيرجع للعنوان العام زي الأول.
+_NOISE = re.compile(r'\b(pack of|with|for|and|the|set|pcs|piece|color|colour)\b', re.I)
+_UNIT = re.compile(r'^\d+(\.\d+)?(gb|tb|mb|ml|l|kg|g|w|v|mah|cm|mm|inch|in|ft|hz|mp|k)$', re.I)
+
+
+def _brand_model(title):
+    """أول كلمة براند + أول موديل (فيه حروف وأرقام) من عنوان إنجليزي."""
+    words = [w for w in re.findall(r"[A-Za-z0-9][A-Za-z0-9+\-\.']*", str(title or '')) if len(w) >= 2]
+    clean = []
+    for w in words:
+        if _NOISE.match(w) or _UNIT.match(w):
+            continue
+        clean.append(w)
+    if not clean:
+        return '', ''
+    brand = clean[0] if len(clean[0]) >= 3 else ''
+    rest = clean[1:] if brand else clean
+    # الموديل: أول كلمة فيها رقم (A15 / Dpa241 / 4L)، وإلا أول كلمة حروف (Redmi / Air)
+    model = ''
+    for w in rest[:3]:
+        if re.search(r'\d', w) and len(w) >= 2:
+            model = w
+            break
+    if not model:
+        for w in rest[:2]:
+            if re.search(r'[A-Za-z]', w) and len(w) >= 3:
+                model = w
+                break
+    return brand, model
+
+
+def _fallback_ar(cat_label='', title=''):
+    """مفيش ترجمة: عنوان يقول المنتج (براند + موديل + نوع) بدل عنوان عام مكرر."""
     label = (cat_label or '').strip()
+    brand, model = _brand_model(title)
+    parts = ' '.join(x for x in (brand, model) if x).strip()[:40].strip()
+    if parts and label:
+        return '%s — %s' % (parts, label)
+    if parts:
+        return parts
     if label:
         return 'عرض من قسم %s — تفاصيل ومواصفات' % label
     return 'عرض على تخفيضاتي — تفاصيل ومواصفات'
@@ -209,7 +248,7 @@ def _title_ar_inner(asin, title, cat_label=''):
     if hit and hit.get('ar'):
         return hit['ar']
     if _fails >= MAX_FAILS:
-        return _fallback_ar(cat_label)
+        return _fallback_ar(cat_label, title)
     key = str(asin or '').strip().upper()
     if key:
         try:
@@ -231,7 +270,7 @@ def _title_ar_inner(asin, title, cat_label=''):
             _fails = 0
             return _store(title, out, name)
         _fails += 1
-    return _fallback_ar(cat_label)
+    return _fallback_ar(cat_label, title)
 
 
 def warm(deals):
