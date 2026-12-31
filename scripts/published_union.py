@@ -666,3 +666,11 @@ def sync_article_indexability(site):
 
 if __name__ == '__main__':
     main()
+    # 2026-12-31 (main): آخر حاجة بتتكتب هي صفحات «العرض خلص»، وعنوانها محسوب لوحده،
+    # فالتكرار بيظهر بعد الكتابة. الفحص الأخير بيمشي على الناتج نفسه وبيضمن
+    # COUNT(*) == COUNT(DISTINCT title) على مستوى الموقع كله.
+    try:
+        import dedupe_titles
+        dedupe_titles.run(sys.argv[1] if len(sys.argv) > 1 else 'site')
+    except Exception as e:  # noqa: BLE001 — البيلد مايقفش عشان فحص عناوين
+        print('dedupe_titles failed: %s' % e)
