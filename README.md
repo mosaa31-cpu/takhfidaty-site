@@ -25,7 +25,34 @@ blind:
   every column the migration adds (`referer`, `country` confirmed by `pragma_table_info`), and the
   token returns `code 7403` (account not authorized) for D1 writes from CI. Re-running it is a
   no-op that can only fail.
-- `clicks-report.yml` — **disabled 31/12**. The script now reads the go worker's `/stats` (the dumps
-  in `backups/` stopped on 27/12), but the workflow never passes `STATS_KEY` to the step, so it
-  exits with `STATS_KEY is not set`. Adding that one line needs a token with `workflow` scope,
-  which the repo's token does not have. Re-enable it as soon as the secret reaches the step.
+- `clicks-report.yml` — **deleted 31/12**. Clicks are no longer a GitHub job: the daily Telegram
+  report carries them (`clicksReportBlock` in the price-tracker worker), read straight from the
+  clicks D1. There is nothing left for a workflow to do.
+
+## Secrets shared between two workers
+
+Some secrets must hold the **same value in two different workers**. Nothing in the platform
+enforces that, and a change made on one side alone breaks the other **silently**. That is what
+stopped the daily Telegram report between 29 and 31 December 2026: the two sides disagreed and
+the send failed with a bare `return false`.
+
+| what it protects | worker | secret name |
+| --- | --- | --- |
+| `GET /stats` on the go worker | `amazon-eg-price-tracker` | `SITE_STATS_KEY` |
+| `GET /stats` on the go worker | `takhfidaty-go` | `STATS_KEY` |
+
+Rules:
+
+1. Change **both sides in the same sitting**. Never one.
+2. The value is never printed, logged, committed, or pasted into a report. Set it through the
+   Workers secrets API, not a file in this repo.
+3. After any change, the bot worker's hourly `site_daily_probe` row in `repair_log` must read
+   `result=ok` and `stats_key_match=true`. `http=403` there means the two sides disagree; the
+   owner gets a Telegram alert once per day while it stays broken.
+
+## Checks from a script need a browser user-agent
+
+Cloudflare answers a default Python/`curl` user-agent with **error 1010 before the request
+reaches the worker**. A 403 from a scripted check is therefore not proof that the worker refused
+it. Always send a browser user-agent in health and API checks, and look at the response body:
+`forbidden` is our worker, an HTML 1010 page is the edge.
