@@ -69,3 +69,14 @@
 /q/amazon-eg-original-vs-fake       /articles/original-vs-fake         301
 /q/amazon-eg-cash-on-delivery       /articles/amazon-cash-on-delivery  301
 /articles/today-amazon-deals        /q/amazon-eg-deals-today           301
+
+# 2026-12-31 (main): ستة أسئلة عن أكواد الخصم ومواعيد العروض كانت بتتنافس على نفس الكلمة
+# بسطرين محتوى. اتدمجوا في أقوى صفحة في كل مجموعة، والباقي 301 — الفهرسة بتتحسن لما
+# يبقى لليوزر إجابة واحدة، مش ست نسخ من نفس الكلام.
+/articles/how-to-get-discount-codes   /articles/amazon-coupon-how   301
+/articles/amazon-promo-code-egypt   /articles/amazon-coupon-how   301
+/articles/amazon-egypt-coupon   /articles/amazon-coupon-how   301
+/articles/amazon-discount-codes   /articles/amazon-coupon-how   301
+/articles/amazon-sale-dates   /articles/amazon-sale-months   301
+/articles/are-amazon-prices-real   /articles/real-discount   301
+/articles/original-product-check   /articles/original-vs-fake   301
