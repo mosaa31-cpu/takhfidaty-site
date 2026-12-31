@@ -16,13 +16,13 @@ best.html layer refreshed
 pages: 2002 (added 0, removed 0) - rewrote 1000, skipped 0 unchanged
 sitemap: 1334 urls (85 static + 23 /c/ + 1226 /p/)
 category pages: 23; footer strip updated on 0 files
-articles updated: 67
-articles index rebuilt: True
+articles updated: 54
+articles index rebuilt: False
 notify tags injected: 2246 pages
 structured data cleaned on 0 pages
 feed.xml changed: True
 archive: 5 weeks, 3864 deals
-deals.html link block changed: 16
+deals.html link block changed: 14
 deals.js KNOWN changed: False
 dead product cards pruned on 90 article files
 clean-URL links fixed on 98 files
