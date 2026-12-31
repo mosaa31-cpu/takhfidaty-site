@@ -109,10 +109,24 @@ def build(item, slug, tpl):
                   lambda m: m.group(1) + esc(desc) + m.group(2), head, count=1)
     head = re.sub(r'(<meta property="og:url" content=")[^"]*(")',
                   lambda m: m.group(1) + url + m.group(2), head, count=1)
+    # 2026-12-31 (main): القالب كان بيجيب معاه الـFAQPage والـBreadcrumbList بتاعه هو
+    # (سؤال «إزاي تعرف إن الخصم على أمازون حقيقي؟» ورابط /q/real-discount-check)، فكل صفحة
+    # كانت بتعلن سؤالين: سؤالها وسؤال القالب. structured data مضلّل على ٢٢ صفحة.
+    # بنشيل سطور الـJSON-LD بتاعة القالب ونكتب سؤال الصفحة والـbreadcrumb بتاعها بس.
+    head = "\n".join(
+        l for l in head.splitlines()
+        if not (l.lstrip().startswith('<script type="application/ld+json">')
+                and ('"@type": "FAQPage"' in l or '"@type": "BreadcrumbList"' in l))
+    )
     ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": title,
          "acceptedAnswer": {"@type": "Answer", "text": a}}]}
-    head += '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>\n</head>'
+    head += '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>\n'
+    bc = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": BASE + "/"},
+        {"@type": "ListItem", "position": 2, "name": "أسئلة عن العروض", "item": BASE + "/q/"},
+        {"@type": "ListItem", "position": 3, "name": title, "item": url}]}
+    head += '<script type="application/ld+json">' + json.dumps(bc, ensure_ascii=False) + '</script>\n</head>'
 
     # body: keep the shell up to <main>, then our own head block + prose, then the rest
     i = rest.index('<main id="main">') + len('<main id="main">')
