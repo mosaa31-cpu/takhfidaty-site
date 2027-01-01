@@ -30,7 +30,8 @@ try:
     status, body = get(FEED)
     data = json.loads(body)
     deals = data.get("deals") or []
-    generated = int(data.get("generated_at") or 0)
+    # 2027-01-01 (main): الـfeed بيرجّع data_as_of/served_at مش generated_at، فالإنذار كان كاذب كل ساعة.
+    generated = int(data.get("data_as_of") or data.get("served_at") or data.get("generated_at") or 0)
     age_h = (time.time() - generated) / 3600 if generated else 999
     if len(deals) < MIN_DEALS:
         problems.append("feed: only %d deals (expected >= %d)" % (len(deals), MIN_DEALS))
