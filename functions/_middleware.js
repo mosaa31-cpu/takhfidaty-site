@@ -231,6 +231,54 @@ function withDisclosure(html) {
 
 
 
+// ── Cookie consent (2027-01-01) ────────────────────────────────────────────────
+// Google Analytics used to load from a plain <script> in every page's <head>,
+// so gtag.js ran and set _ga before the visitor chose anything. The tag is now
+// created by assets/ga.js, and only when the visitor accepted. This adds the
+// bar itself to every HTML response: server-side markup, hidden until
+// assets/consent.js finds no stored choice, so there is no flash for a visitor
+// who already decided.
+const CONSENT_TAG = '<link rel="stylesheet" href="/assets/consent.css?v=1">'
+  + '<script src="/assets/consent.js?v=1" defer></script>';
+
+const CONSENT_BAR = '<div id="tk-consent" class="tk-consent" role="dialog" aria-modal="false" aria-labelledby="tk-consent-t" aria-describedby="tk-consent-d" tabindex="-1" hidden>'
+  + '<div class="tk-consent-inner">'
+  + '<div class="tk-consent-txt"><strong id="tk-consent-t">كوكيز التحليلات</strong>'
+  + '<p id="tk-consent-d">بنستخدم جوجل أناليتكس نفهم إيه اللي بيتقرا وإيه اللي بيتحوّل لشراء. مفيش تحليلات بتشتغل قبل موافقتك، ومفيش إعلانات ولا بيع بيانات. <a href="/cookies">تفاصيل الكوكيز</a></p></div>'
+  + '<div class="tk-consent-btns">'
+  + '<button type="button" class="tk-btn tk-yes" data-tk-consent="granted">موافق على التحليلات</button>'
+  + '<button type="button" class="tk-btn tk-no" data-tk-consent="denied">مش موافق</button>'
+  + '</div></div></div>';
+
+// Belt and braces: a static page built before this change still carries the old
+// async <script> for gtag.js in its <head>. Strip it on the way out so no page,
+// cached or not, can load the Google tag before the visitor accepts.
+const GTAG_TAG = /<script[^>]*src="https:\/\/www\.googletagmanager\.com\/gtag\/js[^"]*"[^>]*><\/script>/gi;
+function withConsent(html) {
+  html = html.replace(GTAG_TAG, "");
+  if (html.indexOf('id="tk-consent"') >= 0) return html;
+  var headEnd = html.search(/<\/head>/i);
+  if (headEnd >= 0) html = html.slice(0, headEnd) + CONSENT_TAG + "\n" + html.slice(headEnd);
+  var bodyEnd = html.lastIndexOf("</body>");
+  if (bodyEnd >= 0) html = html.slice(0, bodyEnd) + CONSENT_BAR + "\n" + html.slice(bodyEnd);
+  return html;
+}
+
+// Who runs the site, in the footer of every page (Egyptian consumer-protection
+// and PDPL practice: a reachable operator, not an anonymous page).
+const BUSINESS = '<span>تخفيضاتي — موقع مستقل يديره أحمد محمد (فرد)، مصر · <a href="mailto:mosaa31@gmail.com">mosaa31@gmail.com</a></span>';
+function withBusiness(html) {
+  if (html.indexOf('موقع مستقل يديره') >= 0) return html;
+  var i = html.lastIndexOf('class="footer-bottom"');
+  if (i < 0) return html;
+  var close = html.indexOf('>', i);
+  if (close < 0) return html;
+  return html.slice(0, close + 1) + BUSINESS + html.slice(close + 1);
+}
+
+
+
+
 // ── Live-deal fallback for /p/<ASIN> ───────────────────────────────────────────
 // The daily job writes a static page per deal at 02:17 UTC, so a deal that goes
 // live at 17:00 had no page until the next run and the channel/Reels links 404'd.
@@ -1215,7 +1263,7 @@ export async function onRequest(context) {
           headers.set("content-type", "text/html; charset=utf-8");
           headers.set("cache-control", "public, max-age=300");
           headers.set("x-takhfidaty-revived", "1");
-          return documentResponse(withAnalytics(live), { status: 200, headers });
+          return documentResponse(withBusiness(withConsent(withAnalytics(live))), { status: 200, headers });
         }
       }
     }
@@ -1313,6 +1361,8 @@ export async function onRequest(context) {
     out = withArticleLinks(out, path);
     out = withPdpMobile(out, path);
     out = withTelegramCta(out, path);
+    out = withConsent(out);
+    out = withBusiness(out);
     if (out.length !== html.length) headers.delete("content-length");
 
 

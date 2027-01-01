@@ -14,7 +14,7 @@ TAGS = (START + '\n'
         '<link rel="manifest" href="/manifest.webmanifest">\n'
         '<link rel="stylesheet" href="/assets/notify.css">\n'
         '<script src="/assets/notify.js" defer></script>\n'
-        '<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSPQGPRZQC"></script>\n'
+        # 2027-01-01: جوجل تاج مش بيتحقن هنا. assets/ga.js هو اللي بيعمله بعد موافقة الكوكيز.
         '<script src="/assets/ga.js" defer></script>\n'
         + END)
 

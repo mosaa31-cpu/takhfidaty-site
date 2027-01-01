@@ -332,7 +332,10 @@ def build_html_map():
             ('/contact', 'اتصل بنا'),
             ('/disclosure', 'الإفصاح'),
             ('/privacy', 'الخصوصية'),
-            ('/cookies', 'الكوكيز')):
+            ('/cookies', 'الكوكيز'),
+            ('/terms', 'شروط الاستخدام'),
+            ('/refund', 'الاستبدال والاسترجاع'),
+            ('/accessibility', 'إمكانية الوصول')):
         rel = href.strip('/')
         cand = os.path.join(SITE, 'index.html') if not rel else os.path.join(SITE, rel + '.html')
         if not rel:
@@ -369,6 +372,9 @@ FIXED = (
     ('/disclosure', 'disclosure.html'),
     ('/privacy', 'privacy.html'),
     ('/cookies', 'cookies.html'),
+    ('/terms', 'terms.html'),
+    ('/refund', 'refund.html'),
+    ('/accessibility', 'accessibility.html'),
 )
 
 

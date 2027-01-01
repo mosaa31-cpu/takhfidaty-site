@@ -1,0 +1,90 @@
+/* Cookie consent bar + footer settings button.
+   Injected on every page by functions/_middleware.js; the markup is server-side
+   so it shows even before any script runs, and consent.js only reveals it when
+   no choice is stored. Palette matches the site: navy bar, yellow primary. */
+.tk-consent {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 80;
+  background: #0b1220;
+  color: #fff;
+  border-top: 3px solid #ffc72c;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, .28);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tk-consent-inner {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  flex-wrap: wrap;
+}
+.tk-consent-txt { flex: 1 1 420px; min-width: 0; }
+.tk-consent-txt strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  margin-bottom: 4px;
+  color: #fff;
+}
+.tk-consent-txt p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #cbd2dc;
+}
+.tk-consent-txt a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 700;
+}
+.tk-consent-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.tk-btn {
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  padding: 11px 18px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tk-yes { background: #ffc72c; color: #0a0a0e; }
+.tk-yes:hover { background: #ffd45c; }
+.tk-no { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .38); }
+.tk-no:hover { background: rgba(255, 255, 255, .12); }
+.tk-consent :focus-visible,
+.footer-link-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* keep the last of the page reachable while the bar is up */
+html.tk-consent-on body { padding-bottom: 96px; }
+
+/* footer entry point, looks like the other footer links */
+.footer-link-btn {
+  display: block;
+  width: 100%;
+  text-align: start;
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  font-family: inherit;
+  font-size: 14px;
+  color: #cbd2dc;
+  cursor: pointer;
+}
+.footer-link-btn:hover { color: #fff; }
+
+@media (max-width: 720px) {
+  .tk-consent-inner { padding: 12px 16px; gap: 10px; }
+  .tk-consent-txt strong { font-size: 14px; }
+  .tk-consent-txt p { font-size: 12.5px; line-height: 1.6; }
+  .tk-consent-btns { width: 100%; }
+  .tk-btn { flex: 1 1 auto; padding: 12px 14px; font-size: 14px; }
+  html.tk-consent-on body { padding-bottom: 168px; }
+}
