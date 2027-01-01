@@ -1137,7 +1137,15 @@ export async function onRequest(context) {
     // بيفضل يروح أمازون من الكاش ونبقة الكليك بعد كده مش هتشوفه. الـ302 مع no-store
     // بتخلي كل نقرة تعدي على الوسيط، فالنقرة تتحسب والتحويل لسه في خطوة واحدة.
     const goUa = context.request.headers.get("user-agent") || "";
-    if (isCrawler(goUa)) {
+    // 2027-01-01 (main/Ahmed): فلتر الـUA لوحده مش كفاية — بوت بيبعت UA بتاع كروم
+    // بيعدّي ويتحسب نقرة على حساب الأفلييت. الضمانة التانية: النقرة الحقيقية بتيجي
+    // من صفحة عندنا، فالـReferer بيكون نفس الأصل. اللي بيضرب /go/ من برّه (بوت أو
+    // لينك قديم في مكان تاني) بياخد صفحة المنتج عندنا بدل ما يعدي على أمازون.
+    // strict-origin-when-cross-origin بيبعت الـreferer كامل للطلبات من نفس الأصل،
+    // فالنقرة البشرية من /p/ مش بتتأثر.
+    const goRef = context.request.headers.get("referer") || "";
+    const sameOriginRef = /^https?:\/\/(www\.)?takhfidaty\.com(\/|$)/i.test(goRef);
+    if (isCrawler(goUa) || !sameOriginRef) {
       return new Response(null, { status: 302, headers: {
         location: "https://takhfidaty.com/p/" + go[1].toUpperCase(),
         "cache-control": "no-store",
