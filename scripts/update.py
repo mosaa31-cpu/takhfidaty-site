@@ -158,19 +158,42 @@ def existing_product(path):
     return {'title': title, 'img': img, 'cat': cat}
 
 
+_STATE_MAP = None
+_STATE_TRIED = False
+
+
+def worker_states():
+    """One call for the whole build instead of one per ASIN.
+
+    2027-01-01 (main/Ahmed): the per-ASIN call read ~828 D1 rows each; ~1,900 ASINs burned
+    1.65M rows in the build hour - 30% of the daily D1 read budget - and that alone stopped
+    the channel. The bulk endpoint answers the same question in two queries, cached 300s.
+    None means it could not be read, and then we do NOT claim the offer ended."""
+    global _STATE_MAP, _STATE_TRIED
+    if _STATE_TRIED:
+        return _STATE_MAP
+    _STATE_TRIED = True
+    import urllib.request
+    url = 'https://amazon-eg-price-tracker.mosaa31.workers.dev/api/published-all'
+    try:
+        req = urllib.request.Request(url, headers={'User-Agent': 'takhfidaty-build/1.0'})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            d = json.loads(r.read().decode('utf-8'))
+        st = d.get('states') or {}
+        _STATE_MAP = st if st else None
+    except Exception:
+        _STATE_MAP = None
+    return _STATE_MAP
+
+
 def worker_state(asin):
     """live / soft / hard from the worker. None when it cannot be read - and then we do NOT
     claim the offer ended, because a false "انتهى" is the thing that burns trust."""
-    import urllib.request
-    url = 'https://amazon-eg-price-tracker.mosaa31.workers.dev/api/published/%s' % asin
-    try:
-        req = urllib.request.Request(url, headers={'User-Agent': 'takhfidaty-build/1.0'})
-        with urllib.request.urlopen(req, timeout=6) as r:
-            d = json.loads(r.read().decode('utf-8'))
-        st = str(d.get('state') or '')
-        return st if st in ('live', 'soft', 'hard') else None
-    except Exception:
+    m = worker_states()
+    if m is None:
         return None
+    st = str(m.get(str(asin).upper()) or '')
+    return st if st in ('live', 'soft', 'hard') else None
 
 
 def write_ended_page(asin, e, alts, outdir):
