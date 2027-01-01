@@ -80,3 +80,6 @@
 /articles/amazon-sale-dates   /articles/amazon-sale-months   301
 /articles/are-amazon-prices-real   /articles/real-discount   301
 /articles/original-product-check   /articles/original-vs-fake   301
+
+# auto: أقسام اتشالت — 301 (قاعدة ٣ منتجات حية)
+/c/tools*  /c/home  301
