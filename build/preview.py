@@ -28,7 +28,7 @@ CONSENT_BAR = (
     '<button type="button" class="tk-btn tk-yes" data-tk-consent="granted">موافق على التحليلات</button>'
     '<button type="button" class="tk-btn tk-no" data-tk-consent="denied">مش موافق</button>'
     '</div></div></div>')
-BUSINESS = ('<span>تخفيضاتي — موقع مستقل يديره أحمد محمد (فرد)، مصر · '
+BUSINESS = ('<span>تخفيضاتي: موقع مستقل يديره أحمد محمد (فرد)، مصر · '
             '<a href="mailto:mosaa31@gmail.com">mosaa31@gmail.com</a></span>')
 
 

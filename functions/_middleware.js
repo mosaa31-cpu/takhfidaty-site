@@ -266,7 +266,7 @@ function withConsent(html) {
 
 // Who runs the site, in the footer of every page (Egyptian consumer-protection
 // and PDPL practice: a reachable operator, not an anonymous page).
-const BUSINESS = '<span>تخفيضاتي — موقع مستقل يديره أحمد محمد (فرد)، مصر · <a href="mailto:mosaa31@gmail.com">mosaa31@gmail.com</a></span>';
+const BUSINESS = '<span>تخفيضاتي: موقع مستقل يديره أحمد محمد (فرد)، مصر · <a href="mailto:mosaa31@gmail.com">mosaa31@gmail.com</a></span>';
 function withBusiness(html) {
   if (html.indexOf('موقع مستقل يديره') >= 0) return html;
   var i = html.lastIndexOf('class="footer-bottom"');
