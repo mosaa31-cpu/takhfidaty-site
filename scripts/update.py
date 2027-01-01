@@ -233,7 +233,7 @@ def write_ended_page(asin, e, alts, outdir):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,follow">
-<title>{esc(clip(title,60))} · العرض خلص | تخفيضاتي</title>
+<title>{esc(clip(title, 65 - len(' · العرض خلص | تخفيضاتي')))} · العرض خلص | تخفيضاتي</title>
 <meta name="description" content="{esc(clip(title,110))} — العرض ده خلص ومبقاش متاح على أمازون. بدائل حية من نفس القسم تحت.">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="article">
@@ -1218,6 +1218,7 @@ def main():
 
     scrub_tracking_wording('site')
 
+
     # 2027-01-01 (main): قايمة «اتنشر مؤخرًا» للقناة — بتتكتب من صفحة القناة العامة
     # + page_used_history لو متاحة. الوركر بيقراها ويستبعد اللي فيها، فالتكرار عبر
     # حدود اليوم (الفيد بيتغير كل بناء) بيتقفل. لو فشلت، البناء بيكمل عادي.
@@ -1226,6 +1227,38 @@ def main():
         seed_posted_recent.main()
     except Exception as e:
         log('seed_posted_recent failed: %s' % e)
+    # 2027-01-01 (main): الرئيسية بترتب #١ و#٢ على «عروض امازون مصر» — لازم توصّل سلطة
+    # للمقالات الموسّعة. نص بس، نفس الستايل الموجود.
+    try:
+        import home_article_links
+        home_article_links.apply()
+    except Exception as e:
+        log('home_article_links failed: %s' % e)
+
+    # 2027-01-01 (main/Ahmed): بند امتثال — ممنوع أي وعد بتنبيه سعري في أي صفحة.
+    # + دفعتين توسيع للمقالات المعلوماتية. كلهم idempotent وبيتعادوا كل بناء،
+    # فمحتواهم بيفضل موجود مهما اتولدت الصفحات من جديد.
+    try:
+        import compliance_scrub
+        compliance_scrub.scrub()
+    except Exception as e:
+        log('compliance_scrub failed: %s' % e)
+    try:
+        import thin_batch1
+        thin_batch1.apply_all()
+    except Exception as e:
+        log('thin_batch1 failed: %s' % e)
+    try:
+        import thin_batch2
+        thin_batch2.apply_all()
+    except Exception as e:
+        log('thin_batch2 failed: %s' % e)
+    try:
+        import thin_batch3
+        thin_batch3.apply_all()
+    except Exception as e:
+        log('thin_batch3 failed: %s' % e)
+
 
     # 2026-12-31 (main): الخطوات الاختيارية بتتعلن مرة واحدة في الآخر، عشان الوركفلو
     # يعرضها في الـsummary كخطوات optional معلَنة — مش تتكتشف بالصدفة من اللوج.

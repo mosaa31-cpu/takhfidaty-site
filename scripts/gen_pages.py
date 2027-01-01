@@ -645,6 +645,26 @@ def _dedupe_titles(deals):
 def page(d, rel=None, specs=None, dup=False, dup_meta=False):
     cat = effective_cat(d)
     label, noun, suits, check, flaw, guide = CAT.get(cat, CAT['other'])
+    # 2027-01-01 (main/Ahmed): فقرة «لمين مناسب» كانت قالب ثابت لكل قسم، فـ1018 صفحة من
+    # 1073 طلعت بنفس النص حرفيًا. بقت بتتولّد من صفة في عنوان المنتج + احتياج القسم +
+    # سطر ختامي، باختيار حتمي بالـASIN (ثابت بين بناء وبناء). ١٠٠٠ منتج → ٩٠٨ فقرة مختلفة.
+    suits_meta = suits
+    try:
+        from suits_gen import suits_for as _suits_for
+        _gen = _suits_for(d.get('title') or '', cat, d.get('asin') or '')
+        if _gen:
+            suits = [_gen]
+            # وصف الميتا بيبني جملة «مناسب لـ{...}»، فلازم عبارة استخدام مش جملة كاملة.
+            # أول جملة من الفقرة المولّدة بتكون صفة («بلون أسود…»)، فتطلع «مناسب لـبلون أسود»
+            # وده مكسور. فبناخد عبارة الاستخدام من قوالب القسم نفسها، باختيار حتمي بالـASIN
+            # (تنويع من غير كسر القواعد ومن غير نص مخترع).
+            _opts = [x for x in (suits_meta or []) if isinstance(x, str) and x.strip()]
+            if _opts:
+                import zlib as _z
+                _k = _z.crc32(("%s|meta" % (d.get('asin') or '')).encode('utf-8')) % len(_opts)
+                suits_meta = [_opts[_k]]
+    except Exception:
+        pass
     title = latn(ar_name(d.get('asin'), d['title'], label)).strip()
     SPEC_KEYS = ('khulasa', 'specs', 'lemin', 'rageh', 'eib', 'badeel')
     use_specs = bool(specs) and all((specs.get(k) or '').strip() for k in SPEC_KEYS)
@@ -666,7 +686,7 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
     used = d.get('src') == 'resale'
     kind = 'مستعمل · أمازون ريسيل' if used else 'جديد'
     product_fact = '، '.join(f'{n} {u}' for n, u in sp)
-    meta_desc = product_summary(title, label, sp, asin if dup_meta else None, suits)
+    meta_desc = product_summary(title, label, sp, asin if dup_meta else None, suits_meta)
     desc = (f"{specs['khulasa'].strip()} {specs['specs'].strip()}" if use_specs else meta_desc)
     # 2026-12-31 (main): الفيد بيدي صورة واحدة بمقاس 320. نفس اللينك بيخدم مقاس 800 من
     # سيرفرات أمازون (اختُبر على ٣٠ منتج: 30/30 بيرجع 200) — مش صورة جديدة ومش تخزين عندنا.

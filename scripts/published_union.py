@@ -631,7 +631,7 @@ def backfill_ended_titles(site):
         esc_new = new.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
         body2 = body.replace(
             m.group(0),
-            '<title>%s · العرض خلص | تخفيضاتي</title>' % esc_new)
+            '<title>%s · العرض خلص | تخفيضاتي</title>' % esc_new[:65 - len(' · العرض خلص | تخفيضاتي')].rstrip())
         body2 = re.sub(r'(<h1[^>]*>)[^<]*(</h1>)',
                        lambda mm: mm.group(1) + esc_new + mm.group(2),
                        body2, count=1)

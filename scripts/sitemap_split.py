@@ -900,6 +900,9 @@ def main():
           % (sum(1 for u, _ in core if u in _real), len(core),
              sum(1 for u, _ in rest if u in _real), len(rest),
              len({d for _, d in rest})))
+    # 2027-01-01 (main): /c/index كان بيتعلن في الخريطة ويرد 308 لـ/c/ — جوجل بيدخل
+    # من لينك معلن ويطلع ريديركت. /c/ نفسه 200 وسليم، فبنعلن الرابط النهائي.
+    core = [(u.replace('/c/index', '/c/') if u.endswith('/c/index') else u, d) for (u, d) in core]
     write(CORE, urlset(core))
     # ملف المنتجات اتشال: قاعدة واحدة وملف واحد. أي صفحة عدّت CORE_MIN بتدخل
     # sitemap-core، والباقي بيفضل حي ومترابط من الموقع من غير إعلان.
