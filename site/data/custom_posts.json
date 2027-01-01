@@ -1,53 +1,61 @@
 {
- "_note": "بوست مخصص واحد في اليوم الساعة 19:05 القاهرة. املأ text (وimage لو فيه صورة https). الوركر بيقرا الملف ده كل تيك، وبينشر مرة واحدة بس في اليوم. السطر اللي text فاضي بيتخطى.",
+ "_note": "بوست مخصص واحد في اليوم الساعة 19:05 القاهرة. text يُنشر كما هو. image رابط https مباشر. أي بوست من غير text أو من غير image بيتخطى.",
  "_schema": {
   "date": "YYYY-MM-DD (القاهرة)",
-  "time": "19:05 (ثابت — النافذة 19:05–19:20)",
-  "text": "نص البوست، لحد 2000 حرف",
-  "image": "رابط صورة https مباشر (اختياري)"
+  "time": "19:05",
+  "text": "نص البوست",
+  "image": "رابط صورة https",
+  "asin": "ASIN للمرجع"
  },
  "posts": [
   {
    "date": "2027-01-03",
    "time": "19:05",
-   "text": "",
-   "image": ""
+   "text": "بليندر شخصي ٣٠٠ وات من بلاك أند ديكر، ٦ قطع، والزجاجة مظبوطة على حامل الكوباية في العربية. شفراته ستانلس بتكسر التلج والفواكه المجمدة، وفيه سرعة تيربو لتخلط مكونات مختلفة. اختارناه النهاردة. التفاصيل على takhfidaty.com",
+   "image": "https://takhfidaty.com/assets/img/custom/2027-01-03-B08B8XL6JX.jpg",
+   "asin": "B08B8XL6JX"
   },
   {
    "date": "2027-01-04",
    "time": "19:05",
-   "text": "",
-   "image": ""
+   "text": "سبراي واقي شمس سايل SPF50+ بحماية من البقع الغامقة، ٥٠ مل. اختارناه النهاردة. التفاصيل على takhfidaty.com",
+   "image": "https://takhfidaty.com/assets/img/custom/2027-01-04-B0DG6ZLPTV.jpg",
+   "asin": "B0DG6ZLPTV"
   },
   {
    "date": "2027-01-05",
    "time": "19:05",
-   "text": "",
-   "image": ""
+   "text": "بليندر كينوود ١٠٠٠ وات، ٤٫٣ لتر، وبيجي معاه ٣ أواني. اختارناه النهاردة. التفاصيل على takhfidaty.com",
+   "image": "https://takhfidaty.com/assets/img/custom/2027-01-05-B082BQGTMS.jpg",
+   "asin": "B082BQGTMS"
   },
   {
    "date": "2027-01-06",
    "time": "19:05",
-   "text": "",
-   "image": ""
+   "text": "سيروم فيتامين سي ٣٠ مل، فيه فيروليك أسيد ونياسيناميد وألوفيرا وهيايلورونيك أسيد. اختارناه النهاردة. التفاصيل على takhfidaty.com",
+   "image": "https://takhfidaty.com/assets/img/custom/2027-01-06-B0DTQ85XDK.jpg",
+   "asin": "B0DTQ85XDK"
   },
   {
    "date": "2027-01-07",
    "time": "19:05",
-   "text": "",
-   "image": ""
+   "text": "ماكينة ساندويتش ٣ في ١ من كينوود، ستانلس وأسود. اختارناه النهاردة. التفاصيل على takhfidaty.com",
+   "image": "https://takhfidaty.com/assets/img/custom/2027-01-07-B08XRRVVVX.jpg",
+   "asin": "B08XRRVVVX"
   },
   {
    "date": "2027-01-08",
    "time": "19:05",
-   "text": "",
-   "image": ""
+   "text": "كريم مرطب ٥٠ مل بكولاجين وهيايلورونيك أسيد، قوامه خفيف مش دهني، ومختبر من أطباء جلد. اختارناه النهاردة. التفاصيل على takhfidaty.com",
+   "image": "https://takhfidaty.com/assets/img/custom/2027-01-08-B0D81DDNX7.jpg",
+   "asin": "B0D81DDNX7"
   },
   {
    "date": "2027-01-09",
    "time": "19:05",
-   "text": "",
-   "image": ""
+   "text": "محضّر طعام كينوود ١٠٠٠ وات، موديل FDP65.750WH. اختارناه النهاردة. التفاصيل على takhfidaty.com",
+   "image": "https://takhfidaty.com/assets/img/custom/2027-01-09-B08P51VFF5.jpg",
+   "asin": "B08P51VFF5"
   }
  ]
 }
