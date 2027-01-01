@@ -1258,6 +1258,13 @@ def main():
         thin_batch3.apply_all()
     except Exception as e:
         log('thin_batch3 failed: %s' % e)
+    # 2027-01-01 (main/Ahmed): آخر ٣٢ صفحة soft-hidden كانت شايلة القالب القديم بتاع
+    # «لمين مناسب». الباسبورت ده بيستبدله بفقرة مولّدة. لازم يشتغل بعد توليد الصفحات.
+    try:
+        import legacy_suits_fix
+        legacy_suits_fix.run()
+    except Exception as e:
+        log('legacy_suits_fix failed: %s' % e)
 
 
     # 2026-12-31 (main): الخطوات الاختيارية بتتعلن مرة واحدة في الآخر، عشان الوركفلو
