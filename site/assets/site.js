@@ -103,8 +103,13 @@ window.tkModalFocus = (function () {
     var px = new Image(1, 1);
     px.crossOrigin = 'anonymous';
     px.referrerPolicy = 'no-referrer';
+    /* 2027-01-01 (main/Ahmed): الـreferrer الخام كمان — الوركر بياخد الدومين+المسار بس،
+       بيشيل أي query string، وبحد ٢٠٠ حرف. عشان نعرف المصدر الحقيقي مش الليبل. */
+    var refRaw = '';
+    try { refRaw = document.referrer || ''; } catch (e) { refRaw = ''; }
     px.src = WORKER + '/v?p=' + encodeURIComponent(location.pathname) +
-      '&s=' + encodeURIComponent(src) + '&n=' + Math.random().toString(36).slice(2);
+      '&s=' + encodeURIComponent(src) + '&r=' + encodeURIComponent(refRaw.slice(0, 500)) +
+      '&n=' + Math.random().toString(36).slice(2);
   } catch (e) {}
 
 
