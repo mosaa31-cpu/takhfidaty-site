@@ -1218,6 +1218,15 @@ def main():
 
     scrub_tracking_wording('site')
 
+    # 2027-01-01 (main): قايمة «اتنشر مؤخرًا» للقناة — بتتكتب من صفحة القناة العامة
+    # + page_used_history لو متاحة. الوركر بيقراها ويستبعد اللي فيها، فالتكرار عبر
+    # حدود اليوم (الفيد بيتغير كل بناء) بيتقفل. لو فشلت، البناء بيكمل عادي.
+    try:
+        import seed_posted_recent
+        seed_posted_recent.main()
+    except Exception as e:
+        log('seed_posted_recent failed: %s' % e)
+
     # 2026-12-31 (main): الخطوات الاختيارية بتتعلن مرة واحدة في الآخر، عشان الوركفلو
     # يعرضها في الـsummary كخطوات optional معلَنة — مش تتكتشف بالصدفة من اللوج.
     if OPTIONAL_STEPS:
