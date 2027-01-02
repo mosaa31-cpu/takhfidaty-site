@@ -213,6 +213,7 @@ def write_ended_page(asin, e, alts, outdir):
           <li>اختار بديل حي من نفس القسم تحت.</li>
         </ul>
         <div class="pdp-links">
+          <a href="https://www.amazon.eg/dp/{asin}?tag=takhfidaty00-21" rel="nofollow sponsored noopener" target="_blank">شوف المنتج على أمازون</a>
           {allcat}
           <a href="/">كل العروض الحية</a>
         </div>

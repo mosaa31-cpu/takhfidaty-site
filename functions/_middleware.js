@@ -1225,6 +1225,21 @@ export async function onRequest(context) {
           headers.set("x-takhfidaty-revived", "1");
           return documentResponse(withAnalytics(live), { status: 200, headers });
         }
+        // 2027-01-02 (main/Ahmed): الملف الاستاتيكي للعرض المنتهي مفيهوش أي لينك أمازون —
+        // الزرار الوحيد فيه كان القناة. يعني كل كليك بيوصل على صفحة «العرض خلص» بيقف مكانه
+        // ومش بيوصل أمازون، والـtag بيضيع. بنخدم هنا نفس القالب الديناميكي اللي بيخدمه أي
+        // ASIN منتهي مفيهوش ملف استاتيكي — وهو فيه الزرار بالتاج أصلاً (dealPage(deal,true)).
+        let endedDeal = null;
+        try { endedDeal = await indexLookup(asin); } catch (e) { endedDeal = null; }
+        if (!endedDeal || !endedDeal.title) {
+          endedDeal = { asin: asin, title: "عرض منتهي — " + asin, cat: "other", img: "" };
+        }
+        const endedHtml = await dealPage(endedDeal, true);
+        const eHeaders = new Headers(SECURITY);
+        eHeaders.set("content-type", "text/html; charset=utf-8");
+        eHeaders.set("cache-control", "public, max-age=300");
+        eHeaders.set("x-takhfidaty-ended-dyn", "1");
+        return documentResponse(withAnalytics(endedHtml), { status: 200, headers: eHeaders });
       }
     }
 
