@@ -170,8 +170,17 @@ ART_BLOCK = {
 ART_NO_BLOCK = {
     'real-discount', 'delivery-tracking', 'seller-trust', 'original-vs-fake',
     'best-time-to-buy', 'fake-reviews', 'online-returns', 'energy-label',
-    'warranty-guide', 'grocery-online', 'bulk-household', 'tshirts-guide',
+    'warranty-guide', 'tshirts-guide',
 }
+
+# 2027-01-02 (main): مقالات ليها عائلة مناسبة فعلًا — الكروت من العائلة مش من القسم.
+# لو العائلة أقل من ٣ منتجات حية، المقال بيفضل من غير كروت (ومش بنعلن ItemList).
+ART_FAMILY = {
+    'grocery-online': 'grocery',
+    'bulk-household': 'grocery',
+}
+ART_FAMILY_MIN = 3
+ART_FAMILY_MAX = 6
 
 BLOCK_START = '<!--ARTPRODUCTS:START-->'
 BLOCK_END = '<!--ARTPRODUCTS:END-->'
@@ -261,6 +270,17 @@ def apply(site, deals, cats, avail=None):
             items = items[:len(pin['asins'])]
             block = _block(label, cat if cat in cats.CATS and cat != 'other' else None, items, pin.get('title'))
             listing = _itemlist(items)
+        elif slug in ART_FAMILY:
+            fam = ART_FAMILY[slug]
+            fam_items = [d for d in deals
+                         if (d.get('cat') or '') == fam and (d.get('asin') or '').strip()]
+            if len(fam_items) >= ART_FAMILY_MIN:
+                items = fam_items[:ART_FAMILY_MAX]
+                block = _block(label, None, items, 'من عروض %s الحالية' % cats.CATS.get(fam, ('القسم',))[0])
+                listing = _itemlist(items)
+            else:
+                block = BLOCK_START + BLOCK_END
+                listing = LIST_START + LIST_END
         elif slug in ART_NO_BLOCK:
             block = BLOCK_START + BLOCK_END
             listing = LIST_START + LIST_END
