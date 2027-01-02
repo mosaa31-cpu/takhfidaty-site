@@ -1,10 +1,11 @@
 {
-  "artifact": "manual-2027-01-02",
-  "at": "2027-01-02T10:19:35+00:00",
-  "bytes": 2082176,
+  "artifact": "drive",
   "day": "2027-01-02",
-  "file": "d1-takhfidaty-clicks.sql.gz",
-  "gz_bytes": 142008,
-  "note": "manual export today (workflow was failing on the deploy-key push); the dump is NOT in this repo",
-  "sha256": "85bbe38da855fc86c755dcdb655a70bb8bbd54b3e9db8ee8dd9f7f7a4ecdfb92"
+  "drive_file_id": "1FIkbJFbVRcqp17VsDN3T01qYXQfz3oS7",
+  "file": "takhfidaty-clicks-d1-2027-01-02.sql.gz",
+  "gz_bytes": 141180,
+  "local_second_copy": "/workspace/backups/2027-01-02/d1-takhfidaty-clicks.sql.gz (142,008 B, sha256 431413437ed8d9854eda8d62d3b2407ed85b18d896123d91a6375a4713a7d8fe, exported 12:19)",
+  "note": "the click dump lives in Drive, never in this public repo",
+  "uploaded_at": "2027-01-02T03:28:19+02:00",
+  "where": "drive:takhfidaty-d1-backups/1qg1JBovYGYv6omXZFsONe3jbZOxdtRYH"
 }

@@ -1,12 +1,13 @@
 {
   "created_at": "2027-01-02T10:12:28+00:00",
   "d1": {
-    "bytes": 2082176,
+    "bytes": 141180,
     "day": "2027-01-02",
-    "file": "d1-takhfidaty-clicks.sql.gz",
-    "note": "rows stay out of this public repo; the artifact holds the dump",
-    "sha256": "85bbe38da855fc86c755dcdb655a70bb8bbd54b3e9db8ee8dd9f7f7a4ecdfb92",
-    "where": "artifact:manual-2027-01-02"
+    "drive_file_id": "1FIkbJFbVRcqp17VsDN3T01qYXQfz3oS7",
+    "file": "takhfidaty-clicks-d1-2027-01-02.sql.gz",
+    "note": "rows stay out of this public repo; the dump is in Drive",
+    "uploaded_at": "2027-01-02T03:28:19+02:00",
+    "where": "drive:takhfidaty-d1-backups/1qg1JBovYGYv6omXZFsONe3jbZOxdtRYH"
   },
   "day": "2027-01-02",
   "files": {

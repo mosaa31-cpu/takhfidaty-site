@@ -133,7 +133,7 @@ def main():
                 st = json.load(fh)
             manifest["d1"] = {
                 "file": st.get("file") or "d1-takhfidaty-clicks.sql.gz",
-                "where": "artifact:%s" % (st.get("artifact") or ""),
+                "where": st.get("where") or ("artifact:%s" % (st.get("artifact") or "")),
                 "day": st.get("day") or "",
                 "bytes": st.get("bytes"),
                 "sha256": st.get("sha256"),
