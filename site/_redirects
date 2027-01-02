@@ -1,5 +1,8 @@
-# 2027-01-02 (Ahmed via main): /deals بقت صفحة عروض حقيقية (site/deals.html) بدل 301 للرئيسية.
-/deals.html   /deals  301
+# /deals is the homepage now: one URL for all the deals, one set of signals.
+# 2027-01-02: site/deals.html هو TEMPLATE بيستخدمه scripts/gen_pages.py لبناء /p/ —
+# فمينفعش يتحوّل لصفحة عروض. الرجوع هنا مقصود لحد ما يبقى فيه ملف تاني للصفحة.
+/deals        /  301
+/deals.html   /  301
 /page/1       /  301
 
 # 2026-12-30 (main): ac-btu-guide اتدمجت في ac-guide — الكلمة واحدة والصفحتين كانوا بيتنافسوا.
