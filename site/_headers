@@ -1,3 +1,21 @@
+/about
+  Cache-Control: public, max-age=0, s-maxage=300
+
+/best
+  Cache-Control: public, max-age=0, s-maxage=300
+
+/articles/*
+  Cache-Control: public, max-age=0, s-maxage=300
+
+/q/*
+  Cache-Control: public, max-age=0, s-maxage=300
+
+/seasons/*
+  Cache-Control: public, max-age=0, s-maxage=300
+
+/c/*
+  Cache-Control: public, max-age=0, s-maxage=300
+
 /sitemap.xml
   Cache-Control: public, max-age=600, no-transform
 
