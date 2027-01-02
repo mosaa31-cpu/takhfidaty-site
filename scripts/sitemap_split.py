@@ -378,9 +378,8 @@ FIXED = (
     ('/seasons', 'seasons.html'),
     ('/best', 'best.html'),
     ('/about', 'about.html'),
-    ('/contact', 'contact.html'),
-    ('/disclosure', 'disclosure.html'),
-    ('/privacy', 'privacy.html'),
+    # 2027-01-02 (main): contact / disclosure / privacy are noindex,follow utility pages.
+    # They stay linked from the footer but are no longer announced in the core sitemap.
     ('/cookies', 'cookies.html'),
 )
 

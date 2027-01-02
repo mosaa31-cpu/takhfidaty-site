@@ -40,7 +40,10 @@ DANGLING = {'لأن', 'وإن', 'إن', 'لو', 'اللي', 'شوف', 'قارن'
 
 
 
-def serp_title(title, limit=65, extra=''):
+def serp_title(title, limit=60, extra=''):
+    # 2027-01-02 (main/Ahmed): Google truncates around 60 visible characters, and 18 titles
+    # were still 61-65 after the suffix was removed. The budget is 60 now, measured on the
+    # visible text (bidi isolates stripped), so every generated <title> fits.
     """A clean <title>: no mid-word cuts, no trailing ellipsis.
 
 

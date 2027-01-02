@@ -435,14 +435,9 @@ def rebuild_sitemap(pages, archive_ok=True, lastmod_for=None):
         % (a, (lastmod_for(a) if lastmod_for else TODAY))
         for a in sorted(pages)
     )
-    _pdir = os.path.join(SITE, "page")
-    _pn = sorted(int(x) for x in os.listdir(_pdir) if x.isdigit()) if os.path.isdir(_pdir) else []
-    _pn = [n for n in _pn if n >= 2]
-    body += "".join(
-        '<url><loc>https://takhfidaty.com/page/%d</loc><lastmod>%s</lastmod>'
-        '<changefreq>daily</changefreq><priority>0.5</priority></url>\n' % (n, TODAY)
-        for n in _pn
-    )
+    # 2027-01-02 (main): /page/N are noindex,follow duplicates of the homepage listing, so
+    # they are no longer announced in any sitemap. Announcing a noindex URL is a contradiction
+    # Google reports back as an error, and it spends crawl budget on pages we do not want indexed.
 
     xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -605,6 +600,11 @@ def paginate_products(rows):
 
     for n in range(2, total + 1):
         h = fill(base, n)
+        # 2027-01-02 (main): /page/N are the same products the homepage already lists,
+        # only re-chunked. They were indexable and in the sitemap, which asks Google to
+        # crawl duplicate listings instead of products. noindex,follow keeps the links
+        # crawlable while removing the duplicate pages from the index.
+        h = re.sub(r'<meta name="robots" content="[^"]*">', '<meta name="robots" content="noindex,follow">', h, count=1)
         h = re.sub(r"<title>[^<]*</title>", "<title>كل المنتجات — صفحة %d | تخفيضاتي</title>" % n, h, count=1)
         h = re.sub(r'(<link rel="canonical" href=")[^"]*(")', lambda m: m.group(1) + "https://takhfidaty.com/page/%d" % n + m.group(2), h, count=1)
         page_url = "https://takhfidaty.com/page/%d" % n
