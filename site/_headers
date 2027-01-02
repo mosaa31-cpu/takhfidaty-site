@@ -12,6 +12,3 @@
 
 /robots.txt
   Cache-Control: public, max-age=600, no-transform
-
-/*
-  Cache-Control: public, max-age=300
