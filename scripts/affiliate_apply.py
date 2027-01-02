@@ -72,10 +72,17 @@ if os.path.isfile(redirects):
         if line.startswith('/go/'):
             parts = line.split()
             if len(parts) >= 2:
-                dest = re.sub(r'[?&]tag=[^&]*', '', parts[1])
-                if TAG:
-                    dest += ('&' if '?' in dest else '?') + 'tag=' + TAG
-                parts[1] = dest
+                # 2027-01-02 (main/Ahmed): /go/<slug> لازم يعدّي على وركر العدّ
+                # (takhfidaty-go) وإلا النقرة مش بتتسجل خالص — القاعدة الثابتة كانت
+                # بتروح أمازون على طول والعدّاد وقف من 1/1 19:04. الوركر بيحوّل لأمازون
+                # بنفس التاج ويسجّل النقرة. الـtag بيتحط جوّه الوركر (AFFILIATE_TAG).
+                if 'amazon.eg/dp/' in parts[1]:
+                    parts[1] = 'https://takhfidaty-go.mosaa31.workers.dev' + parts[0]
+                else:
+                    dest = re.sub(r'[?&]tag=[^&]*', '', parts[1])
+                    if TAG:
+                        dest += ('&' if '?' in dest else '?') + 'tag=' + TAG
+                    parts[1] = dest
                 line = '  '.join(parts)
         lines.append(line)
     save(redirects, '\n'.join(lines), old)

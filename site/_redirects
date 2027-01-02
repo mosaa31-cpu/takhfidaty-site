@@ -7,14 +7,14 @@
 /articles/ac-btu-guide   /articles/ac-guide  301
 
 # Amazon affiliate redirects (static replacement for the /go/ Functions)
-/go/earbuds  https://www.amazon.eg/dp/B08N5WP9NP?tag=takhfidaty00-21  302
-/go/cookware  https://www.amazon.eg/dp/B09DL769W9?tag=takhfidaty00-21  302
-/go/powerbank  https://www.amazon.eg/dp/B0F98H2B53?tag=takhfidaty00-21  302
-/go/braun  https://www.amazon.eg/dp/B08V11HCW8?tag=takhfidaty00-21  302
-/go/airfryer  https://www.amazon.eg/dp/B0C8NV1365?tag=takhfidaty00-21  302
-/go/anker45  https://www.amazon.eg/dp/B0DSZKKJTK?tag=takhfidaty00-21  302
-/go/bosch  https://www.amazon.eg/dp/B0BBD5F8QX?tag=takhfidaty00-21  302
-/go/heater  https://www.amazon.eg/dp/B0DWT49H2Z?tag=takhfidaty00-21  302
+/go/earbuds  https://takhfidaty-go.mosaa31.workers.dev/go/earbuds  302
+/go/cookware  https://takhfidaty-go.mosaa31.workers.dev/go/cookware  302
+/go/powerbank  https://takhfidaty-go.mosaa31.workers.dev/go/powerbank  302
+/go/braun  https://takhfidaty-go.mosaa31.workers.dev/go/braun  302
+/go/airfryer  https://takhfidaty-go.mosaa31.workers.dev/go/airfryer  302
+/go/anker45  https://takhfidaty-go.mosaa31.workers.dev/go/anker45  302
+/go/bosch  https://takhfidaty-go.mosaa31.workers.dev/go/bosch  302
+/go/heater  https://takhfidaty-go.mosaa31.workers.dev/go/heater  302
 
 # 2026-12-31 (Ahmed): the catch-all that sent every other /go/* to the go worker is gone.
 # A redirect through an intermediary is a Redirecting Link (Associates 2(e)): the click is
