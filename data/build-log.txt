@@ -1,5 +1,35 @@
-feed attempt 1 failed: HTTP Error 503: Service Unavailable
-feed attempt 2 failed: HTTP Error 503: Service Unavailable
-feed attempt 3 failed: HTTP Error 503: Service Unavailable
-ABORT: could not read the deals feed (HTTP Error 503: Service Unavailable)
-update_exit=1
+skipped 86 products with no real title / no category / no image
+cards: collapsed 54 duplicate listing(s) - same product under another ASIN
+pages: 1000 product (منهم 140 مش ظاهرين في الكروت)
+feed: 860 deals, 860 unique ASINs; pages before: 2029
+generated specs available for 76 products (32 من data/specs.json)
+stale pages: 0 kept alive as "العرض خلص", 1029 left alone (soft-hidden), 0 removed (unparseable)
+ended pages: 0 expired after 30d -> 301 (0 new rule), 1024 still tracked
+seeded ended pages from data/ended-seed.json: 0
+static feed snapshot: 860 deals, 283383 bytes
+best.html picks refreshed: 18 products
+deal-of-day: same B0BD9J465K
+best-picks: 10 picks for 2027-01-02 (1000 priced asins today)
+best.html layer refreshed
+all-products: 1005 links written
+all-products: 1005 links (860 from the feed, 145 live pages outside it)
+pages: 2029 (added 0, removed 0) - rewrote 1000, skipped 0 unchanged
+sitemap: 1114 urls (85 static + 24 /c/ + 1005 /p/)
+category pages: 24; footer strip updated on 0 files
+articles updated: 45
+articles index rebuilt: False
+notify tags injected: 2279 pages
+structured data cleaned on 0 pages
+feed.xml changed: True
+archive: 5 weeks, 3893 deals
+deals.html link block changed: 16
+deals.js KNOWN changed: False
+dead product cards pruned on 69 article files
+clean-URL links fixed on 0 files
+homepage prerender changed: True
+asset version stamped on 2279 files
+tracking wording scrubbed on 3 files (5 replacements)
+seed: wrote 500 asins from channel (40 pages)
+legacy-suits: scanned 1005, fixed 0
+OPTIONAL-SKIP-TOTAL 0
+update_exit=0
