@@ -16,13 +16,13 @@ all-products: 1005 links (860 from the feed, 145 live pages outside it)
 pages: 2029 (added 0, removed 0) - rewrote 1000, skipped 0 unchanged
 sitemap: 1114 urls (85 static + 24 /c/ + 1005 /p/)
 category pages: 24; footer strip updated on 0 files
-articles updated: 45
+articles updated: 58
 articles index rebuilt: False
 notify tags injected: 2279 pages
 structured data cleaned on 0 pages
 feed.xml changed: True
 archive: 5 weeks, 3893 deals
-deals.html link block changed: 16
+deals.html link block changed: 18
 deals.js KNOWN changed: False
 dead product cards pruned on 69 article files
 clean-URL links fixed on 0 files
