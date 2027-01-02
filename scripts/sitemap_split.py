@@ -57,6 +57,12 @@ HTMLMAP = os.path.join(SITE, 'sitemap.html')
 STATE = os.path.join(ROOT, 'data', 'lastmod-state.json')
 # قائمة المنتجات المثبَّتة في الخريطة: تفضل زي ما هي بين البنائين (صفر اهتزاز).
 PINS = os.path.join(ROOT, 'data', 'sitemap-pinned.json')
+# 2027-01-02 (main): حد أدنى ضد عطبة الفيد. الفيد لما بيرجع ناقص، البناء بيبني خريطة
+# ناقصة، وجوجل ممكن يقرا النسخة دي. لو عدد صفحات المنتج الحية نزل تحت ٧٠٪ من آخر عدد
+# سليم، بنستخدم snapshot آخر نسخة سليمة وبنطبع تحذير بدل ما ننشر النقص.
+COUNT_STATE = os.path.join(ROOT, 'data', 'sitemap-count-state.json')
+SNAP_PRODUCTS = os.path.join(ROOT, 'data', 'sitemap-products-snapshot.json')
+FLOOR_RATIO = 0.7
 TODAY = datetime.datetime.now(ZoneInfo('Africa/Cairo')).date().isoformat()
 
 TOP_PRODUCTS = 150   # 0 = كل صفحات المنتج في الخريطة المقدَّمة (الوضع القديم)
@@ -819,12 +825,47 @@ def main():
         slug = u.rstrip('/').rsplit('/', 1)[-1]
         return os.path.isfile(os.path.join(SITE, 'p', slug + '.html'))
 
+    def _apply_floor(rows):
+        """يرجّع (rows, prev_count, collapsed) ويحفظ snapshot لو الحالة سليمة."""
+        prev = 0
+        try:
+            with open(COUNT_STATE, encoding='utf-8') as _f:
+                prev = int(json.load(_f).get('products') or 0)
+        except (OSError, ValueError):
+            prev = 0
+        n = len(rows)
+        if prev and n < prev * FLOOR_RATIO:
+            snap = []
+            try:
+                with open(SNAP_PRODUCTS, encoding='utf-8') as _f:
+                    snap = [(r['u'], r.get('d') or TODAY) for r in json.load(_f).get('rows', []) if r.get('u')]
+            except (OSError, ValueError, KeyError, TypeError):
+                snap = []
+            print('sitemap: FLOOR live=%d prev=%d floor=%d snapshot=%d'
+                  % (n, prev, int(prev * FLOOR_RATIO), len(snap)))
+            if snap:
+                return snap, prev, True, n
+        try:
+            os.makedirs(os.path.dirname(SNAP_PRODUCTS), exist_ok=True)
+            with open(SNAP_PRODUCTS, 'w', encoding='utf-8') as _f:
+                json.dump({'at': TODAY, 'count': n,
+                           'rows': [{'u': u, 'd': d} for u, d in rows]}, _f, ensure_ascii=False)
+            with open(COUNT_STATE, 'w', encoding='utf-8') as _f:
+                json.dump({'products': n, 'at': TODAY}, _f)
+        except OSError:
+            pass
+        return rows, prev, False, n
+
     products = [(u, d) for u, d in urls
                 if '/p/' in u
                 and not _is_ended(SITE, u)
                 and not _noindex_page(SITE, u)
                 and (_page_live(u) or not feed_asins
                      or u.rstrip('/').rsplit('/', 1)[-1] in feed_asins)]
+    products, _prev_products, _collapsed, _live_products = _apply_floor(products)
+    if _collapsed:
+        print('sitemap: WARNING feed/build returned only %d live product pages vs %d last healthy — declared the %d-row snapshot instead'
+              % (_live_products, _prev_products, len(products)))
     core = [(u, d) for u, d in urls
             if '/p/' not in u and not _is_question(u) and not _thin_article(SITE, u)]
     extra = [(u, d) for u, d in extra_pages({u for u, _ in core})
@@ -851,13 +892,12 @@ def main():
     # No product page goes in the core file (TOP_PRODUCTS = 0). The core file is
     # the list Google should crawl first, and it now holds only pages with real
     # content of their own: the fixed pages, the categories and the articles.
-    if CORE_MIN > 0:
-        _cs = _unique_scores(SITE, [u for u, _ in products])
-        top = sorted([(u, d) for u, d in products if _cs.get(u, 0) >= CORE_MIN], key=lambda r: r[0])
-        print('sitemap: core threshold %d -> %d of %d product pages declared'
-              % (CORE_MIN, len(top), len(products)))
-    else:
-        top = pick_products(SITE, products, TOP_PRODUCTS)
+    # 2027-01-02 (main): التقسيم مثبّت. قبل كده معيار CORE_MIN كان بيحرّك ~٥٤ صفحة منتج
+    # بين core وproducts كل يوم، فجوجل كان بيشوف نفس الصفحة في ملفين وأرقام الملفين
+    # بتتأرجح (١٧٦↔١٣٤). دلوقتي: كل /p/ في ملف المنتجات بس، وcore مالهاش صفحات منتج.
+    top = []
+    print('sitemap: pinned split — %d product page(s) in the products file, 0 in core'
+          % len(products))
     top_urls = {u for u, _ in top}
     core += top
     rest = [(u, d) for u, d in products if u not in top_urls]
