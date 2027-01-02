@@ -5,7 +5,7 @@
   function el(t,c,txt){ var e=document.createElement(t); if(c)e.className=c; if(txt!=null)e.textContent=txt; return e; }
   function card(d){
     var a=el('article','deal'); a.setAttribute('data-asin',d.asin);
-    var media=el('div','deal-media'); var img=el('img'); img.src=d.img||''; img.alt=d.title||''; img.width=300; img.height=300; img.loading='lazy'; img.decoding='async'; media.appendChild(img);
+    var media=el('div','deal-media'); var img=el('img'); var u=d.img||''; if(u.indexOf('/images/I/')>0&&u.indexOf('._')<0){u=u.replace(/\.jpg$/,'._AC_UL320_.jpg');} img.src=u; img.alt=d.title||''; img.width=300; img.height=300; img.loading='lazy'; img.decoding='async'; media.appendChild(img);
     var body=el('div','deal-body');
     body.appendChild(el('span','chip',CATS[d.cat]||'متنوع'));
     body.appendChild(el('h2','deal-title',d.title||d.asin));
