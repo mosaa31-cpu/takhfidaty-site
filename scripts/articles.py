@@ -124,8 +124,10 @@ ART_SEO = {
                         'الفرق بين السعة المكتوبة واللي بيوصل للموبايل فعلًا، وإزاي تحسب عدد الشحنات قبل ما تشتري باور بانك.'),
     'real-discount': ('السعر قبل الخصم: إزاي تعرف إنه حقيقي؟',
                       'إزاي تتأكد إن الخصم حقيقي مش سعر مرفوع قبل العرض، وإزاي تعرف إن السعر ده كويس قبل ما تشتري.'),
-    'vacuum-guide': ('مكنسة كهربائية: 2200 واط ولا ستيك؟',
-                     'قوة الشفط والوزن وحجم التنك هي اللي بتفرق، وإزاي تختار مكنسة تناسب بيتك بدل ما تعتمد على رقم الواط.'),
+    # 2027-01-02 (main): العنوان القديم كان فيه رقم («٢٢٠٠ واط»)، والرقم في العنوان
+    # بيتعارض مع قاعدة «صفر أرقام» في المحتوى التحريري.
+    'vacuum-guide': ('مكنسة كهربائية: إزاي تختار اللي تناسب بيتك',
+                     'إزاي تختار مكنسة تناسب بيتك: الشفط والوزن وحجم التنك ونوع الأرضية، وإيه اللي تراجعه قبل ما تدفع.'),
     'warranty-guide': ('ضمان الأجهزة الكهربائية في مصر: إزاي تتأكد منه',
                        'الضمان المحلي والدولي، وإيه اللي بيلغي الضمان، وإزاي تتأكد من الوكيل قبل ما تشتري جهاز.'),
     'water-heater': ('سخان غاز ولا كهرباء؟ إيه اللي يناسب بيتك',
@@ -153,6 +155,24 @@ ART_SEO = {
 }
 
 
+# 2027-01-02 (main): بلوكات بمحتوى محدد — ASINs مثبتة بدل السحب من القسم.
+# سبب وجودها: المقالة عن عائلة منتج معينة، والكروت كانت بتتجيب من القسم كله فبتقع
+# على منتجات مالهاش علاقة بالعنوان. التثبيت بيخلي البلوك مطابق للموضوع.
+ART_BLOCK = {
+    'vacuum-guide': {
+        'title': 'مكنسات من العروض الحالية',
+        'asins': ['B0H5F3LZ76', 'B07CB9CM1V', 'B0H6N7958H', 'B098Q3KTX6', 'B0D15GDCMY'],
+    },
+}
+
+# 2027-01-02 (main): مقالات معلوماتية — مفيش كروت ومفيش ItemList. الكروت كانت
+# بتتجيب من القسم، فصفحة عن الخصم الحقيقي كانت بتعلن صانع ساندويتش وشريط ليد.
+ART_NO_BLOCK = {
+    'real-discount', 'delivery-tracking', 'seller-trust', 'original-vs-fake',
+    'best-time-to-buy', 'fake-reviews', 'online-returns', 'energy-label',
+    'warranty-guide', 'grocery-online', 'bulk-household', 'tshirts-guide',
+}
+
 BLOCK_START = '<!--ARTPRODUCTS:START-->'
 BLOCK_END = '<!--ARTPRODUCTS:END-->'
 LIST_START = '<!--ARTLIST:START-->'
@@ -177,7 +197,7 @@ def _card(d):
 
 
 
-def _block(cat_label, cat_slug, items):
+def _block(cat_label, cat_slug, items, title=None):
     cards = '\n'.join(_card(d) for d in items)
     # A category with no published /c/ page (the 'other' bucket) must not be linked:
     # the crawler followed it to a 404.
@@ -188,9 +208,10 @@ def _block(cat_label, cat_slug, items):
     else:
         lede = 'عروض حية اخترناها على أمازون. السعر والحالة على أمازون وبيتغيروا في أي وقت.'
         more = '<p style="margin-top:14px"><a href="/">شوف كل العروض الحية</a></p>'
+    block_title = html.escape(title or 'عروض من القسم ده على أمازون')
     return (BLOCK_START + f'''
 <div class="art-products" style="margin-top:30px">
-  <h2 style="font-size:20px;margin-bottom:6px">عروض من القسم ده على أمازون</h2>
+  <h2 style="font-size:20px;margin-bottom:6px">{block_title}</h2>
   <p style="color:#6b655c;font-size:14px;margin-bottom:16px">{lede}</p>
   <div class="deals-grid">
 {cards}
@@ -229,11 +250,23 @@ def apply(site, deals, cats, avail=None):
         h = open(p, encoding='utf-8').read()
         orig = h
         items = by.get(cat) or []
-        if avail is not None and cat not in avail:
+        if avail is not None and cat not in avail and slug not in ART_BLOCK:
             continue
         label = cats.CATS[cat][0]
-        block = _block(label, cat if cat in cats.CATS and cat != 'other' else None, items[:N_PRODUCTS])
-        listing = _itemlist(items[:N_PRODUCTS])
+        pin = ART_BLOCK.get(slug)
+        if pin:
+            order = {a: i for i, a in enumerate(pin['asins'])}
+            items = sorted([d for d in deals if (d.get('asin') or '').strip().upper() in order],
+                           key=lambda d: order[(d.get('asin') or '').strip().upper()])
+            items = items[:len(pin['asins'])]
+            block = _block(label, cat if cat in cats.CATS and cat != 'other' else None, items, pin.get('title'))
+            listing = _itemlist(items)
+        elif slug in ART_NO_BLOCK:
+            block = BLOCK_START + BLOCK_END
+            listing = LIST_START + LIST_END
+        else:
+            block = _block(label, cat if cat in cats.CATS and cat != 'other' else None, items[:N_PRODUCTS])
+            listing = _itemlist(items[:N_PRODUCTS])
 
 
         # 1. product block (before the related-articles closing div)
