@@ -12,24 +12,3 @@
 
 /robots.txt
   Cache-Control: public, max-age=600, no-transform
-
-# 2027-01-02 (main/Ahmed): every page was cf-cache-status: DYNAMIC with max-age=0, so each
-# crawl hit and each visit went to the origin. Static pages now sit at the edge for 5 minutes;
-# browsers still revalidate (max-age=0), so a rebuild shows up within 5 minutes, not instantly.
-/about
-  Cache-Control: public, max-age=0, s-maxage=300
-
-/best
-  Cache-Control: public, max-age=0, s-maxage=300
-
-/articles/*
-  Cache-Control: public, max-age=0, s-maxage=300
-
-/q/*
-  Cache-Control: public, max-age=0, s-maxage=300
-
-/seasons/*
-  Cache-Control: public, max-age=0, s-maxage=300
-
-/c/*
-  Cache-Control: public, max-age=0, s-maxage=300
