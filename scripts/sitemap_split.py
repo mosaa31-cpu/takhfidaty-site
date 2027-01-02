@@ -934,8 +934,20 @@ def main():
     save_state(state)
     # آخر خطوة قبل الكتابة: القيمة من مصدرها الحقيقي بدل تاريخ البيلد.
     _real = real_lastmods(core + rest)
-    core = [(u, _real.get(u) or d) for u, d in core]
-    rest = [(u, _real.get(u) or d) for u, d in rest]
+    # 2027-01-02 (main): البناء بيعيد كتابة كل الصفحات كل يوم، فتاريخ الكوميت بيبقى
+    # النهاردة لكل الصفحات (٨٠ من ١٠٩ كانوا نفس الثانية) — وجوجل بيتعلم يتجاهل lastmod
+    # لما يبقى كده. القاعدة: خُد الأقدم بين تاريخ تغيّر المحتوى (هاش title+main من
+    # dated()) وتاريخ المصدر (الفيد/الكوميت). صفحة اتغيرت فعلًا = النهاردة؛ صفحة
+    # ما اتغيرتش = تاريخها القديم حتى لو الملف اتعاد بناؤه.
+    def _older(a, b):
+        if not a:
+            return b
+        if not b:
+            return a
+        return a if str(a) <= str(b) else b
+
+    core = [(u, _older(d, _real.get(u))) for u, d in core]
+    rest = [(u, _older(d, _real.get(u))) for u, d in rest]
     print('sitemap: real lastmod %d/%d core, %d/%d products, %d distinct product dates'
           % (sum(1 for u, _ in core if u in _real), len(core),
              sum(1 for u, _ in rest if u in _real), len(rest),
