@@ -24,6 +24,7 @@ import re
 import shutil
 import sys
 import time
+import urllib.error
 import urllib.request
 
 
@@ -70,6 +71,41 @@ def optional_skip(name, err):
 
 
 
+SNAPSHOT = os.path.join(SITE, 'data', 'deals.json')
+SNAPSHOT_MAX_AGE_H = 24
+
+
+def _unreachable(exc):
+    """الفيد ماوصلناش خالص؟ (503/502/504/timeout/شبكة) — مش 200 بمحتوى قليل."""
+    code = getattr(exc, 'code', None)
+    if code is not None:
+        return int(code) in (500, 502, 503, 504, 522, 524)
+    return isinstance(exc, (urllib.error.URLError, TimeoutError, OSError))
+
+
+def _snapshot_fallback(reason):
+    """2027-01-02 (main/Ahmed): عطبة الفيد كانت بتوقف البناء كله، فأي إصلاح كان
+    بيقف مستني. دلوقتي لو الفيد مش متاح (503/timeout) بنبني من آخر snapshot —
+    بشروط: (١) الفيد مش متاح خالص، مش راجع ناقص؛ (٢) الـsnapshot مش أقدم من ٢٤
+    ساعة؛ (٣) تحذير صريح في اللوج بعمره. السايت مش بيعرض أسعار، فالنقص هنا
+    منتجات ناقصة مش أسعار غلط."""
+    try:
+        with open(SNAPSHOT, encoding='utf-8') as fh:
+            snap = json.load(fh)
+        age_h = (time.time() - os.path.getmtime(SNAPSHOT)) / 3600.0
+    except (OSError, ValueError) as e:
+        raise SystemExit('ABORT: could not read the deals feed (%s) and no usable snapshot (%s)' % (reason, e))
+    if age_h > SNAPSHOT_MAX_AGE_H:
+        raise SystemExit('ABORT: could not read the deals feed (%s); the snapshot is %.1fh old (limit %dh)'
+                         % (reason, age_h, SNAPSHOT_MAX_AGE_H))
+    deals = (snap or {}).get('deals') or []
+    if not deals:
+        raise SystemExit('ABORT: could not read the deals feed (%s) and the snapshot is empty' % reason)
+    log('WARNING: feed unreachable (%s) - building from the last snapshot, age %.1fh, %d deals. '
+        'THE DATA IN THIS BUILD IS NOT FRESH.' % (reason, age_h, len(deals)))
+    return snap
+
+
 def fetch_feed():
     last = None
     for attempt in range(3):
@@ -81,6 +117,8 @@ def fetch_feed():
             last = e
             log('feed attempt %d failed: %s' % (attempt + 1, e))
             time.sleep(10)
+    if _unreachable(last):
+        return _snapshot_fallback(last)
     raise SystemExit('ABORT: could not read the deals feed (%s)' % last)
 
 
