@@ -486,6 +486,13 @@ except Exception:
     CONTENT_BLOCKS = {}
 
 
+try:
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'product_rich.json'), encoding='utf-8') as _rb:
+        RICH_BLOCKS = json.load(_rb) or {}
+except Exception:
+    RICH_BLOCKS = {}
+
+
 AUTO_LABELS = (('brand', 'العلامة التجارية'), ('model', 'الموديل'), ('material', 'الخامة'),
                ('color', 'اللون'), ('size', 'المقاس'), ('weight', 'الوزن'),
                ('power', 'القدرة'), ('capacity', 'السعة'), ('pieces', 'عدد القطع'))
@@ -756,6 +763,11 @@ def page(d, rel=None, specs=None, dup=False, dup_meta=False):
     _blk = CONTENT_BLOCKS.get(asin)
     if _blk:
         UNIQ = '<p class="uniq-about">%s</p>' % esc(_blk)
+    # 2027-01-02 (main): بلوك منسّق (جدول مواصفات + أقسام + أسئلة) لصفحات معيّنة.
+    # جاهز كـHTML من بيانات المنتج المخزنة نفسها، وبيتحط قبل البلوك النصي.
+    _rich = RICH_BLOCKS.get(asin)
+    if _rich:
+        UNIQ = '<div class="rich-about">%s</div>' % _rich
     # 2026-12-31 (main): صفحات المنتج كانت ~١٥٣ كلمة، وده أقل من إن جوجل يعتبرها محتوى.
     # الأقسام دي بتضيف شرح استخدام ومقارنة وإرجاع — كله من بيانات الفيد ومن أدلة الموقع
     # نفسه، بلا سعر وبلا نسبة وبلا أي ادعاء تجربة. مفيش هنا ولا رقم سعر ولا مدة توصيل.
