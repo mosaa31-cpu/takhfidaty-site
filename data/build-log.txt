@@ -1,34 +1,35 @@
-skipped 2 products with no real title / no category / no image
-pages: 56 product (منهم 2 مش ظاهرين في الكروت)
-feed: 54 deals, 54 unique ASINs; pages before: 2028
+skipped 86 products with no real title / no category / no image
+cards: collapsed 54 duplicate listing(s) - same product under another ASIN
+pages: 1000 product (منهم 140 مش ظاهرين في الكروت)
+feed: 860 deals, 860 unique ASINs; pages before: 2028
 generated specs available for 76 products (32 من data/specs.json)
-stale pages: 3 kept alive as "العرض خلص", 1969 left alone (soft-hidden), 0 removed (unparseable)
-ended pages: 0 expired after 30d -> 301 (0 new rule), 1675 still tracked
+stale pages: 3 kept alive as "العرض خلص", 1025 left alone (soft-hidden), 0 removed (unparseable)
+ended pages: 0 expired after 30d -> 301 (0 new rule), 1028 still tracked
 seeded ended pages from data/ended-seed.json: 0
-static feed snapshot: 54 deals, 17338 bytes
+static feed snapshot: 860 deals, 284442 bytes
 best.html picks refreshed: 18 products
-deal-of-day: written B0F948M3LF
-best-picks: 3 picks for 2027-01-02 (348 priced asins today)
+deal-of-day: same B0F948M3LF
+best-picks: 3 picks for 2027-01-02 (56 priced asins today)
 best.html layer refreshed
-all-products: 353 links written
-all-products: 353 links (54 from the feed, 299 live pages outside it)
-pages: 2028 (added 0, removed 0) - rewrote 56, skipped 0 unchanged
-sitemap: 444 urls (85 static + 6 /c/ + 353 /p/)
-category pages: 6; footer strip updated on 2243 files
-articles updated: 63
+all-products: 1000 links written
+all-products: 1000 links (860 from the feed, 140 live pages outside it)
+pages: 2028 (added 0, removed 0) - rewrote 1000, skipped 0 unchanged
+sitemap: 1109 urls (85 static + 24 /c/ + 1000 /p/)
+category pages: 24; footer strip updated on 2237 files
+articles updated: 67
 articles index rebuilt: False
-notify tags injected: 2237 pages
+notify tags injected: 2277 pages
 structured data cleaned on 0 pages
 feed.xml changed: True
 archive: 5 weeks, 3893 deals
-deals.html link block changed: 7
+deals.html link block changed: 18
 deals.js KNOWN changed: False
-dead product cards pruned on 87 article files
-clean-URL links fixed on 5 files
+dead product cards pruned on 79 article files
+clean-URL links fixed on 151 files
 homepage prerender changed: True
-asset version stamped on 2237 files
+asset version stamped on 2277 files
 tracking wording scrubbed on 3 files (5 replacements)
-seed: wrote 500 asins from channel (39 pages)
-legacy-suits: scanned 353, fixed 0
+seed: wrote 500 asins from channel (40 pages)
+legacy-suits: scanned 1000, fixed 0
 OPTIONAL-SKIP-TOTAL 0
 update_exit=0
