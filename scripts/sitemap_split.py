@@ -993,7 +993,7 @@ def main():
     _q_rows += [(u, d) for u, d in q_source if u not in _have]
     questions = dedupe(_q_rows, seen)
     _qreal = real_lastmods(questions)
-    questions = [(u, _qreal.get(u) or d) for u, d in questions]
+    questions = [(u, _older(d, _qreal.get(u))) for u, d in questions]
     print('sitemap: real lastmod %d/%d questions, %d distinct'
           % (sum(1 for u, _ in questions if u in _qreal), len(questions),
              len({d for _, d in questions})))
