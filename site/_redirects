@@ -1,8 +1,8 @@
-# /deals is the homepage now: one URL for all the deals, one set of signals.
-# 2027-01-02: site/deals.html هو TEMPLATE بيستخدمه scripts/gen_pages.py لبناء /p/ —
-# فمينفعش يتحوّل لصفحة عروض. الرجوع هنا مقصود لحد ما يبقى فيه ملف تاني للصفحة.
-/deals        /  301
-/deals.html   /  301
+# 2027-01-02 (main): /deals صفحة حقيقية — "عروض نزلت النهاردة" من site/deals-live.html.
+# مش نسخة من الرئيسية: الرئيسية فيها كل العروض (860+)، و/deals فيها اللي دخل النهاردة بس.
+# site/deals.html فضل TEMPLATE لـscripts/gen_pages.py — متلمسوش.
+/deals        /deals-live  200
+/deals.html   /deals-live  200
 /page/1       /  301
 
 # 2026-12-30 (main): ac-btu-guide اتدمجت في ac-guide — الكلمة واحدة والصفحتين كانوا بيتنافسوا.

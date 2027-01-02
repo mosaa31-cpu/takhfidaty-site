@@ -640,8 +640,8 @@ def rebuild_link_block(rows):
 
 CLEAN_LINKS = {
     '/index.html': '/',
-    '/deals.html': '/',
-    '/deals': '/',
+    # 2027-01-02 (main): /deals بقى صفحة حقيقية (عروض نزلت النهاردة) — مينفعش يتلغي لـ/.
+    '/deals.html': '/deals',
     '/articles.html': '/articles',
     '/about.html': '/about',
     '/contact.html': '/contact',
