@@ -992,6 +992,11 @@ def main():
     _have = {u for u, _ in _q_rows}
     _q_rows += [(u, d) for u, d in q_source if u not in _have]
     questions = dedupe(_q_rows, seen)
+    # 2027-01-02 (main): الأسئلة كانت بتاخد lastmod من الملف القديم نفسه (وقت البناء
+    # اللي كتبه)، ففضلت محتفظة بطابع وقت ثابت. نفس قاعدة core: هاش المحتوى أولًا.
+    _qstate = load_state()
+    questions = dated(questions, _qstate)
+    save_state(_qstate)
     _qreal = real_lastmods(questions)
     questions = [(u, _older(d, _qreal.get(u))) for u, d in questions]
     print('sitemap: real lastmod %d/%d questions, %d distinct'
