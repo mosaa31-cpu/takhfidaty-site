@@ -193,6 +193,13 @@ VOLATILE = (
     (re.compile(r'<span data-last-seen="\d+">آخر (?:رصد|تحديث):[^<]*</span>'), ''),
     (re.compile(r'data-last-seen="\d+"'), 'data-last-seen=""'),
     (re.compile(r'(<b id="stat-updated">)[^<]*(</b>)'), r'\1\2'),
+    # 2027-01-02 (main): كروت العروض الحية جوه المقالات وأقسام /c/ بتتبدّل كل بناء،
+    # فكانت بتخلي هاش كل صفحة يتغير كل يوم وlastmod يبقى النهاردة لكل الصفحات.
+    # المحتوى التحريري هو اللي يحدد التاريخ، مش الكروت.
+    (re.compile(r'<!--ARTPRODUCTS:START-->.*?<!--ARTPRODUCTS:END-->', re.S), ''),
+    (re.compile(r'<article class="deal".*?</article>', re.S), ''),
+    (re.compile(r'<p class="best-updated">.*?</p>', re.S), ''),
+    (re.compile(r'<div class="live-facts".*?</div>\s*</div>', re.S), ''),
 )
 
 
