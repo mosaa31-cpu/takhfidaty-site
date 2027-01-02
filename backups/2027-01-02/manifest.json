@@ -1,12 +1,11 @@
 {
-  "created_at": "2027-01-02T10:12:28+00:00",
+  "created_at": "2027-01-02T15:56:04+00:00",
   "d1": {
-    "bytes": 141180,
+    "bytes": null,
     "day": "2027-01-02",
-    "drive_file_id": "1FIkbJFbVRcqp17VsDN3T01qYXQfz3oS7",
     "file": "takhfidaty-clicks-d1-2027-01-02.sql.gz",
-    "note": "rows stay out of this public repo; the dump is in Drive",
-    "uploaded_at": "2027-01-02T03:28:19+02:00",
+    "note": "rows stay out of this public repo; the artifact holds the dump",
+    "sha256": null,
     "where": "drive:takhfidaty-d1-backups/1qg1JBovYGYv6omXZFsONe3jbZOxdtRYH"
   },
   "day": "2027-01-02",
@@ -18,9 +17,9 @@
       "source": "affiliate.json"
     },
     "archive.json.gz": {
-      "bytes": 891072,
-      "gz_bytes": 194580,
-      "sha256": "cd619deffd8269534e6bac006d506c8b26cc725f18b9e7fcb214d32ff1d5e391",
+      "bytes": 891073,
+      "gz_bytes": 194589,
+      "sha256": "4097c5cb9dc7e72c798ea7933b53c034d27f3ad6937ae5b532cbe896a5c40e00",
       "source": "archive.json"
     },
     "deals-index.json.gz": {
@@ -31,26 +30,26 @@
     },
     "deals.json.gz": {
       "bytes": 306859,
-      "gz_bytes": 77561,
-      "sha256": "9c7dc7f97a1337b2adb566fc3420fcca80068ab68c23a97d43fa59cb493d1389",
+      "gz_bytes": 77541,
+      "sha256": "91ece80dc741579a713fa6562167ba57926505ad3bf09779f8289692f0d8d788",
       "source": "deals.json"
     },
     "images.json.gz": {
-      "bytes": 476908,
-      "gz_bytes": 62311,
-      "sha256": "690dcb23de0f3fe3a17967238cbb27e90a9a3600f08afa2bceb112bef574aae1",
+      "bytes": 476875,
+      "gz_bytes": 62351,
+      "sha256": "a7792c2505b84ca38536b71fca1e63e67a50a0ce76a403365d9133f4e0b09cf3",
       "source": "images.json"
     },
     "page-hashes.json.gz": {
       "bytes": 117682,
-      "gz_bytes": 65617,
-      "sha256": "f00a45cd03b89e8557d348ccb07688c302ef7083787d8271a1be198a6459de63",
+      "gz_bytes": 65625,
+      "sha256": "caa5e3a57f341b00bf35f6598b51af14ce38531a4bb6128c0806b4f96bbb1f1e",
       "source": "page-hashes.json"
     },
     "sitemap.xml.gz": {
-      "bytes": 473,
-      "gz_bytes": 207,
-      "sha256": "69811759e57f372a7a49761913cb963e961da5ec4a0a93a1c5fd15df6c467ee3",
+      "bytes": 428,
+      "gz_bytes": 193,
+      "sha256": "9b1b5f467e43b88b51e39bc03f93ec0cde72747bf726bf4789873b4aa5f1afd9",
       "source": "sitemap.xml"
     }
   }
