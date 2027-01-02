@@ -122,6 +122,29 @@ def main():
         }
         print("ok %-28s %8d bytes (already gzipped)" % (name, len(raw)))
 
+    # 2027-01-02 (main): نسخة الكليكات (D1) مكانها مش في الريبو ده — الريبو عام،
+    # وفيه صفوف زوار حقيقية. اللي بيتكتب هنا مدخل بيعرّف الملف ويتحقق منه (الحجم
+    # والـsha256 والمكان) من غير ما يحمل صف واحد. الحالة بتيجي من data/d1-backup-state.json
+    # اللي بيتكتب من d1-backup.yml بعد ما الـdump يطلع كـartifact خاص.
+    d1_state = os.path.join(root, "data", "d1-backup-state.json")
+    if os.path.exists(d1_state):
+        try:
+            with open(d1_state, encoding="utf-8") as fh:
+                st = json.load(fh)
+            manifest["d1"] = {
+                "file": st.get("file") or "d1-takhfidaty-clicks.sql.gz",
+                "where": "artifact:%s" % (st.get("artifact") or ""),
+                "day": st.get("day") or "",
+                "bytes": st.get("bytes"),
+                "sha256": st.get("sha256"),
+                "note": "rows stay out of this public repo; the artifact holds the dump",
+            }
+            print("ok d1 manifest entry day=%s bytes=%s" % (st.get("day"), st.get("bytes")))
+        except (OSError, ValueError) as exc:
+            print("WARN could not read d1-backup-state.json: %s" % exc)
+    else:
+        print("WARN no data/d1-backup-state.json - the manifest has no D1 entry today")
+
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, ensure_ascii=False, indent=2, sort_keys=True)
 

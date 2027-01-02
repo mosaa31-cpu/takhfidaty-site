@@ -1,0 +1,10 @@
+{
+  "artifact": "manual-2027-01-02",
+  "at": "2027-01-02T10:19:35+00:00",
+  "bytes": 2082176,
+  "day": "2027-01-02",
+  "file": "d1-takhfidaty-clicks.sql.gz",
+  "gz_bytes": 142008,
+  "note": "manual export today (workflow was failing on the deploy-key push); the dump is NOT in this repo",
+  "sha256": "85bbe38da855fc86c755dcdb655a70bb8bbd54b3e9db8ee8dd9f7f7a4ecdfb92"
+}
