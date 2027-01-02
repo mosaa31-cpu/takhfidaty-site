@@ -168,7 +168,7 @@ def block(picked, deals, generated_at):
     return '''%s
 <style>
 .best-editorial{margin:0 0 18px}
-.best-editorial h1{font-size:27px;margin:0 0 10px}
+.best-editorial h1,.best-editorial h2{font-size:27px;margin:0 0 10px;font-weight:700;line-height:1.35}
 .best-editorial .best-updated{font-size:14px;color:#4a4a4a;margin:14px 0 18px;padding:8px 12px;background:#fff7e2;border:1px solid #eadfc4;border-radius:10px;display:inline-block}
 .best-ten{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:8px}
 .best-ten li{display:flex;align-items:baseline;gap:10px;background:#fffdf6;border:1px solid #eadfc4;border-radius:12px;padding:10px 12px}
@@ -180,7 +180,7 @@ def block(picked, deals, generated_at):
 .best-editorial li{margin:0 0 6px;line-height:1.8;font-size:14.5px}
 </style>
 <section class="best-editorial">
-<h1>أفضل ١٠ عروض على أمازون مصر النهاردة</h1>
+<h2>أفضل ١٠ عروض على أمازون مصر النهاردة</h2>
 <p>بنختار عروض أمازون مصر على مدار اليوم، والصفحة دي بتعرض عشر اختيارات بس: الأقوى في اللحظة دي، موزّعة على الأقسام، ومحدّثة أول ما البوت يرصد عرض أحسن. مفيش سعر محفوظ هنا — السعر والحالة على أمازون، واللينك بيوديك لصفحة المنتج عندنا الأول.</p>
 %s
 <ol class="best-ten">
